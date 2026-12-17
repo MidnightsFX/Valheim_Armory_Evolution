@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using ValheimArmoryEvolution.modules.Parts;
 using ValheimArmoryEvolution.modules.Visuals;
+using ValheimArmoryEvolution.modules.Weapons;
 
 namespace ValheimArmoryEvolution.modules.Forging {
 
@@ -15,15 +15,6 @@ namespace ValheimArmoryEvolution.modules.Forging {
         // How much room a part has around it, the least a close view takes in, so a small part keeps what it sits on in
         // view and its texture does not break into pixels, and how quickly the camera moves to its next view.
         private const float PartMargin = 1.35f, Closest = 0.18f, Ease = 7f;
-        // How far a fist weapon reaches from the hand to every side. The others are much longer than they are wide.
-        private const float FistGirth = 0.13f;
-        private static readonly Quaternion upright = Quaternion.Euler(-90f, 0f, 0f);
-        // Knuckles up, the back of the hand to the viewer.
-        private static readonly Quaternion fistUpright = Quaternion.LookRotation(Vector3.left, Vector3.back);
-        // A crossbow stands on its butt, seen from above and turned about its stock to show the side and the prod's spread.
-        private static readonly Quaternion crossbowUpright = Quaternion.AngleAxis(30f, Vector3.up) * Quaternion.Euler(-90f, 0f, 0f);
-        // A bow stands on its lower tip, its string to one side.
-        private static readonly Quaternion bowUpright = Quaternion.LookRotation(Vector3.up, Vector3.right) * Quaternion.Inverse(WeaponAssembler.BowFrame);
 
         // The shade of the window's panels. The glow of a gem writes no opacity, so on a clear background it would not show.
         private static readonly Color background = new Color(0.2f, 0.14f, 0.1f);
@@ -68,8 +59,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
             GameObject model = Instantiate(WeaponItems.Prefab(build).transform.Find("attach").gameObject, table);
             foreach (Transform part in model.GetComponentsInChildren<Transform>(true)) { part.gameObject.layer = Layer; }
             model.transform.localPosition = Vector3.zero;
-            model.transform.localRotation = type == WeaponType.Fist ? fistUpright : PartCatalog.IsBow(type) ? bowUpright : PartCatalog.IsCrossbow(type) ? crossbowUpright
-                : PartCatalog.IsShield(type) ? Quaternion.Euler(0f, 180f, 0f) * Quaternion.Inverse(WeaponAssembler.Facing(type)) : upright;
+            model.transform.localRotation = build.Definition.Upright;
             weapon = model.GetComponent<WeaponAssembler>();
             jump = true;
         }
@@ -80,7 +70,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
             // Shields have no upgrade glow.
             weapon.GetComponentInChildren<ParticleIntensityScaler>()?.SetQuality(quality);
             (Bounds box, float girth) = Measure(weapon.GetComponentsInChildren<MeshRenderer>());
-            float reach = Reach(box, type == WeaponType.Fist ? FistGirth : girth) * Margin;
+            float reach = Reach(box, build.Definition.Girth ?? girth) * Margin;
             // The parts of a fist weapon are nearly as big as all of it, and are never seen from farther away.
             if (part is int one) {
                 (box, girth) = Measure(weapon.Meshes(one));

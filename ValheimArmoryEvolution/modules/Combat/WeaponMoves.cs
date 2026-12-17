@@ -1,7 +1,7 @@
 using System.Linq;
 using HarmonyLib;
 using UnityEngine;
-using ValheimArmoryEvolution.modules.Parts;
+using ValheimArmoryEvolution.modules.Weapons;
 
 namespace ValheimArmoryEvolution.modules.Combat {
 

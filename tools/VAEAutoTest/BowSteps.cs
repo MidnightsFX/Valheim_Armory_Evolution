@@ -5,8 +5,8 @@ using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using UnityEngine;
-using ValheimArmoryEvolution.modules.Parts;
 using ValheimArmoryEvolution.modules.Visuals;
+using ValheimArmoryEvolution.modules.Weapons;
 using ValheimAutoTest;
 
 namespace VAEAutoTest {
@@ -52,7 +52,7 @@ namespace VAEAutoTest {
 
         // A plain longbow is the game's bow of its tier, and the other sizes are scaled from it.
         internal static IEnumerator Numbers() {
-            foreach (Metal metal in PartCatalog.Metals) {
+            foreach (Metal metal in WeaponCatalog.Metals) {
                 CompiledWeapon[] made = sizes.Select(size => WeaponCompiler.Get(WeaponBuild.Default(size, metal))).ToArray();
                 for (int i = 0; i < sizes.Length; i++) {
                     AutoTest.Log($"bow {metal} {sizes[i]}: {Stats(made[i].Shared)} {Carried(made[i].Shared)} drawn walk {F(made[i].DrawnWalk)} run {F(made[i].DrawnRun)}");
@@ -357,7 +357,7 @@ namespace VAEAutoTest {
         private static WeaponBuild Mixed(WeaponType size, Metal metal, string[] names, Gem gem) {
             WeaponBuild build = WeaponBuild.Default(size, metal).With(gem);
             for (int i = 0; i < 4; i++) {
-                IReadOnlyList<string> styles = PartCatalog.Styles(WeaponBuild.Kind(size, i));
+                IReadOnlyList<string> styles = WeaponCatalog.Of(size).Components[i].Shapes;
                 build = build.With(i, new PartChoice(styles.ToList().FindIndex(s => s.Equals(names[i], System.StringComparison.OrdinalIgnoreCase)), metal));
             }
             return build;
@@ -387,7 +387,7 @@ namespace VAEAutoTest {
                 Me.GetInventory().RemoveAll();
                 Me.GetInventory().AddItem("ArrowWood", 100, 1, 0, 0L, "", false);
                 Arena.Place(Me, new Vector3(0f, 0f, -8f), Vector3.forward);
-                yield return Holding(CoreSteps.Give(Mixed(size, PartCatalog.Metals[n % 8], styles, n % 2 == 0 ? Gem.Ruby : Gem.None), 1));
+                yield return Holding(CoreSteps.Give(Mixed(size, WeaponCatalog.Metals[n % 8], styles, n % 2 == 0 ? Gem.Ruby : Gem.None), 1));
                 string name = $"held_{n++}_{size}_{string.Join("_", styles)}";
                 yield return Close(name + "_rest", Me.m_visEquipment.m_leftItemInstance, -1.25f, 0.5f);
                 yield return Drawing(2.5f);
@@ -415,12 +415,12 @@ namespace VAEAutoTest {
             Me.SetGodMode(true);
             AutoTest.RunCommand("env Clear");
             Gem[] gems = { Gem.Ruby, Gem.DragonTear, Gem.Iolite, Gem.Jade, Gem.Amber, Gem.Wisp, Gem.AncientGreen, Gem.Bloodstone };
-            Quaternion upright = Quaternion.LookRotation(Vector3.up, Vector3.right) * Quaternion.Inverse(WeaponAssembler.BowFrame);
+            Quaternion upright = Quaternion.LookRotation(Vector3.up, Vector3.right) * Quaternion.Inverse(BowWeapon.Frame);
             foreach ((string when, string tod) in new[] { ("day", "0.5"), ("night", "0") }) {
                 AutoTest.RunCommand("tod " + tod);
                 yield return new WaitForSeconds(3f);
-                foreach (WeaponType size in PartCatalog.Bows) {
-                    List<GameObject> bows = PartCatalog.Metals.Select((metal, i) => LookSteps.Ours(Mixed(size, metal, mixes[size][i], gems[i]), 1)).ToList();
+                foreach (WeaponType size in Families.Bows) {
+                    List<GameObject> bows = WeaponCatalog.Metals.Select((metal, i) => LookSteps.Ours(Mixed(size, metal, mixes[size][i], gems[i]), 1)).ToList();
                     Vector3 origin = Me.transform.position + Vector3.up * 30f;
                     bows[0].transform.SetPositionAndRotation(origin, upright);
                     float length = Whole(bows[0]).size.y, apart = length * 0.36f;
@@ -451,8 +451,8 @@ namespace VAEAutoTest {
             AutoTest.RunCommand("tod 0");
             yield return new WaitForSeconds(3f);
             Gem[] gems = { Gem.Bloodstone, Gem.Iolite, Gem.Jade, Gem.AncientBlack, Gem.AncientGreen, Gem.AncientOrange, Gem.AncientPurple };
-            Quaternion upright = Quaternion.LookRotation(Vector3.up, Vector3.right) * Quaternion.Inverse(WeaponAssembler.BowFrame);
-            foreach (WeaponType size in PartCatalog.Bows) {
+            Quaternion upright = Quaternion.LookRotation(Vector3.up, Vector3.right) * Quaternion.Inverse(BowWeapon.Frame);
+            foreach (WeaponType size in Families.Bows) {
                 List<GameObject> bows = gems.Select((gem, i) => LookSteps.Ours(Mixed(size, Metal.Iron, mixes[size][i], gem), 1)).ToList();
                 Vector3 origin = Me.transform.position + Vector3.up * 30f;
                 bows[0].transform.SetPositionAndRotation(origin, upright);
@@ -469,7 +469,7 @@ namespace VAEAutoTest {
             PlayerController controller = Me.GetComponent<PlayerController>();
             controller.enabled = false;
             Me.GetSkills().GetSkill(Skills.SkillType.Bows).m_level = 100f;
-            foreach (WeaponType size in PartCatalog.Bows) {
+            foreach (WeaponType size in Families.Bows) {
                 Me.UnequipAllItems();
                 Me.GetInventory().RemoveAll();
                 Me.GetInventory().AddItem("ArrowWood", 100, 1, 0, 0L, "", false);

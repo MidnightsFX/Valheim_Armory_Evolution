@@ -3,8 +3,8 @@ using Jotunn.Managers;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using ValheimArmoryEvolution.modules.Parts;
 using ValheimArmoryEvolution.modules.Visuals;
+using ValheimArmoryEvolution.modules.Weapons;
 
 namespace ValheimArmoryEvolution.modules.Combat {
 
@@ -31,7 +31,7 @@ namespace ValheimArmoryEvolution.modules.Combat {
 
         private void Start() {
             if (WeaponBuild.TryFromCode((ulong)GetComponent<ZNetView>().GetZDO().GetLong(key, 0L), out WeaponBuild build) == false) { return; }
-            WeaponAssembler spear = GetComponentInChildren<WeaponAssembler>();
+            MeleeAssembler spear = GetComponentInChildren<MeleeAssembler>();
             spear.Show(build);
             spear.transform.SetLocalPositionAndRotation(Vector3.forward * (Depth - spear.Tip), Quaternion.identity);
         }

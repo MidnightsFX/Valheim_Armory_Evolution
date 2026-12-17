@@ -1,8 +1,9 @@
 using Jotunn.Managers;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using UnityEngine;
-using ValheimArmoryEvolution.modules.Parts;
+using ValheimArmoryEvolution.modules.Weapons;
 
 namespace ValheimArmoryEvolution.modules.Visuals {
 
@@ -27,121 +28,110 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         internal bool HasBare => marks.ContainsKey("bare");
     }
 
-    // The meshes and materials in the mod's asset bundle. ArtSource/build_parts.py documents how the parts join.
+    // The meshes and materials in the mod's asset bundle, each loaded when a weapon first needs it. ArtSource/README.md lists
+    // how they are named. A shape may have a model, a material and a glow of its own for a metal, with "__BlackMetal" after
+    // the name; a shape without them uses the same ones in every metal.
     internal static class PartModels {
-        private static readonly Dictionary<PartKind, PartModel[]> parts = new Dictionary<PartKind, PartModel[]>();
-        // Bow tips and wraps made again to sit on limbs with a curve of their own: by kind, style and that limb's style.
-        private static readonly Dictionary<(PartKind, int, string), PartModel> fitted = new Dictionary<(PartKind, int, string), PartModel>();
-        // A weapon type's parts share a layout of their own, so each has its set of metals and what it is held by.
-        private static readonly Dictionary<WeaponType, (string Metal, string Grip)> paints = new Dictionary<WeaponType, (string, string)> {
-            { WeaponType.Sword, ("Metal", "Grip") }, { WeaponType.Axe, ("AxeMetal", "Haft") }, { WeaponType.Mace, ("MaceMetal", "MaceHaft") },
-            { WeaponType.Knife, ("KnifeMetal", "KnifeGrip") }, { WeaponType.Fist, ("FistMetal", "FistGrip") }, { WeaponType.Spear, ("SpearMetal", "SpearShaft") },
-            { WeaponType.Atgeir, ("AtgeirMetal", "AtgeirShaft") }, { WeaponType.Greatsword, ("GreatswordMetal", "GreatswordGrip") },
-            { WeaponType.Battleaxe, ("BattleaxeMetal", "BattleaxeHaft") }, { WeaponType.Sledge, ("SledgeMetal", "SledgeHaft") },
-            { WeaponType.Buckler, ("BucklerMetal", "BucklerWood") }, { WeaponType.RoundShield, ("RoundShieldMetal", "RoundShieldWood") },
-            { WeaponType.KiteShield, ("KiteShieldMetal", "KiteShieldWood") }, { WeaponType.TowerShield, ("TowerShieldMetal", "TowerShieldWood") },
-            { WeaponType.Shortbow, ("ShortbowMetal", "BowGrip") }, { WeaponType.Longbow, ("LongbowMetal", "BowGrip") }, { WeaponType.Greatbow, ("GreatbowMetal", "BowGrip") },
-            { WeaponType.LightCrossbow, ("LightCrossbowMetal", "CrossbowGrip") }, { WeaponType.Crossbow, ("CrossbowMetal", "CrossbowGrip") },
-            { WeaponType.HeavyCrossbow, ("HeavyCrossbowMetal", "CrossbowGrip") },
-        };
-        // Parts big enough to have a layout of their own.
-        private static readonly Dictionary<PartKind, string> ownPaints = new Dictionary<PartKind, string> {
-            { PartKind.SledgeHead, "SledgeHeadMetal" }, { PartKind.CrossbowProd, "CrossbowProdMetal" }, { PartKind.HeavyCrossbowProd, "HeavyCrossbowProdMetal" },
-            { PartKind.HeavyCrossbowStock, "HeavyCrossbowStockMetal" },
-        };
-        private static readonly Dictionary<(string, Metal), Material> metals = new Dictionary<(string, Metal), Material>();
-        private static readonly Dictionary<WeaponType, Material> grips = new Dictionary<WeaponType, Material>();
-        private static readonly Dictionary<Gem, Material> gems = new Dictionary<Gem, Material>();
-        private static readonly Dictionary<WeaponType, PartModel[]> auras = new Dictionary<WeaponType, PartModel[]>();
-
-        // The bar of embersteel, the one metal the game does not have.
-        internal static Material Embersteel { get; private set; }
-        internal static PartModel GemMount { get; private set; }
-        internal static PartModel GemStone { get; private set; }
-        // What a gem's mount sits on where none of the parts has a place for it.
-        internal static PartModel GemBand { get; private set; }
-
-        internal static PartModel Get(WeaponBuild build, int part) {
-            PartKind kind = build.Kind(part);
-            int style = build[part].Style;
-            if (part >= 2 && PartCatalog.IsBow(build.Type) && fitted.TryGetValue((kind, style, PartCatalog.Styles(build.Kind(0))[build[0].Style]), out PartModel model)) {
-                return model;
-            }
-            return parts[kind][style];
-        }
-
-        // The shell the glow of a gem is drawn on, round its blade or head.
-        internal static PartModel Aura(WeaponBuild build) => auras[build.Type][build.Lead.Style];
+        private static readonly Dictionary<string, PartModel> models = new Dictionary<string, PartModel>();
+        private static readonly Dictionary<string, Material> materials = new Dictionary<string, Material>();
+        // The file names in the bundle, in lower case.
+        private static HashSet<string> names;
+        private static AssetBundle bundle;
+        // The bundle's materials carry a stand-in for the shader of the game's own weapons.
+        private static Shader shader;
 
         internal static bool Load() {
-            AssetBundle bundle = ValheimArmoryEvolution.EmbeddedResourceBundle;
+            bundle = ValheimArmoryEvolution.EmbeddedResourceBundle;
             if (bundle == null) {
                 Logger.LogError("This build has no asset bundle, so there are no weapons. Build it in VAEUnity, then rebuild the mod.");
                 return false;
             }
-            // The bundle's materials carry a stand-in for the shader of the game's own weapons.
-            Shader shader = PrefabManager.Instance.GetPrefab("SwordIron").transform.Find("attach").GetComponentInChildren<MeshRenderer>(true).sharedMaterial.shader;
-            Material LoadMaterial(string name) {
-                Material material = bundle.LoadAsset<Material>(name);
-                if (material != null) { material.shader = shader; }
-                return material;
-            }
-
-            foreach (PartKind kind in PartCatalog.Kinds) {
-                IReadOnlyList<string> styles = PartCatalog.Styles(kind);
-                parts[kind] = new PartModel[styles.Count];
-                for (int i = 0; i < styles.Count; i++) { parts[kind][i] = new PartModel(bundle.LoadAsset<GameObject>($"{kind}_{styles[i]}")); }
-            }
-            foreach (WeaponType type in PartCatalog.Bows) {
-                IReadOnlyList<string> limbs = PartCatalog.Styles(WeaponBuild.Kind(type, 0));
-                for (int part = 2; part < 4; part++) {
-                    PartKind kind = WeaponBuild.Kind(type, part);
-                    IReadOnlyList<string> styles = PartCatalog.Styles(kind);
-                    for (int i = 0; i < styles.Count; i++) {
-                        foreach (string limb in limbs) {
-                            GameObject model = bundle.LoadAsset<GameObject>($"{kind}_{styles[i]}_{limb}");
-                            if (model != null) { fitted[(kind, i, limb)] = new PartModel(model); }
-                        }
-                    }
-                }
-            }
-            foreach (WeaponType type in PartCatalog.Weapons) {
-                auras[type] = PartCatalog.Styles(WeaponBuild.Kind(type, 0)).Select(style => new PartModel(bundle.LoadAsset<GameObject>($"Aura_{style}"))).ToArray();
-            }
-            foreach (WeaponType type in PartCatalog.Bows.Concat(PartCatalog.Crossbows)) {
-                auras[type] = PartCatalog.Styles(WeaponBuild.Kind(type, 0)).Select(style => new PartModel(bundle.LoadAsset<GameObject>($"{type}Aura_{style}"))).ToArray();
-            }
-            foreach (WeaponType type in PartCatalog.Types) { grips[type] = LoadMaterial(paints[type].Grip); }
-            foreach (string paint in paints.Values.Select(paint => paint.Metal).Concat(ownPaints.Values)) {
-                foreach (Metal metal in PartCatalog.Metals) { metals[(paint, metal)] = LoadMaterial($"{paint}_{metal}"); }
-            }
-            foreach (Gem gem in PartCatalog.Gems) {
-                if (gem != Gem.None) { gems[gem] = LoadMaterial($"Gem_{gem}"); }
-            }
-            Embersteel = LoadMaterial("Ingot_Embersteel");
-            GemMount = new PartModel(bundle.LoadAsset<GameObject>("GemMount"));
-            GemStone = new PartModel(bundle.LoadAsset<GameObject>("GemStone"));
-            GemBand = new PartModel(bundle.LoadAsset<GameObject>("MaceGem_Band"));
+            names = new HashSet<string>(bundle.GetAllAssetNames().Select(Path.GetFileName));
+            shader = PrefabManager.Instance.GetPrefab("SwordIron").transform.Find("attach").GetComponentInChildren<MeshRenderer>(true).sharedMaterial.shader;
             ShieldPaints.Load(bundle);
-            return true;
+            List<string> missing = Missing().ToList();
+            foreach (string name in missing) { Logger.LogError($"The asset bundle has no {name}."); }
+            foreach (string name in Stray()) { Logger.LogWarning($"{name} in the asset bundle is for no shape in a metal, or lacks its model or its material."); }
+            return missing.Count == 0;
         }
 
+        // What a new weapon type or shape still lacks.
+        private static IEnumerable<string> Missing() {
+            foreach (WeaponDefinition weapon in WeaponCatalog.All) {
+                foreach (WeaponComponent component in weapon.Components) {
+                    foreach (string shape in component.Shapes.Where(shape => Has($"{component.Key}_{shape}.fbx") == false)) { yield return $"model {component.Key}_{shape}"; }
+                }
+                foreach (string shape in weapon.Components[0].Shapes.Where(shape => weapon.TakesGem && Has($"{weapon.Type}Aura_{shape}.fbx") == false)) { yield return $"model {weapon.Type}Aura_{shape}"; }
+                foreach (string sheet in weapon.Components.Select(component => component.Sheet ?? weapon.MetalSheet).Distinct()) {
+                    foreach (Metal metal in WeaponCatalog.Metals.Where(metal => Has($"{sheet}_{metal}.mat") == false)) { yield return $"material {sheet}_{metal}"; }
+                }
+                if (Has(weapon.GripSheet + ".mat") == false) { yield return $"material {weapon.GripSheet}"; }
+            }
+        }
+
+        // Files made for one metal that no weapon will ever show as they were meant.
+        private static IEnumerable<string> Stray() {
+            foreach (string name in names.Where(name => name.Contains("__"))) {
+                string own = Path.GetFileNameWithoutExtension(name), shape = own.Substring(0, own.IndexOf("__")), metal = own.Substring(shape.Length + 2);
+                bool paired = name.EndsWith(".fbx") == false || own.Contains("aura_") || Has(own + ".mat");
+                if (Has(shape + ".fbx") == false || WeaponCatalog.Metals.Any(one => one.ToString().ToLowerInvariant() == metal) == false || paired == false) { yield return name; }
+            }
+        }
+
+        private static bool Has(string file) => names.Contains(file.ToLowerInvariant());
+
+        // Null when the bundle has none of that name.
+        private static PartModel Model(string name) {
+            if (models.TryGetValue(name, out PartModel model) == false) {
+                models[name] = model = Has(name + ".fbx") ? new PartModel(bundle.LoadAsset<GameObject>(name + ".fbx")) : null;
+            }
+            return model;
+        }
+
+        private static Material Material(string name) {
+            if (materials.TryGetValue(name, out Material material) == false) {
+                materials[name] = material = Has(name + ".mat") ? bundle.LoadAsset<Material>(name + ".mat") : null;
+                if (material != null) { material.shader = shader; }
+            }
+            return material;
+        }
+
+        private static string NameOf(WeaponBuild build, int part) => $"{build.Component(part).Key}_{build.Component(part).Shapes[build[part].Style]}";
+
+        private static PartModel InMetal(string name, Metal metal) => Model($"{name}__{metal}") ?? Model(name);
+
+        internal static PartModel Get(WeaponBuild build, int part) {
+            string name = NameOf(build, part);
+            // Bow tips and wraps are made again to sit on limbs with a curve of their own.
+            if (part >= 2 && build.Definition is BowWeapon && InMetal($"{name}_{build.Component(0).Shapes[build.Lead.Style]}", build[part].Metal) is PartModel fitted) { return fitted; }
+            return InMetal(name, build[part].Metal);
+        }
+
+        // The shell the glow of a gem is drawn on, round its blade or head.
+        internal static PartModel Aura(WeaponBuild build) => InMetal($"{build.Type}Aura_{build.Component(0).Shapes[build.Lead.Style]}", build.Lead.Metal);
+
+        internal static PartModel GemMount => Model("GemMount");
+        internal static PartModel GemStone => Model("GemStone");
+        // What a gem's mount sits on where none of the parts has a place for it.
+        internal static PartModel GemBand => Model("MaceGem_Band");
         // The gem mount is drawn on the swords' layout, whatever it sits on.
-        internal static Material Mount(Metal metal) => metals[("Metal", metal)];
-        internal static Material Band(Metal metal) => metals[("MaceMetal", metal)];
-        internal static Material Of(Gem gem) => gems[gem];
-        internal static Material Grip(WeaponType type) => grips[type];
+        internal static Material Mount(Metal metal) => Material($"{Sword.Definition.MetalSheet}_{metal}");
+        internal static Material Band(Metal metal) => Material($"{Mace.Definition.MetalSheet}_{metal}");
+        internal static Material Of(Gem gem) => Material($"Gem_{gem}");
+        internal static Material Embersteel => Material("Ingot_Embersteel");
+        internal static Material Grip(WeaponDefinition weapon) => Material(weapon.GripSheet);
 
         // What is not metal has a second material: grips, unless they are wound with wire, hafts, the end of one in a head, and
         // the boards and leather of shields. The wraps of fist weapons have only that one.
         internal static Material[] Materials(WeaponBuild build, int part) {
             PartModel model = Get(build, part);
-            string paint = ownPaints.TryGetValue(build.Kind(part), out string own) ? own : paints[build.Type].Metal;
-            Material metal = ShieldPaints.On(metals[(paint, build[part].Metal)], paint, build.Paint), grip = ShieldPaints.On(grips[build.Type], paints[build.Type].Grip, build.Paint);
+            WeaponDefinition weapon = build.Definition;
+            Metal metal = build[part].Metal;
+            string sheet = weapon.Components[part].Sheet ?? weapon.MetalSheet;
             List<Material> used = new List<Material>();
-            if (model.HasMetal) { used.Add(metal); }
-            if (model.HasMetal == false || model.Mesh.subMeshCount > 1) { used.Add(grip); }
-            if (model.HasBare) { used.Add(grips[build.Type]); }
+            if (model.HasMetal) { used.Add(ShieldPaints.On(Material($"{NameOf(build, part)}__{metal}") ?? Material($"{sheet}_{metal}"), sheet, build.Paint)); }
+            if (model.HasMetal == false || model.Mesh.subMeshCount > 1) { used.Add(ShieldPaints.On(Grip(weapon), weapon.GripSheet, build.Paint)); }
+            if (model.HasBare) { used.Add(Grip(weapon)); }
             return used.ToArray();
         }
     }

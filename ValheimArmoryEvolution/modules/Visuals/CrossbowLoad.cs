@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Jotunn.Managers;
 using UnityEngine;
-using ValheimArmoryEvolution.modules.Parts;
+using ValheimArmoryEvolution.modules.Weapons;
 
 namespace ValheimArmoryEvolution.modules.Visuals {
 
@@ -21,9 +21,6 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         private const float Snap = 14f;
         // The spanner among the parts, which pulls the string back and then lets go of it.
         private const int Spanner = 3;
-        private static readonly Dictionary<WeaponType, float> thickness = new Dictionary<WeaponType, float> {
-            { WeaponType.LightCrossbow, 0.004f }, { WeaponType.Crossbow, 0.005f }, { WeaponType.HeavyCrossbow, 0.006f },
-        };
         // The game's Arbalest's bolt, placed in its attach as (tail, tip, height), which ours is fitted from.
         private static Mesh boltMesh;
         private static Material[] boltMaterials;
@@ -55,12 +52,12 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         }
 
         // After the assembler has put a build's meshes in place.
-        internal void Show(WeaponType type, PartModel prod, PartModel stock, PartModel winder, Material grip, MeshFilter[] glow) {
+        internal void Show(float width, PartModel prod, PartModel stock, PartModel winder, Material grip, MeshFilter[] glow) {
             Release();
             shells = glow ?? new MeshFilter[0];
             shellsShown = new Mesh[shells.Length];
             for (int i = 0; i < shells.Length; i++) { shellsShown[i] = shells[i].sharedMesh; }
-            gauge = thickness[type];
+            gauge = width;
             shown = new Mesh[parts.Length];
             for (int i = 0; i < parts.Length; i++) { shown[i] = parts[i].sharedMesh; }
             List<Vector3> at = new List<Vector3>(), atDrawn = new List<Vector3>();

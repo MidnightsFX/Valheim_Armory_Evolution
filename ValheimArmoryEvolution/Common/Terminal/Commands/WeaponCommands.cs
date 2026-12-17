@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using ValheimArmoryEvolution.modules.Parts;
+using ValheimArmoryEvolution.modules.Weapons;
 
 #pragma warning disable IDE0130
 namespace ValheimArmoryEvolution {
@@ -10,74 +10,52 @@ namespace ValheimArmoryEvolution {
     internal static partial class TerminalManager {
         private static void RegisterCommands() {
             RegisterHelpCommand();
-            AddWeaponCommand(WeaponType.Sword, "blade, guard, handle, pommel", "Iron Long Wolf:Silver Wire Raven:Gold Ruby 3");
-            AddWeaponCommand(WeaponType.Axe, "head, collar, haft, cap", "Iron BroadAxe Wolf:Silver Curved Raven:Gold Ruby 3");
-            AddWeaponCommand(WeaponType.Mace, "head, collar, haft, cap", "Iron WarHammer Wolf:Silver Wrapped Raven:Gold Ruby 3");
-            AddWeaponCommand(WeaponType.Knife, "blade, guard, handle, pommel", "Iron Seax Wolf:Silver Antler Raven:Gold Ruby 3");
-            AddWeaponCommand(WeaponType.Fist, "head, plate, grip, cuff", "Iron PunchBlade Wolf:Silver Fur Raven:Gold Ruby 3");
-            AddWeaponCommand(WeaponType.Spear, "head, collar, shaft, butt", "Iron Winged Wolf:Silver Carved Raven:Gold Ruby 3");
-            AddWeaponCommand(WeaponType.Atgeir, "head, collar, shaft, butt", "Iron Halberd Wolf:Silver Carved Raven:Gold Ruby 3");
-            AddWeaponCommand(WeaponType.Greatsword, "blade, guard, grip, pommel", "Iron Flamberge Wolf:Silver Cord Raven:Gold Ruby 3");
-            AddWeaponCommand(WeaponType.Battleaxe, "head, collar, haft, cap", "Iron Moon Wolf:Silver Carved Raven:Gold Ruby 3");
-            AddWeaponCommand(WeaponType.Sledge, "head, collar, haft, cap", "Iron Spiked Wolf:Silver Banded Raven:Gold Ruby 3");
-            AddWeaponCommand(WeaponType.Buckler, "face, boss, rim, emblem", "Iron Ringed Wolf:Silver Studded Raven:Gold 3");
-            AddWeaponCommand(WeaponType.RoundShield, "face, boss, rim, emblem", "Iron Plated Wolf:Silver Double Raven:Gold 3");
-            AddWeaponCommand(WeaponType.KiteShield, "face, boss, rim, emblem", "Iron Scaled Wolf:Silver Studded Raven:Gold 3");
-            AddWeaponCommand(WeaponType.TowerShield, "face, boss, rim, emblem", "Iron Plated Wolf:Silver Double Raven:Gold 3");
-            AddWeaponCommand(WeaponType.Shortbow, "limbs, grip, tips, wraps", "Iron Horn Carved Wolf:Silver Fur:Gold Ruby 3");
-            AddWeaponCommand(WeaponType.Longbow, "limbs, grip, tips, wraps", "Iron Warbow Carved Wolf:Silver Fur:Gold Ruby 3");
-            AddWeaponCommand(WeaponType.Greatbow, "limbs, grip, tips, wraps", "Iron Heavy Carved Wolf:Silver Fur:Gold Ruby 3");
-            AddWeaponCommand(WeaponType.LightCrossbow, "prod, stock, stirrup, spanner", "Iron LightSteel Carved Wolf:Silver GoatsFoot:Gold Ruby 3");
-            AddWeaponCommand(WeaponType.Crossbow, "prod, stock, stirrup, spanner", "Iron Steel Carved Wolf:Silver Windlass:Gold Ruby 3");
-            AddWeaponCommand(WeaponType.HeavyCrossbow, "prod, stock, stirrup, spanner", "Iron HeavyBoxed Braced Wolf:Silver Screw:Gold Ruby 3");
+            foreach (WeaponDefinition weapon in WeaponCatalog.All) { AddWeaponCommand(weapon); }
         }
 
-        private static void AddWeaponCommand(WeaponType type, string parts, string example) {
-            string name = type.ToString().ToLowerInvariant(), command = $"{CommandPrefix}-{name}";
-            string gem = PartCatalog.IsShield(type) ? "" : " [gem]";
-            _ = new ModCommand(command, $"Format: <metal> [style:metal for {parts}]{gem} [quality] Makes one of this type, eg {command} {example}. Parts left out are the plain ones.",
-                args => Make(type, args), name + "s", input => WeaponOptions(type, input), isCheat: true);
+        private static void AddWeaponCommand(WeaponDefinition weapon) {
+            string name = weapon.Type.ToString().ToLowerInvariant(), command = $"{CommandPrefix}-{name}";
+            string components = string.Join(", ", weapon.Components.Select(component => component.Name.ToLowerInvariant()));
+            string example = string.Join(" ", weapon.Components.Select(component => component.Shapes.Last() + (component.Part == 1 ? ":Silver" : "")));
+            _ = new ModCommand(command, $"Format: <metal> [shape:metal for {components}]{(weapon.TakesGem ? " [gem]" : "")} [quality] Makes one of this type, eg {command} Iron {example}{(weapon.TakesGem ? " Ruby" : "")} 3. Parts left out are the plain ones.",
+                args => Make(weapon, args), name + "s", input => WeaponOptions(weapon, input), isCheat: true);
         }
 
-        private static List<string> WeaponOptions(WeaponType type, string[] input) {
+        private static List<string> WeaponOptions(WeaponDefinition weapon, string[] input) {
             int argument = input.Length - 2;
-            if (argument == 0) { return PartCatalog.Metals.Select(metal => metal.ToString()).ToList(); }
+            if (argument == 0) { return WeaponCatalog.Metals.Select(metal => metal.ToString()).ToList(); }
             List<string> options = new List<string>();
-            if (argument <= WeaponBuild.Parts.Length) { options.AddRange(PartCatalog.Styles(WeaponBuild.Kind(type, argument - 1))); }
-            if (PartCatalog.IsShield(type) == false) { options.AddRange(PartCatalog.Gems.Select(gem => gem.ToString())); }
+            if (argument <= weapon.Components.Count) { options.AddRange(weapon.Components[argument - 1].Shapes); }
+            if (weapon.TakesGem) { options.AddRange(WeaponCatalog.Gems.Select(gem => gem.ToString())); }
             return options;
         }
 
-        private static void Make(WeaponType type, ModCommandArgs args) {
+        private static void Make(WeaponDefinition weapon, ModCommandArgs args) {
             if (Player.m_localPlayer == null || WeaponItems.Ready == false) {
                 args.Output.Error("You must be in a world to make a weapon.");
                 return;
             }
-            if (Enum.TryParse(args.Args.GetString(0, ""), true, out Metal metal) == false || Enum.IsDefined(typeof(Metal), metal) == false) {
-                args.Output.Error($"Start with a metal: {string.Join(", ", PartCatalog.Metals)}.");
+            if (Enum.TryParse(args.Args.GetString(0, ""), true, out Metal metal) == false || WeaponCatalog.Has(metal) == false) {
+                args.Output.Error($"Start with a metal: {string.Join(", ", WeaponCatalog.Metals)}.");
                 return;
             }
 
-            WeaponBuild build = WeaponBuild.Default(type, metal);
+            WeaponBuild build = WeaponBuild.Default(weapon.Type, metal);
             int quality = 1, next = 0;
             foreach (string word in args.Args.Skip(1)) {
                 if (int.TryParse(word, out int level)) { quality = level; continue; }
-                if (next < WeaponBuild.Parts.Length) {
-                    PartKind kind = build.Kind(next);
-                    string[] halves = word.Split(':');
-                    int style = PartCatalog.Styles(kind).ToList().FindIndex(name => name.Equals(halves[0], StringComparison.OrdinalIgnoreCase));
-                    Metal partMetal = metal;
-                    if (style >= 0 && (halves.Length == 1 || Enum.TryParse(halves[1], true, out partMetal))) {
-                        build = build.With(next++, new PartChoice(style, partMetal));
-                        continue;
-                    }
+                WeaponComponent component = next < weapon.Components.Count ? weapon.Components[next] : null;
+                string[] halves = word.Split(':');
+                Metal partMetal = metal;
+                if (component != null && component.Find(halves[0]) >= 0 && (halves.Length == 1 || Enum.TryParse(halves[1], true, out partMetal))) {
+                    build = build.With(next++, new PartChoice(component.Find(halves[0]), partMetal));
+                    continue;
                 }
-                bool shield = PartCatalog.IsShield(type);
-                if (shield == false && Enum.TryParse(word, true, out Gem gem)) { build = build.With(gem); continue; }
-                string gems = shield ? "" : ", a gem";
-                args.Output.Error(next < WeaponBuild.Parts.Length
-                    ? $"'{word}' is not a {build.Kind(next).ToString().ToLowerInvariant()} ({string.Join(", ", PartCatalog.Styles(build.Kind(next)))}){gems} or a quality."
-                    : shield ? $"'{word}' is not a quality." : $"'{word}' is not a gem ({string.Join(", ", PartCatalog.Gems)}) or a quality.");
+                if (weapon.TakesGem && Enum.TryParse(word, true, out Gem gem)) { build = build.With(gem); continue; }
+                List<string> expected = new List<string>();
+                if (component != null) { expected.Add($"a {component.Name.ToLowerInvariant()} ({string.Join(", ", component.Shapes)})"); }
+                if (weapon.TakesGem) { expected.Add($"a gem ({string.Join(", ", WeaponCatalog.Gems)})"); }
+                args.Output.Error($"'{word}' is not {string.Join(", ", expected.Append("a quality"))}.");
                 return;
             }
 

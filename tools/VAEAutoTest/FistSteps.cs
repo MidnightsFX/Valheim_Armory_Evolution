@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using System.Linq;
 using UnityEngine;
-using ValheimArmoryEvolution.modules.Parts;
+using ValheimArmoryEvolution.modules.Weapons;
 using ValheimAutoTest;
 
 namespace VAEAutoTest {
@@ -31,9 +31,9 @@ namespace VAEAutoTest {
             yield return new WaitForSeconds(12f);
             IEnumerator Sheet(string name, Func<int, WeaponBuild> build) => LookSteps.Sheet(name, Enumerable.Range(0, 8).Select(i => LookSteps.Ours(build(i), 1)), 0.2f, 0f, 1f, 0.05f, 0.9f, worn: true);
             yield return Sheet("fists_parts", i => Build(i, Metal.Iron));
-            yield return Sheet("fists_metals", i => Build(i, PartCatalog.Metals[i]));
+            yield return Sheet("fists_metals", i => Build(i, WeaponCatalog.Metals[i]));
             for (int head = 0; head < 4; head++) {
-                yield return Sheet($"fist_heads{head}", i => WeaponBuild.Default(WeaponType.Fist, PartCatalog.Metals[i]).With(0, new PartChoice(head, PartCatalog.Metals[i])));
+                yield return Sheet($"fist_heads{head}", i => WeaponBuild.Default(WeaponType.Fist, WeaponCatalog.Metals[i]).With(0, new PartChoice(head, WeaponCatalog.Metals[i])));
             }
 
             AutoTest.RunCommand("tod 0.4");
@@ -44,7 +44,7 @@ namespace VAEAutoTest {
                 Me.GetInventory().RemoveAll();
             }
             foreach (string prefab in new[] { "FistBjornClaw", "FistFenrirClaw", "FistBjornUndeadClaw", "FistGold" }) { yield return Shown("game_" + prefab, Arena.Give(prefab)); }
-            for (int i = 0; i < 8; i++) { yield return Shown(PartCatalog.Metals[i].ToString(), CoreSteps.Give(Build(i, PartCatalog.Metals[i]))); }
+            for (int i = 0; i < 8; i++) { yield return Shown(WeaponCatalog.Metals[i].ToString(), CoreSteps.Give(Build(i, WeaponCatalog.Metals[i]))); }
             Arena.Leave();
         }
 
@@ -60,7 +60,7 @@ namespace VAEAutoTest {
                 Me.SetPlayerModel(model);
                 for (int i = 0; i < Armors.Length; i++) {
                     Me.GetInventory().RemoveAll();
-                    Wear(CoreSteps.Give(Build(i, PartCatalog.Metals[i % 8])), CoreSteps.Give(Build(i + 1, PartCatalog.Metals[(i + 3) % 8])), Armors[i]);
+                    Wear(CoreSteps.Give(Build(i, WeaponCatalog.Metals[i % 8])), CoreSteps.Give(Build(i + 1, WeaponCatalog.Metals[(i + 3) % 8])), Armors[i]);
                     yield return new WaitForSeconds(2f);
                     string name = $"worn{model}_{(Armors[i] == "" ? "bare" : Armors[i])}";
                     yield return Hand(name + "_right", Me.m_visEquipment.m_rightHand, 1f);

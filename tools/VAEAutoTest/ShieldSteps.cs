@@ -5,8 +5,8 @@ using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using UnityEngine;
-using ValheimArmoryEvolution.modules.Parts;
 using ValheimArmoryEvolution.modules.Visuals;
+using ValheimArmoryEvolution.modules.Weapons;
 using ValheimAutoTest;
 
 namespace VAEAutoTest {
@@ -81,7 +81,7 @@ namespace VAEAutoTest {
             foreach ((WeaponType shape, string face, string want) in new[] {
                 (WeaponType.KiteShield, "Scaled", "Shield block 79+6 force 115+5 parry 0 weight 7.5 speed -0.075 durability 200+50"),
                 (WeaponType.TowerShield, "Studded", "Shield block 90+6 force 115+5 parry 0 weight 7.5 speed -0.1 durability 200+50") }) {
-                WeaponBuild build = WeaponBuild.Default(shape, Metal.Silver).With(0, new PartChoice(PartCatalog.Styles(WeaponBuild.Kind(shape, 0)).ToList().IndexOf(face), Metal.Silver));
+                WeaponBuild build = WeaponBuild.Default(shape, Metal.Silver).With(0, new PartChoice(WeaponCatalog.Of(shape).Components[0].Shapes.ToList().IndexOf(face), Metal.Silver));
                 Expect($"silver {face} {shape}", Stats(WeaponCompiler.Get(build).Shared), want);
             }
             foreach (var row in plain) {
@@ -89,7 +89,7 @@ namespace VAEAutoTest {
                 CompiledWeapon ours = WeaponCompiler.Get(build);
                 string what = $"{row.Metal} {row.Shape}";
                 Expect(what, Stats(ours.Shared), $"Shield block {F(row.Block)}+6 force {F(row.Force)}+{F(row.ForcePerLevel)} parry {F(row.Parry)} weight {F(row.Weight)} speed {F(speed[row.Shape])} durability {F(row.Durability)}+50");
-                ItemDrop.ItemData.SharedData source = WeaponItems.SharedOf(WeaponItems.Vanilla(row.Shape).Tiers[row.Metal]);
+                ItemDrop.ItemData.SharedData source = WeaponItems.SharedOf(WeaponCatalog.Of(row.Shape).Game.Tiers[row.Metal]);
                 Expect(what + " effects", Effects(ours.Shared), Effects(source));
                 AutoTest.Log($"shield {what} costs {Costs(ours.Recipe)} at {Station(ours.Recipe)}");
                 if (row.Game == null) { continue; }
@@ -131,8 +131,9 @@ namespace VAEAutoTest {
 
         private static ItemDrop.ItemData Game(string prefab) => Arena.Give(prefab);
 
-        private static ItemDrop.ItemData Ours(WeaponType shape, Metal metal, int style = PartCatalog.PlainLead) {
-            ItemDrop.ItemData item = WeaponItems.Make(WeaponBuild.Default(shape, metal).With(0, new PartChoice(style, metal)), 1, 42L, "Smith");
+        private static ItemDrop.ItemData Ours(WeaponType shape, Metal metal, int? style = null) {
+            WeaponBuild build = WeaponBuild.Default(shape, metal);
+            ItemDrop.ItemData item = WeaponItems.Make(build.With(0, new PartChoice(style ?? build.Lead.Style, metal)), 1, 42L, "Smith");
             Me.GetInventory().AddItem(item);
             return item;
         }
@@ -153,7 +154,7 @@ namespace VAEAutoTest {
                 Me.UnequipAllItems();
                 Me.GetInventory().RemoveAll();
             }
-            foreach (Metal metal in PartCatalog.Metals) {
+            foreach (Metal metal in WeaponCatalog.Metals) {
                 float Through(WeaponType shape) {
                     string text = Blocked(Ours(shape, metal), false);
                     return float.Parse(text.Split(',')[1].Trim().Split(' ')[0], CultureInfo.InvariantCulture);
@@ -165,7 +166,7 @@ namespace VAEAutoTest {
                 Me.UnequipAllItems();
                 Me.GetInventory().RemoveAll();
             }
-            foreach (WeaponType shape in PartCatalog.Shields) {
+            foreach (WeaponType shape in Families.Shields) {
                 Me.UnequipAllItems();
                 Me.EquipItem(Ours(shape, Metal.Iron));
                 yield return new WaitForSeconds(0.2f);
@@ -252,10 +253,9 @@ namespace VAEAutoTest {
 
         private static WeaponBuild Mixed(WeaponType shape, Metal metal, string[] names) {
             WeaponBuild build = WeaponBuild.Default(shape, metal);
-            string[] parts = { "Face", "Boss", "Rim", "Emblem" };
             for (int i = 0; i < 4; i++) {
-                PartKind kind = (PartKind)System.Enum.Parse(typeof(PartKind), shape + parts[i]);
-                build = build.With(i, new PartChoice(PartCatalog.Styles(kind).ToList().FindIndex(s => s.Equals(names[i], System.StringComparison.OrdinalIgnoreCase)), metal));
+                WeaponComponent component = build.Component(i);
+                build = build.With(i, new PartChoice(component.Find(names[i]), metal));
             }
             return build;
         }
@@ -273,7 +273,7 @@ namespace VAEAutoTest {
                 Arena.Place(Me, new Vector3(0f, 0f, -8f), Vector3.forward);
                 Me.EquipItem(Arena.Give("SwordIron"));
                 // Each shape's eight in the eight metals, as on the painted sheets, every other one painted.
-                Me.EquipItem(CoreSteps.Give(Mixed(shape, PartCatalog.Metals[n % 8], styles).Painted(n % 2 == 0 ? 0 : 1 + n / 2 % 15), 1));
+                Me.EquipItem(CoreSteps.Give(Mixed(shape, WeaponCatalog.Metals[n % 8], styles).Painted(n % 2 == 0 ? 0 : 1 + n / 2 % 15), 1));
                 yield return new WaitForSeconds(2f);
                 string name = $"held_{n++}_{shape}_{string.Join("_", styles)}";
                 Vector3 middle = Me.transform.position + Vector3.up * 1.15f;
@@ -300,7 +300,7 @@ namespace VAEAutoTest {
             WeaponBuild painted = WeaponBuild.Default(WeaponType.RoundShield, Metal.Iron).Painted(7);
             Expect("paint read back", WeaponBuild.TryParse(painted.ToText(), out WeaponBuild back) ? back.Paint.ToString() : "unreadable", "7");
             Expect("painted sword", WeaponBuild.TryFromCode(WeaponBuild.Default(WeaponType.Sword, Metal.Iron).Painted(3).Code, out _).ToString(), "False");
-            foreach (WeaponType shape in PartCatalog.Shields) {
+            foreach (WeaponType shape in Families.Shields) {
                 foreach (int paint in new[] { 0, 1, 15 }) {
                     WeaponBuild build = WeaponBuild.Default(shape, Metal.Iron).Painted(paint);
                     string got = string.Join(", ", PartModels.Materials(build, 0).Select(m => $"{m.name} style {m.GetFloat("_Style")} on {(m.GetTexture("_StyleTex") is Texture t && t != null ? t.name : "none")}"));
@@ -313,7 +313,7 @@ namespace VAEAutoTest {
             AutoTest.RunCommand("env Clear");
             AutoTest.RunCommand("tod 0.45");
             yield return Arena.Enter(new Vector3(0f, 110f, 0f));
-            foreach (WeaponType shape in PartCatalog.Shields) {
+            foreach (WeaponType shape in Families.Shields) {
                 for (int paint = 0; paint <= ShieldPaints.Count; paint++) {
                     yield return Hold(WeaponBuild.Default(shape, Metal.Iron).Painted(paint));
                     Vector3 middle = Me.transform.position + Vector3.up * 1.15f;
@@ -366,7 +366,7 @@ namespace VAEAutoTest {
                 ("Spine1", "Spine2", 0.14f), ("Spine2", "Neck", 0.13f), ("Hips", "Spine1", 0.14f), ("LeftUpLeg", "LeftLeg", 0.08f), ("LeftLeg", "LeftFoot", 0.06f),
             };
             PlayerController controller = Me.GetComponent<PlayerController>();
-            foreach (WeaponType shape in PartCatalog.Shields) {
+            foreach (WeaponType shape in Families.Shields) {
                 yield return Hold(WeaponBuild.Default(shape, Metal.Iron));
                 yield return new WaitForSeconds(1.5f);
                 Transform[] bones = Me.GetComponentsInChildren<Transform>();

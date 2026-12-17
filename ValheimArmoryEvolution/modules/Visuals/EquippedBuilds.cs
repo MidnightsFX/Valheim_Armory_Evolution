@@ -1,8 +1,6 @@
 using HarmonyLib;
-using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
-using ValheimArmoryEvolution.modules.Parts;
+using ValheimArmoryEvolution.modules.Weapons;
 
 namespace ValheimArmoryEvolution.modules.Visuals {
 
@@ -22,45 +20,9 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         private readonly GameObject[] instances = new GameObject[4];
         private readonly WeaponAssembler[] weapons = new WeaponAssembler[4];
 
-        // How a weapon is held: turned round an axis through the hand by Rest degrees, by Back on the back, and by others for
-        // the animations in Turns, at Speed degrees a second.
-        private sealed class Hold {
-            internal Vector3 Axis;
-            internal float Rest, Back, Speed;
-            internal Dictionary<int, float> Turns;
-        }
-
-        // The game's atgeirs lean in the hands and its battleaxes and greatswords do not, so a weapon that borrows the swings of
-        // the other kind turns for them.
-        private static readonly Vector3 slant = new Vector3(0.35f, -0.14f, 0.926f);
-        private static readonly string[] atgeirSwings = { "atgeir_attack 0", "atgeir_attack 1", "atgeir_attack 2", "atgeir_secondary" };
-        private static readonly string[] straightSwings = {
-            "battleaxe_attack 0", "battleaxe_attack 1", "battleaxe_attack 2", "battleaxe_powerattack", "swing_greatsword 0", "swing_greatsword 1", "swing_greatsword 2", "greatsword_secondary",
-        };
-        private static readonly Dictionary<WeaponType, Hold> holds = new Dictionary<WeaponType, Hold> {
-            // The game holds its spears point down and has made these two for that, and its long thrust ends with the sword it was
-            // made for pointing up. A spear has to be round before a stab lands.
-            { WeaponType.Spear, new Hold {
-                Axis = Vector3.up, Back = 180f, Speed = 1500f,
-                Turns = new Dictionary<int, float> { { Animator.StringToHash("spear_poke"), 180f }, { Animator.StringToHash("spear_throw"), 180f }, { Animator.StringToHash("sword_secondary"), 28f } },
-            } },
-            { WeaponType.Atgeir, Leaning(atRest: true) },
-            { WeaponType.Greatsword, Leaning(atRest: false) },
-            { WeaponType.Battleaxe, Leaning(atRest: false) },
-        };
         private Animator animator;
         private Hold turning;
         private float turned;
-
-        private static Hold Leaning(bool atRest) {
-            float lean = Vector3.Angle(Vector3.forward, slant);
-            return new Hold {
-                Axis = Vector3.Cross(Vector3.forward, slant).normalized, Rest = atRest ? lean : 0f, Back = atRest ? lean : 0f, Speed = 250f,
-                Turns = (atRest ? straightSwings : atgeirSwings).ToDictionary(Animator.StringToHash, _ => atRest ? 0f : lean),
-            };
-        }
-
-        internal static Quaternion Resting(WeaponType type) => holds.TryGetValue(type, out Hold hold) ? Quaternion.AngleAxis(hold.Rest, hold.Axis) : Quaternion.identity;
 
         private static EquippedBuilds Of(VisEquipment equipment) {
             return equipment.TryGetComponent(out EquippedBuilds builds) ? builds : equipment.gameObject.AddComponent<EquippedBuilds>();
@@ -101,7 +63,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         // The game puts what is held straight into the hand. Everyone sees the animation, so each game can turn the weapons of
         // others by itself.
         private void Turn(VisEquipment equipment) {
-            if (HoldOf(Slot.RightBack) is Hold back) { weapons[(int)Slot.RightBack].transform.localRotation = Quaternion.AngleAxis(back.Back, back.Axis); }
+            if (HoldOf(Slot.RightBack) is Hold back) { weapons[(int)Slot.RightBack].transform.localRotation = back.OnBack; }
             Hold hold = HoldOf(Slot.Right);
             if (hold != turning) {
                 turning = hold;
@@ -112,13 +74,13 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             if (equipment.m_isArmorStand == false) {
                 if (animator == null) { animator = equipment.m_visual.GetComponentInChildren<Animator>(); }
                 AnimatorStateInfo playing = animator.IsInTransition(0) ? animator.GetNextAnimatorStateInfo(0) : animator.GetCurrentAnimatorStateInfo(0);
-                if (hold.Turns.TryGetValue(playing.shortNameHash, out float turn)) { goal = turn; }
+                goal = hold.For(playing.shortNameHash);
             }
             turned = Mathf.MoveTowards(turned, goal, hold.Speed * Time.deltaTime);
-            weapons[(int)Slot.Right].transform.localRotation = Quaternion.AngleAxis(turned, hold.Axis);
+            weapons[(int)Slot.Right].transform.localRotation = hold.Turned(turned);
         }
 
-        private Hold HoldOf(Slot slot) => weapons[(int)slot] != null && holds.TryGetValue(weapons[(int)slot].Type, out Hold hold) ? hold : null;
+        private Hold HoldOf(Slot slot) => weapons[(int)slot] != null ? weapons[(int)slot].Definition?.Hold : null;
 
         [HarmonyPatch(typeof(Humanoid), nameof(Humanoid.SetupVisEquipment))]
         private static class Humanoid_SetupVisEquipment {

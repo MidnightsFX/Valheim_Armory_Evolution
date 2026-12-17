@@ -1,0 +1,19 @@
+namespace ValheimArmoryEvolution.modules.Weapons {
+
+    internal enum CrossbowProd { Composite, Wooden, Recurved, Steel }
+    internal enum CrossbowStock { Straight, Tiller, Carved, Plated }
+    internal enum CrossbowSpanner { GoatsFoot, BeltClaw, Lever, Pulley, Windlass, Cranequin }
+
+    internal static class Crossbow {
+        internal static readonly CrossbowWeapon Definition = new CrossbowWeapon(WeaponType.Crossbow,
+            prod: new WeaponComponent<CrossbowProd, ProdMetal>("Prod", plain: CrossbowProd.Wooden) { Sheet = "CrossbowProdMetal" },
+            stock: new WeaponComponent<CrossbowStock, RimMetal>("Stock"),
+            spanner: new WeaponComponent<CrossbowSpanner, FittingMetal>("Spanner")) {
+            // Sized to its stock, as GEM_SIZE in ArtSource/crossbow_parts.py has it.
+            GemSize = 1.4f,
+            StringWidth = 0.005f,
+            LeadsGroup = true,
+            Cast = new GoldCast { Item = "VAE_GoldCrossbowProd", Looks = "CrossbowGoldUncooked", Name = "Crossbow Prod", Weapon = "a crossbow", Mould = "MoldCrossbow", Gold = 16 },
+        };
+    }
+}

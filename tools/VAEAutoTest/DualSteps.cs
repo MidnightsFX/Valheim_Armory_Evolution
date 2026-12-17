@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using ValheimArmoryEvolution.modules.Combat;
-using ValheimArmoryEvolution.modules.Parts;
+using ValheimArmoryEvolution.modules.Weapons;
 using ValheimAutoTest;
 using ValConfig = ValheimArmoryEvolution.ValConfig;
 

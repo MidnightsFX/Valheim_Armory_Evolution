@@ -1,67 +1,40 @@
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-// Creates the part materials that do not exist yet, over the textures of the same name from ArtSource/make_textures.py.
-// Existing ones are left alone, so edits made in the editor stay.
+// Creates the part materials that do not exist yet, one for each set of textures from ArtSource/make_textures.py and named
+// like it. Existing ones are left alone, so edits made in the editor stay.
 // The mod gives every one of them the game's own Custom/Creature shader when it loads them.
 public static class VaeMaterials {
     private const string Folder = "Assets/VAE/Bundle/Materials";
     private const string Textures = "Assets/VAE/Bundle/Textures";
+    // How strongly a set with a glow of its own shines, by the metal its name ends in, and a gem by its whole name.
+    private static readonly Dictionary<string, float> Glows = new Dictionary<string, float> {
+        { "Mistlands", 1.2f }, { "Embersteel", 1.6f },
+        { "Gem_Ruby", 0.30f }, { "Gem_Amber", 0.30f }, { "Gem_Silver", 0.10f }, { "Gem_DragonTear", 0.5f }, { "Gem_Wisp", 1.6f }, { "Gem_Bloodstone", 2.5f },
+        { "Gem_Iolite", 2.5f }, { "Gem_Jade", 2.5f }, { "Gem_AncientBlack", 2.0f }, { "Gem_AncientGreen", 3.0f }, { "Gem_AncientOrange", 3.0f },
+        { "Gem_AncientPurple", 3.0f },
+    };
 
     [MenuItem("VAE/Create Missing Materials")]
     public static void CreateMissing() {
         Directory.CreateDirectory(Folder);
-        foreach (string type in new[] { "Metal_", "AxeMetal_", "MaceMetal_", "KnifeMetal_", "FistMetal_", "SpearMetal_", "AtgeirMetal_", "GreatswordMetal_", "BattleaxeMetal_", "SledgeMetal_", "SledgeHeadMetal_",
-                                            "BucklerMetal_", "RoundShieldMetal_", "KiteShieldMetal_", "TowerShieldMetal_", "ShortbowMetal_", "LongbowMetal_", "GreatbowMetal_",
-                                            "LightCrossbowMetal_", "CrossbowMetal_", "HeavyCrossbowMetal_", "CrossbowProdMetal_", "HeavyCrossbowProdMetal_", "HeavyCrossbowStockMetal_" }) {
-            Create(type + "Bronze");
-            Create(type + "Iron");
-            Create(type + "Silver");
-            Create(type + "BlackMetal");
-            Create(type + "Mistlands", 1.2f);
-            Create(type + "Flametal");
-            Create(type + "Embersteel", 1.6f);
-            Create(type + "Gold");
+        foreach (string name in Directory.GetFiles(Textures, "*.png").Select(Path.GetFileNameWithoutExtension)) {
+            // Maps that go with a set, and the shields' paints.
+            if (name.EndsWith("_m") || name.EndsWith("_n") || name.EndsWith("_e") || name.Contains("_Paint")) { continue; }
+            bool glows = name.StartsWith("Gem_") || File.Exists($"{Textures}/{name}_e.png");
+            Create(name, glows ? Glows[name.StartsWith("Gem_") ? name : name.Split('_').Last()] : 0f);
         }
-        Create("Ingot_Embersteel", 1.6f);
-        Create("Grip");
-        Create("Haft");
-        Create("MaceHaft");
-        Create("KnifeGrip");
-        Create("FistGrip");
-        Create("SpearShaft");
-        Create("AtgeirShaft");
-        Create("GreatswordGrip");
-        Create("BattleaxeHaft");
-        Create("SledgeHaft");
-        Create("BucklerWood");
-        Create("RoundShieldWood");
-        Create("KiteShieldWood");
-        Create("TowerShieldWood");
-        Create("BowGrip");
-        Create("CrossbowGrip");
-
-        Create("Gem_Ruby", 0.30f);
-        Create("Gem_Amber", 0.30f);
-        Create("Gem_Silver", 0.10f);
-        Create("Gem_DragonTear", 0.5f);
-        Create("Gem_Wisp", 1.6f);
-        Create("Gem_Bloodstone", 2.5f);
-        Create("Gem_Iolite", 2.5f);
-        Create("Gem_Jade", 2.5f);
-        Create("Gem_AncientBlack", 2.0f);
-        Create("Gem_AncientGreen", 3.0f);
-        Create("Gem_AncientOrange", 3.0f);
-        Create("Gem_AncientPurple", 3.0f);
         AssetDatabase.SaveAssets();
     }
 
-    private static void Create(string name, float glow = 0f) {
+    private static void Create(string name, float glow) {
         string path = $"{Folder}/{name}.mat";
         if (AssetDatabase.LoadAssetAtPath<Material>(path) != null) { return; }
         // As metallic as the game's flametal bar.
-        float metallic = name.Contains("Metal_") ? 1f : name.StartsWith("Ingot_") ? 0.6f : 0f;
+        float metallic = name.Contains("Metal_") || name.Contains("__") ? 1f : name.StartsWith("Ingot_") ? 0.6f : 0f;
         bool gem = name.StartsWith("Gem_");
         Material material = new Material(Shader.Find("JVLmock_Custom/Creature"));
         material.SetTexture("_MainTex", Texture(name));

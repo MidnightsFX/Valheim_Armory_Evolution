@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using ValheimArmoryEvolution.modules.Parts;
+using ValheimArmoryEvolution.modules.Weapons;
 
 namespace ValheimArmoryEvolution.modules.Visuals {
 
@@ -14,10 +14,6 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         private static readonly int aiming = Animator.StringToHash("bow_aim");
         // The fingers hold the string this far from the bone of the hand, towards the bow.
         private const float Fingers = 0.06f;
-        // A heavier bow has a heavier string, though not as much heavier as its limbs.
-        private static readonly Dictionary<WeaponType, float> thickness = new Dictionary<WeaponType, float> {
-            { WeaponType.Shortbow, 0.0035f }, { WeaponType.Longbow, 0.0043f }, { WeaponType.Greatbow, 0.0055f },
-        };
         // The middles of the sinew in the bows' and the crossbows' grip textures (ArtSource/atlas.py, BOW_GRIPS and
         // CROSSBOW_GRIPS), which their strings are coloured by.
         internal static readonly Vector2 BowSinew = new Vector2(0.602f, 0.539f), CrossbowSinew = new Vector2(0.848f, 0.875f);
@@ -61,8 +57,8 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         }
 
         // After the assembler has put a build's meshes in place.
-        internal void Show(WeaponType type, PartModel tips, Material grip, MeshFilter[] glow) {
-            gauge = thickness[type];
+        internal void Show(float width, PartModel tips, Material grip, MeshFilter[] glow) {
+            gauge = width;
             Release();
             shown = new Mesh[parts.Length];
             for (int i = 0; i < parts.Length; i++) { shown[i] = parts[i].sharedMesh; }

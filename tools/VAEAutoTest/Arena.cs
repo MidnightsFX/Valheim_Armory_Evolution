@@ -1,9 +1,11 @@
 using HarmonyLib;
 using Jotunn.Managers;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using UnityEngine;
-using ValheimArmoryEvolution.modules.Parts;
+using ValheimArmoryEvolution.modules.Weapons;
 
 namespace VAEAutoTest {
 
@@ -67,27 +69,23 @@ namespace VAEAutoTest {
             return character;
         }
 
-        // A prefab, or "blade", "head", "macehead", "knifeblade", "fisthead", "spearhead", "atgeir", "greatsword", "battleaxe" or "sledge" and a number for an
-        // iron weapon with that blade or head, or of the metal after an @.
+        private static readonly Dictionary<string, WeaponType> leading = new Dictionary<string, WeaponType> {
+            { "blade", WeaponType.Sword }, { "head", WeaponType.Axe }, { "macehead", WeaponType.Mace }, { "knifeblade", WeaponType.Knife },
+            { "fisthead", WeaponType.Fist }, { "spearhead", WeaponType.Spear }, { "atgeirhead", WeaponType.Atgeir },
+        };
+
+        // A prefab, or a weapon type in lower case or one of the names above, and the number of its blade or head: "sledge1" is of
+        // iron, "sledge1@Gold" of gold.
         internal static ItemDrop.ItemData Give(string what) {
             Metal metal = Metal.Iron;
             if (what.Contains("@")) {
                 metal = (Metal)System.Enum.Parse(typeof(Metal), what.Substring(what.IndexOf('@') + 1));
                 what = what.Substring(0, what.IndexOf('@'));
             }
-            ItemDrop.ItemData Plain(WeaponType type, string style) => CoreSteps.Give(WeaponBuild.Default(type, metal).With(0, new PartChoice(int.Parse(style), metal)), 1);
-            return what.StartsWith("blade") ? Plain(WeaponType.Sword, what.Substring(5))
-                : what.StartsWith("head") ? Plain(WeaponType.Axe, what.Substring(4))
-                : what.StartsWith("macehead") ? Plain(WeaponType.Mace, what.Substring(8))
-                : what.StartsWith("knifeblade") ? Plain(WeaponType.Knife, what.Substring(10))
-                : what.StartsWith("fisthead") ? Plain(WeaponType.Fist, what.Substring(8))
-                : what.StartsWith("spearhead") ? Plain(WeaponType.Spear, what.Substring(9))
-                : what.StartsWith("atgeirhead") ? Plain(WeaponType.Atgeir, what.Substring(10))
-                : what.StartsWith("atgeir") ? Plain(WeaponType.Atgeir, what.Substring(6))
-                : what.StartsWith("greatsword") ? Plain(WeaponType.Greatsword, what.Substring(10))
-                : what.StartsWith("battleaxe") ? Plain(WeaponType.Battleaxe, what.Substring(9))
-                : what.StartsWith("sledge") ? Plain(WeaponType.Sledge, what.Substring(6))
-                : Me.GetInventory().AddItem(what, 1, 1, 0, 0L, "", false);
+            Match ours = Regex.Match(what, @"^([a-z]+)(\d+)$");
+            if (ours.Success == false) { return Me.GetInventory().AddItem(what, 1, 1, 0, 0L, "", false); }
+            if (leading.TryGetValue(ours.Groups[1].Value, out WeaponType type) == false) { type = (WeaponType)System.Enum.Parse(typeof(WeaponType), ours.Groups[1].Value, ignoreCase: true); }
+            return CoreSteps.Give(WeaponBuild.Default(type, metal).With(0, new PartChoice(int.Parse(ours.Groups[2].Value), metal)), 1);
         }
 
         // The game varies every hit a little.

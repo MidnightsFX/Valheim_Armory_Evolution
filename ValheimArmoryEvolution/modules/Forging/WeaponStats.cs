@@ -2,97 +2,91 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using ValheimArmoryEvolution.modules.Parts;
+using ValheimArmoryEvolution.modules.Weapons;
 
 namespace ValheimArmoryEvolution.modules.Forging {
+
+    // One number of a weapon, as the forge window lists it.
+    internal readonly struct StatLine {
+        internal readonly string Name, Format;
+        internal readonly float Value;
+        internal readonly bool LowerIsBetter;
+
+        internal StatLine(string name, float value, string format = "0.#", bool lowerIsBetter = false) {
+            Name = name;
+            Value = value;
+            Format = format;
+            LowerIsBetter = lowerIsBetter;
+        }
+    }
 
     // The numbers and short texts the forge window shows.
     internal static class WeaponStats {
         private const string Better = "#7fd35f", Worse = "#ff6a4d", Plain = "#b8b8b8";
 
-        private readonly struct Line {
-            internal readonly string Name, Format;
-            internal readonly float Value;
-            internal readonly bool LowerIsBetter;
-
-            internal Line(string name, float value, string format = "0.#", bool lowerIsBetter = false) {
-                Name = name;
-                Value = value;
-                Format = format;
-                LowerIsBetter = lowerIsBetter;
-            }
-        }
-
         // The only trees of the game that not every metal here can cut.
         private const string FellsToughest = "$vae_stat_fells", YesOrNo = "'$menu_yes';;'$menu_no'";
         private static int Fells(int toolTier) => toolTier >= 4 ? 1 : 0;
 
-        private static IEnumerable<Line> Lines(CompiledWeapon weapon, int quality) {
+        internal static IEnumerable<StatLine> Melee(CompiledWeapon weapon, int quality) {
             ItemDrop.ItemData.SharedData shared = weapon.Shared;
-            if (shared.m_itemType == ItemDrop.ItemData.ItemType.Shield) {
-                foreach (Line line in BlockLines(shared, quality)) { yield return line; }
-                yield break;
-            }
-            if (shared.m_itemType == ItemDrop.ItemData.ItemType.Bow) {
-                foreach (Line line in PartCatalog.IsCrossbow(weapon.Build.Type) ? CrossbowLines(weapon, quality) : BowLines(weapon, quality)) { yield return line; }
-                yield break;
-            }
-            foreach ((string name, float value) in Values(shared.m_damages, shared.m_damagesPerLevel, quality)) { yield return new Line(name, value); }
-            if (shared.m_skillType == Skills.SkillType.Axes) { yield return new Line(FellsToughest, Fells(shared.m_toolTier), YesOrNo); }
-            yield return new Line("$item_staminause", shared.m_attack.m_attackStamina, lowerIsBetter: true);
-            yield return new Line("$vae_stat_secondary", shared.m_secondaryAttack.m_attackStamina, lowerIsBetter: true);
+            foreach ((string name, float value) in Values(shared.m_damages, shared.m_damagesPerLevel, quality)) { yield return new StatLine(name, value); }
+            if (shared.m_skillType == Skills.SkillType.Axes) { yield return new StatLine(FellsToughest, Fells(shared.m_toolTier), YesOrNo); }
+            yield return new StatLine("$item_staminause", shared.m_attack.m_attackStamina, lowerIsBetter: true);
+            yield return new StatLine("$vae_stat_secondary", shared.m_secondaryAttack.m_attackStamina, lowerIsBetter: true);
             if (shared.m_secondaryAttack.m_attackType == Attack.AttackType.Projectile) {
-                yield return new Line("$vae_stat_throw", Values(shared.m_damages, shared.m_damagesPerLevel, quality).Sum(type => type.Item2) * shared.m_secondaryAttack.m_damageMultiplier, "0");
+                yield return new StatLine("$vae_stat_throw", Values(shared.m_damages, shared.m_damagesPerLevel, quality).Sum(type => type.Item2) * shared.m_secondaryAttack.m_damageMultiplier, "0");
             }
-            yield return new Line("$vae_stat_reach", shared.m_attack.m_attackRange, "0.# m");
-            yield return new Line("$item_blockarmor", shared.m_blockPower + shared.m_blockPowerPerLevel * (quality - 1));
-            yield return new Line("$item_parrybonus", shared.m_timedBlockBonus, "0.#x");
-            yield return new Line("$item_blockforce", shared.m_deflectionForce + shared.m_deflectionForcePerLevel * (quality - 1));
-            yield return new Line("$item_knockback", shared.m_attackForce);
-            yield return new Line("$item_backstab", shared.m_backstabBonus, "0.#x");
-            foreach (Line line in Wear(shared, quality)) { yield return line; }
+            yield return new StatLine("$vae_stat_reach", shared.m_attack.m_attackRange, "0.# m");
+            yield return new StatLine("$item_blockarmor", shared.m_blockPower + shared.m_blockPowerPerLevel * (quality - 1));
+            yield return new StatLine("$item_parrybonus", shared.m_timedBlockBonus, "0.#x");
+            yield return new StatLine("$item_blockforce", shared.m_deflectionForce + shared.m_deflectionForcePerLevel * (quality - 1));
+            yield return new StatLine("$item_knockback", shared.m_attackForce);
+            yield return new StatLine("$item_backstab", shared.m_backstabBonus, "0.#x");
+            foreach (StatLine line in Wear(shared, quality)) { yield return line; }
         }
 
         // A tower shield cannot parry at all, which the game shows by leaving the line out.
-        private static IEnumerable<Line> BlockLines(ItemDrop.ItemData.SharedData shared, int quality) {
-            yield return new Line("$item_blockarmor", shared.m_blockPower + shared.m_blockPowerPerLevel * (quality - 1));
-            yield return new Line("$item_blockforce", shared.m_deflectionForce + shared.m_deflectionForcePerLevel * (quality - 1));
-            if (shared.m_timedBlockBonus > 1f) { yield return new Line("$item_parrybonus", shared.m_timedBlockBonus, "0.#x"); }
-            foreach (Line line in Wear(shared, quality)) { yield return line; }
-        }
-
-        private static IEnumerable<Line> BowLines(CompiledWeapon weapon, int quality) {
+        internal static IEnumerable<StatLine> Shield(CompiledWeapon weapon, int quality) {
             ItemDrop.ItemData.SharedData shared = weapon.Shared;
-            foreach ((string name, float value) in Values(shared.m_damages, shared.m_damagesPerLevel, quality)) { yield return new Line(name, value); }
-            yield return new Line("$vae_stat_draw", shared.m_attack.m_drawDurationMin, "0.## s", lowerIsBetter: true);
-            yield return new Line("$vae_stat_drawstamina", shared.m_attack.m_drawStaminaDrain, lowerIsBetter: true);
-            yield return new Line("$vae_stat_arrowspeed", shared.m_attack.m_projectileVel);
-            yield return new Line("$vae_stat_spread", shared.m_attack.m_projectileAccuracy, "0.#°", lowerIsBetter: true);
-            yield return new Line("$item_knockback", shared.m_attackForce);
-            yield return new Line("$item_backstab", shared.m_backstabBonus, "0.#x");
-            yield return new Line("$vae_stat_drawnwalk", weapon.DrawnWalk * 100f, "0\\%");
-            yield return new Line("$vae_stat_drawnrun", weapon.DrawnRun * 100f, "0\\%;;'$menu_no'");
-            foreach (Line line in Wear(shared, quality)) { yield return line; }
+            yield return new StatLine("$item_blockarmor", shared.m_blockPower + shared.m_blockPowerPerLevel * (quality - 1));
+            yield return new StatLine("$item_blockforce", shared.m_deflectionForce + shared.m_deflectionForcePerLevel * (quality - 1));
+            if (shared.m_timedBlockBonus > 1f) { yield return new StatLine("$item_parrybonus", shared.m_timedBlockBonus, "0.#x"); }
+            foreach (StatLine line in Wear(shared, quality)) { yield return line; }
         }
 
-        private static IEnumerable<Line> CrossbowLines(CompiledWeapon weapon, int quality) {
+        internal static IEnumerable<StatLine> Bow(CompiledWeapon weapon, int quality) {
             ItemDrop.ItemData.SharedData shared = weapon.Shared;
-            foreach ((string name, float value) in Values(shared.m_damages, shared.m_damagesPerLevel, quality)) { yield return new Line(name, value); }
-            yield return new Line("$vae_stat_reload", shared.m_attack.m_reloadTime, "0.## s", lowerIsBetter: true);
-            yield return new Line("$vae_stat_reloadstamina", shared.m_attack.m_reloadStaminaDrain, "0.#", lowerIsBetter: true);
-            yield return new Line("$vae_stat_boltspeed", shared.m_attack.m_projectileVel);
-            yield return new Line("$vae_stat_spread", shared.m_attack.m_projectileAccuracy, "0.#°", lowerIsBetter: true);
-            yield return new Line("$item_knockback", shared.m_attackForce);
-            yield return new Line("$item_backstab", shared.m_backstabBonus, "0.#x");
-            yield return new Line("$vae_stat_reloadwalk", weapon.ReloadWalk * 100f, "0\\%");
-            yield return new Line("$vae_stat_reloadrun", weapon.ReloadRun * 100f, "0\\%;;'$menu_no'");
-            foreach (Line line in Wear(shared, quality)) { yield return line; }
+            foreach ((string name, float value) in Values(shared.m_damages, shared.m_damagesPerLevel, quality)) { yield return new StatLine(name, value); }
+            yield return new StatLine("$vae_stat_draw", shared.m_attack.m_drawDurationMin, "0.## s", lowerIsBetter: true);
+            yield return new StatLine("$vae_stat_drawstamina", shared.m_attack.m_drawStaminaDrain, lowerIsBetter: true);
+            yield return new StatLine("$vae_stat_arrowspeed", shared.m_attack.m_projectileVel);
+            yield return new StatLine("$vae_stat_spread", shared.m_attack.m_projectileAccuracy, "0.#°", lowerIsBetter: true);
+            yield return new StatLine("$item_knockback", shared.m_attackForce);
+            yield return new StatLine("$item_backstab", shared.m_backstabBonus, "0.#x");
+            yield return new StatLine("$vae_stat_drawnwalk", weapon.DrawnWalk * 100f, "0\\%");
+            yield return new StatLine("$vae_stat_drawnrun", weapon.DrawnRun * 100f, "0\\%;;'$menu_no'");
+            foreach (StatLine line in Wear(shared, quality)) { yield return line; }
         }
 
-        private static IEnumerable<Line> Wear(ItemDrop.ItemData.SharedData shared, int quality) {
-            yield return new Line("$item_durability", shared.m_maxDurability + shared.m_durabilityPerLevel * (quality - 1));
-            yield return new Line("$vae_stat_speed", shared.m_movementModifier * 100f, "+0.#\\%;-0.#\\%;0\\%");
-            yield return new Line("$item_weight", shared.m_weight, "0.##", lowerIsBetter: true);
+        internal static IEnumerable<StatLine> Crossbow(CompiledWeapon weapon, int quality) {
+            ItemDrop.ItemData.SharedData shared = weapon.Shared;
+            foreach ((string name, float value) in Values(shared.m_damages, shared.m_damagesPerLevel, quality)) { yield return new StatLine(name, value); }
+            yield return new StatLine("$vae_stat_reload", shared.m_attack.m_reloadTime, "0.## s", lowerIsBetter: true);
+            yield return new StatLine("$vae_stat_reloadstamina", shared.m_attack.m_reloadStaminaDrain, "0.#", lowerIsBetter: true);
+            yield return new StatLine("$vae_stat_boltspeed", shared.m_attack.m_projectileVel);
+            yield return new StatLine("$vae_stat_spread", shared.m_attack.m_projectileAccuracy, "0.#°", lowerIsBetter: true);
+            yield return new StatLine("$item_knockback", shared.m_attackForce);
+            yield return new StatLine("$item_backstab", shared.m_backstabBonus, "0.#x");
+            yield return new StatLine("$vae_stat_reloadwalk", weapon.ReloadWalk * 100f, "0\\%");
+            yield return new StatLine("$vae_stat_reloadrun", weapon.ReloadRun * 100f, "0\\%;;'$menu_no'");
+            foreach (StatLine line in Wear(shared, quality)) { yield return line; }
+        }
+
+        private static IEnumerable<StatLine> Wear(ItemDrop.ItemData.SharedData shared, int quality) {
+            yield return new StatLine("$item_durability", shared.m_maxDurability + shared.m_durabilityPerLevel * (quality - 1));
+            yield return new StatLine("$vae_stat_speed", shared.m_movementModifier * 100f, "+0.#\\%;-0.#\\%;0\\%");
+            yield return new StatLine("$item_weight", shared.m_weight, "0.##", lowerIsBetter: true);
         }
 
         private static IEnumerable<(string, float)> Values(HitData.DamageTypes damage, HitData.DamageTypes perLevel, int quality) {
@@ -109,12 +103,12 @@ namespace ValheimArmoryEvolution.modules.Forging {
         // Two columns: names, and values with the change from the weapon it is now. Without one to compare with, only
         // the values.
         internal static (string names, string values) Compare(CompiledWeapon next, int nextQuality, CompiledWeapon now, int nowQuality) {
-            List<Line> after = Lines(next, nextQuality).ToList();
-            List<Line> before = now == null ? after : Lines(now, nowQuality).ToList();
+            List<StatLine> after = next.Build.Definition.Stats(next, nextQuality).ToList();
+            List<StatLine> before = now == null ? after : now.Build.Definition.Stats(now, nowQuality).ToList();
             List<string> names = new List<string>(), values = new List<string>();
             foreach (string name in after.Concat(before).Select(line => line.Name).Distinct()) {
-                Line new_ = after.FirstOrDefault(line => line.Name == name), old = before.FirstOrDefault(line => line.Name == name);
-                Line shown = new_.Name != null ? new_ : old;
+                StatLine new_ = after.FirstOrDefault(line => line.Name == name), old = before.FirstOrDefault(line => line.Name == name);
+                StatLine shown = new_.Name != null ? new_ : old;
                 string value = Text(new_.Value, shown.Format);
                 float change = new_.Value - old.Value;
                 if (Math.Abs(change) > 0.001f) {
@@ -125,6 +119,8 @@ namespace ValheimArmoryEvolution.modules.Forging {
             }
             return (string.Join("\n", names), string.Join("\n", values));
         }
+
+        private static string DamageText(Damages damage) => string.Join("\n", Values((damage ?? new Damages()).ToGame(), default, 1).Select(type => $"{type.Item1}: {type.Item2:0.#}"));
 
         private static string Text(float value, string format) => value.ToString(format, CultureInfo.InvariantCulture);
 
@@ -160,23 +156,23 @@ namespace ValheimArmoryEvolution.modules.Forging {
         }
 
         // What a part takes from its metal.
-        internal static string Describe(PartKind kind, Metal metal) {
-            string text = WeaponSettings.Tier(metal).Of(kind) switch {
-                LeadMetal lead => string.Join("\n", Values((lead.Damage ?? new Damages()).ToGame(), default, 1).Select(type => $"{type.Item1}: {type.Item2:0.#}"))
-                    + $"\n$item_staminause: {lead.Stamina:0.#}" + (kind == PartKind.Head ? $"\n$vae_stat_fells: {Text(Fells(lead.ToolTier), YesOrNo)}" : ""),
+        internal static string Describe(WeaponComponent component, Metal metal) {
+            string text = WeaponSettings.Tier(metal).Of(component) switch {
+                LeadMetal lead => DamageText(lead.Damage)
+                    + $"\n$item_staminause: {lead.Stamina:0.#}" + (WeaponCatalog.Of(component.Weapon) is MeleeWeapon { ShowsFelling: true } ? $"\n$vae_stat_fells: {Text(Fells(lead.ToolTier), YesOrNo)}" : ""),
                 GuardMetal guard => $"$item_blockarmor: {guard.Block:0.#}\n$item_parrybonus: {guard.Parry:0.#}x",
                 GripMetal grip => $"$item_staminause: x{grip.StaminaFactor:0.##}\n$item_durability: {grip.Durability:0.#}",
                 EndMetal end => $"$item_knockback: {end.Knockback:0.#}\n$item_backstab: {end.Backstab:0.#}x",
                 FaceMetal face => $"$item_blockarmor: {face.Block:0.#}\n$item_blockforce: {face.Deflection:0.#}" + (face.Parry > 1f ? $"\n$item_parrybonus: {face.Parry:0.#}x" : ""),
                 RimMetal rim => $"$item_durability: {rim.Durability:0.#}",
-                LimbMetal limb => string.Join("\n", Values((limb.Damage ?? new Damages()).ToGame(), default, 1).Select(type => $"{type.Item1}: {type.Item2:0.#}"))
+                LimbMetal limb => DamageText(limb.Damage)
                     + $"\n$vae_stat_draw: {limb.DrawTime:0.##} s\n$vae_stat_drawstamina: {limb.DrawStamina:0.#}\n$vae_stat_arrowspeed: {limb.ArrowSpeed:0.#}",
                 BowGripMetal grip => $"$vae_stat_drawstamina: x{grip.StaminaFactor:0.##}\n$vae_stat_spread: {grip.Spread:0.#}°",
-                ProdMetal prod => string.Join("\n", Values((prod.Damage ?? new Damages()).ToGame(), default, 1).Select(type => $"{type.Item1}: {type.Item2:0.#}"))
+                ProdMetal prod => DamageText(prod.Damage)
                     + $"\n$vae_stat_reload: {prod.ReloadTime:0.##} s\n$vae_stat_reloadstamina: {prod.ReloadStamina:0.#}\n$vae_stat_boltspeed: {prod.BoltSpeed:0.#}",
                 _ => "",
             };
-            return $"<color=orange>{PartCatalog.NameToken(metal)}</color>\n{text}";
+            return $"<color=orange>{WeaponCatalog.NameToken(metal)}</color>\n{text}";
         }
     }
 }

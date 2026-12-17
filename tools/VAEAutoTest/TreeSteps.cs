@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using ValheimArmoryEvolution.modules.Combat;
-using ValheimArmoryEvolution.modules.Parts;
+using ValheimArmoryEvolution.modules.Weapons;
 using ValheimAutoTest;
 using Object = UnityEngine.Object;
 
@@ -30,7 +30,7 @@ namespace VAEAutoTest {
 
             List<string>[] hits = { new List<string>(), new List<string>() };
             // Battleaxes fell what the game's of their tier fell; greatswords and sledges, like the game's, fell nothing.
-            IEnumerable<(WeaponType, Metal, string)> plains = PartCatalog.Metals.Select(metal => (WeaponType.Axe, metal,
+            IEnumerable<(WeaponType, Metal, string)> plains = WeaponCatalog.Metals.Select(metal => (WeaponType.Axe, metal,
                 metal switch { Metal.Bronze => "AxeBronze", Metal.Iron => "AxeIron", Metal.BlackMetal => "AxeBlackMetal", Metal.Mistlands => "AxeJotunBane", Metal.Gold => "AxeGold", _ => null }))
                 .Concat(new[] {
                     (WeaponType.Battleaxe, Metal.Iron, "Battleaxe"), (WeaponType.Battleaxe, Metal.Silver, "BattleaxeCrystal"), (WeaponType.Battleaxe, Metal.BlackMetal, "BattleaxeBlackmetal"),
@@ -51,7 +51,7 @@ namespace VAEAutoTest {
             for (int head = 0; head < 4; head++) {
                 WeaponBuild build = WeaponBuild.Default(WeaponType.Axe, Metal.Iron).With(0, new PartChoice(head, Metal.Iron));
                 yield return Fell(hits[0], () => CoreSteps.Give(build, 1));
-                AutoTest.Log($"trees iron {PartCatalog.Styles(PartKind.Head)[head]}: {Row(hits[0])}");
+                AutoTest.Log($"trees iron {Axe.Definition.Components[0].Shapes[head]}: {Row(hits[0])}");
             }
 
             Type armory = AccessTools.TypeByName("ValheimArmory.patches.AxeTreeCombo");

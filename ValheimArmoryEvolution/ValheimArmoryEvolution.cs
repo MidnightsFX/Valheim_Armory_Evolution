@@ -10,7 +10,8 @@ using ValheimArmoryEvolution.Common;
 using ValheimArmoryEvolution.modules.Combat;
 using ValheimArmoryEvolution.modules.Forging;
 using ValheimArmoryEvolution.modules.Gems;
-using ValheimArmoryEvolution.modules.Parts;
+using ValheimArmoryEvolution.modules.Visuals;
+using ValheimArmoryEvolution.modules.Weapons;
 
 namespace ValheimArmoryEvolution {
     [BepInPlugin(PluginGUID, PluginName, PluginVersion)]

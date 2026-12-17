@@ -2,7 +2,7 @@ using Jotunn.Managers;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using ValheimArmoryEvolution.modules.Parts;
+using ValheimArmoryEvolution.modules.Weapons;
 
 namespace ValheimArmoryEvolution.modules.Forging {
 
@@ -82,8 +82,8 @@ namespace ValheimArmoryEvolution.modules.Forging {
         internal static bool IsFree(Player player) => player.NoCostCheat() || ZoneSystem.instance.GetGlobalKey(GlobalKeys.NoCraftCost);
 
         // Whether a player has found everything a part or gem is made of, as the game asks before it shows a recipe.
-        internal static bool Knows(Player player, PartKind kind, Metal metal) {
-            return player.NoCostCheat() || WeaponSettings.Tier(metal).Of(kind).Cost.All(cost => cost.Value.Amount <= 0 || Knows(player, cost.Key));
+        internal static bool Knows(Player player, WeaponComponent component, Metal metal) {
+            return player.NoCostCheat() || WeaponSettings.Tier(metal).Of(component).Cost.All(cost => cost.Value.Amount <= 0 || Knows(player, cost.Key));
         }
 
         internal static bool Knows(Player player, Gem gem) => gem == Gem.None || player.NoCostCheat() || Knows(player, WeaponSettings.Stats(gem).Item);

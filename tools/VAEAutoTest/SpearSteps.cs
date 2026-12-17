@@ -3,8 +3,8 @@ using System.Collections;
 using System.Linq;
 using UnityEngine;
 using ValheimArmoryEvolution.modules.Combat;
-using ValheimArmoryEvolution.modules.Parts;
 using ValheimArmoryEvolution.modules.Visuals;
+using ValheimArmoryEvolution.modules.Weapons;
 using ValheimAutoTest;
 
 namespace VAEAutoTest {
@@ -138,7 +138,7 @@ namespace VAEAutoTest {
             foreach (Gem gem in System.Enum.GetValues(typeof(Gem))) {
                 AutoTest.RunCommand("tod " + (gem < Gem.Bloodstone ? "0.4" : "0.76"));
                 Arena.Place(Me, new Vector3(0f, 0f, -8f), Vector3.forward);
-                Metal metal = PartCatalog.Metals.ElementAt((int)gem % PartCatalog.Metals.Count());
+                Metal metal = WeaponCatalog.Metals.ElementAt((int)gem % WeaponCatalog.Metals.Count());
                 WeaponBuild build = WeaponBuild.Default(WeaponType.Spear, metal).With(0, new PartChoice((int)gem % 4, metal)).With(gem);
                 ItemDrop.ItemData spear = CoreSteps.Give(build, 1);
                 Me.EquipItem(spear);
@@ -177,8 +177,8 @@ namespace VAEAutoTest {
 
         // What becomes of a spear that hits a wall or the sea, beside the game's own.
         internal static IEnumerator Ends() {
-            foreach (Metal metal in PartCatalog.Metals) {
-                Projectile ours = ThrownSpear.Prefab(metal).GetComponent<Projectile>(), game = WeaponItems.SharedOf(WeaponItems.Vanilla(WeaponType.Spear).Tiers[metal]).m_secondaryAttack.m_attackProjectile.GetComponent<Projectile>();
+            foreach (Metal metal in WeaponCatalog.Metals) {
+                Projectile ours = ThrownSpear.Prefab(metal).GetComponent<Projectile>(), game = WeaponItems.SharedOf(WeaponCatalog.Of(WeaponType.Spear).Game.Tiers[metal]).m_secondaryAttack.m_attackProjectile.GetComponent<Projectile>();
                 string different = string.Join(", ", typeof(Projectile).GetFields().Where(field => field.IsStatic == false && Equals(field.GetValue(ours), field.GetValue(game)) == false).Select(field => field.Name));
                 AutoTest.Log($"throw ends: {metal} flies as the game's but for: {different}");
             }

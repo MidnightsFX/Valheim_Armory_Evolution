@@ -1,0 +1,161 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using ValheimArmoryEvolution.modules.Gems;
+
+namespace ValheimArmoryEvolution.modules.Weapons {
+
+    // A build while its stats are worked out: what they come from, and the steps that more than one family takes.
+    internal sealed class WeaponDraft {
+        internal readonly CompiledWeapon Weapon;
+        internal readonly WeaponBuild Build;
+        // What the shapes of the four parts do together.
+        internal readonly PartStyle Style;
+        // The game's weapon of the same tier, and ours, which starts as a copy of it.
+        internal readonly ItemDrop.ItemData.SharedData Vanilla, Shared;
+        // Null for no gem, and the mark for one that leaves none.
+        internal readonly GemStats Gem;
+        internal readonly GemMark Mark;
+        // The game's weapon with this gem, null when it has none, and the same one without a gem.
+        internal readonly ItemDrop.ItemData.SharedData WithGem, Plain;
+        private readonly GameWeapons game;
+
+        internal WeaponDraft(CompiledWeapon weapon) {
+            Weapon = weapon;
+            Build = weapon.Build;
+            game = Build.Definition.Game;
+            Style = Combined(Build);
+            Vanilla = WeaponItems.SharedOf(game.Tiers[Build.Lead.Metal]);
+            Shared = weapon.Shared ??= Copy(Vanilla);
+            Gem = WeaponSettings.Stats(Build.Gem);
+            Mark = GemMarks.Of(Build.Gem);
+            if (Build.Definition.TakesGem) {
+                WithGem = game.WithGems.TryGetValue(Build.Gem, out string name) ? WeaponItems.SharedOf(name) : null;
+                Plain = WeaponItems.SharedOf(game.WithoutGem);
+            }
+
+            Shared.m_name = $"{WeaponCatalog.NameToken(Build.Lead.Metal)} {Build.Component(0).ShapeToken(Build.Lead.Style)}";
+            Shared.m_description = Build.Definition.DescriptionToken;
+            Shared.m_weight = Style.Weight;
+            Shared.m_movementModifier = Style.MoveSpeed;
+        }
+
+        internal void SetDamage(Damages damage, Damages perLevel, EndMetal end) {
+            Shared.m_damages = Rounded(damage, Style.Damage, Style.Chop);
+            // The game's battleaxes gain half a point of chop a level.
+            Shared.m_damagesPerLevel = Rounded(perLevel, chopStep: 0.5f);
+            if (Gem?.Damage != null) { Shared.m_damages.Add(Gem.Damage.ToGame()); }
+            Shared.m_attackForce = Mathf.Round(end.Knockback * Style.Knockback);
+            Shared.m_backstabBonus = Tenths(end.Backstab * Style.Backstab);
+        }
+
+        internal void SetBlock(float block, float blockPerLevel, float deflection, float deflectionPerLevel, float parry) {
+            Shared.m_blockPower = Mathf.Round(block * Style.Block);
+            Shared.m_blockPowerPerLevel = blockPerLevel;
+            Shared.m_deflectionForce = Mathf.Round(deflection * Style.Deflection);
+            Shared.m_deflectionForcePerLevel = deflectionPerLevel;
+            Shared.m_timedBlockBonus = Tenths(parry * Style.Parry);
+        }
+
+        internal void SetDurability(float durability, float perLevel) {
+            Shared.m_maxDurability = Mathf.Round(durability * Style.Durability);
+            Shared.m_durabilityPerLevel = perLevel;
+        }
+
+        // What a gem does with every hit of this attack.
+        internal void AddGemTo(Attack attack) {
+            attack.m_damageMultiplierPerMissingHP = Gem?.DamagePerMissingHealth ?? 0f;
+            if (Gem?.SparkChance > 0f) {
+                attack.m_spawnOnHit = WeaponItems.SharedOf(game.WithGems[Weapons.Gem.Iolite]).m_attack.m_spawnOnHit;
+                attack.m_spawnOnHitChance = Gem.SparkChance;
+            }
+        }
+
+        // What is seen, heard and left on an enemy by a gem. Takes the weapon's attack as it is, so it comes last.
+        internal void AddGemEffects() {
+            Shared.m_equipEffect = With(Vanilla.m_equipEffect, WithGem?.m_equipEffect ?? Mark?.DrawEffect, Plain.m_equipEffect);
+            Shared.m_attack.m_hitEffect = With(Shared.m_attack.m_hitEffect, WithGem?.m_attack.m_hitEffect ?? Mark?.HitEffect, Plain.m_attack.m_hitEffect);
+            Shared.m_attackStatusEffect = Mark;
+            Shared.m_attackStatusEffectChance = 1f;
+            if (Gem?.NatureChance > 0f) {
+                Shared.m_attackStatusEffect = WeaponItems.SharedOf(game.WithGems[Weapons.Gem.Jade]).m_attackStatusEffect;
+                Shared.m_attackStatusEffectChance = Gem.NatureChance;
+            }
+        }
+
+        // Adds the sounds and bursts that tell the game's weapon with a gem from the plain one.
+        internal static EffectList With(EffectList effects, EffectList gem, EffectList plain) {
+            if (gem == null) { return effects; }
+            IEnumerable<EffectList.EffectData> extra = gem.m_effectPrefabs.Where(effect => plain.m_effectPrefabs.All(known => known.m_prefab != effect.m_prefab));
+            return new EffectList { m_effectPrefabs = effects.m_effectPrefabs.Concat(extra).ToArray() };
+        }
+
+        // The tooltip prints these numbers as they are.
+        internal static float Tenths(float value) => Mathf.Round(value * 10f) / 10f;
+        internal static float Hundredths(float value) => Mathf.Round(value * 100f) / 100f;
+
+        private static PartStyle Combined(WeaponBuild build) {
+            PartStyle total = new PartStyle();
+            foreach (PartStyle part in WeaponBuild.Parts.Select(part => WeaponSettings.Style(build, part))) {
+                total.Damage *= part.Damage;
+                total.Chop *= part.Chop;
+                total.Stamina *= part.Stamina;
+                total.Block *= part.Block;
+                total.Deflection *= part.Deflection;
+                total.Parry *= part.Parry;
+                total.Knockback *= part.Knockback;
+                total.Backstab *= part.Backstab;
+                total.Durability *= part.Durability;
+                total.Throw *= part.Throw;
+                total.ThrowSpeed *= part.ThrowSpeed;
+                total.DrawTime *= part.DrawTime;
+                total.ArrowSpeed *= part.ArrowSpeed;
+                total.ReloadTime *= part.ReloadTime;
+                total.BoltSpeed *= part.BoltSpeed;
+                total.Slash += part.Slash;
+                total.Pierce += part.Pierce;
+                total.Blunt += part.Blunt;
+                total.Range += part.Range;
+                total.MoveSpeed += part.MoveSpeed;
+                total.Weight += part.Weight;
+                total.Spread += part.Spread;
+            }
+            return total;
+        }
+
+        private HitData.DamageTypes Rounded(Damages damages, float factor = 1f, float chopFactor = 1f, float chopStep = 1f) {
+            HitData.DamageTypes result = damages?.ToGame(factor) ?? default;
+            result.m_slash = Mathf.Round(result.m_slash);
+            result.m_pierce = Mathf.Round(result.m_pierce);
+            result.m_blunt = Mathf.Round(result.m_blunt);
+            Share(ref result);
+            result.m_chop = Mathf.Round((damages?.Chop ?? 0f) * chopFactor / chopStep) * chopStep;
+            result.m_fire = Mathf.Round(result.m_fire);
+            result.m_frost = Mathf.Round(result.m_frost);
+            result.m_lightning = Mathf.Round(result.m_lightning);
+            result.m_poison = Mathf.Round(result.m_poison);
+            result.m_spirit = Mathf.Round(result.m_spirit);
+            return result;
+        }
+
+        // What the shares leave over stays as the metal has it, and the sum stays the same.
+        private void Share(ref HitData.DamageTypes damage) {
+            float given = Style.Slash + Style.Pierce + Style.Blunt;
+            if (given <= 0f) { return; }
+            float total = damage.m_slash + damage.m_pierce + damage.m_blunt, kept = Mathf.Max(0f, 1f - given), whole = given + kept;
+            float slash = damage.m_slash * kept + total * Style.Slash, blunt = damage.m_blunt * kept + total * Style.Blunt;
+            damage.m_pierce = Mathf.Round((damage.m_pierce * kept + total * Style.Pierce) / whole);
+            float left = total - damage.m_pierce;
+            damage.m_slash = slash > 0f ? Mathf.Round(left * slash / (slash + blunt)) : 0f;
+            damage.m_blunt = left - damage.m_slash;
+        }
+
+        private static ItemDrop.ItemData.SharedData Copy(ItemDrop.ItemData.SharedData shared) {
+            ItemDrop.ItemData.SharedData copy = (ItemDrop.ItemData.SharedData)memberwiseClone.Invoke(shared, null);
+            copy.m_icons = new[] { shared.m_icons[0] };
+            return copy;
+        }
+
+        private static readonly System.Reflection.MethodInfo memberwiseClone = HarmonyLib.AccessTools.Method(typeof(object), "MemberwiseClone");
+    }
+}

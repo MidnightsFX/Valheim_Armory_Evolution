@@ -4,7 +4,7 @@ using System.Collections;
 using System.Linq;
 using System.Security.Permissions;
 using UnityEngine;
-using ValheimArmoryEvolution.modules.Parts;
+using ValheimArmoryEvolution.modules.Weapons;
 using ValheimAutoTest;
 
 // Lets the steps read the game's private fields directly, as the mod does.
@@ -19,10 +19,13 @@ namespace VAEAutoTest {
     [BepInDependency(ValheimArmoryEvolution.ValheimArmoryEvolution.PluginGUID)]
     public class Plugin : BaseUnityPlugin {
         private void Awake() {
+            PerfSteps.Watch();
+            Step("perf", PerfSteps.Run);
             Step("codes", CodeSteps.Run);
             Step("core", CoreSteps.Carry);
             Step("fit", CoreSteps.Fit);
             Step("looks", LookSteps.Run);
+            Step("ownmetals", LookSteps.OwnMetals);
             Step("axes", LookSteps.Axes);
             Step("maces", LookSteps.Maces);
             Step("knives", LookSteps.Knives);
@@ -101,7 +104,7 @@ namespace VAEAutoTest {
             Step("xbowforge", ForgeSteps.Crossbows);
             Step("xbowglow", CrossbowSteps.Glow);
             Step("xbowaura", CrossbowSteps.Auras);
-            foreach (WeaponType kind in PartCatalog.Crossbows) {
+            foreach (WeaponType kind in Families.Crossbows) {
                 Step(kind.ToString().ToLowerInvariant() + "held", () => CrossbowSteps.Held(kind));
                 Step(kind.ToString().ToLowerInvariant() + "film", () => CrossbowSteps.Films(kind));
             }

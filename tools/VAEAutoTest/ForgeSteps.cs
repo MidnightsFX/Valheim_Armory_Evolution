@@ -5,7 +5,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using ValheimArmoryEvolution.modules.Forging;
-using ValheimArmoryEvolution.modules.Parts;
+using ValheimArmoryEvolution.modules.Weapons;
 using ValheimAutoTest;
 
 namespace VAEAutoTest {
@@ -392,7 +392,7 @@ namespace VAEAutoTest {
             Expect("refused work does nothing", make.Do(Me, forge) == null ? Held() : "made a sword", "Iron:20 LeatherScraps:3 Wood:1");
             Give(("Wood", 1));
             ItemDrop.ItemData sword = make.Do(Me, forge);
-            Expect("iron sword made", $"{sword?.m_shared.m_name} {sword?.m_quality} {sword?.m_crafterName == Me.GetPlayerName()} held '{Held()}'", "$vae_metal_iron $vae_blade_arming 1 True held ''");
+            Expect("iron sword made", $"{sword?.m_shared.m_name} {sword?.m_quality} {sword?.m_crafterName == Me.GetPlayerName()} held '{Held()}'", "$vae_metal_iron $vae_swordblade_arming 1 True held ''");
 
             ForgeWork upgrade = ForgeWork.Upgrade(sword, iron);
             Expect("price of quality 2", Priced(upgrade), "Iron:10 LeatherScraps:2 Wood:1");
@@ -425,8 +425,8 @@ namespace VAEAutoTest {
 
             Me.UnequipAllItems();
             Bag.RemoveAll();
-            yield return Headed(WeaponType.Axe, "$vae_head_beardedaxe", "Iron:20 LeatherScraps:2 Wood:4", "Iron:10 LeatherScraps:1", 3, "Amber:1 Bronze:5 Iron:-6 LeatherScraps:1 Wood:2");
-            yield return Headed(WeaponType.Mace, "$vae_macehead_flangedmace", "Iron:20 LeatherScraps:3 Wood:4", "Iron:10", 3, "Amber:1 Bronze:5 Iron:-6 LeatherScraps:2 Wood:2");
+            yield return Headed(WeaponType.Axe, "$vae_axehead_bearded", "Iron:20 LeatherScraps:2 Wood:4", "Iron:10 LeatherScraps:1", 3, "Amber:1 Bronze:5 Iron:-6 LeatherScraps:1 Wood:2");
+            yield return Headed(WeaponType.Mace, "$vae_macehead_flanged", "Iron:20 LeatherScraps:3 Wood:4", "Iron:10", 3, "Amber:1 Bronze:5 Iron:-6 LeatherScraps:2 Wood:2");
             yield return Headed(WeaponType.Knife, "$vae_knifeblade_dagger", "Iron:12 LeatherScraps:4 Wood:2", "Iron:6 LeatherScraps:2 Wood:1", 3, "Amber:1 Bronze:2 Iron:-4 LeatherScraps:2 Wood:1");
             yield return Headed(WeaponType.Fist, "$vae_fisthead_claws", "Iron:6 LeatherScraps:3", "Iron:3 LeatherScraps:3", 3, "Amber:1 BjornPaw:1 Bronze:1 Iron:-2 LeatherScraps:2");
             yield return Headed(WeaponType.Spear, "$vae_spearhead_leaf", "ElderBark:10 Iron:10 TrollHide:4", "ElderBark:5 Iron:5 TrollHide:1", 3, "Amber:1 Bronze:3 ElderBark:5 Iron:-3 TrollHide:2");
@@ -712,7 +712,7 @@ namespace VAEAutoTest {
             Vector3[] last = new Vector3[4], column = new Vector3[4];
             ((RectTransform)Slots(window, "Types").Last().transform).GetWorldCorners(last);
             ((RectTransform)window.transform.Find("Panel/Types")).GetWorldCorners(column);
-            Expect("every type shows", $"{Slots(window, "Types").Length} types, the last inside {last[0].y >= column[0].y - 0.5f}", $"{PartCatalog.Weapons.Length + 3} types, the last inside True");
+            Expect("every type shows", $"{Slots(window, "Types").Length} types, the last inside {last[0].y >= column[0].y - 0.5f}", $"{Families.Melee.Length + 3} types, the last inside True");
             Slots(window, "Types")[1].Button.onClick.Invoke();
             yield return new WaitForSeconds(0.3f);
 
@@ -779,7 +779,7 @@ namespace VAEAutoTest {
             yield return new WaitForSeconds(0.7f);
             AutoTest.Shot("window_forged");
             ItemDrop.ItemData made = Bag.GetAllItems().FirstOrDefault(i => WeaponItems.TryGetBuild(i, out WeaponBuild b) && b[1].Style == 2);
-            Expect("window forged", made == null ? "nothing" : $"{made.m_shared.m_name} {made.m_quality}", "$vae_metal_iron $vae_blade_broad 1");
+            Expect("window forged", made == null ? "nothing" : $"{made.m_shared.m_name} {made.m_quality}", "$vae_metal_iron $vae_swordblade_broad 1");
             yield return new WaitForSeconds(0.7f);
 
             Slots(window, "Weapons")[1].Button.onClick.Invoke();

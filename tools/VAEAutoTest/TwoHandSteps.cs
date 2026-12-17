@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using ValheimArmoryEvolution.modules.Combat;
-using ValheimArmoryEvolution.modules.Parts;
+using ValheimArmoryEvolution.modules.Weapons;
 using ValheimAutoTest;
 
 namespace VAEAutoTest {
@@ -27,7 +27,7 @@ namespace VAEAutoTest {
 
         // The game's own whose swings a type borrows, then ours, a head each.
         private static IEnumerable<(string Name, string Item, Vector3? Shaft)> Of(WeaponType type) {
-            IReadOnlyList<string> heads = PartCatalog.Styles(WeaponBuild.Kind(type, 0));
+            IReadOnlyList<string> heads = WeaponCatalog.Of(type).Components[0].Shapes;
             return weapons[type].Concat(heads.Select((head, i) => (head.ToLowerInvariant(), $"{type.ToString().ToLowerInvariant()}{i}", (Vector3?)null)));
         }
 
@@ -183,7 +183,7 @@ namespace VAEAutoTest {
                 Me.EquipItem(head < 0 ? Arena.Give(weapons[type][0].Item)
                     : CoreSteps.Give(new WeaponBuild(type, new PartChoice(head, iron), new PartChoice(head, iron), new PartChoice(head, iron), new PartChoice(head + 1, iron), Gem.None)));
                 yield return new WaitForSeconds(2f);
-                string name = head < 0 ? "vanilla" : PartCatalog.Styles(WeaponBuild.Kind(type, 0))[head];
+                string name = head < 0 ? "vanilla" : WeaponCatalog.Of(type).Components[0].Shapes[head];
                 Vector3 middle = Me.transform.position + Vector3.up * 1.0f + Me.transform.forward * 0.7f;
                 yield return LookSteps.Photo($"{kind}_stand_{name}", middle + Me.transform.right * 1.55f + Me.transform.forward * 1.0f + Vector3.up * 0.15f, middle);
                 controller.enabled = false;

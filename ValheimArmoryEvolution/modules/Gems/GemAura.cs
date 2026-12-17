@@ -1,8 +1,8 @@
 using Jotunn.Managers;
 using System.Collections.Generic;
 using UnityEngine;
-using ValheimArmoryEvolution.modules.Parts;
 using ValheimArmoryEvolution.modules.Visuals;
+using ValheimArmoryEvolution.modules.Weapons;
 using static ValheimArmoryEvolution.modules.Gems.Pieces;
 
 namespace ValheimArmoryEvolution.modules.Gems {
@@ -294,7 +294,7 @@ namespace ValheimArmoryEvolution.modules.Gems {
         }
 
         // The game's weapon that wears this gem's effects.
-        private static string Wearer(Gem gem) => WeaponItems.Vanilla(WeaponType.Sword).WithGems[gem];
+        private static string Wearer(Gem gem) => Sword.Definition.Game.WithGems[gem];
 
         private static ParticleSystem Take(Transform aura, Gem gem, string piece) => Take(aura, Wearer(gem), $"{Glow}/{piece}");
 

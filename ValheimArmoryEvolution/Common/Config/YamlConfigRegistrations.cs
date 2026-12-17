@@ -6,7 +6,7 @@ namespace ValheimArmoryEvolution {
 
         // Called from Init().
         private static void RegisterConfigFiles() {
-            modules.Parts.WeaponSettings.Register();
+            modules.Weapons.WeaponSettings.Register();
         }
     }
 }

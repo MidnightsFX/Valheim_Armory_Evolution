@@ -5,8 +5,8 @@ using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using UnityEngine;
-using ValheimArmoryEvolution.modules.Parts;
 using ValheimArmoryEvolution.modules.Visuals;
+using ValheimArmoryEvolution.modules.Weapons;
 using ValheimAutoTest;
 
 namespace VAEAutoTest {
@@ -54,7 +54,7 @@ namespace VAEAutoTest {
 
         // A plain standard crossbow is its tier's source, and the other kinds are scaled from it.
         internal static IEnumerator Numbers() {
-            foreach (Metal metal in PartCatalog.Metals) {
+            foreach (Metal metal in WeaponCatalog.Metals) {
                 CompiledWeapon[] made = kinds.Select(kind => WeaponCompiler.Get(WeaponBuild.Default(kind, metal))).ToArray();
                 for (int i = 0; i < kinds.Length; i++) {
                     AutoTest.Log($"crossbow {metal} {kinds[i]}: {Stats(made[i].Shared)} {Carried(made[i].Shared)} reloading walk {F(made[i].ReloadWalk)} run {F(made[i].ReloadRun)} skilled {F(made[i].SkilledReload)}");
@@ -399,10 +399,10 @@ namespace VAEAutoTest {
         // Every part of a kind at least once, the plain one first.
         private static readonly Dictionary<WeaponType, string[][]> mixes = new Dictionary<WeaponType, string[][]> {
             [WeaponType.LightCrossbow] = new[] {
-                new[] { "LightWooden", "Straight", "Loop", "ThumbLever" }, new[] { "LightHorn", "Carved", "Broad", "GoatsFoot" },
-                new[] { "LightRecurve", "Thick", "Hooked", "BeltHook" }, new[] { "LightSteel", "Forged", "Spurred", "SlidingRack" },
-                new[] { "LightHorn", "Straight", "Ringed", "CordPulley" }, new[] { "LightRecurve", "Forged", "Capped", "PushLever" },
-                new[] { "LightSteel", "Carved", "Broad", "ThumbLever" }, new[] { "LightWooden", "Thick", "Capped", "SlidingRack" },
+                new[] { "Wooden", "Straight", "Loop", "ThumbLever" }, new[] { "Horn", "Carved", "Broad", "GoatsFoot" },
+                new[] { "Recurve", "Thick", "Hooked", "BeltHook" }, new[] { "Steel", "Forged", "Spurred", "SlidingRack" },
+                new[] { "Horn", "Straight", "Ringed", "CordPulley" }, new[] { "Recurve", "Forged", "Capped", "PushLever" },
+                new[] { "Steel", "Carved", "Broad", "ThumbLever" }, new[] { "Wooden", "Thick", "Capped", "SlidingRack" },
             },
             [WeaponType.Crossbow] = new[] {
                 new[] { "Wooden", "Straight", "Loop", "GoatsFoot" }, new[] { "Composite", "Tiller", "Broad", "BeltClaw" },
@@ -411,17 +411,17 @@ namespace VAEAutoTest {
                 new[] { "Steel", "Tiller", "Broad", "Windlass" }, new[] { "Wooden", "Carved", "Capped", "BeltClaw" },
             },
             [WeaponType.HeavyCrossbow] = new[] {
-                new[] { "HeavySteel", "Tiller", "Loop", "Windlass" }, new[] { "HeavyLaminated", "Braced", "Broad", "DoubleWindlass" },
-                new[] { "HeavyBoxed", "Plated", "Hooked", "Cranequin" }, new[] { "HeavyWinged", "Bone", "Spurred", "Ratchet" },
-                new[] { "HeavyLaminated", "Tiller", "Ringed", "Screw" }, new[] { "HeavyBoxed", "Bone", "Capped", "GearedWinch" },
-                new[] { "HeavyWinged", "Plated", "Broad", "Windlass" }, new[] { "HeavySteel", "Braced", "Capped", "Screw" },
+                new[] { "Steel", "Tiller", "Loop", "Windlass" }, new[] { "Laminated", "Braced", "Broad", "DoubleWindlass" },
+                new[] { "Boxed", "Plated", "Hooked", "Cranequin" }, new[] { "Winged", "Bone", "Spurred", "Ratchet" },
+                new[] { "Laminated", "Tiller", "Ringed", "Screw" }, new[] { "Boxed", "Bone", "Capped", "GearedWinch" },
+                new[] { "Winged", "Plated", "Broad", "Windlass" }, new[] { "Steel", "Braced", "Capped", "Screw" },
             },
         };
 
         private static WeaponBuild Mixed(WeaponType kind, Metal metal, string[] names, Gem gem) {
             WeaponBuild build = WeaponBuild.Default(kind, metal).With(gem);
             for (int i = 0; i < 4; i++) {
-                List<string> styles = PartCatalog.Styles(WeaponBuild.Kind(kind, i)).ToList();
+                List<string> styles = WeaponCatalog.Of(kind).Components[i].Shapes.ToList();
                 int style = styles.FindIndex(s => s.Equals(names[i], System.StringComparison.OrdinalIgnoreCase));
                 if (style < 0) { AutoTest.Fail($"crossbow {kind} has no {names[i]}"); }
                 build = build.With(i, new PartChoice(style, metal));
@@ -472,7 +472,7 @@ namespace VAEAutoTest {
                 Me.GetInventory().RemoveAll();
                 Me.GetInventory().AddItem("BoltIron", 100, 1, 0, 0L, "", false);
                 Arena.Place(Me, new Vector3(0f, 0f, -8f), Vector3.forward);
-                yield return Holding(CoreSteps.Give(Mixed(kind, PartCatalog.Metals[n % 8], styles, n % 2 == 0 ? Gem.Ruby : Gem.None), 1));
+                yield return Holding(CoreSteps.Give(Mixed(kind, WeaponCatalog.Metals[n % 8], styles, n % 2 == 0 ? Gem.Ruby : Gem.None), 1));
                 string name = $"held_{n++}_{kind}_{string.Join("_", styles)}";
                 yield return Loaded();
                 yield return new WaitForSeconds(0.5f);
@@ -524,10 +524,10 @@ namespace VAEAutoTest {
                 yield return new WaitForSeconds(3f);
                 foreach (WeaponType kind in kinds) {
                     for (int i = 0; i < 8; i++) {
-                        GameObject crossbow = LookSteps.Ours(Mixed(kind, PartCatalog.Metals[i], mixes[kind][i], gems[i]), 1);
+                        GameObject crossbow = LookSteps.Ours(Mixed(kind, WeaponCatalog.Metals[i], mixes[kind][i], gems[i]), 1);
                         Lay(crossbow, at);
                         yield return new WaitForSeconds(0.3f);
-                        yield return Display($"glow_{kind}_{when}_{i}_{PartCatalog.Metals[i]}", crossbow);
+                        yield return Display($"glow_{kind}_{when}_{i}_{WeaponCatalog.Metals[i]}", crossbow);
                         Object.Destroy(crossbow);
                     }
                     if (when == "day") { continue; }

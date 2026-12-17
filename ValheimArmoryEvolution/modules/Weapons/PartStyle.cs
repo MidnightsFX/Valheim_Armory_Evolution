@@ -1,0 +1,32 @@
+using System.ComponentModel;
+
+namespace ValheimArmoryEvolution.modules.Weapons {
+
+    // What a part's shape does, on top of what its metal gives. Everything multiplies except Slash, Pierce and Blunt, which
+    // part of those three damages together is of that kind, and Range, MoveSpeed and Weight, which are added up.
+    public class PartStyle {
+        [DefaultValue(1f)] public float Damage = 1f;
+        [DefaultValue(1f)] public float Chop = 1f;
+        [DefaultValue(1f)] public float Stamina = 1f;
+        [DefaultValue(1f)] public float Block = 1f;
+        [DefaultValue(1f)] public float Deflection = 1f;
+        [DefaultValue(1f)] public float Parry = 1f;
+        [DefaultValue(1f)] public float Knockback = 1f;
+        [DefaultValue(1f)] public float Backstab = 1f;
+        [DefaultValue(1f)] public float Durability = 1f;
+        [DefaultValue(1f)] public float Throw = 1f;
+        [DefaultValue(1f)] public float ThrowSpeed = 1f;
+        [DefaultValue(1f)] public float DrawTime = 1f;
+        [DefaultValue(1f)] public float ArrowSpeed = 1f;
+        [DefaultValue(1f)] public float ReloadTime = 1f;
+        [DefaultValue(1f)] public float BoltSpeed = 1f;
+        public float Slash;
+        public float Pierce;
+        public float Blunt;
+        public float Range;
+        public float MoveSpeed;
+        public float Weight;
+        // Degrees an arrow or bolt may stray.
+        public float Spread;
+    }
+}

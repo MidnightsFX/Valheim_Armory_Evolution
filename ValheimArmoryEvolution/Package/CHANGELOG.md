@@ -7,3 +7,4 @@
 - Crossbows pull their string back as you reload, and a gem in a crossbow goes with every bolt.
 - Light crossbows let you run while reloading, and heavy crossbows hit hardest but slow you to a crawl while reloading.
 - Hold a one-handed weapon in each hand, with moves of their own for light, balanced and heavy pairs.
+- Long sword blades of black metal are raw and roughly hewn, and those of Nord gold carry an interlaced plait.

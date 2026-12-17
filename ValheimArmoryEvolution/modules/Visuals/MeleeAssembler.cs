@@ -1,0 +1,92 @@
+using Jotunn.Managers;
+using UnityEngine;
+using ValheimArmoryEvolution.modules.Gems;
+using ValheimArmoryEvolution.modules.Weapons;
+
+namespace ValheimArmoryEvolution.modules.Visuals {
+
+    internal class MeleeAssembler : GemmedAssembler {
+        // Along the hand, as the shells of fist weapons are drawn.
+        private static readonly Quaternion forward = Quaternion.LookRotation(Vector3.right, Vector3.up);
+        // Where a haft comes out of the hand that holds it.
+        private const float HandTop = 0.08f;
+
+        [SerializeField] private MeshFilter band;
+        [SerializeField] private Transform trailBase;
+        [SerializeField] private Transform trailTip;
+
+        internal float Tip => trailTip.localPosition.z;
+
+        protected override void Build(WeaponDefinition weapon) {
+            AddParts(weapon, transform);
+            Transform bearer = parts[weapon.GemPart].transform;
+            band = Socket(bearer, "gem_band");
+            AddGems(bearer);
+            Transform trail = transform.Find("equiped/trail");
+            if (trail == null) {
+                // The game only stabs with spears, which leaves no trail.
+                GameObject equipped = Instantiate(PrefabManager.Instance.GetPrefab("SwordIron").transform.Find("attach/equiped").gameObject, transform);
+                equipped.name = "equiped";
+                trail = equipped.transform.Find("trail");
+            }
+            // The game's atgeirs hold theirs out along the shaft. Ours is measured from the hand.
+            trail.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            trailBase = trail.Find("base");
+            trailTip = trail.Find("tip");
+            box = GetComponentInChildren<BoxCollider>(true);
+            // Some of the game's weapons keep their collider on a mesh, which went with it.
+            if (box == null) { AddBox(transform); }
+            FindUpgradeGlow();
+        }
+
+        protected override void Join(WeaponBuild build, PartModel[] models, bool carried, bool bare, bool leftHand) {
+            Joints joints = ((MeleeWeapon)build.Definition).Joints;
+            Transform lead = parts[0].transform, guard = parts[1].transform, end = parts[3].transform;
+            guard.localPosition = models[2].Mark("top");
+            end.localPosition = models[2].Mark("bottom");
+            lead.localPosition = guard.localPosition + models[1].Mark(joints.Lead);
+
+            Vector3 gemAt = (joints.GemBand ? PartModels.GemBand : models[joints.GemPart]).Mark("gem");
+            Fit(band, PartModels.GemBand, joints.GemBand && build.Gem != Gem.None ? PartModels.Band(build[joints.GemPart].Metal) : null);
+            HideBackGem(joints.Worn);
+            PlaceGem(0, gemAt, Quaternion.identity, joints.GemSize, build);
+            PlaceGem(1, new Vector3(gemAt.x, -gemAt.y, gemAt.z), Quaternion.Euler(0f, 0f, 180f), joints.GemSize, build);
+
+            Vector3 hand = new Vector3(1f, joints.Worn && leftHand ? -1f : 1f, 1f);
+            foreach (MeshFilter part in parts) { part.transform.localScale = hand; }
+            trailBase.localPosition = lead.localPosition + (joints.From == null ? Vector3.zero : Vector3.Scale(models[0].Mark(joints.From), hand));
+            trailTip.localPosition = lead.localPosition + Vector3.Scale(models[0].Mark(joints.To), hand);
+
+            Bounds leading = models[0].Mesh.bounds;
+            if (joints.Round == false) { leading.size = new Vector3(leading.size.x, 0f, leading.size.z); }
+            if (aura != null) { Destroy(aura); }
+            if (bare == false && build.Gem == Gem.Wisp) {
+                aura = WispGlow.AddTo(parts[joints.GemPart].transform, joints.Worn ? gemAt : new Vector3(gemAt.x, 0f, gemAt.z), clearsMist: carried);
+            } else if (bare == false) {
+                Mesh shell = PartModels.Aura(build).Mesh;
+                float from = joints.Neck ?? (joints.Headed ? HandTop - lead.localPosition.z : 0f);
+                aura = joints.Worn
+                    ? GemAura.AddTo(lead, build.Gem, shell, from, shell.bounds.max.z, shell.bounds)
+                    : GemAura.AddTo(lead, build.Gem, shell, from, leading.max.z, joints.Headed ? leading : null);
+                if (aura != null && joints.Worn) { aura.transform.SetLocalPositionAndRotation(models[0].Mark("base"), forward); }
+            }
+
+            leading.center += lead.localPosition;
+            SetBox(joints, models, leading, bottom: end.localPosition.z);
+            Bounds glowing = joints.Headed ? leading : new Bounds(box.transform.localPosition, new Vector3(0.1f, 0f, box.size.z));
+            ShapeUpgradeGlow(transform.TransformPoint(Vector3.Scale(glowing.center, hand)), transform.rotation, new Vector3(glowing.size.x, Mathf.Max(0.02f, glowing.size.y), glowing.size.z));
+        }
+
+        private void SetBox(Joints joints, PartModel[] models, Bounds leading, float bottom) {
+            box.transform.localScale = Vector3.one;
+            if (joints.Worn) {
+                foreach (PartModel model in models) { leading.Encapsulate(model.Mesh.bounds); }
+                box.transform.localPosition = leading.center;
+                box.size = leading.size;
+                return;
+            }
+            box.transform.localPosition = new Vector3(leading.center.x, 0f, (leading.max.z + bottom) / 2f);
+            box.size = new Vector3(joints.Headed ? leading.size.x : 0.2f, Mathf.Max(0.03f, leading.size.y), leading.max.z - bottom);
+        }
+    }
+}

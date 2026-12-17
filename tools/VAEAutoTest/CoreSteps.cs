@@ -5,8 +5,8 @@ using System.Linq;
 using System.Reflection;
 using UnityEngine;
 using ValheimArmoryEvolution.modules.Forging;
-using ValheimArmoryEvolution.modules.Parts;
 using ValheimArmoryEvolution.modules.Visuals;
+using ValheimArmoryEvolution.modules.Weapons;
 using ValheimAutoTest;
 
 namespace VAEAutoTest {
@@ -44,15 +44,15 @@ namespace VAEAutoTest {
             new PartChoice(1, Metal.Bronze), new PartChoice(5, Metal.Flametal), Gem.Ruby);
 
         // One of each shield shape, of mixed metals and painted.
-        internal static readonly WeaponBuild[] MixedShields = PartCatalog.Shields.Select((type, i) => new WeaponBuild(type, new PartChoice(3 - i, Metal.Gold), new PartChoice(4, Metal.Silver),
+        internal static readonly WeaponBuild[] MixedShields = Families.Shields.Select((type, i) => new WeaponBuild(type, new PartChoice(3 - i, Metal.Gold), new PartChoice(4, Metal.Silver),
             new PartChoice(i, Metal.Bronze), new PartChoice(5 - i, Metal.Flametal), Gem.None).Painted(3 + 4 * i)).ToArray();
 
         // One of each bow size, of mixed metals, two with gems.
-        internal static readonly WeaponBuild[] MixedBows = PartCatalog.Bows.Select((type, i) => new WeaponBuild(type, new PartChoice(3 - i, Metal.Gold), new PartChoice(i + 1, Metal.Silver),
+        internal static readonly WeaponBuild[] MixedBows = Families.Bows.Select((type, i) => new WeaponBuild(type, new PartChoice(3 - i, Metal.Gold), new PartChoice(i + 1, Metal.Silver),
             new PartChoice(4 + i % 2, Metal.Bronze), new PartChoice(5 - i, Metal.Flametal), i == 0 ? Gem.Ruby : i == 2 ? Gem.AncientGreen : Gem.None)).ToArray();
 
         // One of each crossbow kind, of mixed metals, two with gems.
-        internal static readonly WeaponBuild[] MixedCrossbows = PartCatalog.Crossbows.Select((type, i) => new WeaponBuild(type, new PartChoice(3 - i, Metal.Gold), new PartChoice(i + 1, Metal.Silver),
+        internal static readonly WeaponBuild[] MixedCrossbows = Families.Crossbows.Select((type, i) => new WeaponBuild(type, new PartChoice(3 - i, Metal.Gold), new PartChoice(i + 1, Metal.Silver),
             new PartChoice(4 + i % 2, Metal.Bronze), new PartChoice(5 - i, Metal.Flametal), i == 0 ? Gem.Jade : i == 2 ? Gem.AncientOrange : Gem.None)).ToArray();
 
         internal static ItemDrop.ItemData Give(WeaponBuild build, int quality = 3) {
@@ -86,8 +86,8 @@ namespace VAEAutoTest {
         internal static IEnumerator Carry() {
             foreach (WeaponBuild mixed in new[] { Mixed, MixedAxe, MixedMace, MixedKnife, MixedFist, MixedSpear, MixedAtgeir, MixedGreatsword, MixedBattleaxe, MixedSledge }.Concat(MixedShields).Concat(MixedBows).Concat(MixedCrossbows)) { yield return Carry(mixed); }
             // A plain shield's numbers are ShieldSteps.Numbers'.
-            foreach (WeaponType type in PartCatalog.Weapons) {
-                foreach (Metal metal in PartCatalog.Metals) { ComparePlain(type, metal); }
+            foreach (WeaponType type in Families.Melee) {
+                foreach (Metal metal in WeaponCatalog.Metals) { ComparePlain(type, metal); }
             }
             HitData.DamageTypes spiked = WeaponCompiler.Get(WeaponBuild.Default(WeaponType.Mace, Metal.BlackMetal).With(0, new PartChoice(2, Metal.BlackMetal))).Shared.m_damages, game = WeaponItems.SharedOf("MaceNeedle").m_damages;
             AutoTest.Log($"core spiked black metal mace: {spiked.m_blunt} blunt {spiked.m_pierce} pierce, the game's {game.m_blunt} and {game.m_pierce}");
@@ -116,7 +116,7 @@ namespace VAEAutoTest {
 
             Me.EquipItem(Mine());
             yield return new WaitForSeconds(1.5f);
-            bool shield = PartCatalog.IsShield(mixed.Type), bow = PartCatalog.IsBow(mixed.Type) || PartCatalog.IsCrossbow(mixed.Type);
+            bool shield = mixed.Definition is ShieldWeapon, bow = mixed.Definition is BowWeapon || mixed.Definition is CrossbowWeapon;
             CheckLook("in hand", shield || bow ? Me.m_visEquipment.m_leftHand : Me.m_visEquipment.m_rightHand, mixed);
             Me.HideHandItems();
             yield return new WaitForSeconds(1.5f);
@@ -129,7 +129,7 @@ namespace VAEAutoTest {
                 CheckLook("put away", mixed.Type switch {
                     WeaponType.Knife => Me.m_visEquipment.m_backTool, WeaponType.Atgeir => Me.m_visEquipment.m_backAtgeir,
                     WeaponType.Spear or WeaponType.Greatsword or WeaponType.Battleaxe or WeaponType.Sledge => Me.m_visEquipment.m_backTwohandedMelee,
-                    _ when shield || PartCatalog.IsCrossbow(mixed.Type) => Me.m_visEquipment.m_backShield, _ when bow => Me.m_visEquipment.m_backBow, _ => Me.m_visEquipment.m_backMelee,
+                    _ when shield || mixed.Definition is CrossbowWeapon => Me.m_visEquipment.m_backShield, _ when bow => Me.m_visEquipment.m_backBow, _ => Me.m_visEquipment.m_backMelee,
                 }, mixed);
             }
 
@@ -224,7 +224,7 @@ namespace VAEAutoTest {
                 : type == WeaponType.Sledge && metal == Metal.Silver ? "VASilverSledge"
                 : type == WeaponType.Sledge && metal == Metal.BlackMetal ? "VAblackmetal_sledge"
                 : type == WeaponType.Sledge && metal is Metal.Flametal or Metal.Embersteel ? "VAflametal_sledge"
-                : WeaponItems.Vanilla(type).Tiers[metal];
+                : WeaponCatalog.Of(type).Game.Tiers[metal];
             ItemDrop.ItemData.SharedData ours = WeaponCompiler.Get(WeaponBuild.Default(type, metal)).Shared, game = WeaponItems.SharedOf(model);
             string difference = string.Join(", ", new (string, float, float)[] {
                 ("slash", ours.m_damages.m_slash, game.m_damages.m_slash), ("pierce", ours.m_damages.m_pierce, game.m_damages.m_pierce), ("chop", ours.m_damages.m_chop, game.m_damages.m_chop), ("frost", ours.m_damages.m_frost, game.m_damages.m_frost), ("spirit", ours.m_damages.m_spirit, game.m_damages.m_spirit),
@@ -260,16 +260,16 @@ namespace VAEAutoTest {
 
         // Every combination of shapes has to close up: each part touches the next one along the weapon.
         internal static IEnumerator Fit() {
-            foreach (WeaponType type in PartCatalog.Weapons) {
+            foreach (WeaponType type in Families.Melee) {
                 Fit(type);
                 yield return null;
             }
-            foreach (WeaponType type in PartCatalog.Shields) {
+            foreach (WeaponType type in Families.Shields) {
                 FitShield(type);
                 yield return null;
             }
-            foreach (WeaponType type in PartCatalog.Bows) { yield return FitBow(type); }
-            foreach (WeaponType type in PartCatalog.Crossbows) { yield return FitCrossbow(type); }
+            foreach (WeaponType type in Families.Bows) { yield return FitBow(type); }
+            foreach (WeaponType type in Families.Crossbows) { yield return FitCrossbow(type); }
         }
 
         private static readonly MethodInfo bendTo = AccessTools.Method(typeof(BowDraw), "Bend", new[] { typeof(float) });
@@ -347,7 +347,7 @@ namespace VAEAutoTest {
             WeaponAssembler bow = attach.GetComponent<WeaponAssembler>();
             BowDraw draw = attach.GetComponent<BowDraw>();
             WeaponBuild plain = WeaponBuild.Default(type, Metal.Iron).With(Gem.Ruby);
-            int[] styles = WeaponBuild.Parts.Select(part => PartCatalog.Styles(plain.Kind(part)).Count).ToArray();
+            int[] styles = WeaponBuild.Parts.Select(part => plain.Component(part).Shapes.Count).ToArray();
             int combinations = styles.Aggregate((a, b) => a * b), faults = 0;
             for (int n = 0; n < combinations; n++) {
                 int left = n;
@@ -430,7 +430,7 @@ namespace VAEAutoTest {
             WeaponAssembler crossbow = attach.GetComponent<WeaponAssembler>();
             CrossbowLoad load = attach.GetComponent<CrossbowLoad>();
             WeaponBuild plain = WeaponBuild.Default(type, Metal.Iron).With(Gem.Ruby);
-            int[] styles = WeaponBuild.Parts.Select(part => PartCatalog.Styles(plain.Kind(part)).Count).ToArray();
+            int[] styles = WeaponBuild.Parts.Select(part => plain.Component(part).Shapes.Count).ToArray();
             int combinations = styles.Aggregate((a, b) => a * b), faults = 0;
             for (int n = 0; n < combinations; n++) {
                 int left = n;
@@ -489,7 +489,7 @@ namespace VAEAutoTest {
             GameObject attach = Object.Instantiate(WeaponItems.Prefab(type, Metal.Iron).transform.Find("attach").gameObject);
             WeaponAssembler shield = attach.GetComponent<WeaponAssembler>();
             WeaponBuild plain = WeaponBuild.Default(type, Metal.Iron);
-            int[] styles = WeaponBuild.Parts.Select(part => PartCatalog.Styles(plain.Kind(part)).Count).ToArray();
+            int[] styles = WeaponBuild.Parts.Select(part => plain.Component(part).Shapes.Count).ToArray();
             int combinations = styles.Aggregate((a, b) => a * b), faults = 0;
             for (int n = 0; n < combinations; n++) {
                 int left = n;
@@ -518,8 +518,8 @@ namespace VAEAutoTest {
             GameObject attach = Object.Instantiate(WeaponItems.Prefab(type, Metal.Iron).transform.Find("attach").gameObject);
             WeaponAssembler weapon = attach.GetComponent<WeaponAssembler>();
             WeaponBuild plain = WeaponBuild.Default(type, Metal.Iron).With(Gem.Ruby);
-            string[] names = WeaponBuild.Parts.Select(part => plain.Kind(part).ToString().ToLowerInvariant()).ToArray();
-            int[] styles = WeaponBuild.Parts.Select(part => PartCatalog.Styles(plain.Kind(part)).Count).ToArray();
+            string[] names = WeaponBuild.Parts.Select(part => plain.Component(part).Key.ToLowerInvariant()).ToArray();
+            int[] styles = WeaponBuild.Parts.Select(part => plain.Component(part).Shapes.Count).ToArray();
             int combinations = styles.Aggregate((a, b) => a * b), gaps = 0;
             for (int n = 0; n < combinations; n++) {
                 int left = n;

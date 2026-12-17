@@ -6,8 +6,8 @@ using Jotunn.Managers;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using ValheimArmoryEvolution.modules.Parts;
 using ValheimArmoryEvolution.modules.Visuals;
+using ValheimArmoryEvolution.modules.Weapons;
 
 namespace ValheimArmoryEvolution.modules.Forging {
 
@@ -42,38 +42,19 @@ namespace ValheimArmoryEvolution.modules.Forging {
 
             AddEmbersteel();
             AddBlackForgeRecipe(Embersteel, 3, ValConfig.EmbersteelCost);
-            AddCast("VAE_GoldBlade", "SwordGoldUncooked", ValConfig.CastBladeCost);
-            AddCast("VAE_GoldAxeHead", "AxeGoldUncooked", ValConfig.CastAxeHeadCost);
-            AddCast("VAE_GoldMaceHead", "MaceGoldUncooked", ValConfig.CastMaceHeadCost);
-            AddCast("VAE_GoldKnifeBlade", "KnifeGoldUncooked", ValConfig.CastKnifeBladeCost);
-            AddCast("VAE_GoldFistHead", "FistGoldUncooked", ValConfig.CastFistHeadCost, made: 2);
-            AddCast("VAE_GoldSpearHead", "SpearGoldUncooked", ValConfig.CastSpearHeadCost);
-            AddCast("VAE_GoldAtgeirHead", "AtgeirGoldUncooked", ValConfig.CastAtgeirHeadCost);
-            AddCast("VAE_GoldGreatswordBlade", "THSwordGoldUncooked", ValConfig.CastGreatswordBladeCost);
-            AddCast("VAE_GoldBattleaxeHead", "BattleaxeGoldUncooked", ValConfig.CastBattleaxeHeadCost);
-            AddCast("VAE_GoldSledgeHead", "SledgeGoldUncooked", ValConfig.CastSledgeHeadCost);
-            AddCast("VAE_GoldBucklerFace", "ShieldBucklerGoldUncooked", ValConfig.CastBucklerFaceCost);
-            AddCast("VAE_GoldRoundShieldFace", "ShieldRoundGoldUncooked", ValConfig.CastRoundShieldFaceCost);
-            AddCast("VAE_GoldKiteShieldFace", "ShieldTowerGoldUncooked", ValConfig.CastKiteShieldFaceCost);
-            AddCast("VAE_GoldTowerShieldFace", "ShieldTowerGoldUncooked", ValConfig.CastTowerShieldFaceCost);
-            AddCast("VAE_GoldShortbowLimb", "BowGoldUncooked", ValConfig.CastShortbowLimbCost);
-            AddCast("VAE_GoldLongbowLimb", "BowGoldUncooked", ValConfig.CastLongbowLimbCost);
-            AddCast("VAE_GoldGreatbowLimb", "BowGoldUncooked", ValConfig.CastGreatbowLimbCost);
-            AddCast("VAE_GoldLightCrossbowProd", "CrossbowGoldUncooked", ValConfig.CastLightCrossbowProdCost);
-            AddCast("VAE_GoldCrossbowProd", "CrossbowGoldUncooked", ValConfig.CastCrossbowProdCost);
-            AddCast("VAE_GoldHeavyCrossbowProd", "CrossbowGoldUncooked", ValConfig.CastHeavyCrossbowProdCost);
+            foreach (GoldCast part in WeaponCatalog.All.Select(weapon => weapon.Cast).Where(part => part != null)) { AddCast(part); }
             WeaponCompiler.RefillRecipes();
         }
 
         // A gold part as it comes out of the mould, and as it comes out of the frost foundry. Both look like the game's own cast.
-        private static void AddCast(string hard, string vanilla, ConfigEntry<string> cost, int made = 1) {
-            string cast = hard + "Cast";
-            foreach (string name in new[] { cast, hard }) { AddPart(name, vanilla); }
-            AddBlackForgeRecipe(cast, 4, cost, made);
+        private static void AddCast(GoldCast part) {
+            string cast = part.Item + "Cast";
+            foreach (string name in new[] { cast, part.Item }) { AddPart(name, part.Looks); }
+            AddBlackForgeRecipe(cast, 4, part.Cost, part.Made);
             ItemManager.Instance.AddItemConversion(new CustomItemConversion(new CookingConversionConfig {
                 Station = "piece_FrostFoundry",
                 FromItem = cast,
-                ToItem = hard,
+                ToItem = part.Item,
                 CookTime = HardeningSeconds,
             }));
         }

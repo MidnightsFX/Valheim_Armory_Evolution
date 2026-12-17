@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using ValheimArmoryEvolution.modules.Gems;
-using ValheimArmoryEvolution.modules.Parts;
+using ValheimArmoryEvolution.modules.Weapons;
 using ValheimAutoTest;
 
 namespace VAEAutoTest {
@@ -74,7 +74,7 @@ namespace VAEAutoTest {
         }
 
         private static IEnumerator Swing() {
-            foreach (WeaponType type in PartCatalog.Weapons) {
+            foreach (WeaponType type in Families.Melee) {
                 foreach (Gem gem in ancient) { yield return Swing($"swing of a {type}", gem, WeaponBuild.Default(type, Metal.Iron), false, 1.6f); }
             }
             foreach (Gem gem in ancient) {

@@ -1,7 +1,7 @@
 using Jotunn.Managers;
 using System.Linq;
 using UnityEngine;
-using ValheimArmoryEvolution.modules.Parts;
+using ValheimArmoryEvolution.modules.Weapons;
 using static ValheimArmoryEvolution.modules.Gems.Pieces;
 
 namespace ValheimArmoryEvolution.modules.Gems {

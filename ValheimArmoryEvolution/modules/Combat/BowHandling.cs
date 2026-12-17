@@ -1,7 +1,7 @@
 using HarmonyLib;
 using UnityEngine;
-using ValheimArmoryEvolution.modules.Parts;
 using ValheimArmoryEvolution.modules.Visuals;
+using ValheimArmoryEvolution.modules.Weapons;
 
 namespace ValheimArmoryEvolution.modules.Combat {
 
@@ -13,7 +13,7 @@ namespace ValheimArmoryEvolution.modules.Combat {
 
         private static CompiledWeapon Drawing(Character character) {
             if (character is not Humanoid holder || holder.IsDrawingBow() == false) { return null; }
-            return WeaponItems.TryGetBuild(holder.GetCurrentWeapon(), out WeaponBuild build) && PartCatalog.IsBow(build.Type) ? WeaponCompiler.Get(build) : null;
+            return WeaponItems.TryGetBuild(holder.GetCurrentWeapon(), out WeaponBuild build) && build.Definition is BowWeapon ? WeaponCompiler.Get(build) : null;
         }
 
         // The game cuts every bow's draw to a fifth at full skill, which is quicker than the shot it looses, so a skilled
@@ -58,14 +58,14 @@ namespace ValheimArmoryEvolution.modules.Combat {
         // The crossbow a player is reloading, which is the first of the small actions it has queued.
         private static CompiledWeapon Reloading(Player player) {
             if (player.m_actionQueue.Count == 0 || player.m_actionQueue[0].m_type != Player.MinorActionData.ActionType.Reload) { return null; }
-            return WeaponItems.TryGetBuild(player.m_actionQueue[0].m_item, out WeaponBuild build) && PartCatalog.IsCrossbow(build.Type) ? WeaponCompiler.Get(build) : null;
+            return WeaponItems.TryGetBuild(player.m_actionQueue[0].m_item, out WeaponBuild build) && build.Definition is CrossbowWeapon ? WeaponCompiler.Get(build) : null;
         }
 
         // The game always halves a crossbow's reload at full skill. A heavy crossbow keeps more of it.
         [HarmonyPatch(typeof(ItemDrop.ItemData), nameof(ItemDrop.ItemData.GetWeaponLoadingTime))]
         private static class ItemData_GetWeaponLoadingTime {
             private static void Postfix(ItemDrop.ItemData __instance, ref float __result) {
-                if (WeaponItems.TryGetBuild(__instance, out WeaponBuild build) == false || PartCatalog.IsCrossbow(build.Type) == false) { return; }
+                if (WeaponItems.TryGetBuild(__instance, out WeaponBuild build) == false || build.Definition is not CrossbowWeapon) { return; }
                 float reload = __instance.m_shared.m_attack.m_reloadTime;
                 __result = Mathf.Lerp(reload, reload * WeaponCompiler.Get(build).SkilledReload, Player.m_localPlayer.GetSkillFactor(__instance.m_shared.m_skillType));
             }

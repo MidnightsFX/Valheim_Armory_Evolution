@@ -4,8 +4,8 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using ValheimArmoryEvolution.modules.Combat;
-using ValheimArmoryEvolution.modules.Parts;
 using ValheimArmoryEvolution.modules.Visuals;
+using ValheimArmoryEvolution.modules.Weapons;
 using ValheimAutoTest;
 
 namespace VAEAutoTest {
@@ -25,8 +25,8 @@ namespace VAEAutoTest {
         // A sword for the main hand, and a fist weapon or an axe for the other.
         private static WeaponBuild Build(int seed) {
             WeaponBuild build = WeaponBuild.Default(seed < 10 ? WeaponType.Sword : WeaponType.Axe + seed % 4, Metal.Iron).With(gems[seed % gems.Length]);
-            Metal[] metals = { Metal.Iron, PartCatalog.Metals[(seed * 5 + 1) % PartCatalog.Metals.Length], Metal.Bronze, Metal.Silver };
-            foreach (int part in WeaponBuild.Parts) { build = build.With(part, Part(seed % PartCatalog.Styles(build.Kind(part)).Count, metals[part])); }
+            Metal[] metals = { Metal.Iron, WeaponCatalog.Metals[(seed * 5 + 1) % WeaponCatalog.Metals.Length], Metal.Bronze, Metal.Silver };
+            foreach (int part in WeaponBuild.Parts) { build = build.With(part, Part(seed % build.Component(part).Shapes.Count, metals[part])); }
             return build;
         }
 
