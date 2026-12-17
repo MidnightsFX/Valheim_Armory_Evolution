@@ -1,0 +1,326 @@
+using Jotunn.Managers;
+using System.Collections.Generic;
+using UnityEngine;
+using ValheimArmoryEvolution.modules.Parts;
+using ValheimArmoryEvolution.modules.Visuals;
+using static ValheimArmoryEvolution.modules.Gems.Pieces;
+
+namespace ValheimArmoryEvolution.modules.Gems {
+
+    // What a gem from the Ashlands or the Deep North puts round a blade or a head: a glowing shell, particles and for
+    // most a light.
+    //
+    // Bloodstone, iolite and jade wear what the game puts on its own Nidhogg with that stone. It has no weapons with the
+    // ancient gems, so theirs are made up of the same pieces, each after what its gem does. All are laid out along a blade
+    // and fitted to a head afterwards.
+    internal static class GemAura {
+        // The game's effects are made for the Nidhogg's blade: where that starts on its model, and how long it is.
+        private static readonly Vector3 niedhoggShoulder = new Vector3(0f, 0.33f, 0f);
+        private const float NiedhoggLength = 0.94f;
+        // That model's blade points along Y, ours along Z.
+        private static readonly Quaternion turned = Quaternion.Euler(90f, 0f, 0f);
+
+        private const string Glow = "attach/default/glow";
+        private static readonly int colorId = Shader.PropertyToID("_Color");
+
+        private static readonly Dictionary<Gem, GameObject> patterns = new Dictionary<Gem, GameObject>();
+
+        // Between two heights on a blade or head; null for a gem without one. around: a head on a haft, which what does not wind
+        // along the weapon gathers round, as it does on the game's own axes with these gems.
+        internal static GameObject AddTo(Transform lead, Gem gem, Mesh shell, float from, float to, Bounds? around = null) {
+            if (gem < Gem.Bloodstone) { return null; }
+            if (patterns.TryGetValue(gem, out GameObject pattern) == false) { patterns[gem] = pattern = Pattern(gem); }
+
+            GameObject aura = Object.Instantiate(pattern, lead, false);
+            aura.GetComponent<MeshFilter>().sharedMesh = shell;
+            float scale = (to - from) / NiedhoggLength;
+            foreach (Transform piece in aura.transform) {
+                piece.localPosition = piece.localPosition * scale + Vector3.forward * from;
+                piece.localScale *= scale;
+                if (around is Bounds head) { Gather(piece, head, scale); }
+            }
+            foreach (Transform piece in aura.GetComponentsInChildren<Transform>(true)) { piece.gameObject.layer = lead.gameObject.layer; }
+            return aura;
+        }
+
+        // Up both limbs of a bow from the end of its grip to its nocks: a shell over each limb, and what starts along a blade
+        // started on that shell instead, so it follows the limb's curve and its bend. A bow's lower limb is its upper one
+        // turned half round about the way it faces, so both take the upper one's shell. shells: what the bow bends as it is drawn.
+        internal static GameObject AddToBow(Transform frame, Gem gem, Mesh shell, float from, Vector3 top, out MeshFilter[] shells) {
+            shells = null;
+            if (patterns.TryGetValue(gem, out GameObject pattern) == false) { patterns[gem] = pattern = Pattern(gem); }
+
+            GameObject aura = new GameObject("aura") { layer = frame.gameObject.layer };
+            aura.transform.SetParent(frame, false);
+            float scale = (top.magnitude - from) / NiedhoggLength;
+            shells = new MeshFilter[2];
+            for (int side = 0; side < 2; side++) {
+                GameObject limb = new GameObject(side == 0 ? "upper" : "lower", typeof(MeshFilter), typeof(MeshRenderer)) { layer = aura.layer };
+                limb.transform.SetParent(aura.transform, false);
+                limb.transform.localRotation = side == 0 ? Quaternion.identity : Quaternion.AngleAxis(180f, Vector3.up);
+                shells[side] = limb.GetComponent<MeshFilter>();
+                shells[side].sharedMesh = shell;
+                MeshRenderer glow = limb.GetComponent<MeshRenderer>();
+                glow.sharedMaterial = pattern.GetComponent<MeshRenderer>().sharedMaterial;
+
+                Transform line = new GameObject("line").transform;
+                line.SetParent(limb.transform, false);
+                line.localRotation = Quaternion.LookRotation(top, Vector3.up);
+                foreach (Transform original in pattern.transform) {
+                    Transform piece = Object.Instantiate(original, line, false);
+                    piece.name = original.name;
+                    piece.localPosition = piece.localPosition * scale + Vector3.forward * from;
+                    piece.localScale *= scale;
+                    if (piece.TryGetComponent(out ParticleSystem particles)) { OnShell(particles, glow); }
+                }
+                foreach (Transform piece in limb.GetComponentsInChildren<Transform>(true)) { piece.gameObject.layer = aura.layer; }
+            }
+            return aura;
+        }
+
+        // A crossbow's shell covers every limb of its prod, and each limb has lines of its own from its root to its tip. Each
+        // line's sparks spread over the whole shell, so a prod of four limbs is as thick with them as one of two.
+        internal static GameObject AddToCrossbow(Transform frame, Gem gem, PartModel shell, out MeshFilter[] shells) {
+            if (patterns.TryGetValue(gem, out GameObject pattern) == false) { patterns[gem] = pattern = Pattern(gem); }
+            GameObject aura = new GameObject("aura", typeof(MeshFilter), typeof(MeshRenderer)) { layer = frame.gameObject.layer };
+            aura.transform.SetParent(frame, false);
+            shells = new[] { aura.GetComponent<MeshFilter>() };
+            shells[0].sharedMesh = shell.Mesh;
+            MeshRenderer glow = aura.GetComponent<MeshRenderer>();
+            glow.sharedMaterial = pattern.GetComponent<MeshRenderer>().sharedMaterial;
+            for (int i = 0; shell.HasMark($"root_{i}"); i++) {
+                Vector3 root = shell.Mark($"root_{i}"), tip = shell.Mark($"tip_{i}");
+                float scale = (tip - root).magnitude / NiedhoggLength;
+                Transform line = new GameObject("line").transform;
+                line.SetParent(aura.transform, false);
+                line.SetLocalPositionAndRotation(root, Quaternion.LookRotation(tip - root, Vector3.up));
+                foreach (Transform original in pattern.transform) {
+                    Transform piece = Object.Instantiate(original, line, false);
+                    piece.name = original.name;
+                    piece.localPosition *= scale;
+                    piece.localScale *= scale;
+                    if (piece.TryGetComponent(out ParticleSystem particles)) { OnShell(particles, glow); }
+                }
+            }
+            foreach (Transform piece in aura.GetComponentsInChildren<Transform>(true)) { piece.gameObject.layer = aura.layer; }
+            return aura;
+        }
+
+        private static void OnShell(ParticleSystem particles, MeshRenderer shell) {
+            ParticleSystem.ShapeModule shape = particles.shape;
+            // Ribbons start from a ring at one end, lightning and spores shoot from a cone at the grip, and rings circle the
+            // blade: all keep to the line from grip to tip as to a blade, since started on the shell they would fly off it, or
+            // circle something to one side of the limb.
+            bool circles = particles.velocityOverLifetime.enabled && particles.velocityOverLifetime.orbitalZ.constantMax != 0f;
+            if (shape.shapeType == ParticleSystemShapeType.Circle || shape.shapeType == ParticleSystemShapeType.Cone || circles) { return; }
+            shape.shapeType = ParticleSystemShapeType.MeshRenderer;
+            shape.meshRenderer = shell;
+            shape.meshShapeType = ParticleSystemMeshShapeType.Triangle;
+            shape.position = Vector3.zero;
+            shape.rotation = Vector3.zero;
+            shape.scale = Vector3.one;
+        }
+
+        private static void Gather(Transform piece, Bounds head, float scale) {
+            if (piece.TryGetComponent(out ParticleSystem particles) == false) {
+                piece.localPosition = head.center;
+                return;
+            }
+            ParticleSystem.ShapeModule shape = particles.shape;
+            // Ribbons, which start from a ring at one end of the weapon.
+            if (shape.shapeType == ParticleSystemShapeType.Circle) { return; }
+            piece.localPosition = new Vector3(head.center.x, head.center.y, head.min.z);
+            shape.shapeType = ParticleSystemShapeType.ConeVolume;
+            shape.angle = 0f;
+            shape.length = head.size.z / scale;
+            shape.scale = new Vector3(1f + head.extents.x / scale / shape.radius, 1f + head.extents.y / scale / shape.radius, 1f);
+            // With so little room they crowd, and what runs up a blade would shoot out over the head.
+            ParticleSystem.EmissionModule emission = particles.emission;
+            emission.rateOverTimeMultiplier *= 0.6f;
+            float share = head.size.z / scale / NiedhoggLength;
+            ParticleSystem.MainModule main = particles.main;
+            main.startSpeedMultiplier *= share;
+            ParticleSystem.VelocityOverLifetimeModule velocity = particles.velocityOverLifetime;
+            velocity.zMultiplier *= share;
+        }
+
+        private static GameObject Pattern(Gem gem) {
+            GameObject aura = new GameObject("aura", typeof(MeshFilter), typeof(MeshRenderer));
+            aura.transform.SetParent(Holder, false);
+            switch (gem) {
+                case Gem.AncientBlack: Mist(aura.transform); break;
+                case Gem.AncientGreen: Siphon(aura.transform); break;
+                case Gem.AncientOrange: Sunder(aura.transform); break;
+                case Gem.AncientPurple: Gravity(aura.transform); break;
+                default:
+                    Transform glow = PrefabManager.Instance.GetPrefab(Wearer(gem)).transform.Find(Glow);
+                    aura.GetComponent<MeshRenderer>().sharedMaterial = glow.GetComponent<MeshRenderer>().sharedMaterial;
+                    foreach (Transform piece in glow) { Take(aura.transform, gem, piece.name); }
+                    break;
+            }
+            return aura;
+        }
+
+        // Heavy black mist that pours off the blade and hangs where it was swung.
+        private static void Mist(Transform aura) {
+            Shell(aura, Gem.Bloodstone, new Color(0.02f, 0.015f, 0.035f));
+
+            ParticleSystem mist = Take(aura, Gem.Iolite, "Clouds");
+            ParticleSystem.MainModule main = mist.main;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(1.6f, 3f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.28f, 0.6f);
+            main.startColor = new Color(0.04f, 0.035f, 0.06f, 0.4f);
+            main.gravityModifier = 0.006f;
+            Rate(mist, 32f);
+            ParticleSystem.ColorOverLifetimeModule fade = mist.colorOverLifetime;
+            fade.color = FadeInAndOut();
+
+            ParticleSystem shreds = Take(aura, Gem.Bloodstone, "Swirls");
+            main = shreds.main;
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.01f, 0.01f, 0.02f), new Color(0.34f, 0.3f, 0.48f));
+
+            // A pale haze behind it, without which nobody would see black mist at night.
+            ParticleSystem haze = Take(aura, Gem.Jade, "Spores");
+            main = haze.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(1.5f, 2.5f);
+            main.startSpeed = 0f;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.25f, 0.45f);
+            Rate(haze, 10f);
+            Around(haze, 0.03f);
+            Shine(haze, new Color(0.75f, 0.68f, 1.15f), Color.black);
+        }
+
+        // Life drawn out of the air and wound down the blade into the hand.
+        private static void Siphon(Transform aura) {
+            Color bright = new Color(0.55f, 1f, 0.8f), deep = new Color(0.02f, 0.45f, 0.35f);
+            Shell(aura, Gem.Jade, new Color(0.1f, 0.75f, 0.5f));
+
+            ParticleSystem streams = Take(aura, Gem.Bloodstone, "Swirls");
+            streams.transform.localPosition = new Vector3(0f, 0f, NiedhoggLength);
+            ParticleSystem.MainModule main = streams.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(1.5f, 1.9f);
+            main.startColor = new ParticleSystem.MinMaxGradient(deep, bright);
+            main.startSize = 0.03f;
+            Rate(streams, 3f);
+            Move(streams, along: -0.5f, outward: -0.04f, turnFrom: -5f, turnTo: -3f);
+            LightTrails(streams);
+
+            ParticleSystem motes = Take(aura, Gem.Jade, "Spores");
+            main = motes.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(1.1f, 1.6f);
+            main.startSpeed = 0f;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.02f, 0.07f);
+            Rate(motes, 22f);
+            Around(motes, 0.28f);
+            Move(motes, along: -0.15f, outward: -0.2f, turnFrom: -1.5f, turnTo: -0.5f);
+            Shine(motes, deep * 2f, bright * 5f);
+
+            Light(aura, Gem.Jade, new Color(0.25f, 0.9f, 0.65f), 0.8f);
+        }
+
+        // Cracks of heat that snap open along the blade and throw off splinters.
+        private static void Sunder(Transform aura) {
+            Color hot = new Color(1f, 0.5f, 0.08f);
+            Material shell = Shell(aura, Gem.Jade, new Color(1.3f, 0.32f, 0.02f));
+            shell.SetFloat("_TexScale", 2.5f);
+            shell.SetFloat("_ScrollSpeed", 0.3f);
+
+            ParticleSystem cracks = Take(aura, "SwordGold_BloodLightning", "attach/default/VFX/Sparcs");
+            cracks.transform.localPosition = Vector3.zero;
+            cracks.transform.localRotation = Quaternion.identity;
+            ParticleSystem.MainModule main = cracks.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.15f, 0.45f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.07f, 0.16f);
+            main.startColor = hot;
+            Rate(cracks, 9f);
+            Around(cracks, 0.04f);
+            ParticleSystemRenderer renderer = cracks.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = new Material(renderer.sharedMaterial);
+            renderer.sharedMaterial.SetColor("_EmissionColor", new Color(3.2f, 0.9f, 0.05f));
+
+            ParticleSystem splinters = Take(aura, Gem.Jade, "Spores_World");
+            main = splinters.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.9f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.2f, 0.8f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.02f, 0.06f);
+            main.gravityModifier = 0.2f;
+            Rate(splinters, 45f);
+            Around(splinters, 0.03f);
+            Shine(splinters, hot * 7f, new Color(0.9f, 0.1f, 0f));
+            ParticleSystem.LimitVelocityOverLifetimeModule drag = splinters.limitVelocityOverLifetime;
+            drag.enabled = false;
+
+            Light(aura, Gem.Iolite, new Color(1f, 0.42f, 0.08f), 1f);
+        }
+
+        // Everything near the blade circles it and falls in.
+        private static void Gravity(Transform aura) {
+            Color bright = new Color(0.75f, 0.4f, 1f), deep = new Color(0.25f, 0.03f, 0.6f);
+            Shell(aura, Gem.Jade, new Color(0.3f, 0.04f, 0.75f));
+
+            ParticleSystem rings = Take(aura, Gem.Bloodstone, "Swirls");
+            ParticleSystem.MainModule main = rings.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(1.2f, 1.7f);
+            main.startColor = new ParticleSystem.MinMaxGradient(deep, bright);
+            main.startSize = 0.02f;
+            Rate(rings, 5f);
+            Around(rings, 0.16f);
+            Move(rings, along: 0f, outward: -0.12f, turnFrom: 7f, turnTo: 5f);
+            LightTrails(rings);
+            ParticleSystem.TrailModule trails = rings.trails;
+            trails.minVertexDistance = 0.03f;
+
+            ParticleSystem motes = Take(aura, Gem.Jade, "Spores");
+            main = motes.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.9f, 1.3f);
+            main.startSpeed = 0f;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.02f, 0.06f);
+            Rate(motes, 26f);
+            Around(motes, 0.34f);
+            Move(motes, along: 0f, outward: -0.3f, turnFrom: 3f, turnTo: 1.5f);
+            Shine(motes, deep, bright * 6f);
+
+            ParticleSystem dark = Take(aura, Gem.Iolite, "Clouds");
+            main = dark.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(1.5f, 2.5f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.12f, 0.25f);
+            main.startColor = new Color(0.09f, 0.03f, 0.2f, 0.7f);
+            Rate(dark, 8f);
+            ParticleSystem.ColorOverLifetimeModule fade = dark.colorOverLifetime;
+            fade.color = FadeInAndOut();
+
+            Light(aura, Gem.Jade, new Color(0.6f, 0.2f, 1f), 0.6f);
+        }
+
+        // The game's weapon that wears this gem's effects.
+        private static string Wearer(Gem gem) => WeaponItems.Vanilla(WeaponType.Sword).WithGems[gem];
+
+        private static ParticleSystem Take(Transform aura, Gem gem, string piece) => Take(aura, Wearer(gem), $"{Glow}/{piece}");
+
+        private static ParticleSystem Take(Transform aura, string weapon, string path) {
+            Transform piece = Copy(aura, weapon, path);
+            piece.localPosition = turned * (piece.localPosition - niedhoggShoulder);
+            piece.localRotation = turned * piece.localRotation;
+            return piece.GetComponent<ParticleSystem>();
+        }
+
+        private static Material Shell(Transform aura, Gem like, Color color) {
+            Transform glow = PrefabManager.Instance.GetPrefab(Wearer(like)).transform.Find(Glow);
+            Material material = new Material(glow.GetComponent<MeshRenderer>().sharedMaterial);
+            material.SetColor(colorId, color);
+            aura.GetComponent<MeshRenderer>().sharedMaterial = material;
+            return material;
+        }
+
+        private static void Light(Transform aura, Gem like, Color color, float intensity) {
+            Take(aura, like, "Point light");
+            Light light = aura.Find("Point light").GetComponent<Light>();
+            light.color = color;
+            light.intensity = intensity;
+        }
+
+        // All along the blade.
+        private static void Around(ParticleSystem particles, float radius) => Pieces.Around(particles, radius, NiedhoggLength);
+    }
+}

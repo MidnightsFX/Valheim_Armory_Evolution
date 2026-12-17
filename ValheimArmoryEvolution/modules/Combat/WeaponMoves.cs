@@ -1,0 +1,165 @@
+using System.Linq;
+using HarmonyLib;
+using UnityEngine;
+using ValheimArmoryEvolution.modules.Parts;
+
+namespace ValheimArmoryEvolution.modules.Combat {
+
+    // Fights with the moveset of what the player holds instead of the weapon's own attacks.
+    //
+    // Only the player's own game does this. The others see it through what the game already syncs: the animation trigger
+    // and the speed it plays at. Every attack state can follow any other, so a combo may mix animations freely.
+    internal static class WeaponMoves {
+        private const float LongestPause = 0.2f;
+
+        private sealed class Strike {
+            internal Moveset Moveset;
+            internal Swing Swing;
+            // Place in the combo, or -1 for the secondary.
+            internal int At;
+            internal ItemDrop.ItemData Right, Left;
+            // The second weapon's own attack, where a swing also lands with that.
+            internal Attack Attack, OffHand;
+            internal bool Playing;
+            internal int Hits;
+            internal float HitAt;
+        }
+
+        // The one being started, and the last one that did.
+        private static Strike starting, current;
+
+        [HarmonyPatch(typeof(Humanoid), nameof(Humanoid.StartAttack))]
+        private static class Humanoid_StartAttack {
+            private static void Prefix(Humanoid __instance, bool secondaryAttack) {
+                if (__instance != Player.m_localPlayer || MovesetSettings.Of(__instance) is not Moveset moveset) { return; }
+                // A secondary that throws or shoots something stays what it is, unless it is the throw of a forged spear.
+                Attack own = secondaryAttack ? __instance.m_rightItem.m_shared.m_secondaryAttack : __instance.m_rightItem.m_shared.m_attack;
+                if (DualWield.IsMelee(own) == false && WeaponItems.IsOurs(__instance.m_rightItem.m_dropPrefab) == false) { return; }
+                int at = secondaryAttack ? -1 : NextInCombo(__instance, moveset);
+                starting = new Strike {
+                    Moveset = moveset, At = at, Swing = secondaryAttack ? moveset.Secondary : moveset.Combo[at],
+                    Right = __instance.m_rightItem, Left = __instance.m_leftItem,
+                };
+            }
+
+            private static void Finalizer() => starting = null;
+        }
+
+        private static int NextInCombo(Humanoid character, Moveset moveset) {
+            bool follows = current != null && current.At >= 0 && current.Attack == (character.m_currentAttack ?? character.m_previousAttack)
+                && current.Moveset == moveset && current.Right == character.m_rightItem && current.Left == character.m_leftItem
+                && character.m_timeSinceLastAttack <= LongestPause;
+            return follows ? current.Attack.m_nextAttackChainLevel % moveset.Combo.Count : 0;
+        }
+
+        // The game attacks with this weapon: its damage, stamina, skill and wear.
+        [HarmonyPatch(typeof(Humanoid), nameof(Humanoid.GetCurrentWeapon))]
+        private static class Humanoid_GetCurrentWeapon {
+            private static void Postfix(Humanoid __instance, ref ItemDrop.ItemData __result) {
+                if (starting != null && starting.Swing.Hands == Hands.Off && __instance == Player.m_localPlayer && DualWield.Fits(starting.Left)) { __result = starting.Left; }
+            }
+        }
+
+        [HarmonyPatch(typeof(Attack), nameof(Attack.Start))]
+        private static class Attack_Start {
+            private static void Prefix(Attack __instance, Humanoid character) {
+                if (starting == null || character != Player.m_localPlayer) { return; }
+                Apply(__instance, starting);
+                // Without chain levels the game uses the trigger as it is, without a number behind it.
+                __instance.m_attackChainLevels = 0;
+            }
+
+            private static void Postfix(Attack __instance, Humanoid character, bool __result) {
+                if (starting == null || __result == false || character != Player.m_localPlayer) { return; }
+                SetLevels(__instance, starting);
+                starting.Attack = __instance;
+                if (starting.Swing.Hands is not (Hands.Main or Hands.Off) && DualWield.Fits(starting.Left)) { starting.OffHand = OffHandAttack(__instance, starting); }
+                current = starting;
+            }
+        }
+
+        private static void Apply(Attack attack, Strike strike) {
+            Swing swing = strike.Swing;
+            attack.m_attackAnimation = swing.Animation;
+            attack.m_damageMultiplier *= swing.Damage;
+            attack.m_attackStamina *= swing.Stamina;
+            attack.m_staggerMultiplier *= swing.Stagger;
+            attack.m_forceMultiplier *= swing.Knockback;
+            attack.m_attackRange += swing.Range;
+            if (swing.Angle > 0f) { attack.m_attackAngle = swing.Angle; }
+            if (swing.Overhead != null) { attack.m_attackType = swing.Overhead.Value ? Attack.AttackType.Vertical : Attack.AttackType.Horizontal; }
+            if (swing.Radius > 0f) { Smash(attack, swing.Radius); }
+            attack.m_currentAttackCainLevel = Mathf.Max(0, strike.At);
+        }
+
+        // As the game's sledge does: everything within the radius of a spot on the ground ahead is hit, and the sledge's crash
+        // is made there. Camera shakes don't add up, so the weapon's own doesn't matter.
+        private static void Smash(Attack attack, float radius) {
+            attack.m_attackType = Attack.AttackType.Area;
+            attack.m_attackRayWidth = radius;
+            attack.m_attackHeight = attack.m_attackHeightChar1 = 0f;
+            ItemDrop.ItemData.SharedData sledge = ObjectDB.instance.GetItemPrefab("SledgeIron").GetComponent<ItemDrop>().m_itemData.m_shared;
+            attack.m_triggerEffect = new EffectList { m_effectPrefabs = sledge.m_triggerEffect.m_effectPrefabs.Concat(Slam(sledge).m_triggerEffect.m_effectPrefabs).ToArray() };
+        }
+
+        // Valheim Armory may already have made the game's sledge slam its secondary, and moved its crash from the weapon onto it.
+        internal static Attack Slam(ItemDrop.ItemData.SharedData sledge) =>
+            sledge.m_secondaryAttack.m_attackType == Attack.AttackType.Area ? sledge.m_secondaryAttack : sledge.m_attack;
+
+        private static void SetLevels(Attack attack, Strike strike) {
+            if (strike.At < 0) { return; }
+            attack.m_attackChainLevels = strike.Moveset.Combo.Count;
+            // The game doubles the damage of a combo's last swing by itself.
+            if (strike.Moveset.Combo.Count > 1 && strike.At == strike.Moveset.Combo.Count - 1) { attack.m_damageMultiplier /= 2f; }
+        }
+
+        private static Attack OffHandAttack(Attack main, Strike strike) {
+            ItemDrop.ItemData.SharedData weapon = strike.Left.m_shared;
+            Attack attack = (strike.At < 0 && strike.Left.HaveSecondaryAttack() && DualWield.IsMelee(weapon.m_secondaryAttack) ? weapon.m_secondaryAttack : weapon.m_attack).Clone();
+            Apply(attack, strike);
+            SetLevels(attack, strike);
+            attack.m_character = main.m_character;
+            attack.m_baseAI = main.m_baseAI;
+            attack.m_body = main.m_body;
+            attack.m_zanim = main.m_zanim;
+            attack.m_animEvent = main.m_animEvent;
+            attack.m_visEquipment = main.m_visEquipment;
+            attack.m_weapon = strike.Left;
+            return attack;
+        }
+
+        [HarmonyPatch(typeof(Attack), nameof(Attack.OnAttackTrigger))]
+        private static class Attack_OnAttackTrigger {
+            private static bool Prefix(Attack __instance) {
+                if (current == null || __instance != current.Attack) { return true; }
+                current.HitAt = Time.time;
+                int hit = current.Hits++;
+                if (current.OffHand == null) { return true; }
+                bool both = current.Swing.Hands == Hands.Both;
+                bool offHand = (hit % 2 == 1) == (current.Swing.Hands == Hands.MainThenOff);
+                if (both || offHand) { current.OffHand.OnAttackTrigger(); }
+                return both || offHand == false;
+            }
+        }
+
+        [HarmonyPatch(typeof(Attack), nameof(Attack.Update))]
+        private static class Attack_Update {
+            private static void Postfix(Attack __instance) {
+                if (current == null || __instance != current.Attack || __instance.m_attackDone) { return; }
+                if (current.Playing == false && __instance.m_wasInAttack) {
+                    current.Playing = true;
+                    __instance.m_animEvent.m_animator.speed = current.Swing.Speed;
+                }
+                if (current.Swing.NextAfter > 0f && current.Hits > 0 && Time.time - current.HitAt >= current.Swing.NextAfter) { __instance.m_animEvent.Chain(); }
+            }
+        }
+
+        // Animations change their own speed along the way.
+        [HarmonyPatch(typeof(CharacterAnimEvent), nameof(CharacterAnimEvent.Speed))]
+        private static class CharacterAnimEvent_Speed {
+            private static void Prefix(CharacterAnimEvent __instance, ref float speedScale) {
+                if (current != null && current.Attack.m_attackDone == false && current.Attack.m_animEvent == __instance) { speedScale *= current.Swing.Speed; }
+            }
+        }
+    }
+}

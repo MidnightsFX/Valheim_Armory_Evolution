@@ -1,0 +1,62 @@
+#################################################
+# Valheim Armory Evolution - gems
+#
+# One gem fits in the guard of a sword or the head of an axe.
+#   Item      Prefab name of the item that is set in the weapon. Taking the gem out gives it back.
+#   Damage    Damage added to every hit: Slash, Pierce, Blunt, Fire, Frost, Lightning, Poison, Spirit.
+#   Stamina   Multiplies the stamina attacks cost; 1 changes nothing.
+#   DamagePerMissingHealth  Extra damage for each point of health you are missing; 0.002 is 0.2%.
+#   SparkChance             Chance that a hit releases the lightning of the Thundering Nidhogg, 0 - 1.
+#   NatureChance            Chance that a hit gives the target the Primal Nidhogg's effect, 0 - 1.
+#
+# These only work on the gem that has them below:
+#   Glow         Wisp. MistRange and LightRange, in meters. Mist is only cleared by a weapon someone carries.
+#   DarkMist     Weakens is how much less damage the target's attacks do, 0 - 1; OnBosses is the share of that bosses suffer.
+#   Siphon       Every Interval seconds, Health and Stamina for each marked enemy, counting MostEnemies at most. KillStamina
+#                goes to whoever kills a marked enemy.
+#   Sunder       Each hit raises the damage the target takes by PerStack, up to MostStacks times.
+#   GravityMark  Every Interval seconds, pulls up to MostPulled creatures within PullRange. PullStrength moves heavy
+#                creatures further. When the target dies, BlastDamage hits everything within BlastRange, and
+#                BlastDamagePerLevel is added for each quality level above the first. Players are never affected.
+# Duration is how long a mark lasts after the last hit, in seconds.
+#
+# A gem missing from this file keeps its built-in values.
+#################################################
+Ruby:
+  Item: Ruby
+  Damage: { Fire: 12 }
+Amber:
+  Item: Amber
+  Stamina: 0.85
+Silver:
+  Item: Silver
+  Damage: { Spirit: 15 }
+DragonTear:
+  Item: DragonTear
+  Damage: { Frost: 12 }
+Wisp:
+  Item: Wisp
+  Glow: { MistRange: 4, LightRange: 6 }
+Bloodstone:
+  Item: GemstoneRed
+  DamagePerMissingHealth: 0.002
+Iolite:
+  Item: GemstoneBlue
+  Damage: { Lightning: 10 }
+  SparkChance: 0.25
+Jade:
+  Item: GemstoneGreen
+  Damage: { Poison: 10 }
+  NatureChance: 0.2
+AncientBlack:
+  Item: AncientGemstoneBlack
+  DarkMist: { Duration: 8, Weakens: 0.2, OnBosses: 0.5 }
+AncientGreen:
+  Item: AncientGemstoneGreen
+  Siphon: { Duration: 10, Interval: 2, Health: 2, Stamina: 2, MostEnemies: 6, KillStamina: 10 }
+AncientOrange:
+  Item: AncientGemstoneOrange
+  Sunder: { Duration: 8, PerStack: 0.06, MostStacks: 5 }
+AncientPurple:
+  Item: AncientGemstonePurple
+  GravityMark: { Duration: 8, Interval: 2, PullRange: 6, PullStrength: 100, MostPulled: 8, PullsBosses: false, BlastRange: 3.5, BlastDamage: 30, BlastDamagePerLevel: 5, AffectsTamed: false }

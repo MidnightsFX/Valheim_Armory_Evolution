@@ -1,0 +1,12 @@
+{
+  "name": "ValheimArmoryEvolution",
+  "description": "Forge your own one- and two-handed weapons and shields from interchangeable parts and gems, and wield a different weapon in each hand.",
+  "version_number": "0.1.0",
+  "website_url": "",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2360",
+    "ValheimModding-Jotunn-2.30.3",
+    "ValheimModding-YamlDotNet-16.3.1",
+    "MidnightMods-ValheimArmory-1.39.0"
+  ]
+}
