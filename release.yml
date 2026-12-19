@@ -10,9 +10,8 @@ assembly: ValheimArmoryEvolution
 # The Thunderstore/Hexium team this publishes under.
 author_name: MidnightMods
 
-# Off until the first release: it copies every build, finished or not, into this machine's Modtest profiles.
 deploy:
-  enabled: false
+  enabled: true
 
 publish:
   thunderstore:

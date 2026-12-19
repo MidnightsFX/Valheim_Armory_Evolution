@@ -5,9 +5,9 @@ using ValheimArmoryEvolution.modules.Visuals;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    internal enum BowGrip { Wrapped, Carved, Plated, Antler }
-    internal enum BowTip { Horn, Capped, Hooked, Spur, Wolf, Dragon }
-    internal enum BowWrap { Sinew, Leather, Bands, Runes, Feathers, Fur }
+    internal enum BowGrip { Wrapped, Roped, Coiled, Scaled, Furred, Guarded, Laced }
+    internal enum BowTip { Pinecone, Lyre, Wing, Maul, Crescent, Curl, Spur, Wolf, Dragon, Raven }
+    internal enum BowWrap { Sinew, Coil, Scroll, Knobbed, Feathers, Fur, Charms, Ribbons, Chains }
 
     // Its limbs set its tier and how it shoots, its grip holds the gem, its tips how hard the arrow strikes, and its wraps how
     // long it lasts.
@@ -20,10 +20,10 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         // metal; that tier takes Valheim Armory's.
         private static readonly GameWeapons bows = new GameWeapons {
             Base = "BowHuntsman",
-            Tiers = new Dictionary<Metal, string> {
-                { Metal.Bronze, "BowFineWood" }, { Metal.Iron, "BowHuntsman" }, { Metal.Silver, "BowDraugrFang" },
-                { Metal.BlackMetal, "VABlackmetal_bow" }, { Metal.Mistlands, "BowSpineSnap" },
-                { Metal.Flametal, "BowAshlands" }, { Metal.Embersteel, "BowAshlands" }, { Metal.Gold, "BowGold" },
+            Tiers = new Dictionary<PartMaterial, string> {
+                { PartMaterial.Bronze, "BowFineWood" }, { PartMaterial.Iron, "BowHuntsman" }, { PartMaterial.Silver, "BowDraugrFang" },
+                { PartMaterial.BlackMetal, "VABlackmetal_bow" }, { PartMaterial.Mistlands, "BowSpineSnap" },
+                { PartMaterial.Flametal, "BowAshlands" }, { PartMaterial.Embersteel, "BowAshlands" }, { PartMaterial.Gold, "BowGold" },
             },
             WithGems = new Dictionary<Gem, string> {
                 { Gem.Bloodstone, "BowAshlandsBlood" }, { Gem.Iolite, "BowAshlandsStorm" }, { Gem.Jade, "BowAshlandsRoot" },
@@ -31,18 +31,28 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             WithoutGem = "BowAshlands",
         };
 
-        internal readonly WeaponComponent<LimbMetal> Limb;
-        internal readonly WeaponComponent<BowGripMetal> Grip;
-        internal readonly WeaponComponent<EndMetal> Tip;
-        internal readonly WeaponComponent<RimMetal> Wrap;
+        internal readonly WeaponComponent<LimbStats> Limb;
+        internal readonly WeaponComponent<BowGripStats> Grip;
+        internal readonly WeaponComponent<EndStats> Tip;
+        internal readonly WeaponComponent<RimStats> Wrap;
 
-        internal BowWeapon(WeaponType type, WeaponComponent<LimbMetal> limb)
-            : this(type, limb, new WeaponComponent<BowGrip, BowGripMetal>("Grip"), new WeaponComponent<BowTip, EndMetal>("Tip"), new WeaponComponent<BowWrap, RimMetal>("Wrap")) { }
+        internal BowWeapon(WeaponType type, WeaponComponent<LimbStats> limb)
+            : this(type, limb,
+                Wound(new WeaponComponent<BowGrip, BowGripStats>("Grip"), BowGrip.Wrapped, BowGrip.Roped, BowGrip.Coiled, BowGrip.Furred, BowGrip.Guarded)
+                    .Of(BowGrip.Scaled, MaterialSlot.Scale, MaterialSlot.Fittings).Of(BowGrip.Laced, MaterialSlot.Timber, MaterialSlot.Binding, MaterialSlot.Fittings),
+                new WeaponComponent<BowTip, EndStats>("Tip"),
+                new WeaponComponent<BowWrap, RimStats>("Wrap").Only(BowWrap.Sinew, MaterialKind.Leather).Only(BowWrap.Ribbons, MaterialKind.Leather).Only(BowWrap.Charms, MaterialKind.Bone | MaterialKind.RareBone)) { }
 
-        private BowWeapon(WeaponType type, WeaponComponent<LimbMetal> limb, WeaponComponent<BowGripMetal> grip, WeaponComponent<EndMetal> tip, WeaponComponent<RimMetal> wrap)
+        private static WeaponComponent<BowGrip, BowGripStats> Wound(WeaponComponent<BowGrip, BowGripStats> grip, params BowGrip[] shapes) {
+            foreach (BowGrip shape in shapes) { grip.Of(shape, MaterialSlot.Wrap, MaterialSlot.Fittings); }
+            return grip;
+        }
+
+        private BowWeapon(WeaponType type, WeaponComponent<LimbStats> limb, WeaponComponent<BowGripStats> grip, WeaponComponent<EndStats> tip, WeaponComponent<RimStats> wrap)
             : base(type, limb, grip, tip, wrap) {
             (Limb, Grip, Tip, Wrap) = (limb, grip, tip, wrap);
             GripSheet = "BowGrip";
+            GripKinds = MaterialKind.Bone | MaterialKind.RareBone | MaterialKind.Shell | MaterialKind.Scale;
             Game = bows;
             Icon = _ => IconView.Bow;
             // On its lower tip, its string to one side.

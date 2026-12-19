@@ -106,7 +106,7 @@ namespace VAEAutoTest {
             Holds("spear takes both", spear, null);
             yield return UseAndWait(sword, key: true);
             Holds("key with a spear", sword, null);
-            ItemDrop.ItemData bow = CoreSteps.Give(WeaponBuild.Default(WeaponType.Longbow, Metal.Iron));
+            ItemDrop.ItemData bow = CoreSteps.Give(WeaponBuild.Default(WeaponType.Longbow, PartMaterial.Iron));
             yield return UseAndWait(bow, key: true);
             Holds("a bow takes both, with the key too", null, bow);
             yield return UseAndWait(sword, key: true);
@@ -114,7 +114,7 @@ namespace VAEAutoTest {
             yield return UseAndWait(armory, key: true);
             yield return UseAndWait(bow);
             Holds("a bow after two weapons", null, bow);
-            ItemDrop.ItemData crossbow = CoreSteps.Give(WeaponBuild.Default(WeaponType.LightCrossbow, Metal.Iron));
+            ItemDrop.ItemData crossbow = CoreSteps.Give(WeaponBuild.Default(WeaponType.LightCrossbow, PartMaterial.Iron));
             yield return UseAndWait(crossbow, key: true);
             Holds("a crossbow takes both, with the key too", null, crossbow);
             yield return UseAndWait(sword, key: true);

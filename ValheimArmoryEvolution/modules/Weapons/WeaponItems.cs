@@ -8,16 +8,16 @@ using ValheimArmoryEvolution.modules.Visuals;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    // One item per weapon type and tier, the tier being the metal of its leading part. Which weapon of that tier it is comes
+    // One item per weapon type and tier, the tier being the material of its leading part. Which weapon of that tier it is comes
     // from the build in the item's custom data.
     internal static class WeaponItems {
-        private static readonly Dictionary<(WeaponType, Metal), GameObject> prefabs = new Dictionary<(WeaponType, Metal), GameObject>();
+        private static readonly Dictionary<(WeaponType, PartMaterial), GameObject> prefabs = new Dictionary<(WeaponType, PartMaterial), GameObject>();
         private static readonly Dictionary<string, WeaponBuild> plain = new Dictionary<string, WeaponBuild>();
 
         internal static bool Ready => prefabs.Count > 0;
 
-        internal static GameObject Prefab(WeaponType type, Metal tier) => prefabs[(type, tier)];
-        internal static GameObject Prefab(WeaponBuild build) => prefabs[(build.Type, build.Lead.Metal)];
+        internal static GameObject Prefab(WeaponType type, PartMaterial tier) => prefabs[(type, tier)];
+        internal static GameObject Prefab(WeaponBuild build) => prefabs[(build.Type, build.Lead.Material)];
 
         internal static ItemDrop.ItemData.SharedData SharedOf(string prefab) {
             return PrefabManager.Instance.GetPrefab(prefab).GetComponent<ItemDrop>().m_itemData.m_shared;
@@ -32,9 +32,9 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             if (PartModels.Load() == false) { return; }
 
             foreach (WeaponDefinition weapon in WeaponCatalog.All) {
-                foreach (Metal metal in WeaponCatalog.Metals) {
-                    WeaponBuild build = WeaponBuild.Default(weapon.Type, metal);
-                    GameObject prefab = PrefabManager.Instance.CreateClonedPrefab($"VAE_{weapon.Type}{metal}", weapon.Game.Base);
+                foreach (PartMaterial material in WeaponCatalog.Materials.Where(weapon.Components[0].Takes)) {
+                    WeaponBuild build = WeaponBuild.Default(weapon.Type, material);
+                    GameObject prefab = PrefabManager.Instance.CreateClonedPrefab($"VAE_{weapon.Type}{material}", weapon.Game.Base);
                     Transform attach = prefab.transform.Find("attach");
                     // The game's crossbows hold their bolt's model inside the loaded one, so it may already be gone with it.
                     foreach (MeshRenderer vanilla in attach.GetComponentsInChildren<MeshRenderer>(true).ToArray()) {
@@ -48,11 +48,11 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                     if (weapon is MeleeWeapon { Thrown: true }) {
                         // The game's point out of the lower side of the fist and are turned round for the ground. Ours point forward.
                         attach.localRotation = Quaternion.identity;
-                        ThrownSpear.Create(metal, SharedOf(weapon.Game.Tiers[metal]).m_secondaryAttack.m_attackProjectile, attach);
+                        ThrownSpear.Create(material, SharedOf(weapon.Game.Tiers[material]).m_secondaryAttack.m_attackProjectile, attach);
                     }
                     // So that it lies on the ground as the game's own does.
                     if (weapon.Hold != null) { attach.localRotation *= weapon.Hold.AtRest; }
-                    prefabs[(weapon.Type, metal)] = prefab;
+                    prefabs[(weapon.Type, material)] = prefab;
                     plain[prefab.name] = build;
                 }
             }

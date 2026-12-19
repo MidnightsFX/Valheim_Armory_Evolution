@@ -9,17 +9,19 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
     internal static class Knife {
         internal static readonly MeleeWeapon Definition = new MeleeWeapon(WeaponType.Knife,
-            lead: new WeaponComponent<KnifeBlade, LeadMetal>("Blade", plain: KnifeBlade.Dagger),
-            guard: new WeaponComponent<KnifeGuard, GuardMetal>("Guard"),
-            grip: new WeaponComponent<KnifeHandle, GripMetal>("Handle"),
-            end: new WeaponComponent<KnifePommel, EndMetal>("Pommel")) {
+            lead: new WeaponComponent<KnifeBlade, LeadStats>("Blade", plain: KnifeBlade.Dagger),
+            guard: new WeaponComponent<KnifeGuard, GuardStats>("Guard"),
+            grip: new WeaponComponent<KnifeHandle, GripStats>("Handle")
+                .Of(KnifeHandle.Leather, MaterialSlot.Wrap, MaterialSlot.Fittings).Of(KnifeHandle.Wood, MaterialSlot.Timber, MaterialSlot.Fittings)
+                .Of(KnifeHandle.Antler, MaterialSlot.Bone, MaterialSlot.Fittings).Of(KnifeHandle.Wire, MaterialSlot.Metal),
+            end: new WeaponComponent<KnifePommel, EndStats>("Pommel")) {
             // The game has no one-handed knife of iron, the Mistlands or flametal, nor any with a gem.
             Game = new GameWeapons {
                 Base = "KnifeCopper",
-                Tiers = new Dictionary<Metal, string> {
-                    { Metal.Bronze, "KnifeCopper" }, { Metal.Iron, "KnifeChitin" }, { Metal.Silver, "KnifeSilver" },
-                    { Metal.BlackMetal, "KnifeBlackMetal" }, { Metal.Mistlands, "KnifeBlackMetal" },
-                    { Metal.Flametal, "KnifeBlackMetal" }, { Metal.Embersteel, "KnifeBlackMetal" }, { Metal.Gold, "KnifeGold" },
+                Tiers = new Dictionary<PartMaterial, string> {
+                    { PartMaterial.Bronze, "KnifeCopper" }, { PartMaterial.Iron, "KnifeChitin" }, { PartMaterial.Silver, "KnifeSilver" },
+                    { PartMaterial.BlackMetal, "KnifeBlackMetal" }, { PartMaterial.Mistlands, "KnifeBlackMetal" },
+                    { PartMaterial.Flametal, "KnifeBlackMetal" }, { PartMaterial.Embersteel, "KnifeBlackMetal" }, { PartMaterial.Gold, "KnifeGold" },
                 },
                 WithGems = new Dictionary<Gem, string> {
                     { Gem.Bloodstone, "SwordNiedhoggBlood" }, { Gem.Iolite, "SwordNiedhoggLightning" }, { Gem.Jade, "SwordNiedhoggNature" },

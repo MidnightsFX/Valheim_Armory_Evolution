@@ -26,6 +26,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
                 string material = sprite.name.StartsWith("woodpanel") ? "litpanel" : sprite.name == "button" ? "lithud" : null;
                 if (material != null) { image.material = PrefabManager.Cache.GetPrefab<Material>(material); }
             }
+            foreach (Scrollbar scrollbar in root.GetComponentsInChildren<Scrollbar>(true)) { GUIManager.Instance.ApplyScrollbarStyle(scrollbar); }
             foreach (Button button in root.GetComponentsInChildren<Button>(true)) {
                 button.gameObject.AddComponent<ButtonSfx>().m_sfxPrefab = PrefabManager.Cache.GetPrefab<GameObject>("sfx_gui_button");
                 if (button.image == null || button.image.sprite == null || button.image.sprite.name != "button") { continue; }

@@ -21,26 +21,26 @@ namespace VAEAutoTest {
 
         private static Player Me => Player.m_localPlayer;
 
-        private static WeaponBuild Build(Gem gem, int blade, Metal metal) =>
-            WeaponBuild.Default(WeaponType.Sword, metal).With(0, new PartChoice(blade, metal)).With(1, new PartChoice(blade * 2, metal)).With(gem);
+        private static WeaponBuild Build(Gem gem, int blade, PartMaterial material) =>
+            WeaponBuild.Default(WeaponType.Sword, material).With(0, new PartChoice(blade, material)).With(1, new PartChoice(blade * 2, material)).With(gem);
 
         private static string Names(EffectList effects) => string.Join(" ", effects.m_effectPrefabs.Select(effect => effect.m_prefab.name));
 
         internal static IEnumerator Run() {
             Me.SetGodMode(true);
             foreach (Gem gem in gems) {
-                ItemDrop.ItemData.SharedData shared = WeaponCompiler.Get(Build(gem, Arming, Metal.Silver)).Shared;
+                ItemDrop.ItemData.SharedData shared = WeaponCompiler.Get(Build(gem, Arming, PartMaterial.Silver)).Shared;
                 AutoTest.Log($"aura {gem}: hit {Names(shared.m_hitEffect)} | attack {Names(shared.m_attack.m_hitEffect)} | draw {Names(shared.m_equipEffect)}");
             }
 
-            GameObject sword = LookSteps.Ours(Build(Gem.Jade, Arming, Metal.Iron), 1);
+            GameObject sword = LookSteps.Ours(Build(Gem.Jade, Arming, PartMaterial.Iron), 1);
             int Auras() => sword.GetComponentsInChildren<Transform>().Count(part => part.name.StartsWith("aura"));
             yield return null;
             int with = Auras();
-            sword.GetComponent<WeaponAssembler>().Show(Build(Gem.AncientBlack, Arming, Metal.Iron));
+            sword.GetComponent<WeaponAssembler>().Show(Build(Gem.AncientBlack, Arming, PartMaterial.Iron));
             yield return null;
             int changed = Auras();
-            sword.GetComponent<WeaponAssembler>().Show(Build(Gem.Ruby, Arming, Metal.Iron));
+            sword.GetComponent<WeaponAssembler>().Show(Build(Gem.Ruby, Arming, PartMaterial.Iron));
             yield return null;
             AutoTest.Log($"aura count with jade {with}, after a change {changed}, with ruby {Auras()}");
             if (with != 1 || changed != 1 || Auras() != 0) { AutoTest.Fail("auras do not follow the gem"); }
@@ -50,25 +50,25 @@ namespace VAEAutoTest {
             foreach ((string time, string at) in new[] { ("day", "0.5"), ("night", "0") }) {
                 AutoTest.RunCommand("tod " + at);
                 yield return new WaitForSeconds(3f);
-                yield return LookSteps.Sheet($"auras_{time}_ashlands", ashlands.SelectMany(a => new[] { LookSteps.Vanilla(a.Vanilla), LookSteps.Ours(Build(a.Gem, Arming, Metal.Flametal), 1) }), 0.42f, 5f, Far);
-                yield return LookSteps.Sheet($"auras_{time}_ancient", ancient.Select(gem => LookSteps.Ours(Build(gem, Arming, Metal.Gold), 1)), 0.55f, 5f, Far);
+                yield return LookSteps.Sheet($"auras_{time}_ashlands", ashlands.SelectMany(a => new[] { LookSteps.Vanilla(a.Vanilla), LookSteps.Ours(Build(a.Gem, Arming, PartMaterial.Flametal), 1) }), 0.42f, 5f, Far);
+                yield return LookSteps.Sheet($"auras_{time}_ancient", ancient.Select(gem => LookSteps.Ours(Build(gem, Arming, PartMaterial.Gold), 1)), 0.55f, 5f, Far);
                 yield return LookSteps.Sheet($"auras_{time}_upgraded", new[] {
-                    LookSteps.Vanilla("SwordIron", 4), LookSteps.Ours(Build(Gem.None, Arming, Metal.Iron), 4), LookSteps.Vanilla("SwordIron", 5), LookSteps.Ours(Build(Gem.None, Arming, Metal.Iron), 5),
-                    LookSteps.Ours(Build(Gem.None, 0, Metal.Iron), 5), LookSteps.Ours(Build(Gem.None, 3, Metal.Iron), 5), LookSteps.Vanilla("SwordIron", 12), LookSteps.Ours(Build(Gem.None, Arming, Metal.Iron), 12),
+                    LookSteps.Vanilla("SwordIron", 4), LookSteps.Ours(Build(Gem.None, Arming, PartMaterial.Iron), 4), LookSteps.Vanilla("SwordIron", 5), LookSteps.Ours(Build(Gem.None, Arming, PartMaterial.Iron), 5),
+                    LookSteps.Ours(Build(Gem.None, 0, PartMaterial.Iron), 5), LookSteps.Ours(Build(Gem.None, 3, PartMaterial.Iron), 5), LookSteps.Vanilla("SwordIron", 12), LookSteps.Ours(Build(Gem.None, Arming, PartMaterial.Iron), 12),
                 }, 0.4f, 5f, Far);
             }
-            yield return LookSteps.Sheet("auras_blades", Enumerable.Range(0, 8).Select(i => LookSteps.Ours(Build(i < 4 ? Gem.Iolite : Gem.AncientPurple, i % 4, Metal.Silver), 1)), 0.45f, 5f, Far);
+            yield return LookSteps.Sheet("auras_blades", Enumerable.Range(0, 8).Select(i => LookSteps.Ours(Build(i < 4 ? Gem.Iolite : Gem.AncientPurple, i % 4, PartMaterial.Silver), 1)), 0.45f, 5f, Far);
 
             // The bursts where a hit lands, in the order of the sheets.
             Vector3 air = Me.transform.position + Vector3.up * 30f;
             foreach ((Gem gem, int i) in gems.Select((gem, i) => (gem, i))) {
-                WeaponCompiler.Get(Build(gem, Arming, Metal.Gold)).Shared.m_attack.m_hitEffect.Create(air + Vector3.right * i * 2f, Quaternion.identity);
+                WeaponCompiler.Get(Build(gem, Arming, PartMaterial.Gold)).Shared.m_attack.m_hitEffect.Create(air + Vector3.right * i * 2f, Quaternion.identity);
             }
             yield return LookSteps.Photo("aura_bursts", air + new Vector3(6f, 0f, -11f), air + Vector3.right * 6f);
 
-            yield return InHand("aura", (gem, _) => Build(gem, Arming, Metal.Gold));
-            yield return Swings("aura", gem => Build(gem, 2, Metal.Gold));
-            yield return Pair("aura", Build(Gem.AncientOrange, 2, Metal.Gold), Build(Gem.Iolite, 0, Metal.Flametal), 5);
+            yield return InHand("aura", (gem, _) => Build(gem, Arming, PartMaterial.Gold));
+            yield return Swings("aura", gem => Build(gem, 2, PartMaterial.Gold));
+            yield return Pair("aura", Build(Gem.AncientOrange, 2, PartMaterial.Gold), Build(Gem.Iolite, 0, PartMaterial.Flametal), 5);
         }
 
         // vanilla: the game's own of the weapon, one with an upgrade's glow and the three with the Ashlands' gems where it has them.
@@ -94,10 +94,10 @@ namespace VAEAutoTest {
         internal static IEnumerator Sledges() => Headed(WeaponType.Sledge, "sledge", "SledgeIron", 1.3f, "MaceEldnerBlood", "MaceEldnerLightning", "MaceEldnerNature");
 
         private static IEnumerator Headed(WeaponType type, string name, string vanilla, float size, params string[] gemmed) {
-            WeaponBuild Build(Gem gem, int head, Metal metal) => WeaponBuild.Default(type, metal).With(0, new PartChoice(head, metal)).With(gem);
+            WeaponBuild Build(Gem gem, int head, PartMaterial material) => WeaponBuild.Default(type, material).With(0, new PartChoice(head, material)).With(gem);
             bool worn = type == WeaponType.Fist, spear = type == WeaponType.Spear, atgeir = type == WeaponType.Atgeir;
             bool straight = type is WeaponType.Greatsword or WeaponType.Battleaxe or WeaponType.Sledge;
-            (float low, float high, float wide) = straight ? LookSteps.Reach(WeaponBuild.Default(type, Metal.Iron)) : (0f, 0f, 0f);
+            (float low, float high, float wide) = straight ? LookSteps.Reach(WeaponBuild.Default(type, PartMaterial.Iron)) : (0f, 0f, 0f);
             float Apart(float usual) => straight ? Mathf.Max(0.42f, wide * 1.15f) : usual;
             GameObject Game(string prefab, int quality = 1) => spear ? LookSteps.Turned(prefab, quality) : atgeir && prefab.StartsWith("Spear") ? Raised(LookSteps.Turned(prefab, quality))
                 : atgeir ? LookSteps.Upright(prefab, quality) : LookSteps.Vanilla(prefab, quality);
@@ -118,29 +118,29 @@ namespace VAEAutoTest {
             foreach ((string time, string at) in new[] { ("day", "0.5"), ("night", "0") }) {
                 AutoTest.RunCommand("tod " + at);
                 yield return new WaitForSeconds(3f);
-                yield return Sheet($"{time}_ashlands", gemmed.Select(prefab => Game(prefab)).Concat(ashlands.Select((a, i) => LookSteps.Ours(Build(a.Gem, i, Metal.Flametal), 1))), 0.6f);
-                yield return Sheet($"{time}_ancient", ancient.Select((gem, i) => LookSteps.Ours(Build(gem, i, Metal.Gold), 1)), 0.6f);
-                yield return Sheet($"{time}_upgraded", new[] { 4, 5, 12 }.SelectMany(quality => new[] { worn ? LookSteps.Ours(Build(Gem.None, 3, Metal.Iron), quality) : Game(vanilla, quality), LookSteps.Ours(Build(Gem.None, 1, Metal.Iron), quality) }), 0.45f);
+                yield return Sheet($"{time}_ashlands", gemmed.Select(prefab => Game(prefab)).Concat(ashlands.Select((a, i) => LookSteps.Ours(Build(a.Gem, i, PartMaterial.Flametal), 1))), 0.6f);
+                yield return Sheet($"{time}_ancient", ancient.Select((gem, i) => LookSteps.Ours(Build(gem, i, PartMaterial.Gold), 1)), 0.6f);
+                yield return Sheet($"{time}_upgraded", new[] { 4, 5, 12 }.SelectMany(quality => new[] { worn ? LookSteps.Ours(Build(Gem.None, 3, PartMaterial.Iron), quality) : Game(vanilla, quality), LookSteps.Ours(Build(Gem.None, 1, PartMaterial.Iron), quality) }), 0.45f);
             }
             foreach (Gem gem in gems) {
-                yield return Sheet(gem.ToString(), Enumerable.Range(0, 4).Select(head => LookSteps.Ours(Build(gem, head, Metal.Silver), 1)), 0.55f);
+                yield return Sheet(gem.ToString(), Enumerable.Range(0, 4).Select(head => LookSteps.Ours(Build(gem, head, PartMaterial.Silver), 1)), 0.55f);
             }
-            if (spear == false && atgeir == false && straight == false) { yield return Pair(name + "_aura", Build(Gem.AncientOrange, 2, Metal.Gold), Build(Gem.Iolite, 0, Metal.Flametal), 1, worn ? 0.8f : size); }
+            if (spear == false && atgeir == false && straight == false) { yield return Pair(name + "_aura", Build(Gem.AncientOrange, 2, PartMaterial.Gold), Build(Gem.Iolite, 0, PartMaterial.Flametal), 1, worn ? 0.8f : size); }
             // Down in the world, rocks and trees stand in front of a camera this far out.
             if (straight) {
                 Arena.Place(Me, new Vector3(0f, 0f, -8f), Vector3.forward);
-                yield return InHand(name + "_aura", (gem, i) => Build(gem, (i + 1) % 4, Metal.Gold), size, front: true);
-                yield return Swings(name + "_aura", gem => Build(gem, 1, Metal.Gold));
+                yield return InHand(name + "_aura", (gem, i) => Build(gem, (i + 1) % 4, PartMaterial.Gold), size, front: true);
+                yield return Swings(name + "_aura", gem => Build(gem, 1, PartMaterial.Gold));
                 Arena.Leave();
                 yield break;
             }
             Arena.Leave();
             if (atgeir) {
-                yield return HeldOut(name + "_aura", (gem, i) => Build(gem, (i + 1) % 4, Metal.Gold));
+                yield return HeldOut(name + "_aura", (gem, i) => Build(gem, (i + 1) % 4, PartMaterial.Gold));
             } else {
-                yield return InHand(name + "_aura", (gem, i) => Build(gem, (i + 1) % 4, Metal.Gold), spear ? 0.9f : size);
+                yield return InHand(name + "_aura", (gem, i) => Build(gem, (i + 1) % 4, PartMaterial.Gold), spear ? 0.9f : size);
             }
-            yield return Swings(name + "_aura", gem => Build(gem, 1, Metal.Gold));
+            yield return Swings(name + "_aura", gem => Build(gem, 1, PartMaterial.Gold));
         }
 
         private static IEnumerator Hold(WeaponBuild build, float seconds) {

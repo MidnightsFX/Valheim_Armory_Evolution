@@ -27,7 +27,7 @@ namespace VAEAutoTest {
 
         // A hit as the game makes it for a swing with this gem in the weapon.
         internal static void Hit(Character target, Gem gem, float damage = 1f, int quality = 1) {
-            StatusEffect mark = gem == Gem.None ? null : WeaponCompiler.Get(WeaponBuild.Default(WeaponType.Sword, Metal.Iron).With(gem)).Shared.m_attackStatusEffect;
+            StatusEffect mark = gem == Gem.None ? null : WeaponCompiler.Get(WeaponBuild.Default(WeaponType.Sword, PartMaterial.Iron).With(gem)).Shared.m_attackStatusEffect;
             HitData hit = new HitData { m_point = target.GetCenterPoint(), m_dir = Vector3.forward, m_staggerMultiplier = 0f, m_itemLevel = (short)quality, m_statusEffectHash = mark == null ? 0 : mark.NameHash() };
             hit.m_damage.m_slash = damage;
             hit.SetAttacker(Me);
@@ -54,7 +54,7 @@ namespace VAEAutoTest {
             yield return Arena.Enter();
 
             foreach (Gem gem in ancient) {
-                AutoTest.Log("gems tooltip " + Localization.instance.Localize(WeaponItems.Make(WeaponBuild.Default(WeaponType.Sword, Metal.Iron).With(gem), 2, 0L, "").GetTooltip()).Replace("\n", " | "));
+                AutoTest.Log("gems tooltip " + Localization.instance.Localize(WeaponItems.Make(WeaponBuild.Default(WeaponType.Sword, PartMaterial.Iron).With(gem), 2, 0L, "").GetTooltip()).Replace("\n", " | "));
             }
             yield return Swing();
             yield return DarkMist();
@@ -75,18 +75,18 @@ namespace VAEAutoTest {
 
         private static IEnumerator Swing() {
             foreach (WeaponType type in Families.Melee) {
-                foreach (Gem gem in ancient) { yield return Swing($"swing of a {type}", gem, WeaponBuild.Default(type, Metal.Iron), false, 1.6f); }
+                foreach (Gem gem in ancient) { yield return Swing($"swing of a {type}", gem, WeaponBuild.Default(type, PartMaterial.Iron), false, 1.6f); }
             }
             foreach (Gem gem in ancient) {
-                WeaponBuild atgeir = WeaponBuild.Default(WeaponType.Atgeir, Metal.Iron);
+                WeaponBuild atgeir = WeaponBuild.Default(WeaponType.Atgeir, PartMaterial.Iron);
                 yield return Swing("spin of an Atgeir", gem, atgeir, true, 1.6f);
-                yield return Swing("smash of a Lucerne", gem, atgeir.With(0, new PartChoice(0, Metal.Iron)), false, 2.5f);
-                yield return Swing("lunge of a Greatsword", gem, WeaponBuild.Default(WeaponType.Greatsword, Metal.Iron), true, 2.2f);
-                WeaponBuild battleaxe = WeaponBuild.Default(WeaponType.Battleaxe, Metal.Iron);
+                yield return Swing("smash of a Lucerne", gem, atgeir.With(0, new PartChoice(0, PartMaterial.Iron)), false, 2.5f);
+                yield return Swing("lunge of a Greatsword", gem, WeaponBuild.Default(WeaponType.Greatsword, PartMaterial.Iron), true, 2.2f);
+                WeaponBuild battleaxe = WeaponBuild.Default(WeaponType.Battleaxe, PartMaterial.Iron);
                 yield return Swing("shove of a Battleaxe", gem, battleaxe, true, 1.6f);
-                yield return Swing("spin of a Double axe", gem, battleaxe.With(0, new PartChoice(2, Metal.Iron)), true, 1.6f);
-                yield return Swing("slam of a Moon axe", gem, battleaxe.With(0, new PartChoice(3, Metal.Iron)), true, 2.5f);
-                yield return Swing("slam of a Sledge", gem, WeaponBuild.Default(WeaponType.Sledge, Metal.Iron), true, 2.5f);
+                yield return Swing("spin of a Double axe", gem, battleaxe.With(0, new PartChoice(2, PartMaterial.Iron)), true, 1.6f);
+                yield return Swing("slam of a Moon axe", gem, battleaxe.With(0, new PartChoice(3, PartMaterial.Iron)), true, 2.5f);
+                yield return Swing("slam of a Sledge", gem, WeaponBuild.Default(WeaponType.Sledge, PartMaterial.Iron), true, 2.5f);
             }
         }
 
@@ -291,7 +291,7 @@ namespace VAEAutoTest {
             AutoTest.RunCommand("tod 0.5");
             GameObject mist = Object.Instantiate(ZNetScene.instance.GetPrefab("MistArea") ?? PrefabManagerGet("MistArea"), Me.transform.position, Quaternion.identity);
             mist.GetComponentInChildren<Mister>().m_height = 100f;
-            ItemDrop.ItemData plain = CoreSteps.Give(WeaponBuild.Default(WeaponType.Sword, Metal.Iron).With(Gem.Ruby), 1), wisp = CoreSteps.Give(WeaponBuild.Default(WeaponType.Sword, Metal.Iron).With(Gem.Wisp), 2);
+            ItemDrop.ItemData plain = CoreSteps.Give(WeaponBuild.Default(WeaponType.Sword, PartMaterial.Iron).With(Gem.Ruby), 1), wisp = CoreSteps.Give(WeaponBuild.Default(WeaponType.Sword, PartMaterial.Iron).With(Gem.Wisp), 2);
             foreach ((string name, ItemDrop.ItemData sword) in new[] { ("plain", plain), ("wisp", wisp) }) {
                 Me.EquipItem(sword);
                 yield return new WaitForSeconds(8f);

@@ -1,9 +1,25 @@
 **0.1.0**
 - First version: forge one-handed swords, axes, maces, knives, fist weapons and spears, two-handed atgeirs, greatswords, battleaxes and sledges, bucklers, round, kite and tower shields, short, long and great bows, and light, standard and heavy crossbows, from interchangeable parts and gems of every metal.
+- The Weapon Forge has a look of its own.
+- Six add-ons for the Weapon Forge, one for each biome from the Swamp to the Deep North, let it work that biome's materials.
 - The Weapon Forge shows each part up close as you choose it.
+- The Weapon Forge has a larger window with a picture of each part, a list of its shapes and materials to choose from, and stats that show what your choices change.
+- The Weapon Forge hides materials you have not found yet behind a question mark and dims those you have too little of.
+- The weapon shown in the Weapon Forge can be stopped from turning, and dragged round with the mouse.
+- Bucklers can have a face of wood and a rim of bone, chains, spikes or plaited vines, with flat and raised bosses.
+- Round shields have a whorled metal face and rims with chains, plaited vines, wings, heavy bolts or clamps.
+- Kite shields have rayed and spined faces and rims of bones, spikes, chains, plaited vines, wings, notches, corner plates or heavy segments.
+- Tower shields have waisted and crowned bodies, a lozenge-plated face and rims of bones, chains, plaited vines, wings or a heavy frame.
+- Round, kite and tower shields can have a face of any wood or of Serpent scale.
 - Shields take any of the game's shield paints, changed for free at the Weapon Forge.
+- Grips, handles, hafts, shafts, fist wraps and bow grips are wound with hide, jute, linen or sinew, wrapped in wire, or made of any wood.
 - Bows bend and their strings follow your hand as you draw, and a gem in a bow goes with every arrow.
 - Shortbows let you run while drawing, and greatbows hit hardest but slow you to a crawl.
+- Bows have limbs, grips, tips and wraps of many more outlines, with horns, shards, roots, bones and plates of shell.
+- Charms, ribbons and chains tied to a bow hang and swing as you move.
+- Bows take withered bone, charred bone, vile ribcages, chitin, carapace and Serpent scale for the parts made of them.
+- Crossbow stocks are made of any wood, and the heavy crossbow's bone stock is made of bone.
+- Grips, handles, hafts, shafts and stocks are made of up to three materials, each chosen on its own at the Weapon Forge: the wrap, the wood and the metal of the fittings.
 - Crossbows pull their string back as you reload, and a gem in a crossbow goes with every bolt.
 - Light crossbows let you run while reloading, and heavy crossbows hit hardest but slow you to a crawl while reloading.
 - Hold a one-handed weapon in each hand, with moves of their own for light, balanced and heavy pairs.

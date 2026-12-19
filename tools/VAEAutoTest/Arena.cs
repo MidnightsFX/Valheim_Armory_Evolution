@@ -77,15 +77,15 @@ namespace VAEAutoTest {
         // A prefab, or a weapon type in lower case or one of the names above, and the number of its blade or head: "sledge1" is of
         // iron, "sledge1@Gold" of gold.
         internal static ItemDrop.ItemData Give(string what) {
-            Metal metal = Metal.Iron;
+            PartMaterial material = PartMaterial.Iron;
             if (what.Contains("@")) {
-                metal = (Metal)System.Enum.Parse(typeof(Metal), what.Substring(what.IndexOf('@') + 1));
+                material = (PartMaterial)System.Enum.Parse(typeof(PartMaterial), what.Substring(what.IndexOf('@') + 1));
                 what = what.Substring(0, what.IndexOf('@'));
             }
             Match ours = Regex.Match(what, @"^([a-z]+)(\d+)$");
             if (ours.Success == false) { return Me.GetInventory().AddItem(what, 1, 1, 0, 0L, "", false); }
             if (leading.TryGetValue(ours.Groups[1].Value, out WeaponType type) == false) { type = (WeaponType)System.Enum.Parse(typeof(WeaponType), ours.Groups[1].Value, ignoreCase: true); }
-            return CoreSteps.Give(WeaponBuild.Default(type, metal).With(0, new PartChoice(int.Parse(ours.Groups[2].Value), metal)), 1);
+            return CoreSteps.Give(WeaponBuild.Default(type, material).With(0, new PartChoice(int.Parse(ours.Groups[2].Value), material)), 1);
         }
 
         // The game varies every hit a little.

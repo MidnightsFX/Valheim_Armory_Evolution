@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    // Every weapon type, metal and gem there is. A new weapon type is a file in Types and a line here.
+    // Every weapon type, material and gem there is. A new weapon type is a file in Types and a line here.
     internal static class WeaponCatalog {
         // In the order the forge shows them in.
         internal static readonly IReadOnlyList<WeaponDefinition> All = new WeaponDefinition[] {
@@ -15,9 +15,33 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             LightCrossbow.Definition, Crossbow.Definition, HeavyCrossbow.Definition,
         };
 
-        // In the order of their tiers, which the forge shows them in.
-        internal static readonly Metal[] Metals = {
-            Metal.Bronze, Metal.Iron, Metal.Silver, Metal.BlackMetal, Metal.Mistlands, Metal.Flametal, Metal.Embersteel, Metal.Gold,
+        // Kind by kind, each in the order of its tiers, which the forge shows them in.
+        internal static readonly PartMaterial[] Materials = {
+            PartMaterial.Bronze, PartMaterial.Iron, PartMaterial.Silver, PartMaterial.BlackMetal, PartMaterial.Mistlands, PartMaterial.Flametal, PartMaterial.Embersteel, PartMaterial.Gold,
+            PartMaterial.Wood, PartMaterial.Corewood, PartMaterial.Finewood, PartMaterial.AncientBark, PartMaterial.TarredWood, PartMaterial.YggdrasilWood, PartMaterial.Ashwood, PartMaterial.Timberwood,
+            PartMaterial.Bone, PartMaterial.WitheredBone, PartMaterial.UndeadBjornRibcage, PartMaterial.CharredBone, PartMaterial.Chitin, PartMaterial.Carapace, PartMaterial.SerpentScale,
+            PartMaterial.DeerHide, PartMaterial.BearHide, PartMaterial.TrollHide, PartMaterial.RedJute, PartMaterial.Linen, PartMaterial.BlueJute, PartMaterial.MorgenSinew, PartMaterial.MooseSinew,
+        };
+        internal static readonly MaterialKind[] Kinds = (MaterialKind[])Enum.GetValues(typeof(MaterialKind));
+        // The metal found beside a material that is none: what the parts of a plain weapon that cannot be of it are made of.
+        private static readonly Dictionary<PartMaterial, PartMaterial> metalBeside = new Dictionary<PartMaterial, PartMaterial> {
+            { PartMaterial.Wood, PartMaterial.Bronze }, { PartMaterial.Corewood, PartMaterial.Bronze }, { PartMaterial.Finewood, PartMaterial.Bronze }, { PartMaterial.Bone, PartMaterial.Bronze },
+            { PartMaterial.AncientBark, PartMaterial.Iron }, { PartMaterial.TarredWood, PartMaterial.BlackMetal }, { PartMaterial.YggdrasilWood, PartMaterial.Mistlands },
+            { PartMaterial.Ashwood, PartMaterial.Flametal }, { PartMaterial.Timberwood, PartMaterial.Gold }, { PartMaterial.SerpentScale, PartMaterial.Iron },
+            { PartMaterial.DeerHide, PartMaterial.Bronze }, { PartMaterial.BearHide, PartMaterial.Bronze }, { PartMaterial.TrollHide, PartMaterial.Iron }, { PartMaterial.RedJute, PartMaterial.Silver },
+            { PartMaterial.Linen, PartMaterial.BlackMetal }, { PartMaterial.BlueJute, PartMaterial.Mistlands }, { PartMaterial.MorgenSinew, PartMaterial.Flametal }, { PartMaterial.MooseSinew, PartMaterial.Gold },
+            { PartMaterial.WitheredBone, PartMaterial.Iron }, { PartMaterial.UndeadBjornRibcage, PartMaterial.BlackMetal }, { PartMaterial.CharredBone, PartMaterial.Flametal },
+            { PartMaterial.Chitin, PartMaterial.Iron }, { PartMaterial.Carapace, PartMaterial.Mistlands },
+        };
+        // And what a metal weapon's grip is wound with where it cannot be of the metal.
+        private static readonly Dictionary<PartMaterial, PartMaterial> leatherBeside = new Dictionary<PartMaterial, PartMaterial> {
+            { PartMaterial.Bronze, PartMaterial.BearHide }, { PartMaterial.Iron, PartMaterial.TrollHide }, { PartMaterial.Silver, PartMaterial.RedJute }, { PartMaterial.BlackMetal, PartMaterial.Linen },
+            { PartMaterial.Mistlands, PartMaterial.BlueJute }, { PartMaterial.Flametal, PartMaterial.MorgenSinew }, { PartMaterial.Embersteel, PartMaterial.MorgenSinew }, { PartMaterial.Gold, PartMaterial.MooseSinew },
+        };
+        // And the wood of its haft.
+        private static readonly Dictionary<PartMaterial, PartMaterial> woodBeside = new Dictionary<PartMaterial, PartMaterial> {
+            { PartMaterial.Bronze, PartMaterial.Corewood }, { PartMaterial.Iron, PartMaterial.AncientBark }, { PartMaterial.Silver, PartMaterial.Finewood }, { PartMaterial.BlackMetal, PartMaterial.TarredWood },
+            { PartMaterial.Mistlands, PartMaterial.YggdrasilWood }, { PartMaterial.Flametal, PartMaterial.Ashwood }, { PartMaterial.Embersteel, PartMaterial.Ashwood }, { PartMaterial.Gold, PartMaterial.Timberwood },
         };
         internal static readonly Gem[] Gems = (Gem[])Enum.GetValues(typeof(Gem));
 
@@ -33,12 +57,29 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         // Null when there is no weapon type of that name.
         internal static WeaponDefinition Find(string name) => All.FirstOrDefault(weapon => weapon.Type.ToString() == name);
 
-        // Types, metals and gems are numbered without gaps.
+        // Types, materials and gems are numbered without gaps.
         internal static bool Has(WeaponType type) => (int)type < byType.Length;
-        internal static bool Has(Metal metal) => metal >= Metal.Bronze && (int)metal <= Metals.Length;
+        internal static bool Has(PartMaterial material) => material >= PartMaterial.Bronze && (int)material <= Materials.Length;
         internal static bool Has(Gem gem) => (int)gem < Gems.Length;
 
-        internal static string NameToken(Metal metal) => $"$vae_metal_{metal}".ToLowerInvariant();
+        internal static MaterialKind KindOf(PartMaterial material) {
+            switch (material) {
+                case PartMaterial.Bone: return MaterialKind.Bone;
+                case PartMaterial.WitheredBone: case PartMaterial.UndeadBjornRibcage: case PartMaterial.CharredBone: return MaterialKind.RareBone;
+                case PartMaterial.Chitin: case PartMaterial.Carapace: return MaterialKind.Shell;
+                case PartMaterial.SerpentScale: return MaterialKind.Scale;
+                default: return material >= PartMaterial.DeerHide ? MaterialKind.Leather : material >= PartMaterial.Wood ? MaterialKind.Wood : MaterialKind.Metal;
+            }
+        }
+
+        // The material itself where it is of one of the kinds, else the metal, leather or wood beside it, else the first of a kind.
+        internal static PartMaterial Beside(PartMaterial material, MaterialKind kinds) {
+            if ((kinds & KindOf(material)) != 0) { return material; }
+            PartMaterial metal = metalBeside.TryGetValue(material, out PartMaterial found) ? found : material;
+            return (kinds & MaterialKind.Metal) != 0 ? metal : (kinds & MaterialKind.Leather) != 0 ? leatherBeside[metal] : (kinds & MaterialKind.Wood) != 0 ? woodBeside[metal] : Materials.First(one => (kinds & KindOf(one)) != 0);
+        }
+
+        internal static string NameToken(PartMaterial material) => $"$vae_material_{material}".ToLowerInvariant();
         internal static string NameToken(Gem gem) => $"$vae_gem_{gem}".ToLowerInvariant();
     }
 }

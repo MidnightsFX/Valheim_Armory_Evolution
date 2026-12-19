@@ -30,16 +30,16 @@ namespace VAEAutoTest {
 
             List<string>[] hits = { new List<string>(), new List<string>() };
             // Battleaxes fell what the game's of their tier fell; greatswords and sledges, like the game's, fell nothing.
-            IEnumerable<(WeaponType, Metal, string)> plains = WeaponCatalog.Metals.Select(metal => (WeaponType.Axe, metal,
-                metal switch { Metal.Bronze => "AxeBronze", Metal.Iron => "AxeIron", Metal.BlackMetal => "AxeBlackMetal", Metal.Mistlands => "AxeJotunBane", Metal.Gold => "AxeGold", _ => null }))
+            IEnumerable<(WeaponType, PartMaterial, string)> plains = Families.Metals.Select(material => (WeaponType.Axe, material,
+                material switch { PartMaterial.Bronze => "AxeBronze", PartMaterial.Iron => "AxeIron", PartMaterial.BlackMetal => "AxeBlackMetal", PartMaterial.Mistlands => "AxeJotunBane", PartMaterial.Gold => "AxeGold", _ => null }))
                 .Concat(new[] {
-                    (WeaponType.Battleaxe, Metal.Iron, "Battleaxe"), (WeaponType.Battleaxe, Metal.Silver, "BattleaxeCrystal"), (WeaponType.Battleaxe, Metal.BlackMetal, "BattleaxeBlackmetal"),
-                    (WeaponType.Battleaxe, Metal.Mistlands, "BattleaxeSkullSplittur"), (WeaponType.Battleaxe, Metal.Gold, "BattleaxeGold"),
-                    (WeaponType.Greatsword, Metal.BlackMetal, "THSwordKrom"), (WeaponType.Sledge, Metal.Iron, "SledgeIron"),
+                    (WeaponType.Battleaxe, PartMaterial.Iron, "Battleaxe"), (WeaponType.Battleaxe, PartMaterial.Silver, "BattleaxeCrystal"), (WeaponType.Battleaxe, PartMaterial.BlackMetal, "BattleaxeBlackmetal"),
+                    (WeaponType.Battleaxe, PartMaterial.Mistlands, "BattleaxeSkullSplittur"), (WeaponType.Battleaxe, PartMaterial.Gold, "BattleaxeGold"),
+                    (WeaponType.Greatsword, PartMaterial.BlackMetal, "THSwordKrom"), (WeaponType.Sledge, PartMaterial.Iron, "SledgeIron"),
                 });
-            foreach ((WeaponType type, Metal metal, string game) in plains) {
-                WeaponBuild plain = WeaponBuild.Default(type, metal);
-                string name = type == WeaponType.Axe ? metal.ToString() : $"{metal} {type}";
+            foreach ((WeaponType type, PartMaterial material, string game) in plains) {
+                WeaponBuild plain = WeaponBuild.Default(type, material);
+                string name = type == WeaponType.Axe ? material.ToString() : $"{material} {type}";
                 yield return Fell(hits[0], () => CoreSteps.Give(plain, 1));
                 if (game != null) {
                     yield return Fell(hits[1], () => Arena.Give(game));
@@ -49,7 +49,7 @@ namespace VAEAutoTest {
                 AutoTest.Log($"trees {name}: {Row(hits[0])}{(game == null ? "" : $"; {game}: {Row(hits[1])}")}");
             }
             for (int head = 0; head < 4; head++) {
-                WeaponBuild build = WeaponBuild.Default(WeaponType.Axe, Metal.Iron).With(0, new PartChoice(head, Metal.Iron));
+                WeaponBuild build = WeaponBuild.Default(WeaponType.Axe, PartMaterial.Iron).With(0, new PartChoice(head, PartMaterial.Iron));
                 yield return Fell(hits[0], () => CoreSteps.Give(build, 1));
                 AutoTest.Log($"trees iron {Axe.Definition.Components[0].Shapes[head]}: {Row(hits[0])}");
             }
@@ -112,7 +112,7 @@ namespace VAEAutoTest {
 
         // The game starts an axe's combo over on wood, unless Armory is told to let it go on.
         private static IEnumerator Combo(bool keep) {
-            Me.EquipItem(CoreSteps.Give(WeaponBuild.Default(WeaponType.Axe, Metal.Iron), 1));
+            Me.EquipItem(CoreSteps.Give(WeaponBuild.Default(WeaponType.Axe, PartMaterial.Iron), 1));
             yield return new WaitForSeconds(1f);
             TreeBase oak = Plant("Oak1");
             Me.m_stamina = Me.GetMaxStamina();

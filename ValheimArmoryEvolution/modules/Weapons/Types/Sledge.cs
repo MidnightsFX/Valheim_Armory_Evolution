@@ -10,17 +10,19 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
     internal static class Sledge {
         internal static readonly MeleeWeapon Definition = new MeleeWeapon(WeaponType.Sledge,
-            lead: new WeaponComponent<SledgeHead, LeadMetal>("Head", plain: SledgeHead.Maul) { Sheet = "SledgeHeadMetal" },
-            guard: new WeaponComponent<SledgeCollar, GuardMetal>("Collar"),
-            grip: new WeaponComponent<SledgeHaft, GripMetal>("Haft"),
-            end: new WeaponComponent<SledgeCap, EndMetal>("Cap")) {
+            lead: new WeaponComponent<SledgeHead, LeadStats>("Head", plain: SledgeHead.Maul) { Sheet = "SledgeHeadMetal" },
+            guard: new WeaponComponent<SledgeCollar, GuardStats>("Collar"),
+            grip: new WeaponComponent<SledgeHaft, GripStats>("Haft")
+                .Of(SledgeHaft.Straight, MaterialSlot.Timber, MaterialSlot.Fittings).Of(SledgeHaft.Wrapped, MaterialSlot.Wrap, MaterialSlot.Timber, MaterialSlot.Fittings)
+                .Of(SledgeHaft.Banded, MaterialSlot.Timber, MaterialSlot.Binding, MaterialSlot.Fittings).Of(SledgeHaft.Carved, MaterialSlot.Timber, MaterialSlot.Fittings),
+            end: new WeaponComponent<SledgeCap, EndStats>("Cap")) {
             // The game has no sledge of bronze, silver, black metal or flametal.
             Game = new GameWeapons {
                 Base = "SledgeIron",
-                Tiers = new Dictionary<Metal, string> {
-                    { Metal.Bronze, "SledgeIron" }, { Metal.Iron, "SledgeIron" }, { Metal.Silver, "SledgeIron" },
-                    { Metal.BlackMetal, "SledgeDemolisher" }, { Metal.Mistlands, "SledgeDemolisher" },
-                    { Metal.Flametal, "SledgeDemolisher" }, { Metal.Embersteel, "SledgeDemolisher" }, { Metal.Gold, "SledgeGold" },
+                Tiers = new Dictionary<PartMaterial, string> {
+                    { PartMaterial.Bronze, "SledgeIron" }, { PartMaterial.Iron, "SledgeIron" }, { PartMaterial.Silver, "SledgeIron" },
+                    { PartMaterial.BlackMetal, "SledgeDemolisher" }, { PartMaterial.Mistlands, "SledgeDemolisher" },
+                    { PartMaterial.Flametal, "SledgeDemolisher" }, { PartMaterial.Embersteel, "SledgeDemolisher" }, { PartMaterial.Gold, "SledgeGold" },
                 },
                 WithGems = new Dictionary<Gem, string> {
                     { Gem.Bloodstone, "MaceEldnerBlood" }, { Gem.Iolite, "MaceEldnerLightning" }, { Gem.Jade, "MaceEldnerNature" },

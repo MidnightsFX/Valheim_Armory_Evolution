@@ -11,7 +11,8 @@ using ValheimArmoryEvolution.modules.Weapons;
 
 namespace ValheimArmoryEvolution.modules.Forging {
 
-    // The Weapon Forge, and what the black forge makes for it: embersteel, and the casts that Nord gold weapons start from.
+    // The Weapon Forge with its add-ons, and what the black forge makes for it: embersteel, and the casts that Nord gold
+    // weapons start from.
     internal static class WeaponForge {
         internal const string PrefabName = "VAE_WeaponForge";
         private const string StationName = "$vae_weaponforge";
@@ -26,24 +27,34 @@ namespace ValheimArmoryEvolution.modules.Forging {
             PrefabManager.OnVanillaPrefabsAvailable -= Create;
             if (WeaponItems.Ready == false) { return; }
 
-            GameObject forge = PrefabManager.Instance.CreateClonedPrefab(PrefabName, "forge");
-            CraftingStation station = forge.GetComponent<CraftingStation>();
-            station.m_name = StationName;
-            CustomPiece piece = new CustomPiece(forge, fixReference: false, new PieceConfig {
-                Name = StationName,
-                Description = "$vae_weaponforge_description",
-                PieceTable = "Hammer",
-                Category = PieceCategories.Crafting,
-                CraftingStation = "forge",
-                Requirements = Requirements(ValConfig.WeaponForgeCost.Value),
-            });
-            PieceManager.Instance.AddPiece(piece);
-            ValConfig.WeaponForgeCost.SettingChanged += (_, _) => piece.Piece.m_resources = Resolved(ValConfig.WeaponForgeCost.Value);
+            StationModel looks = new StationModel(PrefabManager.Instance.CreateClonedPrefab(PrefabName, "forge"), "WeaponForge");
+            CraftingStation forge = looks.Prefab.GetComponent<CraftingStation>();
+            forge.m_name = StationName;
+            forge.m_connectionPoint.localPosition = looks.Mark("connection");
+            // The game's fire, smoke, light and warmth keep their places around its flames.
+            Transform fire = forge.m_inUseObject.transform;
+            fire.localPosition += looks.Mark("fire") - fire.Find("flames").localPosition;
+            AddPiece(looks, StationName, "forge", ValConfig.WeaponForgeCost);
+            foreach (ForgeAddon addon in ForgeAddon.All) { addon.Create(forge); }
 
             AddEmbersteel();
             AddBlackForgeRecipe(Embersteel, 3, ValConfig.EmbersteelCost);
             foreach (GoldCast part in WeaponCatalog.All.Select(weapon => weapon.Cast).Where(part => part != null)) { AddCast(part); }
             WeaponCompiler.RefillRecipes();
+        }
+
+        internal static void AddPiece(StationModel looks, string name, string station, ConfigEntry<string> cost) {
+            CustomPiece piece = new CustomPiece(looks.Prefab, fixReference: false, new PieceConfig {
+                Name = name,
+                Description = name + "_description",
+                PieceTable = "Hammer",
+                Category = PieceCategories.Crafting,
+                CraftingStation = station,
+                Requirements = Requirements(cost.Value),
+            });
+            PieceManager.Instance.AddPiece(piece);
+            cost.SettingChanged += (_, _) => piece.Piece.m_resources = Resolved(cost.Value);
+            WeaponIcons.RequestPiece(looks.Prefab, looks.Looks);
         }
 
         // A gold part as it comes out of the mould, and as it comes out of the frost foundry. Both look like the game's own cast.
@@ -111,13 +122,6 @@ namespace ValheimArmoryEvolution.modules.Forging {
                 .Select(config => new Piece.Requirement { m_resItem = PrefabManager.Instance.GetPrefab(config.Item)?.GetComponent<ItemDrop>(), m_amount = config.Amount })
                 .Where(requirement => requirement.m_resItem != null)
                 .ToArray();
-        }
-
-        // The highest level of the stations with this name around a point, 0 when there is none.
-        internal static int StationLevelNear(Vector3 point, string station) {
-            List<CraftingStation> stations = new List<CraftingStation>();
-            CraftingStation.FindStationsInRange(station, point, ValConfig.StationRange.Value, stations);
-            return stations.Count == 0 ? 0 : stations.Max(near => near.GetLevel());
         }
 
         [HarmonyPatch(typeof(CraftingStation), nameof(CraftingStation.Interact))]

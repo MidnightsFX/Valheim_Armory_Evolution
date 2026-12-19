@@ -3,20 +3,29 @@ using UnityEngine;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    internal enum RoundShieldFace { Planked, Banded, Plated, Spoked }
+    internal enum RoundShieldFace { Plain, Banded, Whorled, Spoked }
+    internal enum RoundShieldRim { Band, Rawhide, Studded, Double, Chained, Vined, Winged, Bolted, Clamped }
+    internal enum RoundShieldEmblem { Rivets, Ring, Knot, Raven }
 
     internal static class RoundShield {
         internal static readonly ShieldWeapon Definition = new ShieldWeapon(WeaponType.RoundShield,
             strap: new Strap { Out = new Vector3(0.298f, -0.954f, -0.02f), Up = new Vector3(-0.185f, -0.078f, 0.98f), Hand = new Vector3(0f, -0.095f, 0f) },
-            face: new WeaponComponent<RoundShieldFace, FaceMetal>("Face", plain: RoundShieldFace.Banded),
-            rim: new WeaponComponent<ShieldRim, RimMetal>("Rim")) {
-            // The game has no round shield of bronze.
+            // A face of metal, of boards or of scales, each on a layout of its own.
+            face: new WeaponComponent<RoundShieldFace, FaceStats>("Face", plain: RoundShieldFace.Banded, kinds: MaterialKind.Metal | MaterialKind.Wood | MaterialKind.Scale) {
+                Sheet = "RoundShieldFaceMetal", KindSheets = { [MaterialKind.Wood] = "RoundShieldBoards", [MaterialKind.Scale] = "RoundShieldScales" },
+            },
+            rim: new WeaponComponent<RoundShieldRim, RimStats>("Rim"),
+            emblem: new WeaponComponent<RoundShieldEmblem, FittingStats>("Emblem")) {
+            // The game has no round shield of bronze, and its only wooden ones are the first two.
             Game = new GameWeapons {
                 Base = "ShieldBanded",
-                Tiers = new Dictionary<Metal, string> {
-                    { Metal.Bronze, "ShieldBronzeBuckler" }, { Metal.Iron, "ShieldBanded" }, { Metal.Silver, "ShieldSilver" },
-                    { Metal.BlackMetal, "ShieldBlackmetal" }, { Metal.Mistlands, "ShieldCarapace" },
-                    { Metal.Flametal, "ShieldFlametal" }, { Metal.Embersteel, "ShieldFlametal" }, { Metal.Gold, "ShieldGold" },
+                Tiers = new Dictionary<PartMaterial, string> {
+                    { PartMaterial.Bronze, "ShieldBronzeBuckler" }, { PartMaterial.Iron, "ShieldBanded" }, { PartMaterial.Silver, "ShieldSilver" },
+                    { PartMaterial.BlackMetal, "ShieldBlackmetal" }, { PartMaterial.Mistlands, "ShieldCarapace" },
+                    { PartMaterial.Flametal, "ShieldFlametal" }, { PartMaterial.Embersteel, "ShieldFlametal" }, { PartMaterial.Gold, "ShieldGold" },
+                    { PartMaterial.Wood, "ShieldWood" }, { PartMaterial.Corewood, "ShieldWood" }, { PartMaterial.Finewood, "ShieldBanded" }, { PartMaterial.AncientBark, "ShieldBanded" },
+                    { PartMaterial.TarredWood, "ShieldBanded" }, { PartMaterial.YggdrasilWood, "ShieldBanded" }, { PartMaterial.Ashwood, "ShieldBanded" }, { PartMaterial.Timberwood, "ShieldBanded" },
+                    { PartMaterial.SerpentScale, "ShieldSerpentscale" },
                 },
             },
             LeadsGroup = true,

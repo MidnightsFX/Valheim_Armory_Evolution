@@ -1,24 +1,25 @@
 #################################################
 # Valheim Armory Evolution - part shapes
 #
-# What the shape of each part does, on top of the stats its metal gives (see Metals.yaml): by weapon type, kind of part and shape.
+# What the shape of each part does, on top of the stats its material gives (see Materials.yaml): by weapon type, kind of part and shape.
 #   Damage, Chop, Stamina, Block, Deflection, Parry, Knockback, Backstab, Durability
 #              Multipliers; 1 changes nothing and can be left out. Below 1 is better for Stamina only. Chop is the damage to
 #              trees, which Damage leaves alone. Deflection is block force.
 #   Throw, ThrowSpeed
 #              The same for the damage and the speed of a thrown spear.
 #   Slash, Pierce, Blunt
-#              How much of these three damages together is of that kind; 0.5 is half. What they leave over stays as the metal
-#              has it.
+#              How much of these three damages together is of that kind; 0.5 is half. What they leave over stays as the
+#              material has it.
 #   Range      Metres added to the weapon's reach: 2.4 for a sword or mace, 2.2 for an axe, 2 for a
 #              fist weapon, 1.9 for a spear, 1.8 for a knife, 3.2 for an atgeir, 2.6 for a greatsword and 2.5 for a
 #              battleaxe or sledge.
 #   MoveSpeed  Added to movement speed while the weapon or shield is out; 0.01 is 1% faster.
-#   Weight     Added up over the four parts. A shield's face metal gives its weight, and its parts add to that.
+#   Weight     Added up over the four parts. A shield's face material gives its weight, and its parts add to that.
 #   DrawTime, ArrowSpeed
 #              Multipliers on a bow's draw time and the speed of its arrows.
 #   ReloadTime, BoltSpeed
 #              Multipliers on a crossbow's reload time and the speed of its bolts.
+#   Cost       Multiplier on what the part's material costs.
 #   Spread     Degrees added to how far a bow's fully drawn arrow or a crossbow's bolt may stray; below 0 is steadier.
 # The effects of all four parts combine. A shield has no damage, so only Block, Deflection, Parry, Durability, MoveSpeed and
 # Weight do anything on it, and a kite or tower shield cannot parry. A bow's parts take Damage, Stamina (to draw), DrawTime,
@@ -44,7 +45,7 @@ Sword:
     Leather: { Weight: 0.05 }
     Wire: { Damage: 1.02, Durability: 1.1, Weight: 0.1 }
     Wood: { Stamina: 0.96, Durability: 0.9 }
-    LongGrip: { Knockback: 1.1, Damage: 1.02, Stamina: 1.04, Weight: 0.1 }
+    LongGrip: { Knockback: 1.1, Damage: 1.02, Stamina: 1.04, Weight: 0.1, Cost: 2 }
   Pommel:
     ThreeLobe: { Weight: 0.05 }
     FiveLobe: { Stamina: 0.98, Weight: 0.05 }
@@ -283,34 +284,36 @@ Sledge:
     Raven: { MoveSpeed: 0.01, Weight: 0.3 }
 Buckler:
   Face:
+    Plain: { MoveSpeed: -0.05 }
     Ribbed: { Block: 0.9, MoveSpeed: -0.03, Weight: -0.8 }
-    Plate: { MoveSpeed: -0.05 }
-    Ringed: { Block: 1.15, Deflection: 1.15, MoveSpeed: -0.07, Weight: 1 }
+    Stepped: { Block: 1.15, Deflection: 1.15, MoveSpeed: -0.07, Weight: 1 }
     Fluted: { Block: 0.95, Parry: 1.15, MoveSpeed: -0.05 }
+    Waisted: { Block: 0.92, Deflection: 1.1, MoveSpeed: -0.04, Weight: -0.3 }
   Boss:
-    Dome: {}
-    Spiked: { Parry: 1.06, Deflection: 0.95, Weight: 0.1 }
+    Flat: {}
+    Raised: { Block: 1.05, Parry: 0.96, Weight: 0.15 }
+    Dome: { Block: 1.02 }
     Cone: { Deflection: 1.08, Parry: 0.96 }
     Flanged: { Block: 1.04, MoveSpeed: -0.005, Weight: 0.1 }
     Wolf: { Parry: 1.03 }
     Dragon: { Deflection: 1.04 }
   Rim:
-    Band: {}
-    Rolled: { Durability: 0.9, MoveSpeed: 0.005, Weight: -0.1 }
-    Studded: { Deflection: 1.08, Durability: 0.95, Weight: 0.1 }
+    Rolled: {}
+    Spiked: { Deflection: 1.08, Durability: 0.95, Weight: 0.1 }
     Notched: { Durability: 1.15, Deflection: 1.03, MoveSpeed: -0.005, Weight: 0.2 }
+    Chained: { Block: 1.03, Durability: 1.1, MoveSpeed: -0.005, Weight: 0.3 }
+    Vined: { Parry: 1.03, Durability: 1.05, Weight: 0.2 }
+    Bones: { Parry: 1.04, Durability: 0.9, Weight: -0.1 }
   Emblem:
     Rivets: {}
-    Cross: { Durability: 1.03, Weight: 0.1 }
     Ring: { Block: 1.02 }
     Knot: { Parry: 1.02 }
-    Wolf: { Deflection: 1.02 }
     Raven: { MoveSpeed: 0.005 }
 RoundShield:
   Face:
-    Planked: { Block: 0.9, MoveSpeed: -0.03, Weight: -1 }
+    Plain: { Block: 0.9, MoveSpeed: -0.03, Weight: -1 }
     Banded: { MoveSpeed: -0.05 }
-    Plated: { Block: 1.15, Deflection: 1.15, MoveSpeed: -0.07, Weight: 1.25 }
+    Whorled: { Block: 1.15, Deflection: 1.15, MoveSpeed: -0.07, Weight: 1.25 }
     Spoked: { Block: 0.95, Parry: 1.15, MoveSpeed: -0.05 }
   Boss:
     Dome: {}
@@ -324,19 +327,22 @@ RoundShield:
     Rawhide: { Durability: 0.9, MoveSpeed: 0.005, Weight: -0.1 }
     Studded: { Deflection: 1.08, Durability: 0.95, Weight: 0.1 }
     Double: { Durability: 1.15, Deflection: 1.03, MoveSpeed: -0.005, Weight: 0.2 }
+    Chained: { Block: 1.03, Durability: 1.1, MoveSpeed: -0.005, Weight: 0.3 }
+    Vined: { Parry: 1.03, Durability: 1.05, Weight: 0.2 }
+    Winged: { Deflection: 1.05, Parry: 1.02, Weight: 0.15 }
+    Bolted: { Block: 1.04, Durability: 1.2, MoveSpeed: -0.01, Weight: 0.5 }
+    Clamped: { Durability: 1.3, Deflection: 1.04, MoveSpeed: -0.01, Weight: 0.4 }
   Emblem:
     Rivets: {}
-    Cross: { Durability: 1.03, Weight: 0.1 }
     Ring: { Block: 1.02 }
     Knot: { Parry: 1.02 }
-    Wolf: { Deflection: 1.02 }
     Raven: { MoveSpeed: 0.005 }
 KiteShield:
   Face:
-    Leather: { Block: 0.9, MoveSpeed: -0.055, Weight: -1 }
+    Plain: { Block: 0.9, MoveSpeed: -0.055, Weight: -1 }
     Banded: { MoveSpeed: -0.075 }
     Plated: { Block: 1.15, Deflection: 1.15, MoveSpeed: -0.095, Weight: 1.25 }
-    Scaled: { Block: 1.15, Deflection: 1.15, Durability: 0.8, MoveSpeed: -0.075, Weight: 2.5 }
+    Spined: { Block: 1.05, Deflection: 1.1, Durability: 1.1, MoveSpeed: -0.085, Weight: 0.75 }
   Boss:
     Dome: {}
     Spiked: { Durability: 1.06, Deflection: 0.95, Weight: 0.1 }
@@ -346,22 +352,27 @@ KiteShield:
     Dragon: { Deflection: 1.04 }
   Rim:
     Band: {}
-    Rawhide: { Durability: 0.9, MoveSpeed: 0.005, Weight: -0.1 }
-    Studded: { Deflection: 1.08, Durability: 0.95, Weight: 0.1 }
-    Double: { Durability: 1.15, Deflection: 1.03, MoveSpeed: -0.005, Weight: 0.2 }
+    Notched: { Deflection: 1.08, Durability: 0.95, Weight: 0.1 }
+    Cornered: { Durability: 1.15, Deflection: 1.03, MoveSpeed: -0.005, Weight: 0.2 }
+    Bones: { Durability: 0.9, MoveSpeed: 0.005, Weight: -0.1 }
+    Spiked: { Deflection: 1.1, Durability: 0.92, Weight: 0.15 }
+    Segmented: { Block: 1.04, Durability: 1.25, MoveSpeed: -0.01, Weight: 0.5 }
+    Chained: { Block: 1.03, Durability: 1.1, MoveSpeed: -0.005, Weight: 0.3 }
+    Vined: { Deflection: 1.03, Durability: 1.05, Weight: 0.2 }
+    Winged: { Deflection: 1.06, Weight: 0.15 }
   Emblem:
     Rivets: {}
-    Cross: { Durability: 1.03, Weight: 0.1 }
     Ring: { Block: 1.02 }
     Knot: { Block: 1.01, Deflection: 1.01 }
-    Wolf: { Deflection: 1.02 }
     Raven: { MoveSpeed: 0.005 }
 TowerShield:
   Face:
-    Planked: { Block: 0.9, MoveSpeed: -0.08, Weight: -1 }
+    Plain: { Block: 0.9, MoveSpeed: -0.08, Weight: -1 }
     Bound: { MoveSpeed: -0.1 }
     Plated: { Block: 1.15, Deflection: 1.15, MoveSpeed: -0.12, Weight: 1.25 }
     Studded: { Block: 1.15, Deflection: 1.15, Durability: 0.8, MoveSpeed: -0.1, Weight: 2.5 }
+    Waisted: { Block: 0.95, MoveSpeed: -0.085, Weight: -0.5 }
+    Crowned: { Deflection: 1.1, Durability: 0.95, MoveSpeed: -0.095 }
   Boss:
     Dome: {}
     Spiked: { Durability: 1.06, Deflection: 0.95, Weight: 0.1 }
@@ -370,16 +381,16 @@ TowerShield:
     Wolf: { Durability: 1.03 }
     Dragon: { Deflection: 1.04 }
   Rim:
-    Band: {}
-    Rawhide: { Durability: 0.9, MoveSpeed: 0.005, Weight: -0.1 }
-    Studded: { Deflection: 1.08, Durability: 0.95, Weight: 0.1 }
-    Double: { Durability: 1.15, Deflection: 1.03, MoveSpeed: -0.005, Weight: 0.2 }
+    Capped: {}
+    Framed: { Block: 1.04, Durability: 1.25, MoveSpeed: -0.01, Weight: 0.5 }
+    Bones: { Durability: 0.9, MoveSpeed: 0.005, Weight: -0.1 }
+    Chained: { Block: 1.03, Durability: 1.1, MoveSpeed: -0.005, Weight: 0.3 }
+    Vined: { Deflection: 1.03, Durability: 1.05, Weight: 0.2 }
+    Winged: { Deflection: 1.06, Weight: 0.15 }
   Emblem:
     Rivets: {}
-    Cross: { Durability: 1.03, Weight: 0.1 }
     Ring: { Block: 1.02 }
     Knot: { Block: 1.01, Deflection: 1.01 }
-    Wolf: { Deflection: 1.02 }
     Raven: { MoveSpeed: 0.005 }
 Shortbow:
   Limb:
@@ -387,75 +398,114 @@ Shortbow:
     Recurve: { MoveSpeed: -0.025, Weight: 0.7 }
     Reflex: { ArrowSpeed: 1.1, Damage: 0.95, MoveSpeed: -0.025, Weight: 0.7 }
     Hunter: { Damage: 1.1, DrawTime: 1.1, Stamina: 1.1, Knockback: 1.1, MoveSpeed: -0.025, Weight: 0.764 }
+    Winged: { Spread: -0.3, Stamina: 0.95, MoveSpeed: -0.025, Weight: 0.7 }
+    Ram: { Knockback: 1.2, Damage: 1.05, DrawTime: 1.05, MoveSpeed: -0.025, Weight: 0.7 }
+    Shard: { Backstab: 1.15, Durability: 0.9, MoveSpeed: -0.025, Weight: 0.7 }
   Grip:
     Wrapped: { Weight: 0.15 }
-    Carved: { Stamina: 0.92, Spread: 0.3, Weight: 0.15 }
-    Plated: { Spread: -0.4, Knockback: 1.05, Weight: 0.15 }
-    Antler: { Stamina: 0.96, Durability: 0.95, Weight: 0.15 }
+    Roped: { Stamina: 0.94, Weight: 0.15 }
+    Coiled: { Spread: -0.4, Knockback: 1.05, Weight: 0.15 }
+    Scaled: { Durability: 1.1, Stamina: 0.97, Weight: 0.15 }
+    Furred: { Stamina: 0.92, Spread: 0.3, Weight: 0.15 }
+    Guarded: { Durability: 1.15, MoveSpeed: -0.005, Weight: 0.15 }
+    Laced: { Stamina: 0.96, Spread: -0.2, Weight: 0.15 }
   Tip:
-    Horn: { Weight: 0.05 }
-    Capped: { Knockback: 1.1, ArrowSpeed: 0.98, Weight: 0.05 }
-    Hooked: { ArrowSpeed: 1.04, Knockback: 0.95, Weight: 0.05 }
+    Pinecone: { Weight: 0.05 }
+    Lyre: { ArrowSpeed: 1.04, Knockback: 0.95, Weight: 0.05 }
+    Wing: { Spread: -0.3, Damage: 0.98, Weight: 0.05 }
+    Maul: { Knockback: 1.15, ArrowSpeed: 0.97, Weight: 0.05 }
+    Crescent: { Knockback: 1.1, ArrowSpeed: 0.98, Weight: 0.05 }
+    Curl: { ArrowSpeed: 1.02, Stamina: 0.98, Weight: 0.05 }
     Spur: { Backstab: 1.1, Weight: 0.05 }
     Wolf: { Backstab: 1.15, Damage: 0.98, Weight: 0.05 }
     Dragon: { Damage: 1.02, Stamina: 1.03, Weight: 0.05 }
+    Raven: { Backstab: 1.08, ArrowSpeed: 1.02, Weight: 0.05 }
   Wrap:
     Sinew: { Weight: 0.1 }
-    Leather: { Durability: 1.1, Weight: 0.1 }
-    Bands: { Durability: 1.2, MoveSpeed: -0.005, Weight: 0.1 }
-    Runes: { Stamina: 0.97, Weight: 0.1 }
+    Coil: { Durability: 1.2, MoveSpeed: -0.005, Weight: 0.1 }
+    Scroll: { Durability: 1.1, Knockback: 1.03, Weight: 0.1 }
+    Knobbed: { Durability: 1.25, MoveSpeed: -0.01, Weight: 0.1 }
     Feathers: { MoveSpeed: 0.005, Durability: 0.95, Weight: 0.1 }
     Fur: { Durability: 1.05, Stamina: 0.98, Weight: 0.1 }
+    Charms: { Stamina: 0.97, Weight: 0.1 }
+    Ribbons: { MoveSpeed: 0.005, Stamina: 0.99, Weight: 0.1 }
+    Chains: { Knockback: 1.05, Durability: 1.1, Weight: 0.1 }
 Longbow:
   Limb:
-    Flatbow: { Damage: 0.9, DrawTime: 0.9, MoveSpeed: -0.05, Weight: 1 }
     Selfbow: { MoveSpeed: -0.05, Weight: 1.1 }
-    Backed: { ArrowSpeed: 1.1, Damage: 0.95, MoveSpeed: -0.05, Weight: 1.1 }
-    Warbow: { Damage: 1.1, DrawTime: 1.1, Stamina: 1.1, Knockback: 1.1, MoveSpeed: -0.05, Weight: 1.2 }
+    Carapace: { Damage: 1.1, DrawTime: 1.1, Stamina: 1.1, Knockback: 1.1, MoveSpeed: -0.05, Weight: 1.2 }
+    Knotwork: { Damage: 0.9, DrawTime: 0.9, MoveSpeed: -0.05, Weight: 1 }
+    Twisted: { ArrowSpeed: 1.1, Damage: 0.95, MoveSpeed: -0.05, Weight: 1.1 }
+    Braided: { Stamina: 0.9, Durability: 1.1, MoveSpeed: -0.05, Weight: 1.1 }
+    Tendril: { Spread: -0.4, ArrowSpeed: 1.05, Damage: 0.97, MoveSpeed: -0.05, Weight: 1.1 }
+    Spine: { Backstab: 1.15, Knockback: 1.1, Stamina: 1.05, MoveSpeed: -0.05, Weight: 1.1 }
   Grip:
     Wrapped: { Weight: 0.2 }
-    Carved: { Stamina: 0.92, Spread: 0.3, Weight: 0.2 }
-    Plated: { Spread: -0.4, Knockback: 1.05, Weight: 0.2 }
-    Antler: { Stamina: 0.96, Durability: 0.95, Weight: 0.2 }
+    Roped: { Stamina: 0.94, Weight: 0.2 }
+    Coiled: { Spread: -0.4, Knockback: 1.05, Weight: 0.2 }
+    Scaled: { Durability: 1.1, Stamina: 0.97, Weight: 0.2 }
+    Furred: { Stamina: 0.92, Spread: 0.3, Weight: 0.2 }
+    Guarded: { Durability: 1.15, MoveSpeed: -0.005, Weight: 0.2 }
+    Laced: { Stamina: 0.96, Spread: -0.2, Weight: 0.2 }
   Tip:
-    Horn: { Weight: 0.1 }
-    Capped: { Knockback: 1.1, ArrowSpeed: 0.98, Weight: 0.1 }
-    Hooked: { ArrowSpeed: 1.04, Knockback: 0.95, Weight: 0.1 }
+    Pinecone: { Weight: 0.1 }
+    Lyre: { ArrowSpeed: 1.04, Knockback: 0.95, Weight: 0.1 }
+    Wing: { Spread: -0.3, Damage: 0.98, Weight: 0.1 }
+    Maul: { Knockback: 1.15, ArrowSpeed: 0.97, Weight: 0.1 }
+    Crescent: { Knockback: 1.1, ArrowSpeed: 0.98, Weight: 0.1 }
+    Curl: { ArrowSpeed: 1.02, Stamina: 0.98, Weight: 0.1 }
     Spur: { Backstab: 1.1, Weight: 0.1 }
     Wolf: { Backstab: 1.15, Damage: 0.98, Weight: 0.1 }
     Dragon: { Damage: 1.02, Stamina: 1.03, Weight: 0.1 }
+    Raven: { Backstab: 1.08, ArrowSpeed: 1.02, Weight: 0.1 }
   Wrap:
     Sinew: { Weight: 0.1 }
-    Leather: { Durability: 1.1, Weight: 0.1 }
-    Bands: { Durability: 1.2, MoveSpeed: -0.005, Weight: 0.1 }
-    Runes: { Stamina: 0.97, Weight: 0.1 }
+    Coil: { Durability: 1.2, MoveSpeed: -0.005, Weight: 0.1 }
+    Scroll: { Durability: 1.1, Knockback: 1.03, Weight: 0.1 }
+    Knobbed: { Durability: 1.25, MoveSpeed: -0.01, Weight: 0.1 }
     Feathers: { MoveSpeed: 0.005, Durability: 0.95, Weight: 0.1 }
     Fur: { Durability: 1.05, Stamina: 0.98, Weight: 0.1 }
+    Charms: { Stamina: 0.97, Weight: 0.1 }
+    Ribbons: { MoveSpeed: 0.005, Stamina: 0.99, Weight: 0.1 }
+    Chains: { Knockback: 1.05, Durability: 1.1, Weight: 0.1 }
 Greatbow:
   Limb:
-    Laminated: { Damage: 0.9, DrawTime: 0.9, MoveSpeed: -0.1, Weight: 2.091 }
     Heavy: { MoveSpeed: -0.1, Weight: 2.3 }
     Boned: { ArrowSpeed: 1.1, Damage: 0.95, MoveSpeed: -0.1, Weight: 2.3 }
-    Bladed: { Damage: 1.1, DrawTime: 1.1, Stamina: 1.1, Knockback: 1.1, MoveSpeed: -0.1, Weight: 2.509 }
+    Twin: { Damage: 0.9, DrawTime: 0.9, MoveSpeed: -0.1, Weight: 2.091 }
+    Rooted: { Durability: 1.2, Stamina: 0.95, MoveSpeed: -0.1, Weight: 2.3 }
+    Ribbed: { Backstab: 1.15, Knockback: 1.1, Stamina: 1.05, MoveSpeed: -0.1, Weight: 2.3 }
+    Scrolled: { Spread: -0.4, ArrowSpeed: 1.05, Damage: 0.97, MoveSpeed: -0.1, Weight: 2.3 }
+    Clubbed: { Damage: 1.1, DrawTime: 1.1, Stamina: 1.1, Knockback: 1.1, MoveSpeed: -0.1, Weight: 2.509 }
   Grip:
     Wrapped: { Weight: 0.4 }
-    Carved: { Stamina: 0.92, Spread: 0.3, Weight: 0.4 }
-    Plated: { Spread: -0.4, Knockback: 1.05, Weight: 0.4 }
-    Antler: { Stamina: 0.96, Durability: 0.95, Weight: 0.4 }
+    Roped: { Stamina: 0.94, Weight: 0.4 }
+    Coiled: { Spread: -0.4, Knockback: 1.05, Weight: 0.4 }
+    Scaled: { Durability: 1.1, Stamina: 0.97, Weight: 0.4 }
+    Furred: { Stamina: 0.92, Spread: 0.3, Weight: 0.4 }
+    Guarded: { Durability: 1.15, MoveSpeed: -0.005, Weight: 0.4 }
+    Laced: { Stamina: 0.96, Spread: -0.2, Weight: 0.4 }
   Tip:
-    Horn: { Weight: 0.1 }
-    Capped: { Knockback: 1.1, ArrowSpeed: 0.98, Weight: 0.1 }
-    Hooked: { ArrowSpeed: 1.04, Knockback: 0.95, Weight: 0.1 }
+    Pinecone: { Weight: 0.1 }
+    Lyre: { ArrowSpeed: 1.04, Knockback: 0.95, Weight: 0.1 }
+    Wing: { Spread: -0.3, Damage: 0.98, Weight: 0.1 }
+    Maul: { Knockback: 1.15, ArrowSpeed: 0.97, Weight: 0.1 }
+    Crescent: { Knockback: 1.1, ArrowSpeed: 0.98, Weight: 0.1 }
+    Curl: { ArrowSpeed: 1.02, Stamina: 0.98, Weight: 0.1 }
     Spur: { Backstab: 1.1, Weight: 0.1 }
     Wolf: { Backstab: 1.15, Damage: 0.98, Weight: 0.1 }
     Dragon: { Damage: 1.02, Stamina: 1.03, Weight: 0.1 }
+    Raven: { Backstab: 1.08, ArrowSpeed: 1.02, Weight: 0.1 }
   Wrap:
     Sinew: { Weight: 0.2 }
-    Leather: { Durability: 1.1, Weight: 0.2 }
-    Bands: { Durability: 1.2, MoveSpeed: -0.005, Weight: 0.2 }
-    Runes: { Stamina: 0.97, Weight: 0.2 }
+    Coil: { Durability: 1.2, MoveSpeed: -0.005, Weight: 0.2 }
+    Scroll: { Durability: 1.1, Knockback: 1.03, Weight: 0.2 }
+    Knobbed: { Durability: 1.25, MoveSpeed: -0.01, Weight: 0.2 }
     Feathers: { MoveSpeed: 0.005, Durability: 0.95, Weight: 0.2 }
     Fur: { Durability: 1.05, Stamina: 0.98, Weight: 0.2 }
+    Charms: { Stamina: 0.97, Weight: 0.2 }
+    Ribbons: { MoveSpeed: 0.005, Stamina: 0.99, Weight: 0.2 }
+    Chains: { Knockback: 1.05, Durability: 1.1, Weight: 0.2 }
 LightCrossbow:
   Prod:
     Horn: { Damage: 0.9, ReloadTime: 0.9, MoveSpeed: -0.025, Weight: 0.55 }

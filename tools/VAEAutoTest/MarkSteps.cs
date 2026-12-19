@@ -189,7 +189,7 @@ namespace VAEAutoTest {
             Me.GetInventory().RemoveAll();
             Me.m_baseStamina = 1000f;
             Me.m_stamina = 1000f;
-            ItemDrop.ItemData sword = CoreSteps.Give(WeaponBuild.Default(WeaponType.Sword, Metal.Gold).With(gem), 1);
+            ItemDrop.ItemData sword = CoreSteps.Give(WeaponBuild.Default(WeaponType.Sword, PartMaterial.Gold).With(gem), 1);
             Me.transform.SetPositionAndRotation(OnGround(new Vector3(-1f, 0f, 1f)) + Vector3.up * 0.05f, Quaternion.LookRotation(Vector3.right));
             Me.m_body.position = Me.transform.position;
             Me.m_lookYaw = Me.transform.rotation;

@@ -10,17 +10,19 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
     internal static class Battleaxe {
         internal static readonly MeleeWeapon Definition = new MeleeWeapon(WeaponType.Battleaxe,
-            lead: new WeaponComponent<BattleaxeHead, LeadMetal>("Head", plain: BattleaxeHead.Dane),
-            guard: new WeaponComponent<BattleaxeCollar, GuardMetal>("Collar"),
-            grip: new WeaponComponent<BattleaxeHaft, GripMetal>("Haft"),
-            end: new WeaponComponent<BattleaxeCap, EndMetal>("Cap")) {
+            lead: new WeaponComponent<BattleaxeHead, LeadStats>("Head", plain: BattleaxeHead.Dane),
+            guard: new WeaponComponent<BattleaxeCollar, GuardStats>("Collar"),
+            grip: new WeaponComponent<BattleaxeHaft, GripStats>("Haft")
+                .Of(BattleaxeHaft.Straight, MaterialSlot.Timber, MaterialSlot.Fittings).Of(BattleaxeHaft.Wrapped, MaterialSlot.Wrap, MaterialSlot.Timber, MaterialSlot.Fittings)
+                .Of(BattleaxeHaft.Carved, MaterialSlot.Timber, MaterialSlot.Fittings).Of(BattleaxeHaft.Banded, MaterialSlot.Timber, MaterialSlot.Binding, MaterialSlot.Fittings),
+            end: new WeaponComponent<BattleaxeCap, EndStats>("Cap")) {
             // The game has no battleaxe of bronze or flametal.
             Game = new GameWeapons {
                 Base = "Battleaxe",
-                Tiers = new Dictionary<Metal, string> {
-                    { Metal.Bronze, "Battleaxe" }, { Metal.Iron, "Battleaxe" }, { Metal.Silver, "BattleaxeCrystal" },
-                    { Metal.BlackMetal, "BattleaxeBlackmetal" }, { Metal.Mistlands, "BattleaxeSkullSplittur" },
-                    { Metal.Flametal, "BattleaxeSkullSplittur" }, { Metal.Embersteel, "BattleaxeSkullSplittur" }, { Metal.Gold, "BattleaxeGold" },
+                Tiers = new Dictionary<PartMaterial, string> {
+                    { PartMaterial.Bronze, "Battleaxe" }, { PartMaterial.Iron, "Battleaxe" }, { PartMaterial.Silver, "BattleaxeCrystal" },
+                    { PartMaterial.BlackMetal, "BattleaxeBlackmetal" }, { PartMaterial.Mistlands, "BattleaxeSkullSplittur" },
+                    { PartMaterial.Flametal, "BattleaxeSkullSplittur" }, { PartMaterial.Embersteel, "BattleaxeSkullSplittur" }, { PartMaterial.Gold, "BattleaxeGold" },
                 },
                 WithGems = new Dictionary<Gem, string> {
                     { Gem.Bloodstone, "AxeBerzerkrBlood" }, { Gem.Iolite, "AxeBerzerkrLightning" }, { Gem.Jade, "AxeBerzerkrNature" },

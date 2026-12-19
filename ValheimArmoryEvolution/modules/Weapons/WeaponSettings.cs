@@ -7,42 +7,59 @@ using PartStyles = System.Collections.Generic.Dictionary<string, System.Collecti
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    // Parts.yaml, Metals.yaml and Gems.yaml: read once at startup from the copies built into the mod, then replaced by
+    // Parts.yaml, Materials.yaml and Gems.yaml: read once at startup from the copies built into the mod, then replaced by
     // the server's. An entry missing from a file keeps its built-in values.
     internal static class WeaponSettings {
-        private static Dictionary<string, MetalTier> metals;
+        private static Dictionary<string, MaterialTier> materials;
         // By weapon type, component and shape.
         private static PartStyle[][][] styles;
         private static Dictionary<string, GemStats> gems;
 
         internal static event Action Changed;
 
-        internal static MetalTier Tier(Metal metal) => metals[metal.ToString()];
-        internal static PartMetal Metal(WeaponBuild build, int part) => Tier(build[part].Metal).Of(build.Component(part));
+        internal static MaterialTier Tier(PartMaterial material) => materials[material.ToString()];
+        internal static PartStats Stats(WeaponBuild build, int part) => Tier(build[part].Material).Of(build.Component(part));
+
+        private static readonly Dictionary<string, PartCost> free = new Dictionary<string, PartCost>();
+
+        internal static Dictionary<string, PartCost> Cost(WeaponComponent component, MaterialSlot slot, PartMaterial material) {
+            PartStats stats = Tier(material).Of(component);
+            return stats.SlotCost != null && stats.SlotCost.TryGetValue(slot.Name, out Dictionary<string, PartCost> cost) ? cost ?? free : stats.Cost ?? free;
+        }
+
+        // What each of a part's materials costs, before what its shape does to that.
+        internal static IEnumerable<Dictionary<string, PartCost>> Costs(WeaponBuild build, int part) {
+            WeaponComponent component = build.Component(part);
+            PartChoice choice = build[part];
+            IReadOnlyList<MaterialSlot> slots = component.SlotsOf(choice.Style);
+            for (int slot = 0; slot < slots.Count; slot++) { yield return Cost(component, slots[slot], choice[slot]); }
+        }
         internal static PartStyle Style(WeaponBuild build, int part) => styles[(int)build.Type][part][build[part].Style];
         // Null for no gem.
         internal static GemStats Stats(Gem gem) => gem == Gem.None ? null : gems[gem.ToString()];
 
         internal static void Register() {
-            Dictionary<string, MetalTier> builtInMetals = BuiltIn<Dictionary<string, MetalTier>>("Metals", out string metalsHeader);
+            Dictionary<string, MaterialTier> builtInMaterials = BuiltIn<Dictionary<string, MaterialTier>>("Materials", out string materialsHeader);
             PartStyles builtInStyles = BuiltIn<PartStyles>("Parts", out string partsHeader);
             Dictionary<string, GemStats> builtInGems = BuiltIn<Dictionary<string, GemStats>>("Gems", out string gemsHeader);
-            CheckBuiltIn(builtInMetals, builtInStyles);
+            CheckBuiltIn(builtInMaterials, builtInStyles);
 
-            YamlConfigManager.Register(new YamlConfigFile<Dictionary<string, MetalTier>>("Metals.yaml") {
-                Header = metalsHeader,
-                Defaults = () => builtInMetals,
+            YamlConfigManager.Register(new YamlConfigFile<Dictionary<string, MaterialTier>>("Materials.yaml") {
+                Header = materialsHeader,
+                Defaults = () => builtInMaterials,
                 Apply = parsed => {
-                    metals = Merged(parsed, builtInMetals);
-                    foreach (KeyValuePair<string, MetalTier> tier in metals) { tier.Value.FillFrom(builtInMetals[tier.Key]); }
+                    materials = Merged(parsed, builtInMaterials);
+                    foreach (KeyValuePair<string, MaterialTier> tier in materials) { tier.Value.FillFrom(builtInMaterials[tier.Key]); }
                     Changed?.Invoke();
                 },
                 Validate = (next, _) => {
-                    ValidationReport report = Names(next, builtInMetals.Keys, "a metal");
-                    foreach (KeyValuePair<string, MetalTier> entry in next.Where(entry => entry.Value != null)) {
+                    ValidationReport report = Names(next, builtInMaterials.Keys, "a material");
+                    foreach (KeyValuePair<string, MaterialTier> entry in next.Where(entry => entry.Value != null)) {
                         if (entry.Value.Unknown.Count > 0) { report.Warn($"{entry.Key} has {string.Join(", ", entry.Value.Unknown)}, which no weapon has, and that is ignored."); }
                         foreach (WeaponComponent component in Components()) {
-                            if (entry.Value.Of(component)?.Cost is Dictionary<string, PartCost> cost) { CheckItems(report, $"{entry.Key} {component.Weapon} {component.Name}", cost.Keys); }
+                            if (entry.Value.Of(component) is not PartStats stats) { continue; }
+                            IEnumerable<Dictionary<string, PartCost>> costs = (stats.SlotCost?.Values ?? Enumerable.Empty<Dictionary<string, PartCost>>()).Append(stats.Cost);
+                            CheckItems(report, $"{entry.Key} {component.Weapon} {component.Name}", costs.Where(cost => cost != null).SelectMany(cost => cost.Keys));
                         }
                     }
                     return report;
@@ -105,11 +122,13 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                 && shapes.TryGetValue(shape, out PartStyle style) ? style : null;
         }
 
-        // Says by name what a new weapon type, shape or metal still lacks.
-        private static void CheckBuiltIn(Dictionary<string, MetalTier> metals, PartStyles styles) {
+        // Says by name what a new weapon type, shape or material still lacks.
+        private static void CheckBuiltIn(Dictionary<string, MaterialTier> materials, PartStyles styles) {
             foreach (WeaponComponent component in Components()) {
                 foreach (string shape in component.Shapes.Where(shape => Find(styles, component, shape) == null)) { Logger.LogError($"Assets/Config/Parts.yml has no {component.Weapon} {component.Name} {shape}."); }
-                foreach (Metal metal in WeaponCatalog.Metals.Where(metal => metals[metal.ToString()].Of(component) == null)) { Logger.LogError($"Assets/Config/Metals.yml has no {metal} {component.Weapon} {component.Name}."); }
+                foreach (PartMaterial material in WeaponCatalog.Materials.Where(material => component.Takes(material) && materials[material.ToString()].Of(component) == null)) {
+                    Logger.LogError($"Assets/Config/Materials.yml has no {material} {component.Weapon} {component.Name}.");
+                }
             }
         }
 

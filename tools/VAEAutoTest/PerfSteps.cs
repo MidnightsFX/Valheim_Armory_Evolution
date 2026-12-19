@@ -30,13 +30,13 @@ namespace VAEAutoTest {
             Stopwatch clicking = Stopwatch.StartNew();
             int clicks = 0;
             float longest = 0f;
-            foreach (Metal metal in WeaponCatalog.Metals) {
+            foreach (PartMaterial material in Families.Metals) {
                 foreach (int part in WeaponBuild.Parts) {
-                    WeaponBuild build = WeaponBuild.Default(WeaponType.Sword, Metal.Iron);
+                    WeaponBuild build = WeaponBuild.Default(WeaponType.Sword, PartMaterial.Iron);
                     int styles = build.Component(part).Shapes.Count;
                     for (int style = 0; style < styles; style++) {
                         Stopwatch one = Stopwatch.StartNew();
-                        WeaponCompiler.Get(build.With(part, new PartChoice(style, metal)).With(Gem.Ruby));
+                        WeaponCompiler.Get(build.With(part, new PartChoice(style, material)).With(Gem.Ruby));
                         longest = Mathf.Max(longest, (float)one.Elapsed.TotalMilliseconds);
                         clicks++;
                     }
@@ -46,7 +46,7 @@ namespace VAEAutoTest {
             yield return new WaitForSeconds(10f);
             AutoTest.Log($"perf after the clicks: {Kept()}");
 
-            ItemDrop.ItemData item = WeaponItems.Make(WeaponBuild.Default(WeaponType.Longbow, Metal.Iron), 1, 0L, "");
+            ItemDrop.ItemData item = WeaponItems.Make(WeaponBuild.Default(WeaponType.Longbow, PartMaterial.Iron), 1, 0L, "");
             const int times = 100000;
             Stopwatch finding = Stopwatch.StartNew();
             for (int i = 0; i < times; i++) { WeaponItems.TryGetBuild(item, out _); }

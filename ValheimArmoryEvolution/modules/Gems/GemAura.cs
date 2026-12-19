@@ -43,6 +43,21 @@ namespace ValheimArmoryEvolution.modules.Gems {
             return aura;
         }
 
+        // The game's glows die away towards one end of their texture: bloodstone's where it starts, the others' where it ends. A
+        // hammer's shell has the start on its faces, so that the glow fades out towards them, and is turned round for the others.
+        private static readonly Dictionary<Mesh, Mesh> turnedShells = new Dictionary<Mesh, Mesh>();
+
+        internal static Mesh Shell(PartModel shell, Gem gem) {
+            if (shell.HasMark("fades") == false || gem == Gem.Bloodstone || gem == Gem.AncientBlack) { return shell.Mesh; }
+            if (turnedShells.TryGetValue(shell.Mesh, out Mesh other) == false) {
+                turnedShells[shell.Mesh] = other = Object.Instantiate(shell.Mesh);
+                Vector2[] uv = other.uv;
+                for (int i = 0; i < uv.Length; i++) { uv[i].y = 1f - uv[i].y; }
+                other.uv = uv;
+            }
+            return other;
+        }
+
         // Up both limbs of a bow from the end of its grip to its nocks: a shell over each limb, and what starts along a blade
         // started on that shell instead, so it follows the limb's curve and its bend. A bow's lower limb is its upper one
         // turned half round about the way it faces, so both take the upper one's shell. shells: what the bow bends as it is drawn.

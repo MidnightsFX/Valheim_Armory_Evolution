@@ -12,7 +12,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         // What the prefabs are cloned from.
         internal string Base;
         // One a tier: sounds, hit effects and trail. For a shield, its bash, block sounds and adrenaline.
-        internal Dictionary<Metal, string> Tiers;
+        internal Dictionary<PartMaterial, string> Tiers;
         // Those with an Ashlands gem: what that gem does and how it looks. And the same weapon without one.
         internal Dictionary<Gem, string> WithGems;
         internal string WithoutGem;
@@ -23,7 +23,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
     // The leading part of a Nord gold weapon, cast at the black forge and hardened in a frost foundry.
     internal sealed class GoldCast {
-        // Its prefab, and the cast of the game's that it looks like. The prefab is named in Metals.yaml.
+        // Its prefab, and the cast of the game's that it looks like. The prefab is named in Materials.yaml.
         internal string Item, Looks;
         // For its cost setting: what it is called there, how many are cast, what weapon they are for, and the cost.
         internal string Name, Number = "a", Weapon, Mould;
@@ -47,6 +47,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         internal GoldCast Cast;
         // The texture layouts of its parts: their metal, one texture for each, and what it is held by.
         internal string MetalSheet, GripSheet;
+        // The kinds of material besides leather that are painted on what it is held by, whatever part they are on.
+        internal MaterialKind GripKinds;
         // Of the types that share a place in the forge's column, the one that place shows and opens with.
         internal bool LeadsGroup;
         // How it turns in the hand that holds it; null where the game's own way will do.

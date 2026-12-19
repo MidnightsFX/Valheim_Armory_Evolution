@@ -22,27 +22,33 @@ namespace VAEAutoTest {
             AutoTest.RunCommand("tod 0.5");
             yield return new WaitForSeconds(3f);
 
-            PartChoice Pick(int part, int i, Metal metal) => new PartChoice(i % Sword.Definition.Components[part].Shapes.Count, metal);
+            // A part that does not come in the material is of one it does come in, a different one from weapon to weapon.
+            PartChoice Pick(int part, int i, PartMaterial material) {
+                WeaponComponent component = Sword.Definition.Components[part];
+                int shape = i % component.Shapes.Count;
+                PartMaterial[] taken = WeaponCatalog.Materials.Where(one => component.Takes(shape, one)).ToArray();
+                return new PartChoice(shape, component.Takes(shape, material) ? material : taken[i % taken.Length]);
+            }
             yield return Sheet("sheet_parts", Enumerable.Range(0, 10).Select(i => new WeaponBuild(WeaponType.Sword,
-                Pick(0, i, Metal.Iron), Pick(1, i, Metal.Iron), Pick(2, i, Metal.Iron), Pick(3, i, Metal.Iron), i % 2 == 0 ? Gem.None : (Gem)(1 + i))));
-            yield return Sheet("sheet_metals", WeaponCatalog.Metals.Select(metal => WeaponBuild.Default(WeaponType.Sword, metal).With(Gem.Ruby))
-                .Concat(new[] { WeaponBuild.Default(WeaponType.Sword, Metal.Iron), CoreSteps.Mixed }));
+                Pick(0, i, PartMaterial.Iron), Pick(1, i, PartMaterial.Iron), Pick(2, i, PartMaterial.Iron), Pick(3, i, PartMaterial.Iron), i % 2 == 0 ? Gem.None : (Gem)(1 + i))));
+            yield return Sheet("sheet_metals", Families.Metals.Select(material => WeaponBuild.Default(WeaponType.Sword, material).With(Gem.Ruby))
+                .Concat(new[] { WeaponBuild.Default(WeaponType.Sword, PartMaterial.Iron), CoreSteps.Mixed }));
             // The game's own sword of each tier, with ours on its right.
-            yield return Sheet("sheet_tiers", WeaponCatalog.Metals.SelectMany((metal, i) => new[] {
-                Vanilla(VanillaSwords[i]), Ours(WeaponBuild.Default(WeaponType.Sword, metal).With(1, new PartChoice(i, metal)).With((Gem)(1 + i))) }), 0.21f);
+            yield return Sheet("sheet_tiers", Families.Metals.SelectMany((material, i) => new[] {
+                Vanilla(VanillaSwords[i]), Ours(WeaponBuild.Default(WeaponType.Sword, material).With(1, new PartChoice(i, material)).With((Gem)(1 + i))) }), 0.21f);
             yield return Sheet("sheet_grips", Enumerable.Range(0, 8).Select(i => Ours(new WeaponBuild(WeaponType.Sword,
-                Pick(0, i, Metal.Silver), Pick(1, i + 4, Metal.Bronze), Pick(2, i, Metal.Iron), Pick(3, i + 2, Metal.Bronze), (Gem)(5 + i)))));
+                Pick(0, i, PartMaterial.Silver), Pick(1, i + 4, PartMaterial.Bronze), Pick(2, i, PartMaterial.Iron), Pick(3, i + 2, PartMaterial.Bronze), (Gem)(5 + i)))));
             AutoTest.RunCommand("tod 0");
             yield return new WaitForSeconds(2f);
-            yield return Sheet("sheet_night", WeaponCatalog.Metals.Select((metal, i) => Ours(WeaponBuild.Default(WeaponType.Sword, metal).With((Gem)(5 + i)))));
+            yield return Sheet("sheet_night", Families.Metals.Select((material, i) => Ours(WeaponBuild.Default(WeaponType.Sword, material).With((Gem)(5 + i)))));
 
             AutoTest.RunCommand("tod 0.4");
             foreach ((string name, int blade) in new[] { ("vanilla", -1), ("short", 0), ("arming", 1), ("broad", 2), ("long", 3) }) {
                 yield return Carried("", name, () => blade < 0 ? Arena.Give("SwordIron")
-                    : CoreSteps.Give(WeaponBuild.Default(WeaponType.Sword, Metal.Iron).With(0, new PartChoice(blade, Metal.Iron)).With(1, new PartChoice(blade * 2, Metal.Iron))));
+                    : CoreSteps.Give(WeaponBuild.Default(WeaponType.Sword, PartMaterial.Iron).With(0, new PartChoice(blade, PartMaterial.Iron)).With(1, new PartChoice(blade * 2, PartMaterial.Iron))));
             }
-            yield return Bag("icons", i => new WeaponBuild(WeaponType.Sword, Pick(0, i, WeaponCatalog.Metals[i % 8]), Pick(1, i, WeaponCatalog.Metals[(i + 2) % 8]),
-                Pick(2, i, Metal.Iron), Pick(3, i, WeaponCatalog.Metals[(i + 4) % 8]), i % 3 == 0 ? Gem.None : (Gem)(i % 13)));
+            yield return Bag("icons", i => new WeaponBuild(WeaponType.Sword, Pick(0, i, Families.Metals[i % 8]), Pick(1, i, Families.Metals[(i + 2) % 8]),
+                Pick(2, i, PartMaterial.Iron), Pick(3, i, Families.Metals[(i + 4) % 8]), i % 3 == 0 ? Gem.None : (Gem)(i % 13)));
         }
 
         // Shapes with a model of their own for a metal: that each shows it with its own texture, and joins as the shared one does.
@@ -51,68 +57,68 @@ namespace VAEAutoTest {
             AutoTest.RunCommand("env Clear");
             AutoTest.RunCommand("tod 0.4");
             yield return new WaitForSeconds(3f);
-            WeaponBuild Long(Metal metal) => WeaponBuild.Default(WeaponType.Sword, metal).With(0, new PartChoice((int)SwordBlade.Long, metal));
-            PartModel shared = PartModels.Get(Long(Metal.Iron), 0);
-            foreach (Metal metal in WeaponCatalog.Metals) {
-                bool own = metal is Metal.BlackMetal or Metal.Gold;
-                PartModel model = PartModels.Get(Long(metal), 0);
-                string material = PartModels.Materials(Long(metal), 0)[0].name;
-                bool good = (own ? model.Mesh.name == $"SwordBlade_Long__{metal}" : model == shared) && material == (own ? $"SwordBlade_Long__{metal}" : $"SwordMetal_{metal}")
+            WeaponBuild Long(PartMaterial material) => WeaponBuild.Default(WeaponType.Sword, material).With(0, new PartChoice((int)SwordBlade.Long, material));
+            PartModel shared = PartModels.Get(Long(PartMaterial.Iron), 0);
+            foreach (PartMaterial material in Families.Metals) {
+                bool own = material is PartMaterial.BlackMetal or PartMaterial.Gold;
+                PartModel model = PartModels.Get(Long(material), 0);
+                string shown = PartModels.Materials(Long(material), 0)[0].name;
+                bool good = (own ? model.Mesh.name == $"SwordBlade_Long__{material}" : model == shared) && shown == (own ? $"SwordBlade_Long__{material}" : $"SwordMetal_{material}")
                     && Vector3.Distance(model.Mark("tip"), shared.Mark("tip")) < 0.001f;
-                AutoTest.Log($"own metals {metal}: {model.Mesh.name} in {material}: {(good ? "ok" : "FAILED")}");
-                if (good == false) { AutoTest.Fail($"own metals {metal}: {model.Mesh.name} in {material}"); }
+                AutoTest.Log($"own materials {material}: {model.Mesh.name} in {shown}: {(good ? "ok" : "FAILED")}");
+                if (good == false) { AutoTest.Fail($"own materials {material}: {model.Mesh.name} in {shown}"); }
             }
             yield return Arena.Enter();
             yield return new WaitForSeconds(2f);
-            yield return Sheet("own_metals", WeaponCatalog.Metals.Select(metal => Long(metal).With(Gem.Ruby)), high: 0.6f, far: 2.2f);
-            foreach (Metal metal in new[] { Metal.BlackMetal, Metal.Gold }) {
-                yield return Carried("own_", metal.ToString(), () => CoreSteps.Give(Long(metal).With(Gem.Ruby)));
+            yield return Sheet("own_metals", Families.Metals.Select(material => Long(material).With(Gem.Ruby)), high: 0.6f, far: 2.2f);
+            foreach (PartMaterial material in new[] { PartMaterial.BlackMetal, PartMaterial.Gold }) {
+                yield return Carried("own_", material.ToString(), () => CoreSteps.Give(Long(material).With(Gem.Ruby)));
             }
             Arena.Leave();
         }
 
-        internal static IEnumerator Axes() => Headed(WeaponType.Axe, "axe", new[] { ("AxeBronze", Metal.Bronze), ("AxeIron", Metal.Iron), ("AxeBlackMetal", Metal.BlackMetal), ("AxeJotunBane", Metal.Mistlands), ("AxeGold", Metal.Gold) });
+        internal static IEnumerator Axes() => Headed(WeaponType.Axe, "axe", new[] { ("AxeBronze", PartMaterial.Bronze), ("AxeIron", PartMaterial.Iron), ("AxeBlackMetal", PartMaterial.BlackMetal), ("AxeJotunBane", PartMaterial.Mistlands), ("AxeGold", PartMaterial.Gold) });
 
-        internal static IEnumerator Maces() => Headed(WeaponType.Mace, "mace", new[] { ("MaceBronze", Metal.Bronze), ("MaceIron", Metal.Iron), ("MaceSilver", Metal.Silver), ("MaceNeedle", Metal.BlackMetal), ("MaceEldner", Metal.Flametal), ("MaceGold", Metal.Gold) });
+        internal static IEnumerator Maces() => Headed(WeaponType.Mace, "mace", new[] { ("MaceBronze", PartMaterial.Bronze), ("MaceIron", PartMaterial.Iron), ("MaceSilver", PartMaterial.Silver), ("MaceNeedle", PartMaterial.BlackMetal), ("MaceEldner", PartMaterial.Flametal), ("MaceGold", PartMaterial.Gold) });
 
-        internal static IEnumerator Knives() => Headed(WeaponType.Knife, "knife", new[] { ("KnifeCopper", Metal.Bronze), ("KnifeChitin", Metal.Iron), ("KnifeSilver", Metal.Silver), ("KnifeBlackMetal", Metal.BlackMetal), ("KnifeGold", Metal.Gold) }, 0.45f);
+        internal static IEnumerator Knives() => Headed(WeaponType.Knife, "knife", new[] { ("KnifeCopper", PartMaterial.Bronze), ("KnifeChitin", PartMaterial.Iron), ("KnifeSilver", PartMaterial.Silver), ("KnifeBlackMetal", PartMaterial.BlackMetal), ("KnifeGold", PartMaterial.Gold) }, 0.45f);
 
         internal static IEnumerator Spears() {
             const WeaponType type = WeaponType.Spear;
-            (string Prefab, Metal Metal)[] tiers = { ("SpearBronze", Metal.Bronze), ("SpearElderbark", Metal.Iron), ("SpearWolfFang", Metal.Silver), ("VASpearBlackmetal", Metal.BlackMetal), ("SpearCarapace", Metal.Mistlands), ("SpearSplitner", Metal.Flametal), ("SpearGold", Metal.Gold) };
+            (string Prefab, PartMaterial Material)[] tiers = { ("SpearBronze", PartMaterial.Bronze), ("SpearElderbark", PartMaterial.Iron), ("SpearWolfFang", PartMaterial.Silver), ("VASpearBlackmetal", PartMaterial.BlackMetal), ("SpearCarapace", PartMaterial.Mistlands), ("SpearSplitner", PartMaterial.Flametal), ("SpearGold", PartMaterial.Gold) };
             Me.SetGodMode(true);
             AutoTest.RunCommand("env Clear");
             AutoTest.RunCommand("tod 0.5");
             yield return Arena.Enter();
             yield return new WaitForSeconds(2f);
-            WeaponBuild Build(int i, Metal metal) => new WeaponBuild(type, new PartChoice(i % 4, metal), new PartChoice(i % 6, metal), new PartChoice(i % 4 ^ i / 4, metal), new PartChoice((i + 1) % 6, metal), i % 2 == 0 ? Gem.None : (Gem)(1 + i % 12));
-            yield return Sheet("spears_parts", Enumerable.Range(0, 8).Select(i => Ours(Build(i, Metal.Iron))), 0.50f, high: 0f, far: 3.4f);
-            yield return Sheet("spears_metals", WeaponCatalog.Metals.Select((metal, i) => Ours(WeaponBuild.Default(type, metal).With((Gem)(1 + i)))), 0.42f, high: 0f, far: 3.4f);
-            yield return Sheet("spears_tiers", tiers.SelectMany(pair => new[] { Turned(pair.Prefab), Ours(WeaponBuild.Default(type, pair.Metal)) }), 0.34f, high: 0f, far: 3.4f);
+            WeaponBuild Build(int i, PartMaterial material) => Families.Sound(new WeaponBuild(type, new PartChoice(i % 4, material), new PartChoice(i % 6, material), new PartChoice(i % 4 ^ i / 4, material), new PartChoice((i + 1) % 6, material), i % 2 == 0 ? Gem.None : (Gem)(1 + i % 12)));
+            yield return Sheet("spears_parts", Enumerable.Range(0, 8).Select(i => Ours(Build(i, PartMaterial.Iron))), 0.50f, high: 0f, far: 3.4f);
+            yield return Sheet("spears_metals", Families.Metals.Select((material, i) => Ours(WeaponBuild.Default(type, material).With((Gem)(1 + i)))), 0.42f, high: 0f, far: 3.4f);
+            yield return Sheet("spears_tiers", tiers.SelectMany(pair => new[] { Turned(pair.Prefab), Ours(WeaponBuild.Default(type, pair.Material)) }), 0.34f, high: 0f, far: 3.4f);
             for (int i = 0; i < 8; i++) {
-                yield return Sheet($"spear_heads{i}", WeaponCatalog.Metals.Skip(i % 2 * 4).Take(4).Select(metal => Ours(WeaponBuild.Default(type, metal).With(0, new PartChoice(i / 2, metal)).With(1, new PartChoice(i / 2 * 5 % 6, metal)))), 0.40f, high: 0.92f, far: 1.1f);
+                yield return Sheet($"spear_heads{i}", Families.Metals.Skip(i % 2 * 4).Take(4).Select(material => Ours(WeaponBuild.Default(type, material).With(0, new PartChoice(i / 2, material)).With(1, new PartChoice(i / 2 * 5 % 6, material)))), 0.40f, high: 0.92f, far: 1.1f);
             }
             Arena.Leave();
             AutoTest.RunCommand("tod 0.4");
             yield return Carried("spear_", "vanilla", () => Arena.Give("SpearElderbark"), 0.8f, 1.1f);
             for (int head = 0; head < 4; head++) {
-                WeaponBuild build = Build(head, Metal.Iron).With(Gem.Ruby);
+                WeaponBuild build = Build(head, PartMaterial.Iron).With(Gem.Ruby);
                 yield return Carried("spear_", build.Component(0).Shapes[head], () => CoreSteps.Give(build), 0.8f, 1.1f);
             }
-            yield return Bag("spears_icons", i => Build(i, WeaponCatalog.Metals[i % 8]));
+            yield return Bag("spears_icons", i => Build(i, Families.Metals[i % 8]));
         }
 
         internal static IEnumerator Greatswords() => Long(WeaponType.Greatsword, "greatsword", new[] {
-            ("VAbronze_greatsword", Metal.Bronze), ("VAiron_greatsword", Metal.Iron), ("VAsilver_greatsword", Metal.Silver), ("THSwordKrom", Metal.BlackMetal),
-            ("VAQueen_greatsword", Metal.Mistlands), ("THSwordSlayer", Metal.Flametal), ("THSwordGold", Metal.Gold) });
+            ("VAbronze_greatsword", PartMaterial.Bronze), ("VAiron_greatsword", PartMaterial.Iron), ("VAsilver_greatsword", PartMaterial.Silver), ("THSwordKrom", PartMaterial.BlackMetal),
+            ("VAQueen_greatsword", PartMaterial.Mistlands), ("THSwordSlayer", PartMaterial.Flametal), ("THSwordGold", PartMaterial.Gold) });
 
         internal static IEnumerator Battleaxes() => Long(WeaponType.Battleaxe, "battleaxe", new[] {
-            ("VAbronze_battleaxe", Metal.Bronze), ("Battleaxe", Metal.Iron), ("BattleaxeCrystal", Metal.Silver), ("BattleaxeBlackmetal", Metal.BlackMetal),
-            ("BattleaxeSkullSplittur", Metal.Mistlands), ("VAFlametalAxe_2h", Metal.Flametal), ("BattleaxeGold", Metal.Gold) });
+            ("VAbronze_battleaxe", PartMaterial.Bronze), ("Battleaxe", PartMaterial.Iron), ("BattleaxeCrystal", PartMaterial.Silver), ("BattleaxeBlackmetal", PartMaterial.BlackMetal),
+            ("BattleaxeSkullSplittur", PartMaterial.Mistlands), ("VAFlametalAxe_2h", PartMaterial.Flametal), ("BattleaxeGold", PartMaterial.Gold) });
 
         internal static IEnumerator Sledges() => Long(WeaponType.Sledge, "sledge", new[] {
-            ("VABronzeSledge", Metal.Bronze), ("SledgeIron", Metal.Iron), ("VASilverSledge", Metal.Silver), ("VAblackmetal_sledge", Metal.BlackMetal),
-            ("SledgeDemolisher", Metal.Mistlands), ("VAflametal_sledge", Metal.Flametal), ("SledgeGold", Metal.Gold) });
+            ("VABronzeSledge", PartMaterial.Bronze), ("SledgeIron", PartMaterial.Iron), ("VASilverSledge", PartMaterial.Silver), ("VAblackmetal_sledge", PartMaterial.BlackMetal),
+            ("SledgeDemolisher", PartMaterial.Mistlands), ("VAflametal_sledge", PartMaterial.Flametal), ("SledgeGold", PartMaterial.Gold) });
 
         // How far a weapon reaches below and above the hand along its length, and how wide it is.
         internal static (float Low, float High, float Wide) Reach(WeaponBuild build) {
@@ -133,56 +139,56 @@ namespace VAEAutoTest {
         }
 
         // The two-handed weapons held straight, each sheet framed by how far a plain one reaches.
-        private static IEnumerator Long(WeaponType type, string name, (string Prefab, Metal Metal)[] tiers) {
+        private static IEnumerator Long(WeaponType type, string name, (string Prefab, PartMaterial Material)[] tiers) {
             Me.SetGodMode(true);
             AutoTest.RunCommand("env Clear");
             AutoTest.RunCommand("tod 0.5");
             yield return Arena.Enter();
             yield return new WaitForSeconds(2f);
-            WeaponBuild Build(int i, Metal metal) => new WeaponBuild(type, new PartChoice(i % 4, metal), new PartChoice(i % 6, metal), new PartChoice(i % 4 ^ i / 4, metal), new PartChoice((i + 1) % 6, metal), i % 2 == 0 ? Gem.None : (Gem)(1 + i % 12));
-            (float low, float high, float wide) = Reach(WeaponBuild.Default(type, Metal.Iron));
+            WeaponBuild Build(int i, PartMaterial material) => Families.Sound(new WeaponBuild(type, new PartChoice(i % 4, material), new PartChoice(i % 6, material), new PartChoice(i % 4 ^ i / 4, material), new PartChoice((i + 1) % 6, material), i % 2 == 0 ? Gem.None : (Gem)(1 + i % 12)));
+            (float low, float high, float wide) = Reach(WeaponBuild.Default(type, PartMaterial.Iron));
             float length = high - low, middle = (low + high) / 2f, apart = Mathf.Max(0.42f, wide * 1.15f);
             AutoTest.Log($"looks {name}: from {low:0.00} to {high:0.00} m, {wide:0.00} m wide");
-            yield return Sheet($"{name}s_parts", Enumerable.Range(0, 8).Select(i => Ours(Build(i, Metal.Iron))), apart, high: middle, far: 1.6f * length);
-            yield return Sheet($"{name}s_metals", WeaponCatalog.Metals.Select((metal, i) => Ours(WeaponBuild.Default(type, metal).With((Gem)(1 + i)))), apart, high: middle, far: 1.6f * length);
-            yield return Sheet($"{name}s_tiers", tiers.SelectMany(pair => new[] { Vanilla(pair.Prefab), Ours(WeaponBuild.Default(type, pair.Metal)) }), 0.42f, high: middle, far: 1.75f * length);
+            yield return Sheet($"{name}s_parts", Enumerable.Range(0, 8).Select(i => Ours(Build(i, PartMaterial.Iron))), apart, high: middle, far: 1.6f * length);
+            yield return Sheet($"{name}s_metals", Families.Metals.Select((material, i) => Ours(WeaponBuild.Default(type, material).With((Gem)(1 + i)))), apart, high: middle, far: 1.6f * length);
+            yield return Sheet($"{name}s_tiers", tiers.SelectMany(pair => new[] { Vanilla(pair.Prefab), Ours(WeaponBuild.Default(type, pair.Material)) }), 0.42f, high: middle, far: 1.75f * length);
             for (int i = 0; i < 8; i++) {
-                yield return Sheet($"{name}_heads{i}", WeaponCatalog.Metals.Skip(i % 2 * 4).Take(4).Select(metal => Ours(WeaponBuild.Default(type, metal).With(0, new PartChoice(i / 2, metal)).With(1, new PartChoice(i / 2 * 5 % 6, metal)))),
+                yield return Sheet($"{name}_heads{i}", Families.Metals.Skip(i % 2 * 4).Take(4).Select(material => Ours(WeaponBuild.Default(type, material).With(0, new PartChoice(i / 2, material)).With(1, new PartChoice(i / 2 * 5 % 6, material)))),
                     apart, high: high - 0.35f, far: 1.3f);
             }
             Arena.Leave();
             AutoTest.RunCommand("tod 0.4");
             yield return Carried(name + "_", "vanilla", () => Arena.Give(tiers[1].Prefab), 1f, 1.2f);
             for (int head = 0; head < 4; head++) {
-                WeaponBuild build = Build(head, Metal.Iron).With(Gem.Ruby);
+                WeaponBuild build = Build(head, PartMaterial.Iron).With(Gem.Ruby);
                 yield return Carried(name + "_", build.Component(0).Shapes[head], () => CoreSteps.Give(build), 1f, 1.2f);
             }
-            yield return Bag($"{name}s_icons", i => Build(i, WeaponCatalog.Metals[i % 8]));
+            yield return Bag($"{name}s_icons", i => Build(i, Families.Metals[i % 8]));
         }
 
         internal static IEnumerator Atgeirs() {
             const WeaponType type = WeaponType.Atgeir;
-            (string Prefab, Metal Metal)[] tiers = { ("AtgeirBronze", Metal.Bronze), ("AtgeirIron", Metal.Iron), ("VASilverAtgeir", Metal.Silver), ("AtgeirBlackmetal", Metal.BlackMetal), ("AtgeirHimminAfl", Metal.Mistlands), ("VAMeteorAtgeir", Metal.Flametal), ("AtgeirGold", Metal.Gold) };
+            (string Prefab, PartMaterial Material)[] tiers = { ("AtgeirBronze", PartMaterial.Bronze), ("AtgeirIron", PartMaterial.Iron), ("VASilverAtgeir", PartMaterial.Silver), ("AtgeirBlackmetal", PartMaterial.BlackMetal), ("AtgeirHimminAfl", PartMaterial.Mistlands), ("VAMeteorAtgeir", PartMaterial.Flametal), ("AtgeirGold", PartMaterial.Gold) };
             Me.SetGodMode(true);
             AutoTest.RunCommand("env Clear");
             AutoTest.RunCommand("tod 0.5");
             yield return Arena.Enter();
             yield return new WaitForSeconds(2f);
-            WeaponBuild Build(int i, Metal metal) => new WeaponBuild(type, new PartChoice(i % 4, metal), new PartChoice(i % 6, metal), new PartChoice(i % 4 ^ i / 4, metal), new PartChoice((i + 1) % 6, metal), i % 2 == 0 ? Gem.None : (Gem)(1 + i % 12));
-            yield return Sheet("atgeirs_parts", Enumerable.Range(0, 8).Select(i => Ours(Build(i, Metal.Iron))), 0.62f, high: 0.75f, far: 4.6f);
-            yield return Sheet("atgeirs_metals", WeaponCatalog.Metals.Select((metal, i) => Ours(WeaponBuild.Default(type, metal).With((Gem)(1 + i)))), 0.55f, high: 0.75f, far: 4.6f);
-            yield return Sheet("atgeirs_tiers", tiers.SelectMany(pair => new[] { Upright(pair.Prefab), Ours(WeaponBuild.Default(type, pair.Metal)) }), 0.40f, high: 0.75f, far: 4.6f);
+            WeaponBuild Build(int i, PartMaterial material) => Families.Sound(new WeaponBuild(type, new PartChoice(i % 4, material), new PartChoice(i % 6, material), new PartChoice(i % 4 ^ i / 4, material), new PartChoice((i + 1) % 6, material), i % 2 == 0 ? Gem.None : (Gem)(1 + i % 12)));
+            yield return Sheet("atgeirs_parts", Enumerable.Range(0, 8).Select(i => Ours(Build(i, PartMaterial.Iron))), 0.62f, high: 0.75f, far: 4.6f);
+            yield return Sheet("atgeirs_metals", Families.Metals.Select((material, i) => Ours(WeaponBuild.Default(type, material).With((Gem)(1 + i)))), 0.55f, high: 0.75f, far: 4.6f);
+            yield return Sheet("atgeirs_tiers", tiers.SelectMany(pair => new[] { Upright(pair.Prefab), Ours(WeaponBuild.Default(type, pair.Material)) }), 0.40f, high: 0.75f, far: 4.6f);
             for (int i = 0; i < 8; i++) {
-                yield return Sheet($"atgeir_heads{i}", WeaponCatalog.Metals.Skip(i % 2 * 4).Take(4).Select(metal => Ours(WeaponBuild.Default(type, metal).With(0, new PartChoice(i / 2, metal)).With(1, new PartChoice(i / 2 * 5 % 6, metal)))), 0.55f, high: 1.85f, far: 1.6f);
+                yield return Sheet($"atgeir_heads{i}", Families.Metals.Skip(i % 2 * 4).Take(4).Select(material => Ours(WeaponBuild.Default(type, material).With(0, new PartChoice(i / 2, material)).With(1, new PartChoice(i / 2 * 5 % 6, material)))), 0.55f, high: 1.85f, far: 1.6f);
             }
             Arena.Leave();
             AutoTest.RunCommand("tod 0.4");
             yield return Carried("atgeir_", "vanilla", () => Arena.Give("AtgeirIron"), 1.1f, 1.4f);
             for (int head = 0; head < 4; head++) {
-                WeaponBuild build = Build(head, Metal.Iron).With(Gem.Ruby);
+                WeaponBuild build = Build(head, PartMaterial.Iron).With(Gem.Ruby);
                 yield return Carried("atgeir_", build.Component(0).Shapes[head], () => CoreSteps.Give(build), 1.1f, 1.4f);
             }
-            yield return Bag("atgeirs_icons", i => Build(i, WeaponCatalog.Metals[i % 8]));
+            yield return Bag("atgeirs_icons", i => Build(i, Families.Metals[i % 8]));
         }
 
         // The game's atgeirs lean in the hand that holds them.
@@ -194,29 +200,29 @@ namespace VAEAutoTest {
         }
 
         // tiers: the game's own of a metal, which stands beside ours. size: how long the weapons are, next to an axe.
-        private static IEnumerator Headed(WeaponType type, string name, (string Prefab, Metal Metal)[] tiers, float size = 1f) {
+        private static IEnumerator Headed(WeaponType type, string name, (string Prefab, PartMaterial Material)[] tiers, float size = 1f) {
             Me.SetGodMode(true);
             AutoTest.RunCommand("env Clear");
             AutoTest.RunCommand("tod 0.5");
             yield return Arena.Enter();
             yield return new WaitForSeconds(2f);
-            WeaponBuild Build(int i, Metal metal) => new WeaponBuild(type, new PartChoice(i % 4, metal), new PartChoice(i % 6, metal), new PartChoice(i / 2 % 4, metal), new PartChoice((i + 1) % 6, metal), i % 2 == 0 ? Gem.None : (Gem)(1 + i % 12));
-            yield return Sheet($"{name}s_parts", Enumerable.Range(0, 8).Select(i => Ours(Build(i, Metal.Iron))), 0.42f * size, high: 0.48f * size, far: 1.9f * size);
-            yield return Sheet($"{name}s_metals", WeaponCatalog.Metals.Select((metal, i) => Ours(WeaponBuild.Default(type, metal).With((Gem)(1 + i)))), 0.36f * size, high: 0.48f * size, far: 1.9f * size);
-            yield return Sheet($"{name}s_tiers", tiers.SelectMany(pair => new[] { Vanilla(pair.Prefab), Ours(WeaponBuild.Default(type, pair.Metal)) }), 0.34f * size, high: 0.48f * size, far: 1.9f * size);
+            WeaponBuild Build(int i, PartMaterial material) => Families.Sound(new WeaponBuild(type, new PartChoice(i % 4, material), new PartChoice(i % 6, material), new PartChoice(i / 2 % 4, material), new PartChoice((i + 1) % 6, material), i % 2 == 0 ? Gem.None : (Gem)(1 + i % 12)));
+            yield return Sheet($"{name}s_parts", Enumerable.Range(0, 8).Select(i => Ours(Build(i, PartMaterial.Iron))), 0.42f * size, high: 0.48f * size, far: 1.9f * size);
+            yield return Sheet($"{name}s_metals", Families.Metals.Select((material, i) => Ours(WeaponBuild.Default(type, material).With((Gem)(1 + i)))), 0.36f * size, high: 0.48f * size, far: 1.9f * size);
+            yield return Sheet($"{name}s_tiers", tiers.SelectMany(pair => new[] { Vanilla(pair.Prefab), Ours(WeaponBuild.Default(type, pair.Material)) }), 0.34f * size, high: 0.48f * size, far: 1.9f * size);
 
             for (int i = 0; i < 8; i++) {
-                yield return Sheet($"{name}_heads{i}", WeaponCatalog.Metals.Skip(i % 2 * 4).Take(4).Select(metal => Ours(WeaponBuild.Default(type, metal).With(0, new PartChoice(i / 2, metal)))), 0.40f * size, back: 1f / size, high: 0.53f * size, far: 0.72f * size);
+                yield return Sheet($"{name}_heads{i}", Families.Metals.Skip(i % 2 * 4).Take(4).Select(material => Ours(WeaponBuild.Default(type, material).With(0, new PartChoice(i / 2, material)))), 0.40f * size, back: 1f / size, high: 0.53f * size, far: 0.72f * size);
             }
 
             Arena.Leave();
             AutoTest.RunCommand("tod 0.4");
             yield return Carried(name + "_", "vanilla", () => Arena.Give(tiers[1].Prefab), size);
             for (int head = 0; head < 4; head++) {
-                WeaponBuild build = Build(head, Metal.Iron).With(Gem.Ruby);
+                WeaponBuild build = Build(head, PartMaterial.Iron).With(Gem.Ruby);
                 yield return Carried(name + "_", build.Component(0).Shapes[head], () => CoreSteps.Give(build), size);
             }
-            yield return Bag($"{name}s_icons", i => Build(i, WeaponCatalog.Metals[i % 8]));
+            yield return Bag($"{name}s_icons", i => Build(i, Families.Metals[i % 8]));
         }
 
         private static IEnumerator Carried(string weapon, string name, Func<ItemDrop.ItemData> give, float size = 1f, float? worn = null) {

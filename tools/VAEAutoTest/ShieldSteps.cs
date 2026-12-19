@@ -24,39 +24,48 @@ namespace VAEAutoTest {
 
         // The plain shield of each shape and metal as planned, and the game's shield of that shape and tier where it has one
         // that blocks the same and is made of the same.
-        private static readonly (WeaponType Shape, Metal Metal, float Block, float Force, float ForcePerLevel, float Parry, float Weight, float Durability, string Game, bool SameRecipe)[] plain = {
-            (WeaponType.Buckler, Metal.Bronze, 16, 30, 0, 2.5f, 3, 200, "ShieldBronzeBuckler", true),
-            (WeaponType.Buckler, Metal.Iron, 28, 30, 0, 2.5f, 4, 200, "ShieldIronBuckler", true),
-            (WeaponType.Buckler, Metal.Silver, 45, 30, 0, 2.5f, 4, 200, null, false),
-            (WeaponType.Buckler, Metal.BlackMetal, 61, 30, 0, 2.5f, 4, 200, null, false),
-            (WeaponType.Buckler, Metal.Mistlands, 78, 30, 0, 2.5f, 5, 250, "ShieldCarapaceBuckler", true),
-            (WeaponType.Buckler, Metal.Flametal, 83, 30, 0, 2.5f, 4, 300, null, false),
-            (WeaponType.Buckler, Metal.Embersteel, 83, 30, 0, 2.5f, 4, 300, null, false),
-            (WeaponType.Buckler, Metal.Gold, 88, 30, 0, 2.5f, 4, 400, "ShieldGoldBuckler", false),
-            (WeaponType.RoundShield, Metal.Bronze, 24, 30, 5, 1.5f, 4, 200, null, false),
-            (WeaponType.RoundShield, Metal.Iron, 42, 40, 5, 1.5f, 5, 200, "ShieldBanded", true),
-            (WeaponType.RoundShield, Metal.Silver, 60, 40, 5, 1.5f, 5, 200, "ShieldSilver", true),
-            (WeaponType.RoundShield, Metal.BlackMetal, 78, 50, 5, 1.5f, 5, 200, "ShieldBlackmetal", true),
-            (WeaponType.RoundShield, Metal.Mistlands, 96, 50, 5, 1.5f, 5, 250, "ShieldCarapace", true),
-            (WeaponType.RoundShield, Metal.Flametal, 114, 50, 5, 1.5f, 5, 300, "ShieldFlametal", true),
-            (WeaponType.RoundShield, Metal.Embersteel, 114, 50, 5, 1.5f, 5, 300, null, false),
-            (WeaponType.RoundShield, Metal.Gold, 132, 50, 5, 1.5f, 5, 400, "ShieldGold", false),
-            (WeaponType.KiteShield, Metal.Bronze, 28, 100, 5, 0, 4, 200, null, false),
-            (WeaponType.KiteShield, Metal.Iron, 47, 100, 5, 0, 4, 200, null, false),
-            (WeaponType.KiteShield, Metal.Silver, 69, 100, 5, 0, 5, 250, null, false),
-            (WeaponType.KiteShield, Metal.BlackMetal, 91, 150, 5, 0, 5, 200, null, false),
-            (WeaponType.KiteShield, Metal.Mistlands, 109, 150, 5, 0, 5, 250, null, false),
-            (WeaponType.KiteShield, Metal.Flametal, 127, 150, 5, 0, 5, 300, null, false),
-            (WeaponType.KiteShield, Metal.Embersteel, 127, 150, 5, 0, 5, 300, null, false),
-            (WeaponType.KiteShield, Metal.Gold, 145, 150, 5, 0, 5, 400, null, false),
-            (WeaponType.TowerShield, Metal.Bronze, 32, 100, 5, 0, 4, 200, "ShieldBoneTower", false),
-            (WeaponType.TowerShield, Metal.Iron, 52, 100, 5, 0, 4, 200, "ShieldIronTower", true),
-            (WeaponType.TowerShield, Metal.Silver, 78, 100, 5, 0, 5, 250, null, false),
-            (WeaponType.TowerShield, Metal.BlackMetal, 104, 150, 5, 0, 5, 200, "ShieldBlackmetalTower", true),
-            (WeaponType.TowerShield, Metal.Mistlands, 122, 150, 5, 0, 5, 250, null, false),
-            (WeaponType.TowerShield, Metal.Flametal, 140, 150, 5, 0, 5, 300, "ShieldFlametalTower", true),
-            (WeaponType.TowerShield, Metal.Embersteel, 140, 150, 5, 0, 5, 300, null, false),
-            (WeaponType.TowerShield, Metal.Gold, 158, 150, 5, 0, 5, 400, "ShieldGoldTower", false),
+        private static readonly (WeaponType Shape, PartMaterial Material, float Block, float Force, float ForcePerLevel, float Parry, float Weight, float Durability, string Game, bool SameRecipe)[] plain = {
+            (WeaponType.Buckler, PartMaterial.Bronze, 16, 30, 0, 2.5f, 3, 200, "ShieldBronzeBuckler", true),
+            (WeaponType.Buckler, PartMaterial.Iron, 28, 30, 0, 2.5f, 4, 200, "ShieldIronBuckler", true),
+            (WeaponType.Buckler, PartMaterial.Silver, 45, 30, 0, 2.5f, 4, 200, null, false),
+            (WeaponType.Buckler, PartMaterial.BlackMetal, 61, 30, 0, 2.5f, 4, 200, null, false),
+            (WeaponType.Buckler, PartMaterial.Mistlands, 78, 30, 0, 2.5f, 5, 250, "ShieldCarapaceBuckler", true),
+            (WeaponType.Buckler, PartMaterial.Flametal, 83, 30, 0, 2.5f, 4, 300, null, false),
+            (WeaponType.Buckler, PartMaterial.Embersteel, 83, 30, 0, 2.5f, 4, 300, null, false),
+            (WeaponType.Buckler, PartMaterial.Gold, 88, 30, 0, 2.5f, 4, 400, "ShieldGoldBuckler", false),
+            // A wooden face with the boss, rim and emblem of the metal found beside it.
+            (WeaponType.Buckler, PartMaterial.Wood, 8, 30, 0, 2.5f, 2, 200, null, false),
+            (WeaponType.Buckler, PartMaterial.Corewood, 12, 30, 0, 2.5f, 2, 200, null, false),
+            (WeaponType.Buckler, PartMaterial.Finewood, 14, 30, 0, 2.5f, 2, 200, null, false),
+            (WeaponType.Buckler, PartMaterial.AncientBark, 22, 30, 0, 2.5f, 2, 200, null, false),
+            (WeaponType.Buckler, PartMaterial.TarredWood, 50, 30, 0, 2.5f, 2, 200, null, false),
+            (WeaponType.Buckler, PartMaterial.YggdrasilWood, 66, 30, 0, 2.5f, 2, 250, null, false),
+            (WeaponType.Buckler, PartMaterial.Ashwood, 72, 30, 0, 2.5f, 2, 300, null, false),
+            (WeaponType.Buckler, PartMaterial.Timberwood, 78, 30, 0, 2.5f, 2, 400, null, false),
+            (WeaponType.RoundShield, PartMaterial.Bronze, 24, 30, 5, 1.5f, 4, 200, null, false),
+            (WeaponType.RoundShield, PartMaterial.Iron, 42, 40, 5, 1.5f, 5, 200, "ShieldBanded", true),
+            (WeaponType.RoundShield, PartMaterial.Silver, 60, 40, 5, 1.5f, 5, 200, "ShieldSilver", true),
+            (WeaponType.RoundShield, PartMaterial.BlackMetal, 78, 50, 5, 1.5f, 5, 200, "ShieldBlackmetal", true),
+            (WeaponType.RoundShield, PartMaterial.Mistlands, 96, 50, 5, 1.5f, 5, 250, "ShieldCarapace", true),
+            (WeaponType.RoundShield, PartMaterial.Flametal, 114, 50, 5, 1.5f, 5, 300, "ShieldFlametal", true),
+            (WeaponType.RoundShield, PartMaterial.Embersteel, 114, 50, 5, 1.5f, 5, 300, null, false),
+            (WeaponType.RoundShield, PartMaterial.Gold, 132, 50, 5, 1.5f, 5, 400, "ShieldGold", false),
+            (WeaponType.KiteShield, PartMaterial.Bronze, 28, 100, 5, 0, 4, 200, null, false),
+            (WeaponType.KiteShield, PartMaterial.Iron, 47, 100, 5, 0, 4, 200, null, false),
+            (WeaponType.KiteShield, PartMaterial.Silver, 69, 100, 5, 0, 5, 250, null, false),
+            (WeaponType.KiteShield, PartMaterial.BlackMetal, 91, 150, 5, 0, 5, 200, null, false),
+            (WeaponType.KiteShield, PartMaterial.Mistlands, 109, 150, 5, 0, 5, 250, null, false),
+            (WeaponType.KiteShield, PartMaterial.Flametal, 127, 150, 5, 0, 5, 300, null, false),
+            (WeaponType.KiteShield, PartMaterial.Embersteel, 127, 150, 5, 0, 5, 300, null, false),
+            (WeaponType.KiteShield, PartMaterial.Gold, 145, 150, 5, 0, 5, 400, null, false),
+            (WeaponType.TowerShield, PartMaterial.Bronze, 32, 100, 5, 0, 4, 200, "ShieldBoneTower", false),
+            (WeaponType.TowerShield, PartMaterial.Iron, 52, 100, 5, 0, 4, 200, "ShieldIronTower", true),
+            (WeaponType.TowerShield, PartMaterial.Silver, 78, 100, 5, 0, 5, 250, null, false),
+            (WeaponType.TowerShield, PartMaterial.BlackMetal, 104, 150, 5, 0, 5, 200, "ShieldBlackmetalTower", true),
+            (WeaponType.TowerShield, PartMaterial.Mistlands, 122, 150, 5, 0, 5, 250, null, false),
+            (WeaponType.TowerShield, PartMaterial.Flametal, 140, 150, 5, 0, 5, 300, "ShieldFlametalTower", true),
+            (WeaponType.TowerShield, PartMaterial.Embersteel, 140, 150, 5, 0, 5, 300, null, false),
+            (WeaponType.TowerShield, PartMaterial.Gold, 158, 150, 5, 0, 5, 400, "ShieldGoldTower", false),
         };
 
         private static readonly Dictionary<WeaponType, float> speed = new Dictionary<WeaponType, float> {
@@ -79,33 +88,72 @@ namespace VAEAutoTest {
         // one, and costs what that one costs.
         internal static IEnumerator Numbers() {
             foreach ((WeaponType shape, string face, string want) in new[] {
-                (WeaponType.KiteShield, "Scaled", "Shield block 79+6 force 115+5 parry 0 weight 7.5 speed -0.075 durability 200+50"),
+                (WeaponType.KiteShield, "Spined", "Shield block 72+6 force 110+5 parry 0 weight 5.75 speed -0.085 durability 275+50"),
                 (WeaponType.TowerShield, "Studded", "Shield block 90+6 force 115+5 parry 0 weight 7.5 speed -0.1 durability 200+50") }) {
-                WeaponBuild build = WeaponBuild.Default(shape, Metal.Silver).With(0, new PartChoice(WeaponCatalog.Of(shape).Components[0].Shapes.ToList().IndexOf(face), Metal.Silver));
+                WeaponBuild build = WeaponBuild.Default(shape, PartMaterial.Silver).With(0, new PartChoice(WeaponCatalog.Of(shape).Components[0].Shapes.ToList().IndexOf(face), PartMaterial.Silver));
                 Expect($"silver {face} {shape}", Stats(WeaponCompiler.Get(build).Shared), want);
             }
             foreach (var row in plain) {
-                WeaponBuild build = WeaponBuild.Default(row.Shape, row.Metal);
+                WeaponBuild build = WeaponBuild.Default(row.Shape, row.Material);
                 CompiledWeapon ours = WeaponCompiler.Get(build);
-                string what = $"{row.Metal} {row.Shape}";
+                string what = $"{row.Material} {row.Shape}";
                 Expect(what, Stats(ours.Shared), $"Shield block {F(row.Block)}+6 force {F(row.Force)}+{F(row.ForcePerLevel)} parry {F(row.Parry)} weight {F(row.Weight)} speed {F(speed[row.Shape])} durability {F(row.Durability)}+50");
-                ItemDrop.ItemData.SharedData source = WeaponItems.SharedOf(WeaponCatalog.Of(row.Shape).Game.Tiers[row.Metal]);
+                ItemDrop.ItemData.SharedData source = WeaponItems.SharedOf(WeaponCatalog.Of(row.Shape).Game.Tiers[row.Material]);
                 Expect(what + " effects", Effects(ours.Shared), Effects(source));
                 AutoTest.Log($"shield {what} costs {Costs(ours.Recipe)} at {Station(ours.Recipe)}");
                 if (row.Game == null) { continue; }
                 ItemDrop.ItemData.SharedData game = WeaponItems.SharedOf(row.Game);
                 // Mistforged block force is set apart from the game's Carapace shields.
-                if (row.Metal != Metal.Mistlands) { Expect(what + " is the game's", Stats(ours.Shared), Stats(game)); }
+                if (row.Material != PartMaterial.Mistlands) { Expect(what + " is the game's", Stats(ours.Shared), Stats(game)); }
                 Recipe gameRecipe = ObjectDB.instance.m_recipes.FirstOrDefault(r => r.m_item != null && r.m_item.name == row.Game);
                 if (row.SameRecipe) { Expect(what + " costs the game's", Costs(ours.Recipe), Costs(gameRecipe)); }
                 AutoTest.Log($"shield {what}: the game's costs {Costs(gameRecipe)} at {Station(gameRecipe)}");
             }
-            WeaponBuild plated = WeaponBuild.Default(WeaponType.RoundShield, Metal.Iron).With(0, new PartChoice(2, Metal.Iron));
-            Expect("plated iron round shield", Stats(WeaponCompiler.Get(plated).Shared), "Shield block 48+6 force 46+5 parry 1.5 weight 6.25 speed -0.07 durability 200+50");
-            WeaponBuild ridged = WeaponBuild.Default(WeaponType.KiteShield, Metal.Iron).With(0, new PartChoice(3, Metal.Iron)).With(2, new PartChoice(3, Metal.Iron));
-            Expect("ridged iron kite with a double rim", Stats(WeaponCompiler.Get(ridged).Shared), "Shield block 54+6 force 118+5 parry 0 weight 6.7 speed -0.08 durability 184+50");
-            WeaponBuild mixed = WeaponBuild.Default(WeaponType.Buckler, Metal.Gold).With(2, new PartChoice(0, Metal.Bronze));
+            WeaponBuild whorled = WeaponBuild.Default(WeaponType.RoundShield, PartMaterial.Iron).With(0, new PartChoice(2, PartMaterial.Iron));
+            Expect("whorled iron round shield", Stats(WeaponCompiler.Get(whorled).Shared), "Shield block 48+6 force 46+5 parry 1.5 weight 6.25 speed -0.07 durability 200+50");
+            WeaponBuild spined = Families.Mixed(WeaponType.KiteShield, PartMaterial.Iron, "Spined", "Dome", "Cornered", "Rivets");
+            Expect("spined iron kite with a cornered rim", Stats(WeaponCompiler.Get(spined).Shared), "Shield block 49+6 force 113+5 parry 0 weight 4.95 speed -0.09 durability 253+50");
+            WeaponBuild scaled = Families.Mixed(WeaponType.KiteShield, PartMaterial.Iron, "Plain:SerpentScale", "Dome", "Bones:Bone", "Rivets");
+            Expect("serpent scale kite with a rim of bones", Stats(WeaponCompiler.Get(scaled).Shared), "Shield block 54+6 force 100+5 parry 0 weight 2.9 speed -0.05 durability 135+50");
+            Expect("its costs", $"{Costs(WeaponCompiler.Get(scaled).Recipe)} at {Station(WeaponCompiler.Get(scaled).Recipe)}", "BoneFragments:8/4 FineWood:15/8 Iron:4/2 SerpentScale:8/4 at VAE_WeaponForge 1");
+            WeaponBuild waisted = Families.Mixed(WeaponType.TowerShield, PartMaterial.Iron, "Waisted", "Dome", "Framed", "Rivets");
+            Expect("waisted iron tower with a framed rim", Stats(WeaponCompiler.Get(waisted).Shared), "Shield block 51+6 force 100+5 parry 0 weight 4 speed -0.095 durability 250+50");
+            WeaponBuild scaledTower = Families.Mixed(WeaponType.TowerShield, PartMaterial.Iron, "Plain:SerpentScale", "Dome", "Bones:Bone", "Rivets");
+            Expect("serpent scale tower with a rim of bones", Stats(WeaponCompiler.Get(scaledTower).Shared), "Shield block 61+6 force 100+5 parry 0 weight 2.9 speed -0.075 durability 135+50");
+            WeaponBuild crowned = Families.Mixed(WeaponType.TowerShield, PartMaterial.Bronze, "Crowned:Timberwood", "Dome", "Capped", "Rivets");
+            Expect("crowned timberwood tower", Stats(WeaponCompiler.Get(crowned).Shared), "Shield block 141+6 force 165+5 parry 0 weight 3 speed -0.095 durability 190+50");
+            WeaponBuild boards = Families.Mixed(WeaponType.RoundShield, PartMaterial.Bronze, "Whorled:Timberwood", "Dome", "Band", "Rivets");
+            Expect("whorled timberwood round shield", Stats(WeaponCompiler.Get(boards).Shared), "Shield block 135+6 force 58+5 parry 1.5 weight 4.25 speed -0.07 durability 200+50");
+            WeaponBuild mixed = WeaponBuild.Default(WeaponType.Buckler, PartMaterial.Gold).With(2, new PartChoice(0, PartMaterial.Bronze));
             Expect("gold buckler with a bronze rim", Stats(WeaponCompiler.Get(mixed).Shared), "Shield block 88+6 force 30+0 parry 2.5 weight 4 speed -0.05 durability 200+50");
+            WeaponBuild lashed = Families.Mixed(WeaponType.Buckler, PartMaterial.Bronze, "Plain:Wood", "Flat", "Bones:Bone", "Rivets");
+            Expect("wooden buckler with a rim of bones", Stats(WeaponCompiler.Get(lashed).Shared), "Shield block 8+6 force 30+0 parry 2.6 weight 1.9 speed -0.05 durability 135+50");
+            Expect("its costs", $"{Costs(WeaponCompiler.Get(lashed).Recipe)} at {Station(WeaponCompiler.Get(lashed).Recipe)}", "BoneFragments:6/3 Bronze:3/2 Wood:8/3 at VAE_WeaponForge 1");
+            Expect("read back", WeaponBuild.TryParse(lashed.ToText(), out WeaponBuild back) ? back.ToString() : "unreadable", "Plain:Wood Flat:Bronze Bones:Bone Rivets:Bronze None");
+
+            // A part only comes in the materials of its component, and a shape may come in fewer.
+            WeaponBuild iron = WeaponBuild.Default(WeaponType.Buckler, PartMaterial.Iron);
+            int chained = Buckler.Definition.Rim.Find("Chained"), bones = Buckler.Definition.Rim.Find("Bones"), vined = Buckler.Definition.Rim.Find("Vined");
+            foreach ((string what, WeaponBuild build, bool good) in new[] {
+                ("a wooden face", iron.With(0, new PartChoice(0, PartMaterial.Ashwood)), true), ("a face of bone", iron.With(0, new PartChoice(0, PartMaterial.Bone)), false),
+                ("a wooden boss", iron.With(1, new PartChoice(0, PartMaterial.Wood)), false), ("a rolled rim of bone", iron.With(2, new PartChoice(0, PartMaterial.Bone)), true),
+                ("a wooden rim", iron.With(2, new PartChoice(0, PartMaterial.Wood)), false), ("a chained rim of bone", iron.With(2, new PartChoice(chained, PartMaterial.Bone)), false),
+                ("a chained rim of iron", iron.With(2, new PartChoice(chained, PartMaterial.Iron)), true), ("a rim of bones in iron", iron.With(2, new PartChoice(bones, PartMaterial.Iron)), false),
+                ("a vined rim of gold", iron.With(2, new PartChoice(vined, PartMaterial.Gold)), true), ("a vined rim of bone", iron.With(2, new PartChoice(vined, PartMaterial.Bone)), false),
+                ("a wooden emblem", iron.With(3, new PartChoice(0, PartMaterial.Wood)), false),
+                ("a wooden sword blade", WeaponBuild.Default(WeaponType.Sword, PartMaterial.Iron).With(0, new PartChoice(0, PartMaterial.Wood)), false),
+                ("a buckler's face of scale", iron.With(0, new PartChoice(0, PartMaterial.SerpentScale)), false),
+                ("a round shield's face of wood", WeaponBuild.Default(WeaponType.RoundShield, PartMaterial.Iron).With(0, new PartChoice(0, PartMaterial.Wood)), true),
+                ("a round shield's face of scale", WeaponBuild.Default(WeaponType.RoundShield, PartMaterial.Iron).With(0, new PartChoice(0, PartMaterial.SerpentScale)), true),
+                ("a round shield's rim of scale", WeaponBuild.Default(WeaponType.RoundShield, PartMaterial.Iron).With(2, new PartChoice(0, PartMaterial.SerpentScale)), false),
+                ("a kite's rim of bones", WeaponBuild.Default(WeaponType.KiteShield, PartMaterial.Iron).With(2, new PartChoice(KiteShield.Definition.Rim.Find("Bones"), PartMaterial.Bone)), true),
+                ("a kite's rim of bones in iron", WeaponBuild.Default(WeaponType.KiteShield, PartMaterial.Iron).With(2, new PartChoice(KiteShield.Definition.Rim.Find("Bones"), PartMaterial.Iron)), false),
+                ("a kite's band of bone", WeaponBuild.Default(WeaponType.KiteShield, PartMaterial.Iron).With(2, new PartChoice(0, PartMaterial.Bone)), false),
+                ("a tower's face of scale", WeaponBuild.Default(WeaponType.TowerShield, PartMaterial.Iron).With(0, new PartChoice(0, PartMaterial.SerpentScale)), true),
+                ("a tower's rim of bones", WeaponBuild.Default(WeaponType.TowerShield, PartMaterial.Iron).With(2, new PartChoice(TowerShield.Definition.Rim.Find("Bones"), PartMaterial.Bone)), true),
+                ("a tower's cap of bone", WeaponBuild.Default(WeaponType.TowerShield, PartMaterial.Iron).With(2, new PartChoice(0, PartMaterial.Bone)), false) }) {
+                Expect(what, build.IsSound.ToString(), good.ToString());
+            }
             yield break;
         }
 
@@ -131,9 +179,9 @@ namespace VAEAutoTest {
 
         private static ItemDrop.ItemData Game(string prefab) => Arena.Give(prefab);
 
-        private static ItemDrop.ItemData Ours(WeaponType shape, Metal metal, int? style = null) {
-            WeaponBuild build = WeaponBuild.Default(shape, metal);
-            ItemDrop.ItemData item = WeaponItems.Make(build.With(0, new PartChoice(style ?? build.Lead.Style, metal)), 1, 42L, "Smith");
+        private static ItemDrop.ItemData Ours(WeaponType shape, PartMaterial material, int? style = null) {
+            WeaponBuild build = WeaponBuild.Default(shape, material);
+            ItemDrop.ItemData item = WeaponItems.Make(build.With(0, new PartChoice(style ?? build.Lead.Style, material)), 1, 42L, "Smith");
             Me.GetInventory().AddItem(item);
             return item;
         }
@@ -147,28 +195,28 @@ namespace VAEAutoTest {
             Me.GetInventory().RemoveAll();
             foreach (var row in plain.Where(row => row.Game != null)) {
                 foreach (bool parry in new[] { false, true }) {
-                    string what = $"{row.Metal} {row.Shape} {(parry ? "parried" : "blocked")}";
+                    string what = $"{row.Material} {row.Shape} {(parry ? "parried" : "blocked")}";
                     string game = Blocked(Game(row.Game), parry);
-                    Expect(what, Blocked(Ours(row.Shape, row.Metal), parry), game);
+                    Expect(what, Blocked(Ours(row.Shape, row.Material), parry), game);
                 }
                 Me.UnequipAllItems();
                 Me.GetInventory().RemoveAll();
             }
-            foreach (Metal metal in WeaponCatalog.Metals) {
+            foreach (PartMaterial material in Families.Metals) {
                 float Through(WeaponType shape) {
-                    string text = Blocked(Ours(shape, metal), false);
+                    string text = Blocked(Ours(shape, material), false);
                     return float.Parse(text.Split(',')[1].Trim().Split(' ')[0], CultureInfo.InvariantCulture);
                 }
                 float round = Through(WeaponType.RoundShield), kite = Through(WeaponType.KiteShield), tower = Through(WeaponType.TowerShield);
-                Expect($"{metal} kite between round and tower", (round > kite && kite > tower).ToString(), "True");
-                AutoTest.Log($"shield {metal}: through round {F(round)}, kite {F(kite)}, tower {F(tower)}");
-                Expect($"{metal} kite cannot parry", Blocked(Ours(WeaponType.KiteShield, metal), true), Blocked(Ours(WeaponType.KiteShield, metal), false));
+                Expect($"{material} kite between round and tower", (round > kite && kite > tower).ToString(), "True");
+                AutoTest.Log($"shield {material}: through round {F(round)}, kite {F(kite)}, tower {F(tower)}");
+                Expect($"{material} kite cannot parry", Blocked(Ours(WeaponType.KiteShield, material), true), Blocked(Ours(WeaponType.KiteShield, material), false));
                 Me.UnequipAllItems();
                 Me.GetInventory().RemoveAll();
             }
             foreach (WeaponType shape in Families.Shields) {
                 Me.UnequipAllItems();
-                Me.EquipItem(Ours(shape, Metal.Iron));
+                Me.EquipItem(Ours(shape, PartMaterial.Iron));
                 yield return new WaitForSeconds(0.2f);
                 Expect($"walking with an iron {shape}", F(Mathf.Round(Me.GetEquipmentMovementModifier() * 1000f) / 1000f), F(speed[shape]));
             }
@@ -202,7 +250,7 @@ namespace VAEAutoTest {
             yield return Arena.Enter(new Vector3(0f, 110f, 0f));
             PlayerController controller = Me.GetComponent<PlayerController>();
             foreach ((WeaponType shape, string game) in beside) {
-                foreach ((string name, System.Func<ItemDrop.ItemData> make) in new (string, System.Func<ItemDrop.ItemData>)[] { (game, () => Game(game)), ($"vae_{shape}", () => Ours(shape, Metal.Iron)) }) {
+                foreach ((string name, System.Func<ItemDrop.ItemData> make) in new (string, System.Func<ItemDrop.ItemData>)[] { (game, () => Game(game)), ($"vae_{shape}", () => Ours(shape, PartMaterial.Iron)) }) {
                     Me.UnequipAllItems();
                     Me.GetInventory().RemoveAll();
                     Arena.Place(Me, new Vector3(0f, 0f, -8f), Vector3.forward);
@@ -233,32 +281,44 @@ namespace VAEAutoTest {
 
         // The shapes as the clay sheets show them: face, boss, rim and emblem.
         private static readonly (WeaponType Shape, string[] Styles)[] mixes = {
-            (WeaponType.Buckler, new[] { "Plate", "Dome", "Band", "Rivets" }), (WeaponType.Buckler, new[] { "Ribbed", "Spiked", "Rolled", "Cross" }),
-            (WeaponType.Buckler, new[] { "Ringed", "Cone", "Studded", "Ring" }), (WeaponType.Buckler, new[] { "Fluted", "Flanged", "Notched", "Knot" }),
-            (WeaponType.Buckler, new[] { "Plate", "Wolf", "Band", "Wolf" }), (WeaponType.Buckler, new[] { "Ribbed", "Dragon", "Studded", "Raven" }),
-            (WeaponType.Buckler, new[] { "Fluted", "Dome", "Rolled", "Raven" }), (WeaponType.Buckler, new[] { "Ringed", "Wolf", "Notched", "Cross" }),
-            (WeaponType.RoundShield, new[] { "Banded", "Dome", "Band", "Rivets" }), (WeaponType.RoundShield, new[] { "Planked", "Spiked", "Rawhide", "Cross" }),
-            (WeaponType.RoundShield, new[] { "Plated", "Cone", "Studded", "Ring" }), (WeaponType.RoundShield, new[] { "Spoked", "Flanged", "Double", "Knot" }),
-            (WeaponType.RoundShield, new[] { "Banded", "Wolf", "Rawhide", "Wolf" }), (WeaponType.RoundShield, new[] { "Planked", "Dragon", "Studded", "Raven" }),
-            (WeaponType.RoundShield, new[] { "Spoked", "Dome", "Band", "Raven" }), (WeaponType.RoundShield, new[] { "Plated", "Wolf", "Double", "Cross" }),
-            (WeaponType.KiteShield, new[] { "Banded", "Dome", "Band", "Rivets" }), (WeaponType.KiteShield, new[] { "Leather", "Spiked", "Rawhide", "Cross" }),
-            (WeaponType.KiteShield, new[] { "Plated", "Cone", "Studded", "Ring" }), (WeaponType.KiteShield, new[] { "Scaled", "Flanged", "Double", "Knot" }),
-            (WeaponType.KiteShield, new[] { "Banded", "Wolf", "Rawhide", "Wolf" }), (WeaponType.KiteShield, new[] { "Leather", "Dragon", "Studded", "Raven" }),
-            (WeaponType.KiteShield, new[] { "Scaled", "Dome", "Band", "Raven" }), (WeaponType.KiteShield, new[] { "Plated", "Wolf", "Double", "Cross" }),
-            (WeaponType.TowerShield, new[] { "Bound", "Dome", "Band", "Rivets" }), (WeaponType.TowerShield, new[] { "Planked", "Spiked", "Rawhide", "Cross" }),
-            (WeaponType.TowerShield, new[] { "Plated", "Cone", "Studded", "Ring" }), (WeaponType.TowerShield, new[] { "Studded", "Flanged", "Double", "Knot" }),
-            (WeaponType.TowerShield, new[] { "Bound", "Wolf", "Rawhide", "Wolf" }), (WeaponType.TowerShield, new[] { "Planked", "Dragon", "Studded", "Raven" }),
-            (WeaponType.TowerShield, new[] { "Studded", "Dome", "Band", "Raven" }), (WeaponType.TowerShield, new[] { "Plated", "Wolf", "Double", "Cross" }),
+            (WeaponType.Buckler, new[] { "Plain", "Flat", "Rolled", "Rivets" }), (WeaponType.Buckler, new[] { "Ribbed", "Dome", "Spiked", "Ring" }),
+            (WeaponType.Buckler, new[] { "Stepped", "Raised", "Notched", "Rivets" }), (WeaponType.Buckler, new[] { "Fluted", "Flanged", "Chained", "Knot" }),
+            (WeaponType.Buckler, new[] { "Waisted", "Raised", "Rolled", "Ring" }), (WeaponType.Buckler, new[] { "Waisted", "Wolf", "Chained", "Raven" }),
+            (WeaponType.Buckler, new[] { "Plain:Wood", "Flat", "Bones:Bone", "Rivets" }), (WeaponType.Buckler, new[] { "Ribbed:Corewood", "Dome", "Rolled", "Ring" }),
+            (WeaponType.Buckler, new[] { "Stepped:Finewood", "Raised", "Spiked", "Rivets" }), (WeaponType.Buckler, new[] { "Fluted:AncientBark", "Flanged", "Bones:Bone", "Raven" }),
+            (WeaponType.Buckler, new[] { "Ribbed:TarredWood", "Cone", "Notched:Bone", "Knot" }), (WeaponType.Buckler, new[] { "Waisted:YggdrasilWood", "Wolf", "Bones:Bone", "Rivets" }),
+            (WeaponType.Buckler, new[] { "Plain:Ashwood", "Dragon", "Chained", "Ring" }), (WeaponType.Buckler, new[] { "Waisted:Timberwood", "Raised", "Spiked:Bone", "Raven" }),
+            (WeaponType.Buckler, new[] { "Plain", "Flat", "Vined", "Rivets" }), (WeaponType.Buckler, new[] { "Waisted", "Raised", "Vined", "Ring" }),
+            (WeaponType.Buckler, new[] { "Ribbed:Finewood", "Dome", "Vined", "Raven" }), (WeaponType.Buckler, new[] { "Fluted", "Wolf", "Vined", "Knot" }),
+            (WeaponType.RoundShield, new[] { "Banded", "Dome", "Band", "Rivets" }), (WeaponType.RoundShield, new[] { "Plain", "Spiked", "Rawhide", "Ring" }),
+            (WeaponType.RoundShield, new[] { "Whorled", "Cone", "Studded", "Ring" }), (WeaponType.RoundShield, new[] { "Spoked", "Flanged", "Double", "Knot" }),
+            (WeaponType.RoundShield, new[] { "Banded", "Wolf", "Rawhide", "Knot" }), (WeaponType.RoundShield, new[] { "Plain", "Dragon", "Studded", "Raven" }),
+            (WeaponType.RoundShield, new[] { "Spoked", "Dome", "Band", "Raven" }), (WeaponType.RoundShield, new[] { "Whorled", "Wolf", "Double", "Ring" }),
+            (WeaponType.RoundShield, new[] { "Banded", "Dome", "Chained", "Rivets" }), (WeaponType.RoundShield, new[] { "Whorled", "Flanged", "Chained", "Raven" }),
+            (WeaponType.RoundShield, new[] { "Plain", "Cone", "Vined", "Ring" }), (WeaponType.RoundShield, new[] { "Spoked", "Dome", "Chained", "Knot" }),
+            (WeaponType.RoundShield, new[] { "Banded", "Spiked", "Winged", "Rivets" }), (WeaponType.RoundShield, new[] { "Whorled", "Dragon", "Bolted", "Knot" }),
+            (WeaponType.RoundShield, new[] { "Spoked", "Wolf", "Clamped", "Raven" }), (WeaponType.RoundShield, new[] { "Whorled", "Dome", "Vined", "Ring" }),
+            (WeaponType.RoundShield, new[] { "Plain:Wood", "Dome", "Band", "Rivets" }), (WeaponType.RoundShield, new[] { "Banded:Corewood", "Spiked", "Bolted", "Ring" }),
+            (WeaponType.RoundShield, new[] { "Whorled:TarredWood", "Cone", "Clamped", "Knot" }), (WeaponType.RoundShield, new[] { "Spoked:Ashwood", "Flanged", "Winged", "Raven" }),
+            (WeaponType.RoundShield, new[] { "Plain:SerpentScale", "Dome", "Vined", "Rivets" }), (WeaponType.RoundShield, new[] { "Banded:SerpentScale", "Wolf", "Chained", "Ring" }),
+            (WeaponType.RoundShield, new[] { "Whorled:YggdrasilWood", "Dragon", "Band", "Knot" }), (WeaponType.RoundShield, new[] { "Spoked:Timberwood", "Dome", "Double", "Raven" }),
+            (WeaponType.KiteShield, new[] { "Banded", "Dome", "Band", "Rivets" }), (WeaponType.KiteShield, new[] { "Plain", "Spiked", "Notched", "Ring" }),
+            (WeaponType.KiteShield, new[] { "Plated", "Cone", "Cornered", "Ring" }), (WeaponType.KiteShield, new[] { "Spined", "Flanged", "Spiked", "Knot" }),
+            (WeaponType.KiteShield, new[] { "Banded", "Wolf", "Segmented", "Raven" }), (WeaponType.KiteShield, new[] { "Plain", "Dragon", "Chained", "Raven" }),
+            (WeaponType.KiteShield, new[] { "Spined", "Dome", "Vined", "Raven" }), (WeaponType.KiteShield, new[] { "Plated", "Wolf", "Winged", "Knot" }),
+            (WeaponType.KiteShield, new[] { "Plain:Wood", "Dome", "Bones:Bone", "Rivets" }), (WeaponType.KiteShield, new[] { "Banded:Corewood", "Spiked", "Notched", "Ring" }),
+            (WeaponType.KiteShield, new[] { "Plated:Finewood", "Cone", "Cornered", "Knot" }), (WeaponType.KiteShield, new[] { "Spined:AncientBark", "Flanged", "Bones:Bone", "Raven" }),
+            (WeaponType.KiteShield, new[] { "Plain:SerpentScale", "Dome", "Bones:Bone", "Rivets" }), (WeaponType.KiteShield, new[] { "Spined:SerpentScale", "Wolf", "Segmented", "Ring" }),
+            (WeaponType.KiteShield, new[] { "Banded:YggdrasilWood", "Dragon", "Vined", "Knot" }), (WeaponType.KiteShield, new[] { "Plated:Timberwood", "Dome", "Winged", "Raven" }),
+            (WeaponType.TowerShield, new[] { "Bound", "Dome", "Capped", "Rivets" }), (WeaponType.TowerShield, new[] { "Plain", "Spiked", "Framed", "Ring" }),
+            (WeaponType.TowerShield, new[] { "Plated", "Cone", "Chained", "Ring" }), (WeaponType.TowerShield, new[] { "Studded", "Flanged", "Vined", "Knot" }),
+            (WeaponType.TowerShield, new[] { "Waisted", "Wolf", "Winged", "Raven" }), (WeaponType.TowerShield, new[] { "Crowned", "Dragon", "Capped", "Raven" }),
+            (WeaponType.TowerShield, new[] { "Crowned", "Dome", "Chained", "Knot" }), (WeaponType.TowerShield, new[] { "Waisted", "Wolf", "Framed", "Rivets" }),
+            (WeaponType.TowerShield, new[] { "Plain:Wood", "Dome", "Bones:Bone", "Rivets" }), (WeaponType.TowerShield, new[] { "Bound:Corewood", "Spiked", "Capped", "Ring" }),
+            (WeaponType.TowerShield, new[] { "Plated:Finewood", "Cone", "Framed", "Knot" }), (WeaponType.TowerShield, new[] { "Studded:AncientBark", "Flanged", "Bones:Bone", "Raven" }),
+            (WeaponType.TowerShield, new[] { "Waisted:TarredWood", "Dome", "Bones:Bone", "Raven" }), (WeaponType.TowerShield, new[] { "Crowned:SerpentScale", "Wolf", "Bones:Bone", "Ring" }),
+            (WeaponType.TowerShield, new[] { "Crowned:YggdrasilWood", "Dragon", "Vined", "Knot" }), (WeaponType.TowerShield, new[] { "Waisted:SerpentScale", "Dome", "Winged", "Raven" }),
         };
-
-        private static WeaponBuild Mixed(WeaponType shape, Metal metal, string[] names) {
-            WeaponBuild build = WeaponBuild.Default(shape, metal);
-            for (int i = 0; i < 4; i++) {
-                WeaponComponent component = build.Component(i);
-                build = build.With(i, new PartChoice(component.Find(names[i]), metal));
-            }
-            return build;
-        }
 
         // Each mixed shield on the arm and on the back.
         internal static IEnumerator Held() {
@@ -273,9 +333,9 @@ namespace VAEAutoTest {
                 Arena.Place(Me, new Vector3(0f, 0f, -8f), Vector3.forward);
                 Me.EquipItem(Arena.Give("SwordIron"));
                 // Each shape's eight in the eight metals, as on the painted sheets, every other one painted.
-                Me.EquipItem(CoreSteps.Give(Mixed(shape, WeaponCatalog.Metals[n % 8], styles).Painted(n % 2 == 0 ? 0 : 1 + n / 2 % 15), 1));
+                Me.EquipItem(CoreSteps.Give(Families.Mixed(shape, Families.Metals[n % 8], styles).Painted(n % 2 == 0 ? 0 : 1 + n / 2 % 15), 1));
                 yield return new WaitForSeconds(2f);
-                string name = $"held_{n++}_{shape}_{string.Join("_", styles)}";
+                string name = $"held_{n++}_{shape}_{string.Join("_", styles).Replace(':', '-')}";
                 Vector3 middle = Me.transform.position + Vector3.up * 1.15f;
                 yield return LookSteps.Photo(name + "_arm", middle - Me.transform.right * 1.6f + Me.transform.forward * 1.2f + Vector3.up * 0.1f, middle);
                 Me.HideHandItems();
@@ -297,12 +357,12 @@ namespace VAEAutoTest {
                 if (paint > 0 && ShieldPaints.Swatch(paint) == null) { AutoTest.Fail($"paint {paint} has no swatch"); }
                 AutoTest.Log($"paint {paint}: {ShieldPaints.Name(paint)}");
             }
-            WeaponBuild painted = WeaponBuild.Default(WeaponType.RoundShield, Metal.Iron).Painted(7);
+            WeaponBuild painted = WeaponBuild.Default(WeaponType.RoundShield, PartMaterial.Iron).Painted(7);
             Expect("paint read back", WeaponBuild.TryParse(painted.ToText(), out WeaponBuild back) ? back.Paint.ToString() : "unreadable", "7");
-            Expect("painted sword", WeaponBuild.TryFromCode(WeaponBuild.Default(WeaponType.Sword, Metal.Iron).Painted(3).Code, out _).ToString(), "False");
+            Expect("painted sword", WeaponBuild.Default(WeaponType.Sword, PartMaterial.Iron).Painted(3).IsSound.ToString(), "False");
             foreach (WeaponType shape in Families.Shields) {
                 foreach (int paint in new[] { 0, 1, 15 }) {
-                    WeaponBuild build = WeaponBuild.Default(shape, Metal.Iron).Painted(paint);
+                    WeaponBuild build = WeaponBuild.Default(shape, PartMaterial.Iron).Painted(paint);
                     string got = string.Join(", ", PartModels.Materials(build, 0).Select(m => $"{m.name} style {m.GetFloat("_Style")} on {(m.GetTexture("_StyleTex") is Texture t && t != null ? t.name : "none")}"));
                     AutoTest.Log($"paint {shape} {paint}: {got}");
                     if (paint > 0 && PartModels.Materials(build, 0).Any(m => m.GetFloat("_Style") == paint) == false) { AutoTest.Fail($"{shape} paint {paint}: no material carries it ({got})"); }
@@ -315,7 +375,7 @@ namespace VAEAutoTest {
             yield return Arena.Enter(new Vector3(0f, 110f, 0f));
             foreach (WeaponType shape in Families.Shields) {
                 for (int paint = 0; paint <= ShieldPaints.Count; paint++) {
-                    yield return Hold(WeaponBuild.Default(shape, Metal.Iron).Painted(paint));
+                    yield return Hold(WeaponBuild.Default(shape, PartMaterial.Iron).Painted(paint));
                     Vector3 middle = Me.transform.position + Vector3.up * 1.15f;
                     yield return LookSteps.Photo($"paint_{shape}_{paint:00}", middle - Me.transform.right * 1.6f + Me.transform.forward * 1.2f + Vector3.up * 0.1f, middle);
                     if (paint == 5) {
@@ -330,11 +390,11 @@ namespace VAEAutoTest {
                     }
                 }
             }
-            yield return Hold(Mixed(WeaponType.RoundShield, Metal.Iron, new[] { "Plated", "Dome", "Band", "Rivets" }).Painted(3));
+            yield return Hold(Families.Mixed(WeaponType.RoundShield, PartMaterial.Iron, "Whorled", "Dome", "Band", "Rivets").Painted(3));
             Vector3 at = Me.transform.position + Vector3.up * 1.15f;
             yield return LookSteps.Photo("paint_plated", at - Me.transform.right * 1.6f + Me.transform.forward * 1.2f + Vector3.up * 0.1f, at);
             Me.UnequipAllItems();
-            ItemDrop.ItemData lying = CoreSteps.Give(WeaponBuild.Default(WeaponType.KiteShield, Metal.Iron).Painted(9), 1);
+            ItemDrop.ItemData lying = CoreSteps.Give(WeaponBuild.Default(WeaponType.KiteShield, PartMaterial.Iron).Painted(9), 1);
             Me.GetInventory().RemoveItem(lying);
             // The test platform does not hold up dropped items, so this one is pinned just above it.
             ItemDrop dropped = ItemDrop.DropItem(lying, 1, Me.transform.position + Me.transform.forward * 1.5f + Vector3.up * 0.15f, Quaternion.identity);
@@ -367,7 +427,7 @@ namespace VAEAutoTest {
             };
             PlayerController controller = Me.GetComponent<PlayerController>();
             foreach (WeaponType shape in Families.Shields) {
-                yield return Hold(WeaponBuild.Default(shape, Metal.Iron));
+                yield return Hold(WeaponBuild.Default(shape, PartMaterial.Iron));
                 yield return new WaitForSeconds(1.5f);
                 Transform[] bones = Me.GetComponentsInChildren<Transform>();
                 Transform board = Me.m_visEquipment.m_leftItemInstance.GetComponentInChildren<WeaponAssembler>().Part(0).transform;

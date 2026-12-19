@@ -51,6 +51,9 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         private bool looked;
         private float bend, applied = -1f;
 
+        // 0 braced to 1 at full draw.
+        internal float Bent => bend;
+
         internal void Set(MeshFilter[] bowParts) {
             parts = bowParts;
             frame = parts[0].transform.parent;

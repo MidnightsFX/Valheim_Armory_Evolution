@@ -5,44 +5,48 @@ using UnityEngine.UI;
 
 namespace ValheimArmoryEvolution.modules.Forging {
 
-    // One line of the forge window's part list: arrows through the part's shapes, and a button per metal. The gem's and
-    // the paint's lines have only the buttons. Laid out in VAEUnity (VAE_ForgeWindow).
+    // One part of the weapon in the forge window: a picture of it, which opens the list of its shapes and materials, its name,
+    // its shape, what its shape does and what its material gives. The gem's and the paint's rows show the gem or paint. Laid
+    // out in VAEUnity (VAE_ForgeWindow).
     internal class PartRow : MonoBehaviour {
+        [SerializeField] private Button open;
+        [SerializeField] private RawImage render;
+        [SerializeField] private Image icon;
         [SerializeField] private TMP_Text label;
-        [SerializeField] private Button previous;
-        [SerializeField] private Button next;
         [SerializeField] private TMP_Text title;
         [SerializeField] private TMP_Text effect;
-        [SerializeField] private Button[] options;
-        [SerializeField] private Image[] icons;
-        [SerializeField] private GameObject[] marks;
+        [SerializeField] private TMP_Text stats;
 
-        internal void Listen(Action<int> step, Action<int> pick) {
-            if (previous != null) {
-                previous.onClick.AddListener(() => step(-1));
-                next.onClick.AddListener(() => step(1));
-            }
-            for (int i = 0; i < options.Length; i++) {
-                int option = i;
-                options[i].onClick.AddListener(() => pick(option));
-            }
+        internal Button Open => open;
+
+        internal void Listen(Action choose) {
+            open.onClick.AddListener(() => choose());
+            UiStyle.Tooltip(open.gameObject, "$vae_forge_choose");
         }
 
-        internal int Options => options.Length;
-
-        internal void SetText(string kind, string name, string text) {
+        internal void SetText(string kind, string name, string shape, string material) {
             label.text = Localization.instance.Localize(kind);
             title.text = Localization.instance.Localize(name);
-            effect.text = Localization.instance.Localize(text);
+            effect.text = Localization.instance.Localize(shape);
+            stats.text = Localization.instance.Localize(material);
         }
 
-        // A null icon leaves the one in the prefab.
-        internal void SetOption(int option, Sprite icon, bool known, bool chosen, string tooltip) {
-            if (icon != null) { icons[option].sprite = icon; }
-            options[option].interactable = known;
-            icons[option].color = known ? Color.white : new Color(0f, 0f, 0f, 0.7f);
-            marks[option].SetActive(chosen);
-            UiStyle.Tooltip(options[option].gameObject, known ? tooltip : "$vae_forge_unknown");
+        internal void SetStats(string shape, string material) {
+            effect.text = Localization.instance.Localize(shape);
+            stats.text = Localization.instance.Localize(material);
+        }
+
+        internal void Show(Texture picture) {
+            render.texture = picture;
+            render.gameObject.SetActive(true);
+            icon.gameObject.SetActive(false);
+        }
+
+        // Null for none, which leaves the frame empty.
+        internal void Show(Sprite picture) {
+            icon.sprite = picture;
+            icon.gameObject.SetActive(picture != null);
+            render.gameObject.SetActive(false);
         }
     }
 }

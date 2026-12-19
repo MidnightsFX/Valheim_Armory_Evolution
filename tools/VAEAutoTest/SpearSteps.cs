@@ -16,7 +16,7 @@ namespace VAEAutoTest {
         private static float launched, speed;
 
         private static WeaponBuild Iron(int head, int collar = 0, int shaft = 0, int butt = 0, Gem gem = Gem.None) =>
-            new WeaponBuild(WeaponType.Spear, new PartChoice(head, Metal.Iron), new PartChoice(collar, Metal.Iron), new PartChoice(shaft, Metal.Iron), new PartChoice(butt, Metal.Iron), gem);
+            new WeaponBuild(WeaponType.Spear, new PartChoice(head, PartMaterial.Iron), new PartChoice(collar, PartMaterial.Iron), WeaponCatalog.Of(WeaponType.Spear).Components[2].Beside(shaft, PartMaterial.Iron), new PartChoice(butt, PartMaterial.Iron), gem);
 
         internal static IEnumerator Throws() {
             Harmony harmony = Begin();
@@ -138,8 +138,8 @@ namespace VAEAutoTest {
             foreach (Gem gem in System.Enum.GetValues(typeof(Gem))) {
                 AutoTest.RunCommand("tod " + (gem < Gem.Bloodstone ? "0.4" : "0.76"));
                 Arena.Place(Me, new Vector3(0f, 0f, -8f), Vector3.forward);
-                Metal metal = WeaponCatalog.Metals.ElementAt((int)gem % WeaponCatalog.Metals.Count());
-                WeaponBuild build = WeaponBuild.Default(WeaponType.Spear, metal).With(0, new PartChoice((int)gem % 4, metal)).With(gem);
+                PartMaterial material = Families.Metals.ElementAt((int)gem % Families.Metals.Count());
+                WeaponBuild build = WeaponBuild.Default(WeaponType.Spear, material).With(0, new PartChoice((int)gem % 4, material)).With(gem);
                 ItemDrop.ItemData spear = CoreSteps.Give(build, 1);
                 Me.EquipItem(spear);
                 Character target = Arena.Spawn("Troll", new Vector3(0f, 0f, 4f));
@@ -151,7 +151,7 @@ namespace VAEAutoTest {
                 yield return Throw(0.06f);
                 if (flying == null) { continue; }
                 WeaponAssembler shown = flying.GetComponentInChildren<WeaponAssembler>();
-                bool same = shown != null && shown.Shown == build.Code;
+                bool same = shown != null && shown.Shown == build;
                 // Held still in the air for its picture.
                 yield return new WaitForSeconds(0.12f);
                 flying.enabled = false;
@@ -177,10 +177,10 @@ namespace VAEAutoTest {
 
         // What becomes of a spear that hits a wall or the sea, beside the game's own.
         internal static IEnumerator Ends() {
-            foreach (Metal metal in WeaponCatalog.Metals) {
-                Projectile ours = ThrownSpear.Prefab(metal).GetComponent<Projectile>(), game = WeaponItems.SharedOf(WeaponCatalog.Of(WeaponType.Spear).Game.Tiers[metal]).m_secondaryAttack.m_attackProjectile.GetComponent<Projectile>();
+            foreach (PartMaterial material in Families.Metals) {
+                Projectile ours = ThrownSpear.Prefab(material).GetComponent<Projectile>(), game = WeaponItems.SharedOf(WeaponCatalog.Of(WeaponType.Spear).Game.Tiers[material]).m_secondaryAttack.m_attackProjectile.GetComponent<Projectile>();
                 string different = string.Join(", ", typeof(Projectile).GetFields().Where(field => field.IsStatic == false && Equals(field.GetValue(ours), field.GetValue(game)) == false).Select(field => field.Name));
-                AutoTest.Log($"throw ends: {metal} flies as the game's but for: {different}");
+                AutoTest.Log($"throw ends: {material} flies as the game's but for: {different}");
             }
             Harmony harmony = Begin();
             WeaponBuild build = CoreSteps.MixedSpear;

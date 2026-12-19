@@ -10,17 +10,19 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
     internal static class Axe {
         internal static readonly MeleeWeapon Definition = new MeleeWeapon(WeaponType.Axe,
-            lead: new WeaponComponent<AxeHead, LeadMetal>("Head", plain: AxeHead.Bearded),
-            guard: new WeaponComponent<AxeCollar, GuardMetal>("Collar"),
-            grip: new WeaponComponent<AxeHaft, GripMetal>("Haft"),
-            end: new WeaponComponent<AxeCap, EndMetal>("Cap")) {
+            lead: new WeaponComponent<AxeHead, LeadStats>("Head", plain: AxeHead.Bearded),
+            guard: new WeaponComponent<AxeCollar, GuardStats>("Collar"),
+            grip: new WeaponComponent<AxeHaft, GripStats>("Haft")
+                .Of(AxeHaft.Straight, MaterialSlot.Timber, MaterialSlot.Fittings).Of(AxeHaft.Curved, MaterialSlot.Timber, MaterialSlot.Fittings)
+                .Of(AxeHaft.Wrapped, MaterialSlot.Wrap, MaterialSlot.Timber, MaterialSlot.Fittings).Of(AxeHaft.Long, MaterialSlot.Timber, MaterialSlot.Binding, MaterialSlot.Fittings),
+            end: new WeaponComponent<AxeCap, EndStats>("Cap")) {
             // The game has no one-handed axe of silver or flametal.
             Game = new GameWeapons {
                 Base = "AxeIron",
-                Tiers = new Dictionary<Metal, string> {
-                    { Metal.Bronze, "AxeBronze" }, { Metal.Iron, "AxeIron" }, { Metal.Silver, "AxeIron" },
-                    { Metal.BlackMetal, "AxeBlackMetal" }, { Metal.Mistlands, "AxeJotunBane" },
-                    { Metal.Flametal, "AxeBlackMetal" }, { Metal.Embersteel, "AxeBlackMetal" }, { Metal.Gold, "AxeGold" },
+                Tiers = new Dictionary<PartMaterial, string> {
+                    { PartMaterial.Bronze, "AxeBronze" }, { PartMaterial.Iron, "AxeIron" }, { PartMaterial.Silver, "AxeIron" },
+                    { PartMaterial.BlackMetal, "AxeBlackMetal" }, { PartMaterial.Mistlands, "AxeJotunBane" },
+                    { PartMaterial.Flametal, "AxeBlackMetal" }, { PartMaterial.Embersteel, "AxeBlackMetal" }, { PartMaterial.Gold, "AxeGold" },
                 },
                 WithGems = new Dictionary<Gem, string> {
                     { Gem.Bloodstone, "AxeBerzerkrBlood" }, { Gem.Iolite, "AxeBerzerkrLightning" }, { Gem.Jade, "AxeBerzerkrNature" },

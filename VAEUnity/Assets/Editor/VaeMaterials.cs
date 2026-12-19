@@ -33,8 +33,8 @@ public static class VaeMaterials {
     private static void Create(string name, float glow) {
         string path = $"{Folder}/{name}.mat";
         if (AssetDatabase.LoadAssetAtPath<Material>(path) != null) { return; }
-        // As metallic as the game's flametal bar.
-        float metallic = name.Contains("Metal_") || name.Contains("__") ? 1f : name.StartsWith("Ingot_") ? 0.6f : 0f;
+        // As metallic as the game's flametal bar. Bone is drawn on a layout of metal and is none.
+        float metallic = name.EndsWith("_Bone") ? 0f : name.Contains("Metal_") || name.Contains("__") ? 1f : name.StartsWith("Ingot_") ? 0.6f : 0f;
         bool gem = name.StartsWith("Gem_");
         Material material = new Material(Shader.Find("JVLmock_Custom/Creature"));
         material.SetTexture("_MainTex", Texture(name));

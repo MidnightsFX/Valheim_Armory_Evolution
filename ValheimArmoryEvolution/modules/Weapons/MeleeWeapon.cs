@@ -21,10 +21,10 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
     // What is swung. Its components: what does the damage and sets the tier, what blocks, what is held, and what balances it.
     internal sealed class MeleeWeapon : WeaponDefinition {
-        internal readonly WeaponComponent<LeadMetal> Lead;
-        internal readonly WeaponComponent<GuardMetal> Guard;
-        internal readonly WeaponComponent<GripMetal> Grip;
-        internal readonly WeaponComponent<EndMetal> End;
+        internal readonly WeaponComponent<LeadStats> Lead;
+        internal readonly WeaponComponent<GuardStats> Guard;
+        internal readonly WeaponComponent<GripStats> Grip;
+        internal readonly WeaponComponent<EndStats> End;
         internal Joints Joints;
         // Its secondary throws it.
         internal bool Thrown;
@@ -33,7 +33,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         // Its metals' tooltips say whether they can cut the game's toughest trees.
         internal bool ShowsFelling;
 
-        internal MeleeWeapon(WeaponType type, WeaponComponent<LeadMetal> lead, WeaponComponent<GuardMetal> guard, WeaponComponent<GripMetal> grip, WeaponComponent<EndMetal> end)
+        internal MeleeWeapon(WeaponType type, WeaponComponent<LeadStats> lead, WeaponComponent<GuardStats> guard, WeaponComponent<GripStats> grip, WeaponComponent<EndStats> end)
             : base(type, lead, guard, grip, end) {
             (Lead, Guard, Grip, End) = (lead, guard, grip, end);
             GripSheet = grip.Key;

@@ -25,6 +25,8 @@ namespace VAEAutoTest {
             Step("core", CoreSteps.Carry);
             Step("fit", CoreSteps.Fit);
             Step("looks", LookSteps.Run);
+            Step("swordgrips", SwordSteps.Run);
+            Step("handles", HandleSteps.Run);
             Step("ownmetals", LookSteps.OwnMetals);
             Step("axes", LookSteps.Axes);
             Step("maces", LookSteps.Maces);
@@ -47,7 +49,12 @@ namespace VAEAutoTest {
             Step("greatswordauras", AuraSteps.Greatswords);
             Step("battleaxeauras", AuraSteps.Battleaxes);
             Step("sledgeauras", AuraSteps.Sledges);
+            Step("stationlooks", StationSteps.Looks);
+            Step("stationbuild", StationSteps.Building);
+            Step("stationlevels", StationSteps.Levels);
             Step("forge", ForgeSteps.Run);
+            Step("forgeworld", ForgeSteps.World);
+            Step("forgeturn", ForgeSteps.Turning);
             Step("gems", GemSteps.Run);
             Step("marks", MarkSteps.Run);
             Step("moves", MoveSteps.Swords);
@@ -90,6 +97,7 @@ namespace VAEAutoTest {
             Step("bowlooks", BowSteps.Looks);
             Step("bowglow", BowSteps.Glow);
             Step("bowaura", BowSteps.Auras);
+            Step("bowhang", BowSteps.Hanging);
             foreach (WeaponType size in new[] { WeaponType.Shortbow, WeaponType.Longbow, WeaponType.Greatbow }) {
                 Step(size.ToString().ToLowerInvariant() + "held", () => BowSteps.Held(size));
                 Step(size.ToString().ToLowerInvariant() + "film", () => BowSteps.Films(size));
@@ -111,6 +119,7 @@ namespace VAEAutoTest {
             if (AutoTest.Role != "" && AutoTest.IsServer == false) {
                 Step("multi", MultiSteps.Run);
                 Step("multixbow", MultiSteps.Crossbows);
+                Step("multistation", MultiSteps.Stations);
             }
         }
 

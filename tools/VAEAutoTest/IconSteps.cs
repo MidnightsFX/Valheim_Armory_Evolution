@@ -17,32 +17,45 @@ namespace VAEAutoTest {
             // At midnight, when the world would darken them most.
             AutoTest.RunCommand("tod 0");
             yield return new WaitForSeconds(3f);
-            WeaponBuild Build(WeaponType type, int i, Metal metal) =>
-                WeaponBuild.Default(type, metal).With(0, new PartChoice(i % 4, metal)).With(1, new PartChoice(i % 6, metal)).With(2, new PartChoice(i / 4 % 4, metal)).With(3, new PartChoice(i % 6, metal));
+            WeaponBuild Build(WeaponType type, int i, PartMaterial material) {
+                int[] shapes = { i % 4, i % 6, i / 4 % 4, i % 6 };
+                WeaponBuild build = WeaponBuild.Default(type, material);
+                foreach (int part in WeaponBuild.Parts) {
+                    int shape = shapes[part] % build.Component(part).Shapes.Count;
+                    build = build.With(part, new PartChoice(shape, WeaponCatalog.Beside(material, build.Component(part).SlotsOf(shape)[0].Kinds)));
+                }
+                return build;
+            }
             yield return Sheet("icons_axes", new[] { "AxeStone", "AxeFlint", "AxeBronze", "AxeIron", "AxeBlackMetal", "AxeJotunBane", "AxeGold", "Battleaxe" },
-                Enumerable.Range(0, 32).Select(i => Build(WeaponType.Axe, i, WeaponCatalog.Metals[(i + i / 8) % 8])));
+                Enumerable.Range(0, 32).Select(i => Build(WeaponType.Axe, i, Families.Metals[(i + i / 8) % 8])));
             yield return Sheet("icons_maces", new[] { "Club", "MaceBronze", "MaceIron", "MaceSilver", "MaceNeedle", "MaceEldner", "MaceGold", "SledgeIron" },
-                Enumerable.Range(0, 32).Select(i => Build(WeaponType.Mace, i, WeaponCatalog.Metals[(i + i / 8) % 8])));
+                Enumerable.Range(0, 32).Select(i => Build(WeaponType.Mace, i, Families.Metals[(i + i / 8) % 8])));
             yield return Sheet("icons_knives", new[] { "KnifeFlint", "KnifeCopper", "KnifeChitin", "KnifeSilver", "KnifeBlackMetal", "KnifeGold", "KnifeButcher", "KnifeSkollAndHati" },
-                Enumerable.Range(0, 32).Select(i => Build(WeaponType.Knife, i, WeaponCatalog.Metals[(i + i / 8) % 8])));
+                Enumerable.Range(0, 32).Select(i => Build(WeaponType.Knife, i, Families.Metals[(i + i / 8) % 8])));
             yield return Sheet("icons_fists", new[] { "FistBjornClaw", "FistFenrirClaw", "FistBjornUndeadClaw", "FistGold", "VAFist_Flint", "VAFist_Bronze", "VAFist_Iron", "VAFist_Yagluth" },
-                Enumerable.Range(0, 32).Select(i => Build(WeaponType.Fist, i, WeaponCatalog.Metals[(i + i / 8) % 8])));
+                Enumerable.Range(0, 32).Select(i => Build(WeaponType.Fist, i, Families.Metals[(i + i / 8) % 8])));
             yield return Sheet("icons_spears", new[] { "SpearFlint", "SpearBronze", "SpearElderbark", "SpearWolfFang", "VASpearBlackmetal", "SpearCarapace", "SpearSplitner", "SpearGold" },
-                Enumerable.Range(0, 32).Select(i => Build(WeaponType.Spear, i, WeaponCatalog.Metals[(i + i / 8) % 8])));
+                Enumerable.Range(0, 32).Select(i => Build(WeaponType.Spear, i, Families.Metals[(i + i / 8) % 8])));
             yield return Sheet("icons_atgeirs", new[] { "AtgeirBronze", "AtgeirIron", "VASilverAtgeir", "AtgeirBlackmetal", "AtgeirHimminAfl", "VAMeteorAtgeir", "AtgeirGold", "Battleaxe" },
-                Enumerable.Range(0, 32).Select(i => Build(WeaponType.Atgeir, i, WeaponCatalog.Metals[(i + i / 8) % 8])));
+                Enumerable.Range(0, 32).Select(i => Build(WeaponType.Atgeir, i, Families.Metals[(i + i / 8) % 8])));
             yield return Sheet("icons_greatswords", new[] { "VAbronze_greatsword", "VAiron_greatsword", "VAsilver_greatsword", "THSwordKrom", "VAQueen_greatsword", "THSwordSlayer", "THSwordGold", "THSwordWood" },
-                Enumerable.Range(0, 32).Select(i => Build(WeaponType.Greatsword, i, WeaponCatalog.Metals[(i + i / 8) % 8])));
+                Enumerable.Range(0, 32).Select(i => Build(WeaponType.Greatsword, i, Families.Metals[(i + i / 8) % 8])));
             yield return Sheet("icons_battleaxes", new[] { "VAbronze_battleaxe", "Battleaxe", "BattleaxeCrystal", "BattleaxeBlackmetal", "BattleaxeSkullSplittur", "VAFlametalAxe_2h", "BattleaxeGold", "AxeBerzerkr" },
-                Enumerable.Range(0, 32).Select(i => Build(WeaponType.Battleaxe, i, WeaponCatalog.Metals[(i + i / 8) % 8])));
+                Enumerable.Range(0, 32).Select(i => Build(WeaponType.Battleaxe, i, Families.Metals[(i + i / 8) % 8])));
             yield return Sheet("icons_sledges", new[] { "VABronzeSledge", "SledgeIron", "VASilverSledge", "VAblackmetal_sledge", "SledgeDemolisher", "VAflametal_sledge", "SledgeGold", "SledgeStagbreaker" },
-                Enumerable.Range(0, 32).Select(i => Build(WeaponType.Sledge, i, WeaponCatalog.Metals[(i + i / 8) % 8])));
+                Enumerable.Range(0, 32).Select(i => Build(WeaponType.Sledge, i, Families.Metals[(i + i / 8) % 8])));
             yield return Sheet("icons_swords", new[] { "SwordBronze", "SwordIron", "SwordSilver", "SwordBlackmetal", "SwordMistwalker", "SwordNiedhogg", "SwordGold", "VAE_Embersteel" },
-                Enumerable.Range(0, 32).Select(i => Build(WeaponType.Sword, i, WeaponCatalog.Metals[(i + i / 8) % 8])));
+                Enumerable.Range(0, 32).Select(i => Build(WeaponType.Sword, i, Families.Metals[(i + i / 8) % 8])));
             // Every other one painted.
-            WeaponBuild Shield(WeaponType type, int i) => Build(type, i, WeaponCatalog.Metals[(i + i / 8) % 8]).Painted(i % 2 == 0 ? 0 : 1 + i / 2 % 15);
+            WeaponBuild Shield(WeaponType type, int i) => Build(type, i, Families.Metals[(i + i / 8) % 8]).Painted(i % 2 == 0 ? 0 : 1 + i / 2 % 15);
             yield return Sheet("icons_bucklers", new[] { "ShieldBronzeBuckler", "ShieldIronBuckler", "ShieldCarapaceBuckler", "ShieldGoldBuckler", "ShieldWood", "ShieldBanded", "ShieldSilver", "ShieldBlackmetal" },
                 Enumerable.Range(0, 32).Select(i => Shield(WeaponType.Buckler, i)));
+            // Every wood on every face, with rims of metal and of bone.
+            PartMaterial[] woods = WeaponCatalog.Materials.Where(material => WeaponCatalog.KindOf(material) == MaterialKind.Wood).ToArray();
+            string[] faces = Buckler.Definition.Face.Shapes.ToArray(), bosses = Buckler.Definition.Components[1].Shapes.ToArray(), emblems = Buckler.Definition.Components[3].Shapes.ToArray();
+            string[] rims = { "Rolled", "Bones:Bone", "Spiked", "Vined", "Notched:Bone", "Chained", "Rolled:Bone" };
+            yield return Sheet("icons_bucklers_wood", new[] { "ShieldBronzeBuckler", "ShieldIronBuckler", "ShieldCarapaceBuckler", "ShieldGoldBuckler", "ShieldWood", "ShieldBanded", "ShieldSilver", "ShieldBlackmetal" },
+                Enumerable.Range(0, 32).Select(i => Families.Mixed(WeaponType.Buckler, Families.Metals[i % 8], $"{faces[i % 5]}:{woods[(i + i / 8) % 8]}", bosses[i % 7], rims[i % 7], emblems[i % 4])));
             yield return Sheet("icons_round_shields", new[] { "ShieldWood", "ShieldBanded", "ShieldSilver", "ShieldBlackmetal", "ShieldCarapace", "ShieldFlametal", "ShieldGold", "ShieldBronzeBuckler" },
                 Enumerable.Range(0, 32).Select(i => Shield(WeaponType.RoundShield, i)));
             yield return Sheet("icons_kite_shields", new[] { "ShieldSerpentscale", "ShieldWoodTower", "ShieldBoneTower", "ShieldIronTower", "ShieldBlackmetalTower", "ShieldFlametalTower", "ShieldGoldTower", "ShieldSilver" },
@@ -51,9 +64,13 @@ namespace VAEAutoTest {
                 Enumerable.Range(0, 32).Select(i => Shield(WeaponType.TowerShield, i)));
             Gem[] stones = { Gem.Ruby, Gem.Iolite, Gem.Jade, Gem.AncientGreen };
             WeaponBuild Bow(WeaponType type, int i) {
-                Metal metal = WeaponCatalog.Metals[(i + i / 8) % 8];
-                WeaponBuild build = WeaponBuild.Default(type, metal).With(0, new PartChoice(i % 4, metal)).With(1, new PartChoice(i / 4 % 4, metal))
-                    .With(2, new PartChoice(i % 6, metal)).With(3, new PartChoice((i + 3) % 6, metal));
+                PartMaterial material = Families.Metals[(i + i / 8) % 8];
+                WeaponBuild build = WeaponBuild.Default(type, material);
+                int[] shapes = { i, i / 4, i, i + 3 };
+                foreach (int part in WeaponBuild.Parts) {
+                    WeaponComponent component = build.Component(part);
+                    build = build.With(part, component.Beside(shapes[part] % component.Shapes.Count, material));
+                }
                 return i % 3 == 0 ? build.With(stones[i / 3 % 4]) : build;
             }
             string[] gameBows = { "BowFineWood", "BowHuntsman", "BowDraugrFang", "VABlackmetal_bow", "BowSpineSnap", "BowAshlands", "BowGold", "VAHeavy_Blood_Bone_Bow" };

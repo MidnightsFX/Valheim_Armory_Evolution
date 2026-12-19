@@ -32,9 +32,9 @@ namespace VAEAutoTest {
         private static readonly WeaponType[] kinds = { WeaponType.LightCrossbow, WeaponType.Crossbow, WeaponType.HeavyCrossbow };
 
         // The crossbow each plain standard crossbow is.
-        private static readonly Dictionary<Metal, string> sources = new Dictionary<Metal, string> {
-            { Metal.Bronze, "VACrossbowBronze" }, { Metal.Iron, "VACrossbowIron" }, { Metal.Silver, "VACrossbowSilver" }, { Metal.BlackMetal, "VACrossbowBlackmetal" },
-            { Metal.Mistlands, "CrossbowArbalest" }, { Metal.Flametal, "CrossbowRipper" }, { Metal.Embersteel, "CrossbowRipper" }, { Metal.Gold, "CrossbowGold" },
+        private static readonly Dictionary<PartMaterial, string> sources = new Dictionary<PartMaterial, string> {
+            { PartMaterial.Bronze, "VACrossbowBronze" }, { PartMaterial.Iron, "VACrossbowIron" }, { PartMaterial.Silver, "VACrossbowSilver" }, { PartMaterial.BlackMetal, "VACrossbowBlackmetal" },
+            { PartMaterial.Mistlands, "CrossbowArbalest" }, { PartMaterial.Flametal, "CrossbowRipper" }, { PartMaterial.Embersteel, "CrossbowRipper" }, { PartMaterial.Gold, "CrossbowGold" },
         };
 
         private static string Damage(HitData.DamageTypes d) => string.Join(" ", new[] {
@@ -54,30 +54,30 @@ namespace VAEAutoTest {
 
         // A plain standard crossbow is its tier's source, and the other kinds are scaled from it.
         internal static IEnumerator Numbers() {
-            foreach (Metal metal in WeaponCatalog.Metals) {
-                CompiledWeapon[] made = kinds.Select(kind => WeaponCompiler.Get(WeaponBuild.Default(kind, metal))).ToArray();
+            foreach (PartMaterial material in Families.Metals) {
+                CompiledWeapon[] made = kinds.Select(kind => WeaponCompiler.Get(WeaponBuild.Default(kind, material))).ToArray();
                 for (int i = 0; i < kinds.Length; i++) {
-                    AutoTest.Log($"crossbow {metal} {kinds[i]}: {Stats(made[i].Shared)} {Carried(made[i].Shared)} reloading walk {F(made[i].ReloadWalk)} run {F(made[i].ReloadRun)} skilled {F(made[i].SkilledReload)}");
-                    AutoTest.Log($"crossbow {metal} {kinds[i]} costs {Costs(made[i].Recipe)}");
-                    Expect($"{metal} {kinds[i]} reloads", $"{made[i].Shared.m_itemType} {made[i].Shared.m_attack.m_requiresReload} {made[i].Shared.m_attack.m_bowDraw}", "Bow True False");
+                    AutoTest.Log($"crossbow {material} {kinds[i]}: {Stats(made[i].Shared)} {Carried(made[i].Shared)} reloading walk {F(made[i].ReloadWalk)} run {F(made[i].ReloadRun)} skilled {F(made[i].SkilledReload)}");
+                    AutoTest.Log($"crossbow {material} {kinds[i]} costs {Costs(made[i].Recipe)}");
+                    Expect($"{material} {kinds[i]} reloads", $"{made[i].Shared.m_itemType} {made[i].Shared.m_attack.m_requiresReload} {made[i].Shared.m_attack.m_bowDraw}", "Bow True False");
                 }
-                ItemDrop.ItemData.SharedData source = WeaponItems.SharedOf(sources[metal]);
-                Expect($"{metal} crossbow is {sources[metal]}", Stats(made[1].Shared, metal != Metal.BlackMetal), Stats(source, metal != Metal.BlackMetal));
-                Recipe recipe = ObjectDB.instance.m_recipes.FirstOrDefault(r => r.m_item != null && r.m_item.name == sources[metal]);
-                AutoTest.Log($"crossbow {metal}: {sources[metal]} costs {Costs(recipe)}");
+                ItemDrop.ItemData.SharedData source = WeaponItems.SharedOf(sources[material]);
+                Expect($"{material} crossbow is {sources[material]}", Stats(made[1].Shared, material != PartMaterial.BlackMetal), Stats(source, material != PartMaterial.BlackMetal));
+                Recipe recipe = ObjectDB.instance.m_recipes.FirstOrDefault(r => r.m_item != null && r.m_item.name == sources[material]);
+                AutoTest.Log($"crossbow {material}: {sources[material]} costs {Costs(recipe)}");
                 float pierce = made[1].Shared.m_damages.m_pierce;
-                Near($"{metal} light damage", made[0].Shared.m_damages.m_pierce / pierce, 0.65f, 0.02f);
-                Near($"{metal} heavy damage", made[2].Shared.m_damages.m_pierce / pierce, 1.5f, 0.02f);
-                Expect($"{metal} reload times", string.Join(" ", made.Select(m => F(m.Shared.m_attack.m_reloadTime))), "2 3.5 6");
-                Expect($"{metal} bolt speeds", string.Join(" ", made.Select(m => F(m.Shared.m_attack.m_projectileVel))), "170 200 220");
-                Expect($"{metal} carried", string.Join(", ", made.Select(m => Carried(m.Shared))), "weight 1 move -0.025, weight 1.5 move -0.05, weight 3 move -0.1");
-                Expect($"{metal} reloading", string.Join(", ", made.Select(m => $"{F(m.ReloadWalk)}/{F(m.ReloadRun)}/{F(m.SkilledReload)}")), "1/0.75/0.5, 1/0/0.5, 0.17/0/0.6");
+                Near($"{material} light damage", made[0].Shared.m_damages.m_pierce / pierce, 0.65f, 0.02f);
+                Near($"{material} heavy damage", made[2].Shared.m_damages.m_pierce / pierce, 1.5f, 0.02f);
+                Expect($"{material} reload times", string.Join(" ", made.Select(m => F(m.Shared.m_attack.m_reloadTime))), "2 3.5 6");
+                Expect($"{material} bolt speeds", string.Join(" ", made.Select(m => F(m.Shared.m_attack.m_projectileVel))), "170 200 220");
+                Expect($"{material} carried", string.Join(", ", made.Select(m => Carried(m.Shared))), "weight 1 move -0.025, weight 1.5 move -0.05, weight 3 move -0.1");
+                Expect($"{material} reloading", string.Join(", ", made.Select(m => $"{F(m.ReloadWalk)}/{F(m.ReloadRun)}/{F(m.SkilledReload)}")), "1/0.75/0.5, 1/0/0.5, 0.17/0/0.6");
             }
             yield break;
         }
 
-        private static ItemDrop.ItemData Give(string name, Metal metal) =>
-            System.Enum.IsDefined(typeof(WeaponType), name) ? CoreSteps.Give(WeaponBuild.Default((WeaponType)System.Enum.Parse(typeof(WeaponType), name), metal), 1) : Arena.Give(name);
+        private static ItemDrop.ItemData Give(string name, PartMaterial material) =>
+            System.Enum.IsDefined(typeof(WeaponType), name) ? CoreSteps.Give(WeaponBuild.Default((WeaponType)System.Enum.Parse(typeof(WeaponType), name), material), 1) : Arena.Give(name);
 
         private static IEnumerator Holding(ItemDrop.ItemData crossbow) {
             Me.UnequipAllItems();
@@ -171,7 +171,7 @@ namespace VAEAutoTest {
                 foreach (string name in new[] { "CrossbowArbalest", "LightCrossbow", "Crossbow", "HeavyCrossbow" }) {
                     Me.GetInventory().RemoveAll();
                     Me.GetInventory().AddItem("BoltIron", 100, 1, 0, 0L, "", false);
-                    yield return Shoot(name, Give(name, Metal.Mistlands), skill, 30f, dealt);
+                    yield return Shoot(name, Give(name, PartMaterial.Mistlands), skill, 30f, dealt);
                 }
             }
             controller.enabled = true;
@@ -210,7 +210,7 @@ namespace VAEAutoTest {
             foreach (Gem gem in new[] { Gem.None, Gem.Ruby, Gem.Amber, Gem.Silver, Gem.Bloodstone, Gem.Iolite, Gem.AncientBlack, Gem.AncientGreen, Gem.AncientOrange, Gem.AncientPurple }) {
                 Me.GetInventory().RemoveAll();
                 Me.GetInventory().AddItem("BoltBone", 20, 1, 0, 0L, "", false);
-                WeaponBuild build = WeaponBuild.Default(kinds[shot++ % kinds.Length], Metal.Iron).With(gem);
+                WeaponBuild build = WeaponBuild.Default(kinds[shot++ % kinds.Length], PartMaterial.Iron).With(gem);
                 yield return Holding(CoreSteps.Give(build, 1));
                 Character troll = Arena.Spawn("Troll", Vector3.zero);
                 Arena.Place(Me, new Vector3(0f, 0f, -8f), Vector3.forward);
@@ -285,7 +285,7 @@ namespace VAEAutoTest {
             foreach (string name in new[] { "CrossbowArbalest", "LightCrossbow", "Crossbow", "HeavyCrossbow" }) {
                 Me.GetInventory().RemoveAll();
                 Me.GetInventory().AddItem("BoltIron", 100, 1, 0, 0L, "", false);
-                yield return Holding(Give(name, Metal.Mistlands));
+                yield return Holding(Give(name, PartMaterial.Mistlands));
                 foreach ((string how, bool reload, bool run) in new[] { ("jog", false, false), ("jog reloading", true, false), ("run", false, true), ("run reloading", true, true) }) {
                     yield return Pace($"{name} {how}", reload, run, speeds, loads);
                 }
@@ -359,7 +359,7 @@ namespace VAEAutoTest {
                 Me.GetInventory().RemoveAll();
                 Me.GetInventory().AddItem("BoltIron", 100, 1, 0, 0L, "", false);
                 Arena.Place(Me, new Vector3(0f, 0f, -8f), Vector3.forward);
-                yield return Holding(Give(name, Metal.Iron));
+                yield return Holding(Give(name, PartMaterial.Iron));
                 yield return Loaded();
                 yield return new WaitForSeconds(0.5f);
                 GameObject held = Me.m_visEquipment.m_leftItemInstance;
@@ -418,15 +418,15 @@ namespace VAEAutoTest {
             },
         };
 
-        private static WeaponBuild Mixed(WeaponType kind, Metal metal, string[] names, Gem gem) {
-            WeaponBuild build = WeaponBuild.Default(kind, metal).With(gem);
+        private static WeaponBuild Mixed(WeaponType kind, PartMaterial material, string[] names, Gem gem) {
+            WeaponBuild build = WeaponBuild.Default(kind, material).With(gem);
             for (int i = 0; i < 4; i++) {
                 List<string> styles = WeaponCatalog.Of(kind).Components[i].Shapes.ToList();
                 int style = styles.FindIndex(s => s.Equals(names[i], System.StringComparison.OrdinalIgnoreCase));
                 if (style < 0) { AutoTest.Fail($"crossbow {kind} has no {names[i]}"); }
-                build = build.With(i, new PartChoice(style, metal));
+                build = build.With(i, new PartChoice(style, material));
             }
-            return build;
+            return Families.Sound(build);
         }
 
         // A picture of the crossbow alone, from this far to the player's right and ahead of it, sized to the whole crossbow.
@@ -472,7 +472,7 @@ namespace VAEAutoTest {
                 Me.GetInventory().RemoveAll();
                 Me.GetInventory().AddItem("BoltIron", 100, 1, 0, 0L, "", false);
                 Arena.Place(Me, new Vector3(0f, 0f, -8f), Vector3.forward);
-                yield return Holding(CoreSteps.Give(Mixed(kind, WeaponCatalog.Metals[n % 8], styles, n % 2 == 0 ? Gem.Ruby : Gem.None), 1));
+                yield return Holding(CoreSteps.Give(Mixed(kind, Families.Metals[n % 8], styles, n % 2 == 0 ? Gem.Ruby : Gem.None), 1));
                 string name = $"held_{n++}_{kind}_{string.Join("_", styles)}";
                 yield return Loaded();
                 yield return new WaitForSeconds(0.5f);
@@ -524,15 +524,15 @@ namespace VAEAutoTest {
                 yield return new WaitForSeconds(3f);
                 foreach (WeaponType kind in kinds) {
                     for (int i = 0; i < 8; i++) {
-                        GameObject crossbow = LookSteps.Ours(Mixed(kind, WeaponCatalog.Metals[i], mixes[kind][i], gems[i]), 1);
+                        GameObject crossbow = LookSteps.Ours(Mixed(kind, Families.Metals[i], mixes[kind][i], gems[i]), 1);
                         Lay(crossbow, at);
                         yield return new WaitForSeconds(0.3f);
-                        yield return Display($"glow_{kind}_{when}_{i}_{WeaponCatalog.Metals[i]}", crossbow);
+                        yield return Display($"glow_{kind}_{when}_{i}_{Families.Metals[i]}", crossbow);
                         Object.Destroy(crossbow);
                     }
                     if (when == "day") { continue; }
                     for (int i = 0; i < auras.Length; i++) {
-                        GameObject crossbow = LookSteps.Ours(Mixed(kind, Metal.Iron, mixes[kind][i], auras[i]), 1);
+                        GameObject crossbow = LookSteps.Ours(Mixed(kind, PartMaterial.Iron, mixes[kind][i], auras[i]), 1);
                         Lay(crossbow, at);
                         yield return new WaitForSeconds(1.5f);
                         yield return Display($"aura_{kind}_{i}_{auras[i]}", crossbow);
@@ -558,7 +558,7 @@ namespace VAEAutoTest {
                 Me.GetInventory().RemoveAll();
                 Me.GetInventory().AddItem("BoltIron", 100, 1, 0, 0L, "", false);
                 Arena.Place(Me, new Vector3(0f, 0f, -8f), Vector3.forward);
-                yield return Holding(CoreSteps.Give(Mixed(kind, Metal.Iron, mixes[kind][2], Gem.Jade), 1));
+                yield return Holding(CoreSteps.Give(Mixed(kind, PartMaterial.Iron, mixes[kind][2], Gem.Jade), 1));
                 yield return Loaded();
                 yield return new WaitForSeconds(1.5f);
                 GameObject held = Me.m_visEquipment.m_leftItemInstance;
@@ -598,7 +598,7 @@ namespace VAEAutoTest {
                 Me.GetInventory().RemoveAll();
                 Me.GetInventory().AddItem("BoltIron", 100, 1, 0, 0L, "", false);
                 Arena.Place(Me, new Vector3(0f, 0f, -8f), Vector3.forward);
-                yield return Holding(CoreSteps.Give(Mixed(kind, Metal.Iron, styles, Gem.Ruby), 1));
+                yield return Holding(CoreSteps.Give(Mixed(kind, PartMaterial.Iron, styles, Gem.Ruby), 1));
                 yield return Loaded();
                 yield return new WaitForSeconds(0.5f);
                 Vector3 middle = Me.transform.position + Vector3.up * 1.3f + Me.transform.forward * 0.2f;

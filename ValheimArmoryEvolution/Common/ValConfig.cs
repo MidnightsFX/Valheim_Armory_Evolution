@@ -2,6 +2,7 @@ using BepInEx.Configuration;
 using System.IO;
 using UnityEngine;
 using ValheimArmoryEvolution.Common;
+using ValheimArmoryEvolution.modules.Forging;
 using ValheimArmoryEvolution.modules.Weapons;
 
 #pragma warning disable IDE0130
@@ -18,7 +19,6 @@ namespace ValheimArmoryEvolution {
 
         public static ConfigEntry<string> WeaponForgeCost;
         public static ConfigEntry<string> EmbersteelCost;
-        public static ConfigEntry<float> StationRange;
         public static ConfigEntry<float> PartRefund;
 
         public static ConfigEntry<bool> DualWielding;
@@ -94,9 +94,9 @@ namespace ValheimArmoryEvolution {
             EnableTerminalColors = Config.Bind("Client config", "EnableTerminalColors", true, "Colours this mod's console command output by severity.");
 
             WeaponForgeCost = BindServerConfig("Weapon Forge", "Build Cost", "Stone:6, Wood:10, Bronze:4", "What building a Weapon Forge takes, as Item:amount, separated by commas.");
+            foreach (ForgeAddon addon in ForgeAddon.All) { addon.Bind(); }
             EmbersteelCost = BindServerConfig("Weapon Forge", "Embersteel Cost", "FlametalNew:1, FrozenFuel:1", "What one bar of embersteel takes at the black forge, as Item:amount, separated by commas.");
             foreach (WeaponDefinition weapon in WeaponCatalog.All) { weapon.Cast?.Bind(); }
-            StationRange = BindServerConfig("Weapon Forge", "Station Range", 20f, "How close, in metres, the forge or black forge that a metal needs has to be to the Weapon Forge.", new AcceptableValueRange<float>(5f, 100f));
             PartRefund = BindServerConfig("Weapon Forge", "Part Refund", 0.5f, "Share of an old part's materials that comes back when it is replaced, rounded down. Gems always come back.", new AcceptableValueRange<float>(0f, 1f));
 
             DualWielding = BindServerConfig("Dual Wielding", "Enable Dual Wielding", true, "Lets players hold a one-handed sword, axe, mace, knife or fist weapon in each hand. Off while another dual wielding mod is installed.");

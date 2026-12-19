@@ -3,21 +3,33 @@ using UnityEngine;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    internal enum BucklerFace { Ribbed, Plate, Ringed, Fluted }
-    internal enum BucklerRim { Band, Rolled, Studded, Notched }
+    internal enum BucklerFace { Plain, Ribbed, Stepped, Fluted, Waisted }
+    internal enum BucklerBoss { Flat, Raised, Dome, Cone, Flanged, Wolf, Dragon }
+    internal enum BucklerRim { Rolled, Spiked, Notched, Chained, Bones, Vined }
+    internal enum BucklerEmblem { Rivets, Ring, Knot, Raven }
 
     internal static class Buckler {
         internal static readonly ShieldWeapon Definition = new ShieldWeapon(WeaponType.Buckler,
             strap: new Strap { Out = new Vector3(0.49f, -0.87f, -0.06f), Up = new Vector3(-0.16f, -0.157f, 0.974f), Hand = new Vector3(0f, -0.095f, 0f) },
-            face: new WeaponComponent<BucklerFace, FaceMetal>("Face", plain: BucklerFace.Plate),
-            rim: new WeaponComponent<BucklerRim, RimMetal>("Rim")) {
-            // The game has no buckler of silver, black metal or flametal: those block like its round shield of that metal.
+            // A wooden face is of boards, on a layout of their own.
+            face: new WeaponComponent<BucklerFace, FaceStats>("Face", kinds: MaterialKind.Metal | MaterialKind.Wood) {
+                Sheet = "BucklerFaceMetal", KindSheets = { [MaterialKind.Wood] = "BucklerBoards" },
+            },
+            rim: new WeaponComponent<BucklerRim, RimStats>("Rim", kinds: MaterialKind.Metal | MaterialKind.Bone)
+                .Only(BucklerRim.Chained, MaterialKind.Metal).Only(BucklerRim.Bones, MaterialKind.Bone).Only(BucklerRim.Vined, MaterialKind.Metal),
+            boss: new WeaponComponent<BucklerBoss, FittingStats>("Boss"),
+            emblem: new WeaponComponent<BucklerEmblem, FittingStats>("Emblem")) {
+            // The game has no buckler of silver, black metal or flametal: those block like its round shield of that metal. Its
+            // only wooden shields are the first two.
             Game = new GameWeapons {
                 Base = "ShieldIronBuckler",
-                Tiers = new Dictionary<Metal, string> {
-                    { Metal.Bronze, "ShieldBronzeBuckler" }, { Metal.Iron, "ShieldIronBuckler" }, { Metal.Silver, "ShieldSilver" },
-                    { Metal.BlackMetal, "ShieldBlackmetal" }, { Metal.Mistlands, "ShieldCarapaceBuckler" },
-                    { Metal.Flametal, "ShieldFlametal" }, { Metal.Embersteel, "ShieldFlametal" }, { Metal.Gold, "ShieldGoldBuckler" },
+                Tiers = new Dictionary<PartMaterial, string> {
+                    { PartMaterial.Bronze, "ShieldBronzeBuckler" }, { PartMaterial.Iron, "ShieldIronBuckler" }, { PartMaterial.Silver, "ShieldSilver" },
+                    { PartMaterial.BlackMetal, "ShieldBlackmetal" }, { PartMaterial.Mistlands, "ShieldCarapaceBuckler" },
+                    { PartMaterial.Flametal, "ShieldFlametal" }, { PartMaterial.Embersteel, "ShieldFlametal" }, { PartMaterial.Gold, "ShieldGoldBuckler" },
+                    { PartMaterial.Wood, "ShieldWood" }, { PartMaterial.Corewood, "ShieldWood" }, { PartMaterial.Finewood, "ShieldBanded" },
+                    { PartMaterial.AncientBark, "ShieldBanded" }, { PartMaterial.TarredWood, "ShieldBanded" }, { PartMaterial.YggdrasilWood, "ShieldBanded" },
+                    { PartMaterial.Ashwood, "ShieldBanded" }, { PartMaterial.Timberwood, "ShieldBanded" },
                 },
             },
             Cast = new GoldCast { Item = "VAE_GoldBucklerFace", Looks = "ShieldBucklerGoldUncooked", Name = "Buckler Face", Weapon = "a buckler", Mould = "MoldShieldBuckler", Gold = 7 },

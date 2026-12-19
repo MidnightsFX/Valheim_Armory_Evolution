@@ -7,7 +7,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
     // Shows the right parts on weapons that are held, worn on the back or put on an armor stand.
     //
     // The game only syncs which item a character holds, so the build of each is synced next to it. A player on the
-    // character select screen has no synced data, and an armor stand's holds whole items instead; both use the codes
+    // character select screen has no synced data, and an armor stand's holds whole items instead; both use the builds
     // kept here.
     internal class EquippedBuilds : MonoBehaviour {
         private enum Slot { Right, Left, RightBack, LeftBack }
@@ -16,7 +16,10 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             "VAE_right".GetStableHashCode(), "VAE_left".GetStableHashCode(), "VAE_rightBack".GetStableHashCode(), "VAE_leftBack".GetStableHashCode(),
         };
 
-        private readonly ulong[] codes = new ulong[4];
+        private readonly WeaponBuild?[] builds = new WeaponBuild?[4];
+        // The text last synced for each slot, and the build it reads as.
+        private readonly string[] synced = new string[4];
+        private readonly WeaponBuild?[] read = new WeaponBuild?[4];
         private readonly GameObject[] instances = new GameObject[4];
         private readonly WeaponAssembler[] weapons = new WeaponAssembler[4];
 
@@ -28,15 +31,14 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             return equipment.TryGetComponent(out EquippedBuilds builds) ? builds : equipment.gameObject.AddComponent<EquippedBuilds>();
         }
 
-        private static ulong CodeOf(ItemDrop.ItemData item) => WeaponItems.TryGetBuild(item, out WeaponBuild build) ? build.Code : 0ul;
+        private static WeaponBuild? BuildOf(ItemDrop.ItemData item) => WeaponItems.TryGetBuild(item, out WeaponBuild build) ? build : (WeaponBuild?)null;
 
         private void Set(VisEquipment equipment, Slot slot, ItemDrop.ItemData item) {
-            ulong code = CodeOf(item);
-            codes[(int)slot] = code;
+            WeaponBuild? build = BuildOf(item);
+            builds[(int)slot] = build;
+            string text = build?.ToText() ?? "";
             ZDO zdo = equipment.m_nview.GetZDO();
-            if (zdo != null && equipment.m_nview.IsOwner() && zdo.GetLong(keys[(int)slot], 0L) != (long)code) {
-                zdo.Set(keys[(int)slot], (long)code);
-            }
+            if (zdo != null && equipment.m_nview.IsOwner() && zdo.GetString(keys[(int)slot]) != text) { zdo.Set(keys[(int)slot], text); }
         }
 
         // Runs every frame for every character nearby, so it only looks further when a held object has changed.
@@ -56,8 +58,17 @@ namespace ValheimArmoryEvolution.modules.Visuals {
                 weapons[i] = instance != null ? instance.GetComponent<WeaponAssembler>() : null;
             }
             if (weapons[i] == null) { return; }
-            ulong code = zdo != null ? (ulong)zdo.GetLong(keys[i], 0L) : codes[i];
-            if (code != weapons[i].Shown && WeaponBuild.TryFromCode(code, out WeaponBuild build)) { weapons[i].Show(build, carried: zdo != null, leftHand: slot == Slot.Left); }
+            WeaponBuild? build = zdo != null ? Synced(zdo, i) : builds[i];
+            if (build is WeaponBuild shown && shown != weapons[i].Shown) { weapons[i].Show(shown, carried: zdo != null, leftHand: slot == Slot.Left); }
+        }
+
+        private WeaponBuild? Synced(ZDO zdo, int i) {
+            string text = zdo.GetString(keys[i]);
+            if (text != synced[i]) {
+                synced[i] = text;
+                read[i] = WeaponBuild.TryParse(text, out WeaponBuild build) ? build : (WeaponBuild?)null;
+            }
+            return read[i];
         }
 
         // The game puts what is held straight into the hand. Everyone sees the animation, so each game can turn the weapons of
@@ -114,7 +125,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
                 };
                 if (slot == null) { return; }
                 EquippedBuilds builds = Of(__instance.m_visEquipment);
-                builds.codes[(int)slot] = SavedCode(__instance.m_nview.GetZDO(), index, itemHash);
+                builds.builds[(int)slot] = SavedBuild(__instance.m_nview.GetZDO(), index, itemHash);
                 builds.Refresh(__instance.m_visEquipment);
             }
         }
@@ -123,15 +134,15 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         private static class ItemStand_SetVisualItem {
             private static void Postfix(ItemStand __instance, int itemHash) {
                 if (__instance.m_visualItem == null || __instance.m_visualItem.TryGetComponent(out WeaponAssembler weapon) == false) { return; }
-                if (WeaponBuild.TryFromCode(SavedCode(__instance.m_nview.GetZDO(), -1, itemHash), out WeaponBuild build)) { weapon.Show(build); }
+                if (SavedBuild(__instance.m_nview.GetZDO(), -1, itemHash) is WeaponBuild build) { weapon.Show(build); }
             }
         }
 
-        private static ulong SavedCode(ZDO zdo, int index, int itemHash) {
-            if (zdo == null || itemHash == 0 || WeaponItems.IsOurs(ObjectDB.instance.GetItemPrefab(itemHash)) == false) { return 0ul; }
+        private static WeaponBuild? SavedBuild(ZDO zdo, int index, int itemHash) {
+            if (zdo == null || itemHash == 0 || WeaponItems.IsOurs(ObjectDB.instance.GetItemPrefab(itemHash)) == false) { return null; }
             ItemDrop.ItemData item = new ItemDrop.ItemData { m_dropPrefab = ObjectDB.instance.GetItemPrefab(itemHash) };
             ItemDrop.LoadFromZDO(item, zdo, index);
-            return CodeOf(item);
+            return BuildOf(item);
         }
     }
 }

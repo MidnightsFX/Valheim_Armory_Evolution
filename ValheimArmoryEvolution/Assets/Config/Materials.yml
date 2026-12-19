@@ -1,0 +1,6213 @@
+#################################################
+# Valheim Armory Evolution - materials
+#
+# One entry per material, and in it one per weapon type and kind of part that comes in it. Each part of a weapon has its own
+# material, and each kind takes different stats from it:
+#   Blade, Head   Damage, DamagePerLevel, Stamina (per swing), SecondaryStamina (per secondary attack, which for a spear is
+#                 the throw), ToolTier (which trees an axe can cut).
+#   Guard, Collar, Plate
+#                 Block, BlockPerLevel, Deflection (block force), DeflectionPerLevel, Parry (block multiplier of a timed
+#                 block).
+#   Grip, Handle, Haft, Shaft
+#                 StaminaFactor (multiplies the stamina of the blade or head), Durability, DurabilityPerLevel.
+#   Pommel, Cap, Butt, Cuff
+#                 Knockback, Backstab (damage multiplier).
+# On shields:
+#   Face          Block, BlockPerLevel, Deflection, DeflectionPerLevel, Parry (0 cannot parry), Weight.
+#   Rim           Durability, DurabilityPerLevel.
+#   Boss, Emblem  Only Cost.
+# On bows:
+#   Limb          Of metal: Damage, DamagePerLevel, DrawTime (seconds to full draw), SkilledDraw (the share of it left at full skill;
+#                 the game's bows keep a fifth), DrawStamina, ArrowSpeed, DrawnWalk and DrawnRun (the part of walking and
+#                 running speed left while drawing; a DrawnRun of 0 cannot run while drawing).
+#   Grip          StaminaFactor (multiplies the draw stamina), Spread (degrees a fully drawn arrow may stray).
+#   Tip           Knockback, Backstab.
+#   Wrap          Durability, DurabilityPerLevel.
+# On crossbows:
+#   Prod          Damage, DamagePerLevel, ReloadTime (seconds), SkilledReload (the share of it left at full skill; the game's
+#                 crossbows keep half), ReloadStamina, BoltSpeed, Spread (degrees a bolt may stray), ReloadWalk and ReloadRun
+#                 (the part of walking and running speed left while reloading; a ReloadRun of 0 cannot run while reloading, as
+#                 with the game's crossbows).
+#   Stock         Durability, DurabilityPerLevel.
+#   Stirrup       Knockback, Backstab.
+#   Spanner       Only Cost.
+# A plain weapon whose parts are all one metal has the damage, block and stamina use of the game's own of that tier. The game's
+# fist weapons are a pair, so a fist costs about half as much, and two plain ones together fight like one of the game's. A plain
+# shield blocks like the game's of its shape and tier; a kite shield blocks halfway between a round and a tower shield. A plain
+# longbow shoots like the game's bow of its tier; a shortbow draws faster and hits softer, and a greatbow the other way round. A
+# plain crossbow shoots like the game's or Valheim Armory's of its tier; a light one reloads faster and hits softer, and a heavy
+# one the other way round.
+#
+#   Cost          What the part takes to forge: item prefab name, Amount, and PerLevel for each quality above 1.
+#   ForgeLevel    Level the Weapon Forge needs for this material: 1, and one more for each add-on that stands near it, up to 7.
+#
+# Damage types: Slash, Pierce, Blunt, Chop (on trees), Fire, Frost, Lightning, Poison, Spirit.
+# The metals come first. After them are the woods, which a shield's face, a carved grip and a haft come in: each blocks less than
+# the metal found beside it and weighs less. Then the bones, which a shield's rim, a knife's antler handle and the bone on a bow come
+# in (the others than plain bone only on bows), the shells of a Carapace longbow, Serpent scale, and last the leathers, which a grip
+# or haft is wound with: a wound haft also costs the wood under the wrap.
+# A material, weapon or part missing from this file keeps its built-in values, and an unknown one is ignored.
+#################################################
+Bronze:
+  ForgeLevel: 1
+  Sword:
+    Blade:
+      Damage: { Slash: 35 }
+      DamagePerLevel: { Slash: 6 }
+      Stamina: 8
+      SecondaryStamina: 16
+      ToolTier: 1
+      Cost:
+        Bronze: { Amount: 5, PerLevel: 2 }
+    Guard:
+      Block: 12
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Bronze: { Amount: 2, PerLevel: 1 }
+    Grip:
+      StaminaFactor: 1
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Bronze: { Amount: 1, PerLevel: 1 }
+      SlotCost: { Fittings: { Bronze: { Amount: 1 } } }
+    Pommel:
+      Knockback: 40
+      Backstab: 3
+      Cost:
+        Bronze: { Amount: 1, PerLevel: 1 }
+  Axe:
+    Head:
+      Damage: { Slash: 40, Chop: 40 }
+      DamagePerLevel: { Slash: 5, Chop: 3 }
+      Stamina: 8
+      SecondaryStamina: 16
+      ToolTier: 2
+      Cost:
+        Bronze: { Amount: 5, PerLevel: 2 }
+    Collar:
+      Block: 12
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Bronze: { Amount: 2, PerLevel: 1 }
+    Haft:
+      SlotCost: { Fittings: { Bronze: { Amount: 1 } } }
+    Cap:
+      Knockback: 50
+      Backstab: 3
+      Cost:
+        Bronze: { Amount: 1, PerLevel: 1 }
+  Mace:
+    Head:
+      Damage: { Blunt: 35 }
+      DamagePerLevel: { Blunt: 6 }
+      Stamina: 8
+      SecondaryStamina: 16
+      ToolTier: 1
+      Cost:
+        Bronze: { Amount: 5, PerLevel: 2 }
+    Collar:
+      Block: 12
+      Deflection: 30
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Bronze: { Amount: 2, PerLevel: 1 }
+    Haft:
+      StaminaFactor: 1
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Bronze: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Fittings: { Bronze: { Amount: 1 } } }
+    Cap:
+      Knockback: 80
+      Backstab: 3
+      Cost:
+        Bronze: { Amount: 1, PerLevel: 1 }
+  Knife:
+    Blade:
+      Damage: { Slash: 12, Pierce: 12 }
+      DamagePerLevel: { Slash: 1, Pierce: 1 }
+      Stamina: 6
+      SecondaryStamina: 18
+      ToolTier: 1
+      Cost:
+        Bronze: { Amount: 2, PerLevel: 1 }
+    Guard:
+      Block: 2
+      Deflection: 10
+      DeflectionPerLevel: 5
+      Parry: 4
+      Cost:
+        Bronze: { Amount: 1 }
+    Handle:
+      StaminaFactor: 1
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Bronze: { Amount: 1, PerLevel: 1 }
+      SlotCost: { Fittings: { Bronze: { Amount: 1 } } }
+    Pommel:
+      Knockback: 10
+      Backstab: 6
+      Cost:
+        Bronze: { Amount: 1, PerLevel: 1 }
+  Fist:
+    Head:
+      Damage: { Slash: 25 }
+      DamagePerLevel: { Slash: 4 }
+      Stamina: 6
+      SecondaryStamina: 20
+      ToolTier: 3
+      Cost:
+        Bronze: { Amount: 1, PerLevel: 1 }
+        BjornPaw: { Amount: 1 }
+    Plate:
+      Block: 5
+      BlockPerLevel: 1
+      Deflection: 10
+      DeflectionPerLevel: 5
+      Parry: 6
+      Cost:
+        Bronze: { Amount: 1 }
+    Grip:
+      StaminaFactor: 1
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        BjornHide: { Amount: 1, PerLevel: 1 }
+        LeatherScraps: { Amount: 3, PerLevel: 1 }
+    Cuff:
+      Knockback: 20
+      Backstab: 6
+      Cost:
+        Bronze: { Amount: 1, PerLevel: 1 }
+  Spear:
+    Head:
+      Damage: { Pierce: 35 }
+      DamagePerLevel: { Pierce: 6 }
+      Stamina: 8
+      SecondaryStamina: 10
+      ToolTier: 1
+      Cost:
+        Bronze: { Amount: 3, PerLevel: 2 }
+    Collar:
+      Block: 12
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Bronze: { Amount: 2, PerLevel: 1 }
+    Shaft:
+      SlotCost: { Fittings: { Bronze: { Amount: 1 } } }
+    Butt:
+      Knockback: 20
+      Backstab: 3
+      Cost:
+        Bronze: { Amount: 1, PerLevel: 1 }
+  Atgeir:
+    Head:
+      Damage: { Pierce: 45 }
+      DamagePerLevel: { Pierce: 6 }
+      Stamina: 12
+      SecondaryStamina: 24
+      ToolTier: 1
+      Cost:
+        Bronze: { Amount: 5, PerLevel: 2 }
+    Collar:
+      Block: 16
+      Deflection: 40
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Bronze: { Amount: 2, PerLevel: 1 }
+    Shaft:
+      SlotCost: { Fittings: { Bronze: { Amount: 2 } } }
+    Butt:
+      Knockback: 30
+      Backstab: 3
+      Cost:
+        Bronze: { Amount: 1, PerLevel: 1 }
+  Greatsword:
+    Blade:
+      Damage: { Slash: 50 }
+      DamagePerLevel: { Slash: 6 }
+      Stamina: 12
+      SecondaryStamina: 24
+      ToolTier: 1
+      Cost:
+        Bronze: { Amount: 13, PerLevel: 6 }
+    Guard:
+      Block: 16
+      Deflection: 50
+      DeflectionPerLevel: 10
+      Parry: 2
+      Cost:
+        Bronze: { Amount: 4, PerLevel: 2 }
+    Grip:
+      StaminaFactor: 1
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Bronze: { Amount: 3, PerLevel: 2 }
+      SlotCost: { Fittings: { Bronze: { Amount: 2 } } }
+    Pommel:
+      Knockback: 55
+      Backstab: 3
+      Cost:
+        Bronze: { Amount: 3, PerLevel: 2 }
+  Battleaxe:
+    Head:
+      Damage: { Slash: 50, Chop: 30 }
+      DamagePerLevel: { Slash: 6, Chop: 2.5 }
+      Stamina: 14
+      SecondaryStamina: 7
+      ToolTier: 2
+      Cost:
+        Bronze: { Amount: 6, PerLevel: 3 }
+    Collar:
+      Block: 18
+      Deflection: 70
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Bronze: { Amount: 2, PerLevel: 1 }
+    Haft:
+      SlotCost: { Fittings: { Bronze: { Amount: 2 } } }
+    Cap:
+      Knockback: 70
+      Backstab: 3
+      Cost:
+        Bronze: { Amount: 2, PerLevel: 1 }
+  Sledge:
+    Head:
+      Damage: { Blunt: 35 }
+      DamagePerLevel: { Blunt: 6 }
+      Stamina: 12
+      SecondaryStamina: 22
+      ToolTier: 2
+      Cost:
+        Bronze: { Amount: 5, PerLevel: 2 }
+        Stone: { Amount: 25, PerLevel: 15 }
+    Collar:
+      Block: 22
+      Deflection: 70
+      DeflectionPerLevel: 10
+      Parry: 2
+      Cost:
+        Bronze: { Amount: 2, PerLevel: 1 }
+    Haft:
+      SlotCost: { Fittings: { Bronze: { Amount: 2 } } }
+    Cap:
+      Knockback: 80
+      Backstab: 2
+      Cost:
+        Bronze: { Amount: 1, PerLevel: 1 }
+  Buckler:
+    Face:
+      Block: 16
+      BlockPerLevel: 6
+      Deflection: 30
+      Parry: 2.5
+      Weight: 3
+      Cost:
+        Bronze: { Amount: 5, PerLevel: 2 }
+        Wood: { Amount: 4, PerLevel: 1 }
+    Boss:
+      Cost:
+        Bronze: { Amount: 2, PerLevel: 1 }
+    Rim:
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Bronze: { Amount: 2, PerLevel: 1 }
+    Emblem:
+      Cost:
+        Bronze: { Amount: 1, PerLevel: 1 }
+  RoundShield:
+    Face:
+      Block: 24
+      BlockPerLevel: 6
+      Deflection: 30
+      DeflectionPerLevel: 5
+      Parry: 1.5
+      Weight: 4
+      Cost:
+        Wood: { Amount: 10, PerLevel: 5 }
+        LeatherScraps: { Amount: 4, PerLevel: 2 }
+        Bronze: { Amount: 3, PerLevel: 1 }
+    Boss:
+      Cost:
+        Bronze: { Amount: 2, PerLevel: 1 }
+    Rim:
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Bronze: { Amount: 2, PerLevel: 1 }
+    Emblem:
+      Cost:
+        Bronze: { Amount: 1, PerLevel: 1 }
+  KiteShield:
+    Face:
+      Block: 28
+      BlockPerLevel: 6
+      Deflection: 100
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 4
+      Cost:
+        Wood: { Amount: 15, PerLevel: 8 }
+        LeatherScraps: { Amount: 6, PerLevel: 3 }
+        Bronze: { Amount: 5, PerLevel: 3 }
+    Boss:
+      Cost:
+        Bronze: { Amount: 3, PerLevel: 1 }
+    Rim:
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Bronze: { Amount: 3, PerLevel: 1 }
+    Emblem:
+      Cost:
+        Bronze: { Amount: 1, PerLevel: 1 }
+  TowerShield:
+    Face:
+      Block: 32
+      BlockPerLevel: 6
+      Deflection: 100
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 4
+      Cost:
+        Wood: { Amount: 15, PerLevel: 8 }
+        LeatherScraps: { Amount: 6, PerLevel: 3 }
+        Bronze: { Amount: 5, PerLevel: 3 }
+    Boss:
+      Cost:
+        Bronze: { Amount: 3, PerLevel: 1 }
+    Rim:
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Bronze: { Amount: 3, PerLevel: 1 }
+    Emblem:
+      Cost:
+        Bronze: { Amount: 1, PerLevel: 1 }
+  Shortbow:
+    Limb:
+      Damage: { Pierce: 22 }
+      DamagePerLevel: { Pierce: 2 }
+      DrawTime: 1.9
+      DrawStamina: 4.2
+      ArrowSpeed: 42
+      DrawnRun: 0.75
+      Cost:
+        FineWood: { Amount: 7, PerLevel: 3 }
+        RoundLog: { Amount: 7, PerLevel: 3 }
+    Grip:
+      SlotCost: { Fittings: { Bronze: { Amount: 1 } } }
+    Tip:
+      Knockback: 4
+      Backstab: 3
+      Cost:
+        Bronze: { Amount: 1, PerLevel: 1 }
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        Bronze: { Amount: 1 }
+  Longbow:
+    Limb:
+      Damage: { Pierce: 32 }
+      DamagePerLevel: { Pierce: 3 }
+      DrawTime: 2.5
+      DrawStamina: 6
+      ArrowSpeed: 50
+      Cost:
+        FineWood: { Amount: 10, PerLevel: 5 }
+        RoundLog: { Amount: 10, PerLevel: 5 }
+    Grip:
+      SlotCost: { Fittings: { Bronze: { Amount: 1 } } }
+    Tip:
+      Knockback: 5
+      Backstab: 3
+      Cost:
+        Bronze: { Amount: 1, PerLevel: 1 }
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        Bronze: { Amount: 1 }
+  Greatbow:
+    Limb:
+      Damage: { Pierce: 43 }
+      DamagePerLevel: { Pierce: 4 }
+      DrawTime: 3.75
+      SkilledDraw: 0.27
+      DrawStamina: 9
+      ArrowSpeed: 57
+      DrawnWalk: 0.17
+      Cost:
+        FineWood: { Amount: 15, PerLevel: 8 }
+        RoundLog: { Amount: 15, PerLevel: 8 }
+    Grip:
+      SlotCost: { Fittings: { Bronze: { Amount: 1 } } }
+    Tip:
+      Knockback: 10
+      Backstab: 3
+      Cost:
+        Bronze: { Amount: 2, PerLevel: 2 }
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        Bronze: { Amount: 2 }
+  LightCrossbow:
+    Prod:
+      Damage: { Pierce: 52 }
+      DamagePerLevel: { Pierce: 2 }
+      ReloadTime: 2
+      ReloadStamina: 0.6
+      BoltSpeed: 170
+      Spread: 1
+      ReloadRun: 0.75
+      Cost:
+        FineWood: { Amount: 7, PerLevel: 3 }
+        Bronze: { Amount: 2 }
+    Stock:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        Bronze: { Amount: 1 }
+      SlotCost: { Fittings: { Bronze: { Amount: 1 } } }
+    Stirrup:
+      Knockback: 90
+      Backstab: 3
+      Cost:
+        Bronze: { Amount: 1 }
+    Spanner:
+      Cost:
+        DeerHide: { Amount: 1, PerLevel: 1 }
+  Crossbow:
+    Prod:
+      Damage: { Pierce: 80 }
+      DamagePerLevel: { Pierce: 3 }
+      ReloadTime: 3.5
+      ReloadStamina: 1
+      BoltSpeed: 200
+      Cost:
+        FineWood: { Amount: 10, PerLevel: 5 }
+        Bronze: { Amount: 3 }
+    Stirrup:
+      Knockback: 150
+      Backstab: 3
+      Cost:
+        Bronze: { Amount: 1 }
+    Stock:
+      SlotCost: { Fittings: { Bronze: { Amount: 1 } } }
+    Spanner:
+      Cost:
+        DeerHide: { Amount: 2, PerLevel: 2 }
+  HeavyCrossbow:
+    Prod:
+      Damage: { Pierce: 120 }
+      DamagePerLevel: { Pierce: 4 }
+      ReloadTime: 6
+      SkilledReload: 0.6
+      ReloadStamina: 2
+      BoltSpeed: 220
+      ReloadWalk: 0.17
+      Cost:
+        FineWood: { Amount: 15, PerLevel: 8 }
+        Bronze: { Amount: 4 }
+    Stirrup:
+      Knockback: 225
+      Backstab: 3
+      Cost:
+        Bronze: { Amount: 2 }
+    Stock:
+      SlotCost: { Fittings: { Bronze: { Amount: 1 } } }
+    Spanner:
+      Cost:
+        DeerHide: { Amount: 3, PerLevel: 3 }
+Iron:
+  ForgeLevel: 2
+  Sword:
+    Blade:
+      Damage: { Slash: 55 }
+      DamagePerLevel: { Slash: 6 }
+      Stamina: 10.3
+      SecondaryStamina: 20.6
+      ToolTier: 2
+      Cost:
+        Iron: { Amount: 13, PerLevel: 6 }
+    Guard:
+      Block: 21
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Iron: { Amount: 4, PerLevel: 2 }
+    Grip:
+      StaminaFactor: 0.97
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Iron: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Fittings: { Iron: { Amount: 1 } } }
+    Pommel:
+      Knockback: 42
+      Backstab: 3
+      Cost:
+        Iron: { Amount: 2, PerLevel: 1 }
+  Axe:
+    Head:
+      Damage: { Slash: 60, Chop: 50 }
+      DamagePerLevel: { Slash: 5, Chop: 3 }
+      Stamina: 10.3
+      SecondaryStamina: 20.6
+      ToolTier: 3
+      Cost:
+        Iron: { Amount: 13, PerLevel: 6 }
+    Collar:
+      Block: 21
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Iron: { Amount: 4, PerLevel: 2 }
+    Haft:
+      SlotCost: { Fittings: { Iron: { Amount: 1 } } }
+    Cap:
+      Knockback: 50
+      Backstab: 3
+      Cost:
+        Iron: { Amount: 3, PerLevel: 2 }
+  Mace:
+    Head:
+      Damage: { Blunt: 55 }
+      DamagePerLevel: { Blunt: 6 }
+      Stamina: 10.3
+      SecondaryStamina: 20.6
+      ToolTier: 2
+      Cost:
+        Iron: { Amount: 13, PerLevel: 6 }
+    Collar:
+      Block: 21
+      Deflection: 30
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Iron: { Amount: 4, PerLevel: 2 }
+    Haft:
+      StaminaFactor: 0.97
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Iron: { Amount: 4, PerLevel: 2 }
+      SlotCost: { Fittings: { Iron: { Amount: 1 } } }
+    Cap:
+      Knockback: 90
+      Backstab: 3
+      Cost:
+        Iron: { Amount: 3, PerLevel: 2 }
+  Knife:
+    Blade:
+      Damage: { Slash: 22, Pierce: 22 }
+      DamagePerLevel: { Slash: 1, Pierce: 1 }
+      Stamina: 8.25
+      SecondaryStamina: 24.7
+      ToolTier: 2
+      Cost:
+        Iron: { Amount: 8, PerLevel: 4 }
+    Guard:
+      Block: 2
+      Deflection: 12
+      DeflectionPerLevel: 5
+      Parry: 4
+      Cost:
+        Iron: { Amount: 2, PerLevel: 1 }
+    Handle:
+      StaminaFactor: 0.97
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Iron: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Fittings: { Iron: { Amount: 1 } } }
+    Pommel:
+      Knockback: 11
+      Backstab: 6
+      Cost:
+        Iron: { Amount: 2, PerLevel: 1 }
+  Fist:
+    Head:
+      Damage: { Slash: 35 }
+      DamagePerLevel: { Slash: 4 }
+      Stamina: 8.25
+      SecondaryStamina: 20.6
+      ToolTier: 3
+      Cost:
+        Iron: { Amount: 8, PerLevel: 4 }
+    Plate:
+      Block: 5
+      BlockPerLevel: 1
+      Deflection: 10
+      DeflectionPerLevel: 5
+      Parry: 6
+      Cost:
+        Iron: { Amount: 2 }
+    Grip:
+      StaminaFactor: 0.97
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        LeatherScraps: { Amount: 6, PerLevel: 6 }
+    Cuff:
+      Knockback: 20
+      Backstab: 6
+      Cost:
+        Iron: { Amount: 2, PerLevel: 2 }
+  Spear:
+    Head:
+      Damage: { Pierce: 55 }
+      DamagePerLevel: { Pierce: 6 }
+      Stamina: 10.3
+      SecondaryStamina: 12.4
+      ToolTier: 2
+      Cost:
+        Iron: { Amount: 6, PerLevel: 3 }
+    Collar:
+      Block: 21
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Iron: { Amount: 2, PerLevel: 1 }
+    Shaft:
+      SlotCost: { Fittings: { Iron: { Amount: 1 } } }
+    Butt:
+      Knockback: 20
+      Backstab: 3
+      Cost:
+        Iron: { Amount: 2, PerLevel: 1 }
+  Atgeir:
+    Head:
+      Damage: { Pierce: 65 }
+      DamagePerLevel: { Pierce: 6 }
+      Stamina: 14.4
+      SecondaryStamina: 28.9
+      ToolTier: 2
+      Cost:
+        Iron: { Amount: 20, PerLevel: 10 }
+    Collar:
+      Block: 28
+      Deflection: 40
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Iron: { Amount: 6, PerLevel: 3 }
+    Shaft:
+      SlotCost: { Fittings: { Iron: { Amount: 2 } } }
+    Butt:
+      Knockback: 30
+      Backstab: 3
+      Cost:
+        Iron: { Amount: 4, PerLevel: 2 }
+  Greatsword:
+    Blade:
+      Damage: { Slash: 75 }
+      DamagePerLevel: { Slash: 6 }
+      Stamina: 14.4
+      SecondaryStamina: 28.9
+      ToolTier: 2
+      Cost:
+        Iron: { Amount: 20, PerLevel: 10 }
+    Guard:
+      Block: 28
+      Deflection: 50
+      DeflectionPerLevel: 10
+      Parry: 2
+      Cost:
+        Iron: { Amount: 6, PerLevel: 3 }
+    Grip:
+      StaminaFactor: 0.97
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Iron: { Amount: 4, PerLevel: 2 }
+      SlotCost: { Fittings: { Iron: { Amount: 2 } } }
+    Pommel:
+      Knockback: 55
+      Backstab: 3
+      Cost:
+        Iron: { Amount: 4, PerLevel: 2 }
+  Battleaxe:
+    Head:
+      Damage: { Slash: 70, Chop: 40 }
+      DamagePerLevel: { Slash: 6, Chop: 2.5 }
+      Stamina: 16.5
+      SecondaryStamina: 8.2
+      ToolTier: 3
+      Cost:
+        Iron: { Amount: 23, PerLevel: 10 }
+    Collar:
+      Block: 28
+      Deflection: 70
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Iron: { Amount: 8, PerLevel: 3 }
+    Haft:
+      SlotCost: { Fittings: { Iron: { Amount: 2 } } }
+    Cap:
+      Knockback: 70
+      Backstab: 3
+      Cost:
+        Iron: { Amount: 4, PerLevel: 2 }
+  Sledge:
+    Head:
+      Damage: { Blunt: 55 }
+      DamagePerLevel: { Blunt: 6 }
+      Stamina: 14.4
+      SecondaryStamina: 23.7
+      ToolTier: 2
+      Cost:
+        Iron: { Amount: 20, PerLevel: 10 }
+        YmirRemains: { Amount: 4, PerLevel: 2 }
+    Collar:
+      Block: 28
+      Deflection: 50
+      DeflectionPerLevel: 10
+      Parry: 2
+      Cost:
+        Iron: { Amount: 6, PerLevel: 3 }
+    Haft:
+      SlotCost: { Fittings: { Iron: { Amount: 2 } } }
+    Cap:
+      Knockback: 90
+      Backstab: 2
+      Cost:
+        Iron: { Amount: 4, PerLevel: 2 }
+  Buckler:
+    Face:
+      Block: 28
+      BlockPerLevel: 6
+      Deflection: 30
+      Parry: 2.5
+      Weight: 4
+      Cost:
+        Iron: { Amount: 5, PerLevel: 2 }
+        ElderBark: { Amount: 4, PerLevel: 1 }
+    Boss:
+      Cost:
+        Iron: { Amount: 2, PerLevel: 1 }
+    Rim:
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Iron: { Amount: 2, PerLevel: 1 }
+    Emblem:
+      Cost:
+        Iron: { Amount: 1, PerLevel: 1 }
+  RoundShield:
+    Face:
+      Block: 42
+      BlockPerLevel: 6
+      Deflection: 40
+      DeflectionPerLevel: 5
+      Parry: 1.5
+      Weight: 5
+      Cost:
+        FineWood: { Amount: 10, PerLevel: 10 }
+        Iron: { Amount: 3, PerLevel: 1 }
+    Boss:
+      Cost:
+        Iron: { Amount: 2, PerLevel: 1 }
+    Rim:
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Iron: { Amount: 2, PerLevel: 1 }
+    Emblem:
+      Cost:
+        Iron: { Amount: 1, PerLevel: 1 }
+  KiteShield:
+    Face:
+      Block: 47
+      BlockPerLevel: 6
+      Deflection: 100
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 4
+      Cost:
+        FineWood: { Amount: 15, PerLevel: 10 }
+        Iron: { Amount: 4, PerLevel: 2 }
+    Boss:
+      Cost:
+        Iron: { Amount: 3, PerLevel: 1 }
+    Rim:
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Iron: { Amount: 2, PerLevel: 1 }
+    Emblem:
+      Cost:
+        Iron: { Amount: 1, PerLevel: 1 }
+  TowerShield:
+    Face:
+      Block: 52
+      BlockPerLevel: 6
+      Deflection: 100
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 4
+      Cost:
+        FineWood: { Amount: 15, PerLevel: 10 }
+        Iron: { Amount: 4, PerLevel: 2 }
+    Boss:
+      Cost:
+        Iron: { Amount: 3, PerLevel: 1 }
+    Rim:
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Iron: { Amount: 2, PerLevel: 1 }
+    Emblem:
+      Cost:
+        Iron: { Amount: 1, PerLevel: 1 }
+  Shortbow:
+    Limb:
+      Damage: { Pierce: 29 }
+      DamagePerLevel: { Pierce: 2 }
+      DrawTime: 1.9
+      DrawStamina: 5.6
+      ArrowSpeed: 42
+      DrawnRun: 0.75
+      Cost:
+        FineWood: { Amount: 7, PerLevel: 3 }
+        Iron: { Amount: 7, PerLevel: 3 }
+        Feathers: { Amount: 7, PerLevel: 3 }
+    Grip:
+      SlotCost: { Fittings: { Iron: { Amount: 1 } } }
+    Tip:
+      Knockback: 8
+      Backstab: 3
+      Cost:
+        Iron: { Amount: 4, PerLevel: 2 }
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        Iron: { Amount: 3, PerLevel: 1 }
+  Longbow:
+    Limb:
+      Damage: { Pierce: 42 }
+      DamagePerLevel: { Pierce: 3 }
+      DrawTime: 2.5
+      DrawStamina: 8
+      ArrowSpeed: 50
+      Cost:
+        FineWood: { Amount: 10, PerLevel: 5 }
+        Iron: { Amount: 10, PerLevel: 5 }
+        Feathers: { Amount: 10, PerLevel: 5 }
+    Grip:
+      SlotCost: { Fittings: { Iron: { Amount: 1 } } }
+    Tip:
+      Knockback: 10
+      Backstab: 3
+      Cost:
+        Iron: { Amount: 6, PerLevel: 3 }
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        Iron: { Amount: 4, PerLevel: 2 }
+  Greatbow:
+    Limb:
+      Damage: { Pierce: 57 }
+      DamagePerLevel: { Pierce: 4 }
+      DrawTime: 3.75
+      SkilledDraw: 0.27
+      DrawStamina: 12
+      ArrowSpeed: 57
+      DrawnWalk: 0.17
+      Cost:
+        FineWood: { Amount: 15, PerLevel: 8 }
+        Iron: { Amount: 15, PerLevel: 8 }
+        Feathers: { Amount: 15, PerLevel: 8 }
+    Grip:
+      SlotCost: { Fittings: { Iron: { Amount: 1 } } }
+    Tip:
+      Knockback: 20
+      Backstab: 3
+      Cost:
+        Iron: { Amount: 9, PerLevel: 4 }
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        Iron: { Amount: 6, PerLevel: 3 }
+  LightCrossbow:
+    Prod:
+      Damage: { Pierce: 78 }
+      DamagePerLevel: { Pierce: 4 }
+      ReloadTime: 2
+      ReloadStamina: 0.6
+      BoltSpeed: 170
+      Spread: 1
+      ReloadRun: 0.75
+      Cost:
+        FineWood: { Amount: 7, PerLevel: 3 }
+        Iron: { Amount: 4, PerLevel: 1 }
+    Stock:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        Iron: { Amount: 3, PerLevel: 1 }
+      SlotCost: { Fittings: { Iron: { Amount: 1 } } }
+    Stirrup:
+      Knockback: 120
+      Backstab: 3
+      Cost:
+        Iron: { Amount: 3, PerLevel: 1 }
+    Spanner:
+      Cost:
+        IronNails: { Amount: 1, PerLevel: 1 }
+  Crossbow:
+    Prod:
+      Damage: { Pierce: 120 }
+      DamagePerLevel: { Pierce: 6 }
+      ReloadTime: 3.5
+      ReloadStamina: 1
+      BoltSpeed: 200
+      Cost:
+        FineWood: { Amount: 10, PerLevel: 5 }
+        Iron: { Amount: 6, PerLevel: 1 }
+    Stirrup:
+      Knockback: 200
+      Backstab: 3
+      Cost:
+        Iron: { Amount: 4, PerLevel: 1 }
+    Stock:
+      SlotCost: { Fittings: { Iron: { Amount: 1 } } }
+    Spanner:
+      Cost:
+        IronNails: { Amount: 2, PerLevel: 2 }
+  HeavyCrossbow:
+    Prod:
+      Damage: { Pierce: 180 }
+      DamagePerLevel: { Pierce: 9 }
+      ReloadTime: 6
+      SkilledReload: 0.6
+      ReloadStamina: 2
+      BoltSpeed: 220
+      ReloadWalk: 0.17
+      Cost:
+        FineWood: { Amount: 15, PerLevel: 8 }
+        Iron: { Amount: 9, PerLevel: 2 }
+    Stirrup:
+      Knockback: 300
+      Backstab: 3
+      Cost:
+        Iron: { Amount: 6, PerLevel: 2 }
+    Stock:
+      SlotCost: { Fittings: { Iron: { Amount: 1 } } }
+    Spanner:
+      Cost:
+        IronNails: { Amount: 3, PerLevel: 3 }
+Silver:
+  ForgeLevel: 3
+  Sword:
+    Blade:
+      Damage: { Slash: 75, Spirit: 30 }
+      DamagePerLevel: { Slash: 6, Spirit: 5 }
+      Stamina: 12.8
+      SecondaryStamina: 25.5
+      ToolTier: 3
+      Cost:
+        Silver: { Amount: 28, PerLevel: 14 }
+    Guard:
+      Block: 30
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Silver: { Amount: 8, PerLevel: 4 }
+    Grip:
+      StaminaFactor: 0.94
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Silver: { Amount: 4, PerLevel: 2 }
+      SlotCost: { Fittings: { Silver: { Amount: 1 } } }
+    Pommel:
+      Knockback: 44
+      Backstab: 3
+      Cost:
+        Silver: { Amount: 4, PerLevel: 2 }
+  Axe:
+    Head:
+      Damage: { Slash: 80, Chop: 55, Spirit: 30 }
+      DamagePerLevel: { Slash: 5, Chop: 3, Spirit: 5 }
+      Stamina: 12.8
+      SecondaryStamina: 25.5
+      ToolTier: 3
+      Cost:
+        Silver: { Amount: 13, PerLevel: 6 }
+        Crystal: { Amount: 8 }
+    Collar:
+      Block: 30
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Silver: { Amount: 4, PerLevel: 2 }
+    Haft:
+      SlotCost: { Fittings: { Silver: { Amount: 1 } } }
+    Cap:
+      Knockback: 55
+      Backstab: 3
+      Cost:
+        Silver: { Amount: 3, PerLevel: 2 }
+  Mace:
+    Head:
+      Damage: { Blunt: 35, Frost: 40, Spirit: 20 }
+      DamagePerLevel: { Frost: 6 }
+      Stamina: 12.8
+      SecondaryStamina: 25.5
+      ToolTier: 3
+      Cost:
+        Silver: { Amount: 21, PerLevel: 10 }
+        YmirRemains: { Amount: 5 }
+        FreezeGland: { Amount: 5 }
+    Collar:
+      Block: 30
+      Deflection: 30
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Silver: { Amount: 5, PerLevel: 3 }
+    Haft:
+      StaminaFactor: 0.94
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Silver: { Amount: 5, PerLevel: 3 }
+      SlotCost: { Fittings: { Silver: { Amount: 1 } } }
+    Cap:
+      Knockback: 100
+      Backstab: 3
+      Cost:
+        Silver: { Amount: 4, PerLevel: 2 }
+  Knife:
+    Blade:
+      Damage: { Slash: 25, Pierce: 25, Spirit: 12 }
+      DamagePerLevel: { Slash: 1, Pierce: 1 }
+      Stamina: 10.6
+      SecondaryStamina: 31.9
+      ToolTier: 3
+      Cost:
+        Silver: { Amount: 6, PerLevel: 3 }
+    Guard:
+      Block: 2
+      Deflection: 14
+      DeflectionPerLevel: 5
+      Parry: 4
+      Cost:
+        Silver: { Amount: 2, PerLevel: 1 }
+    Handle:
+      StaminaFactor: 0.94
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Silver: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Fittings: { Silver: { Amount: 1 } } }
+    Pommel:
+      Knockback: 12
+      Backstab: 6
+      Cost:
+        Silver: { Amount: 2, PerLevel: 1 }
+  Fist:
+    Head:
+      Damage: { Slash: 60 }
+      DamagePerLevel: { Slash: 4 }
+      Stamina: 10.6
+      SecondaryStamina: 21.3
+      ToolTier: 3
+      Cost:
+        Silver: { Amount: 6, PerLevel: 1 }
+        WolfClaw: { Amount: 6 }
+    Plate:
+      Block: 5
+      BlockPerLevel: 1
+      Deflection: 10
+      DeflectionPerLevel: 5
+      Parry: 6
+      Cost:
+        Silver: { Amount: 2 }
+    Grip:
+      StaminaFactor: 0.94
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        WolfHairBundle: { Amount: 10, PerLevel: 1 }
+    Cuff:
+      Knockback: 20
+      Backstab: 6
+      Cost:
+        Silver: { Amount: 2, PerLevel: 1 }
+  Spear:
+    Head:
+      Damage: { Pierce: 75 }
+      DamagePerLevel: { Pierce: 6 }
+      Stamina: 12.8
+      SecondaryStamina: 14.9
+      ToolTier: 3
+      Cost:
+        Silver: { Amount: 4, PerLevel: 2 }
+        WolfFang: { Amount: 4, PerLevel: 2 }
+    Collar:
+      Block: 30
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Silver: { Amount: 2, PerLevel: 1 }
+    Shaft:
+      SlotCost: { Fittings: { Silver: { Amount: 1 } } }
+    Butt:
+      Knockback: 20
+      Backstab: 3
+      Cost:
+        Silver: { Amount: 1, PerLevel: 1 }
+  Atgeir:
+    Head:
+      Damage: { Pierce: 85, Spirit: 30 }
+      DamagePerLevel: { Pierce: 6, Spirit: 5 }
+      Stamina: 17
+      SecondaryStamina: 34
+      ToolTier: 3
+      Cost:
+        Silver: { Amount: 16, PerLevel: 6 }
+        Iron: { Amount: 4, PerLevel: 2 }
+    Collar:
+      Block: 40
+      Deflection: 40
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Silver: { Amount: 6, PerLevel: 2 }
+    Shaft:
+      SlotCost: { Fittings: { Silver: { Amount: 2 } } }
+    Butt:
+      Knockback: 30
+      Backstab: 3
+      Cost:
+        Silver: { Amount: 3, PerLevel: 2 }
+  Greatsword:
+    Blade:
+      Damage: { Slash: 100, Spirit: 30 }
+      DamagePerLevel: { Slash: 6, Spirit: 5 }
+      Stamina: 17
+      SecondaryStamina: 34
+      ToolTier: 3
+      Cost:
+        Silver: { Amount: 30, PerLevel: 6 }
+        Iron: { Amount: 5, PerLevel: 2 }
+    Guard:
+      Block: 40
+      Deflection: 50
+      DeflectionPerLevel: 10
+      Parry: 2
+      Cost:
+        Silver: { Amount: 9, PerLevel: 2 }
+    Grip:
+      StaminaFactor: 0.94
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Silver: { Amount: 6, PerLevel: 2 }
+      SlotCost: { Fittings: { Silver: { Amount: 2 } } }
+    Pommel:
+      Knockback: 55
+      Backstab: 3
+      Cost:
+        Silver: { Amount: 6, PerLevel: 2 }
+  Battleaxe:
+    Head:
+      Damage: { Slash: 90, Chop: 50, Spirit: 30 }
+      DamagePerLevel: { Slash: 6, Chop: 2.5 }
+      Stamina: 19.1
+      SecondaryStamina: 9.6
+      ToolTier: 3
+      Cost:
+        Silver: { Amount: 20, PerLevel: 10 }
+        Crystal: { Amount: 10 }
+    Collar:
+      Block: 40
+      Deflection: 70
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Silver: { Amount: 6, PerLevel: 3 }
+    Haft:
+      SlotCost: { Fittings: { Silver: { Amount: 2 } } }
+    Cap:
+      Knockback: 70
+      Backstab: 3
+      Cost:
+        Silver: { Amount: 4, PerLevel: 2 }
+  Sledge:
+    Head:
+      Damage: { Blunt: 85, Spirit: 25 }
+      DamagePerLevel: { Blunt: 6, Spirit: 5 }
+      Stamina: 16
+      SecondaryStamina: 25.5
+      ToolTier: 4
+      Cost:
+        Silver: { Amount: 20, PerLevel: 10 }
+        YmirRemains: { Amount: 4, PerLevel: 2 }
+    Collar:
+      Block: 31
+      Deflection: 70
+      DeflectionPerLevel: 10
+      Parry: 2
+      Cost:
+        Silver: { Amount: 6, PerLevel: 3 }
+    Haft:
+      SlotCost: { Fittings: { Silver: { Amount: 2 } } }
+    Cap:
+      Knockback: 100
+      Backstab: 2
+      Cost:
+        Silver: { Amount: 4, PerLevel: 2 }
+  Buckler:
+    Face:
+      Block: 45
+      BlockPerLevel: 6
+      Deflection: 30
+      Parry: 2.5
+      Weight: 4
+      Cost:
+        FineWood: { Amount: 7, PerLevel: 7 }
+        Silver: { Amount: 2 }
+    Boss:
+      Cost:
+        Silver: { Amount: 1, PerLevel: 1 }
+    Rim:
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Silver: { Amount: 1, PerLevel: 1 }
+    Emblem:
+      Cost:
+        Silver: { Amount: 1, PerLevel: 1 }
+  RoundShield:
+    Face:
+      Block: 60
+      BlockPerLevel: 6
+      Deflection: 40
+      DeflectionPerLevel: 5
+      Parry: 1.5
+      Weight: 5
+      Cost:
+        FineWood: { Amount: 10, PerLevel: 10 }
+        Silver: { Amount: 3, PerLevel: 1 }
+    Boss:
+      Cost:
+        Silver: { Amount: 2, PerLevel: 1 }
+    Rim:
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Silver: { Amount: 2, PerLevel: 1 }
+    Emblem:
+      Cost:
+        Silver: { Amount: 1, PerLevel: 1 }
+  KiteShield:
+    Face:
+      Block: 69
+      BlockPerLevel: 6
+      Deflection: 100
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 5
+      Cost:
+        FineWood: { Amount: 15, PerLevel: 10 }
+        Silver: { Amount: 5, PerLevel: 3 }
+    Boss:
+      Cost:
+        Silver: { Amount: 3, PerLevel: 1 }
+    Rim:
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        Silver: { Amount: 3, PerLevel: 1 }
+    Emblem:
+      Cost:
+        Silver: { Amount: 1, PerLevel: 1 }
+  TowerShield:
+    Face:
+      Block: 78
+      BlockPerLevel: 6
+      Deflection: 100
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 5
+      Cost:
+        FineWood: { Amount: 15, PerLevel: 10 }
+        Silver: { Amount: 5, PerLevel: 3 }
+    Boss:
+      Cost:
+        Silver: { Amount: 3, PerLevel: 1 }
+    Rim:
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        Silver: { Amount: 3, PerLevel: 1 }
+    Emblem:
+      Cost:
+        Silver: { Amount: 1, PerLevel: 1 }
+  Shortbow:
+    Limb:
+      Damage: { Pierce: 33, Poison: 4 }
+      DamagePerLevel: { Pierce: 2, Poison: 4 }
+      DrawTime: 1.9
+      DrawStamina: 7
+      ArrowSpeed: 51
+      DrawnRun: 0.75
+      Cost:
+        ElderBark: { Amount: 7, PerLevel: 3 }
+        Silver: { Amount: 7, PerLevel: 3 }
+        Guck: { Amount: 7, PerLevel: 1 }
+    Grip:
+      SlotCost: { Fittings: { Silver: { Amount: 1 } } }
+    Tip:
+      Knockback: 15
+      Backstab: 3
+      Cost:
+        Silver: { Amount: 4, PerLevel: 2 }
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        Silver: { Amount: 3, PerLevel: 1 }
+  Longbow:
+    Limb:
+      Damage: { Pierce: 47, Poison: 5 }
+      DamagePerLevel: { Pierce: 3, Poison: 5 }
+      DrawTime: 2.5
+      DrawStamina: 10
+      ArrowSpeed: 60
+      Cost:
+        ElderBark: { Amount: 10, PerLevel: 5 }
+        Silver: { Amount: 10, PerLevel: 5 }
+        Guck: { Amount: 10, PerLevel: 2 }
+    Grip:
+      SlotCost: { Fittings: { Silver: { Amount: 1 } } }
+    Tip:
+      Knockback: 20
+      Backstab: 3
+      Cost:
+        Silver: { Amount: 6, PerLevel: 3 }
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        Silver: { Amount: 4, PerLevel: 2 }
+  Greatbow:
+    Limb:
+      Damage: { Pierce: 63, Poison: 7 }
+      DamagePerLevel: { Pierce: 4, Poison: 7 }
+      DrawTime: 3.75
+      SkilledDraw: 0.27
+      DrawStamina: 15
+      ArrowSpeed: 69
+      DrawnWalk: 0.17
+      Cost:
+        ElderBark: { Amount: 15, PerLevel: 8 }
+        Silver: { Amount: 15, PerLevel: 8 }
+        Guck: { Amount: 15, PerLevel: 3 }
+    Grip:
+      SlotCost: { Fittings: { Silver: { Amount: 1 } } }
+    Tip:
+      Knockback: 40
+      Backstab: 3
+      Cost:
+        Silver: { Amount: 9, PerLevel: 4 }
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        Silver: { Amount: 6, PerLevel: 3 }
+  LightCrossbow:
+    Prod:
+      Damage: { Pierce: 91, Poison: 20, Spirit: 26 }
+      DamagePerLevel: { Pierce: 4 }
+      ReloadTime: 2
+      ReloadStamina: 0.6
+      BoltSpeed: 170
+      Spread: 1
+      ReloadRun: 0.75
+      Cost:
+        ElderBark: { Amount: 7, PerLevel: 3 }
+        Silver: { Amount: 5, PerLevel: 1 }
+        Guck: { Amount: 3, PerLevel: 3 }
+    Stock:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        Silver: { Amount: 3, PerLevel: 1 }
+      SlotCost: { Fittings: { Silver: { Amount: 1 } } }
+    Stirrup:
+      Knockback: 120
+      Backstab: 3
+      Cost:
+        Silver: { Amount: 3, PerLevel: 1 }
+    Spanner:
+      Cost:
+        IronNails: { Amount: 1, PerLevel: 1 }
+  Crossbow:
+    Prod:
+      Damage: { Pierce: 140, Poison: 30, Spirit: 40 }
+      DamagePerLevel: { Pierce: 6 }
+      ReloadTime: 3.5
+      ReloadStamina: 1
+      BoltSpeed: 200
+      Cost:
+        ElderBark: { Amount: 10, PerLevel: 5 }
+        Silver: { Amount: 8, PerLevel: 1 }
+        Guck: { Amount: 5, PerLevel: 5 }
+    Stirrup:
+      Knockback: 200
+      Backstab: 3
+      Cost:
+        Silver: { Amount: 4, PerLevel: 1 }
+    Stock:
+      SlotCost: { Fittings: { Silver: { Amount: 1 } } }
+    Spanner:
+      Cost:
+        IronNails: { Amount: 2, PerLevel: 2 }
+  HeavyCrossbow:
+    Prod:
+      Damage: { Pierce: 210, Poison: 45, Spirit: 60 }
+      DamagePerLevel: { Pierce: 9 }
+      ReloadTime: 6
+      SkilledReload: 0.6
+      ReloadStamina: 2
+      BoltSpeed: 220
+      ReloadWalk: 0.17
+      Cost:
+        ElderBark: { Amount: 15, PerLevel: 8 }
+        Silver: { Amount: 12, PerLevel: 2 }
+        Guck: { Amount: 8, PerLevel: 8 }
+    Stirrup:
+      Knockback: 300
+      Backstab: 3
+      Cost:
+        Silver: { Amount: 6, PerLevel: 2 }
+    Stock:
+      SlotCost: { Fittings: { Silver: { Amount: 1 } } }
+    Spanner:
+      Cost:
+        IronNails: { Amount: 3, PerLevel: 3 }
+BlackMetal:
+  ForgeLevel: 4
+  Sword:
+    Blade:
+      Damage: { Slash: 95 }
+      DamagePerLevel: { Slash: 6 }
+      Stamina: 15.4
+      SecondaryStamina: 30.8
+      ToolTier: 4
+      Cost:
+        BlackMetal: { Amount: 13, PerLevel: 6 }
+    Guard:
+      Block: 39
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        BlackMetal: { Amount: 4, PerLevel: 2 }
+    Grip:
+      StaminaFactor: 0.91
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        BlackMetal: { Amount: 3, PerLevel: 2 }
+      SlotCost: { Fittings: { BlackMetal: { Amount: 1 } } }
+    Pommel:
+      Knockback: 46
+      Backstab: 3
+      Cost:
+        BlackMetal: { Amount: 3, PerLevel: 2 }
+  Axe:
+    Head:
+      Damage: { Slash: 100, Chop: 60 }
+      DamagePerLevel: { Slash: 5, Chop: 3 }
+      Stamina: 15.4
+      SecondaryStamina: 30.8
+      ToolTier: 4
+      Cost:
+        BlackMetal: { Amount: 13, PerLevel: 6 }
+    Collar:
+      Block: 39
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        BlackMetal: { Amount: 4, PerLevel: 2 }
+    Haft:
+      SlotCost: { Fittings: { BlackMetal: { Amount: 1 } } }
+    Cap:
+      Knockback: 60
+      Backstab: 3
+      Cost:
+        BlackMetal: { Amount: 3, PerLevel: 2 }
+  Mace:
+    Head:
+      Damage: { Blunt: 95 }
+      DamagePerLevel: { Blunt: 6 }
+      Stamina: 15.4
+      SecondaryStamina: 30.8
+      ToolTier: 4
+      Cost:
+        BlackMetal: { Amount: 13, PerLevel: 6 }
+        Needle: { Amount: 5, PerLevel: 2 }
+    Collar:
+      Block: 39
+      Deflection: 30
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        BlackMetal: { Amount: 4, PerLevel: 2 }
+    Haft:
+      StaminaFactor: 0.91
+      Durability: 150
+      DurabilityPerLevel: 50
+      Cost:
+        BlackMetal: { Amount: 4, PerLevel: 2 }
+      SlotCost: { Fittings: { BlackMetal: { Amount: 1 } } }
+    Cap:
+      Knockback: 100
+      Backstab: 3
+      Cost:
+        BlackMetal: { Amount: 3, PerLevel: 2 }
+  Knife:
+    Blade:
+      Damage: { Slash: 34, Pierce: 34 }
+      DamagePerLevel: { Slash: 1, Pierce: 1 }
+      Stamina: 13.2
+      SecondaryStamina: 39.6
+      ToolTier: 4
+      Cost:
+        BlackMetal: { Amount: 6, PerLevel: 2 }
+    Guard:
+      Block: 2
+      Deflection: 16
+      DeflectionPerLevel: 5
+      Parry: 4
+      Cost:
+        BlackMetal: { Amount: 2, PerLevel: 1 }
+    Handle:
+      StaminaFactor: 0.91
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        BlackMetal: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Fittings: { BlackMetal: { Amount: 1 } } }
+    Pommel:
+      Knockback: 13
+      Backstab: 6
+      Cost:
+        BlackMetal: { Amount: 2, PerLevel: 1 }
+  Fist:
+    Head:
+      Damage: { Slash: 80 }
+      DamagePerLevel: { Slash: 4 }
+      Stamina: 13.2
+      SecondaryStamina: 22
+      ToolTier: 3
+      Cost:
+        BlackMetal: { Amount: 2, PerLevel: 1 }
+        UndeadBjornRibcage: { Amount: 1 }
+    Plate:
+      Block: 5
+      BlockPerLevel: 1
+      Deflection: 10
+      DeflectionPerLevel: 5
+      Parry: 6
+      Cost:
+        BlackMetal: { Amount: 1 }
+    Grip:
+      StaminaFactor: 0.91
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        BjornHide: { Amount: 2, PerLevel: 1 }
+        LinenThread: { Amount: 4, PerLevel: 2 }
+    Cuff:
+      Knockback: 20
+      Backstab: 6
+      Cost:
+        BlackMetal: { Amount: 1, PerLevel: 1 }
+  Spear:
+    Head:
+      Damage: { Pierce: 95 }
+      DamagePerLevel: { Pierce: 6 }
+      Stamina: 15.4
+      SecondaryStamina: 19.8
+      ToolTier: 4
+      Cost:
+        BlackMetal: { Amount: 3, PerLevel: 3 }
+        Chain: { Amount: 2, PerLevel: 1 }
+    Collar:
+      Block: 39
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        BlackMetal: { Amount: 2, PerLevel: 2 }
+    Shaft:
+      SlotCost: { Fittings: { BlackMetal: { Amount: 1 } } }
+    Butt:
+      Knockback: 20
+      Backstab: 3
+      Cost:
+        BlackMetal: { Amount: 1, PerLevel: 1 }
+  Atgeir:
+    Head:
+      Damage: { Pierce: 105 }
+      DamagePerLevel: { Pierce: 6 }
+      Stamina: 19.8
+      SecondaryStamina: 39.6
+      ToolTier: 4
+      Cost:
+        BlackMetal: { Amount: 20, PerLevel: 10 }
+    Collar:
+      Block: 52
+      Deflection: 40
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        BlackMetal: { Amount: 6, PerLevel: 3 }
+    Shaft:
+      SlotCost: { Fittings: { BlackMetal: { Amount: 2 } } }
+    Butt:
+      Knockback: 30
+      Backstab: 3
+      Cost:
+        BlackMetal: { Amount: 4, PerLevel: 2 }
+  Greatsword:
+    Blade:
+      Damage: { Slash: 150 }
+      DamagePerLevel: { Slash: 6 }
+      Stamina: 22
+      SecondaryStamina: 44
+      ToolTier: 5
+      Cost:
+        BlackMetal: { Amount: 20, PerLevel: 10 }
+    Guard:
+      Block: 52
+      Deflection: 50
+      DeflectionPerLevel: 10
+      Parry: 2
+      Cost:
+        BlackMetal: { Amount: 6, PerLevel: 3 }
+    Grip:
+      StaminaFactor: 0.91
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        BlackMetal: { Amount: 4, PerLevel: 2 }
+      SlotCost: { Fittings: { BlackMetal: { Amount: 2 } } }
+    Pommel:
+      Knockback: 55
+      Backstab: 3
+      Cost:
+        BlackMetal: { Amount: 4, PerLevel: 2 }
+  Battleaxe:
+    Head:
+      Damage: { Slash: 110, Chop: 60 }
+      DamagePerLevel: { Slash: 6, Chop: 2.5 }
+      Stamina: 22
+      SecondaryStamina: 11
+      ToolTier: 4
+      Cost:
+        BlackMetal: { Amount: 20, PerLevel: 10 }
+    Collar:
+      Block: 52
+      Deflection: 70
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        BlackMetal: { Amount: 6, PerLevel: 3 }
+    Haft:
+      SlotCost: { Fittings: { BlackMetal: { Amount: 2 } } }
+    Cap:
+      Knockback: 70
+      Backstab: 3
+      Cost:
+        BlackMetal: { Amount: 4, PerLevel: 2 }
+  Sledge:
+    Head:
+      Damage: { Blunt: 120 }
+      DamagePerLevel: { Blunt: 6 }
+      Stamina: 22
+      SecondaryStamina: 44
+      ToolTier: 5
+      Cost:
+        BlackMetal: { Amount: 20, PerLevel: 6 }
+    Collar:
+      Block: 49
+      Deflection: 50
+      DeflectionPerLevel: 10
+      Parry: 2
+      Cost:
+        BlackMetal: { Amount: 6, PerLevel: 2 }
+    Haft:
+      SlotCost: { Fittings: { BlackMetal: { Amount: 2 } } }
+    Cap:
+      Knockback: 100
+      Backstab: 2
+      Cost:
+        BlackMetal: { Amount: 4, PerLevel: 2 }
+  Buckler:
+    Face:
+      Block: 61
+      BlockPerLevel: 6
+      Deflection: 30
+      Parry: 2.5
+      Weight: 4
+      Cost:
+        FineWood: { Amount: 7, PerLevel: 7 }
+        Chain: { Amount: 3, PerLevel: 1 }
+        BlackMetal: { Amount: 2 }
+    Boss:
+      Cost:
+        BlackMetal: { Amount: 1, PerLevel: 1 }
+    Rim:
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        BlackMetal: { Amount: 1, PerLevel: 1 }
+    Emblem:
+      Cost:
+        BlackMetal: { Amount: 1, PerLevel: 1 }
+  RoundShield:
+    Face:
+      Block: 78
+      BlockPerLevel: 6
+      Deflection: 50
+      DeflectionPerLevel: 5
+      Parry: 1.5
+      Weight: 5
+      Cost:
+        FineWood: { Amount: 10, PerLevel: 10 }
+        Chain: { Amount: 5, PerLevel: 2 }
+        BlackMetal: { Amount: 3, PerLevel: 1 }
+    Boss:
+      Cost:
+        BlackMetal: { Amount: 2, PerLevel: 1 }
+    Rim:
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        BlackMetal: { Amount: 2, PerLevel: 1 }
+    Emblem:
+      Cost:
+        BlackMetal: { Amount: 1, PerLevel: 1 }
+  KiteShield:
+    Face:
+      Block: 91
+      BlockPerLevel: 6
+      Deflection: 150
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 5
+      Cost:
+        FineWood: { Amount: 15, PerLevel: 10 }
+        Chain: { Amount: 7, PerLevel: 2 }
+        BlackMetal: { Amount: 4, PerLevel: 1 }
+    Boss:
+      Cost:
+        BlackMetal: { Amount: 3, PerLevel: 1 }
+    Rim:
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        BlackMetal: { Amount: 2, PerLevel: 1 }
+    Emblem:
+      Cost:
+        BlackMetal: { Amount: 1, PerLevel: 1 }
+  TowerShield:
+    Face:
+      Block: 104
+      BlockPerLevel: 6
+      Deflection: 150
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 5
+      Cost:
+        FineWood: { Amount: 15, PerLevel: 10 }
+        Chain: { Amount: 7, PerLevel: 2 }
+        BlackMetal: { Amount: 4, PerLevel: 1 }
+    Boss:
+      Cost:
+        BlackMetal: { Amount: 3, PerLevel: 1 }
+    Rim:
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        BlackMetal: { Amount: 2, PerLevel: 1 }
+    Emblem:
+      Cost:
+        BlackMetal: { Amount: 1, PerLevel: 1 }
+  Shortbow:
+    Limb:
+      Damage: { Pierce: 42 }
+      DamagePerLevel: { Pierce: 2 }
+      DrawTime: 1.9
+      DrawStamina: 8.4
+      ArrowSpeed: 51
+      DrawnRun: 0.75
+      Cost:
+        FineWood: { Amount: 10, PerLevel: 3 }
+        BlackMetal: { Amount: 7, PerLevel: 3 }
+    Grip:
+      SlotCost: { Fittings: { BlackMetal: { Amount: 1 } } }
+    Tip:
+      Knockback: 16
+      Backstab: 3
+      Cost:
+        BlackMetal: { Amount: 4, PerLevel: 2 }
+    Wrap:
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        BlackMetal: { Amount: 3, PerLevel: 1 }
+  Longbow:
+    Limb:
+      Damage: { Pierce: 60 }
+      DamagePerLevel: { Pierce: 3 }
+      DrawTime: 2.5
+      DrawStamina: 12
+      ArrowSpeed: 60
+      Cost:
+        FineWood: { Amount: 15, PerLevel: 5 }
+        BlackMetal: { Amount: 10, PerLevel: 5 }
+    Grip:
+      SlotCost: { Fittings: { BlackMetal: { Amount: 1 } } }
+    Tip:
+      Knockback: 22
+      Backstab: 3
+      Cost:
+        BlackMetal: { Amount: 6, PerLevel: 3 }
+    Wrap:
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        BlackMetal: { Amount: 4, PerLevel: 2 }
+  Greatbow:
+    Limb:
+      Damage: { Pierce: 81 }
+      DamagePerLevel: { Pierce: 4 }
+      DrawTime: 3.75
+      SkilledDraw: 0.27
+      DrawStamina: 18
+      ArrowSpeed: 69
+      DrawnWalk: 0.17
+      Cost:
+        FineWood: { Amount: 22, PerLevel: 8 }
+        BlackMetal: { Amount: 15, PerLevel: 8 }
+    Grip:
+      SlotCost: { Fittings: { BlackMetal: { Amount: 1 } } }
+    Tip:
+      Knockback: 44
+      Backstab: 3
+      Cost:
+        BlackMetal: { Amount: 9, PerLevel: 4 }
+    Wrap:
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        BlackMetal: { Amount: 6, PerLevel: 3 }
+  LightCrossbow:
+    Prod:
+      Damage: { Pierce: 117 }
+      DamagePerLevel: { Pierce: 2 }
+      ReloadTime: 2
+      ReloadStamina: 0.6
+      BoltSpeed: 170
+      Spread: 1
+      ReloadRun: 0.75
+      Cost:
+        FineWood: { Amount: 5, PerLevel: 3 }
+        BlackMetal: { Amount: 8, PerLevel: 4 }
+        LinenThread: { Amount: 4, PerLevel: 3 }
+    Stock:
+      Durability: 125
+      DurabilityPerLevel: 50
+      Cost:
+        BlackMetal: { Amount: 5, PerLevel: 3 }
+      SlotCost: { Fittings: { BlackMetal: { Amount: 1 } } }
+    Stirrup:
+      Knockback: 120
+      Backstab: 3
+      Cost:
+        BlackMetal: { Amount: 5, PerLevel: 3 }
+    Spanner:
+      Cost:
+        Iron: { Amount: 3, PerLevel: 1 }
+  Crossbow:
+    Prod:
+      Damage: { Pierce: 180 }
+      DamagePerLevel: { Pierce: 3 }
+      ReloadTime: 3.5
+      ReloadStamina: 1
+      BoltSpeed: 200
+      Cost:
+        FineWood: { Amount: 8, PerLevel: 4 }
+        BlackMetal: { Amount: 12, PerLevel: 6 }
+        LinenThread: { Amount: 6, PerLevel: 4 }
+    Stirrup:
+      Knockback: 200
+      Backstab: 3
+      Cost:
+        BlackMetal: { Amount: 8, PerLevel: 4 }
+    Stock:
+      SlotCost: { Fittings: { BlackMetal: { Amount: 1 } } }
+    Spanner:
+      Cost:
+        Iron: { Amount: 4, PerLevel: 2 }
+  HeavyCrossbow:
+    Prod:
+      Damage: { Pierce: 270 }
+      DamagePerLevel: { Pierce: 4 }
+      ReloadTime: 6
+      SkilledReload: 0.6
+      ReloadStamina: 2
+      BoltSpeed: 220
+      ReloadWalk: 0.17
+      Cost:
+        FineWood: { Amount: 12, PerLevel: 6 }
+        BlackMetal: { Amount: 18, PerLevel: 9 }
+        LinenThread: { Amount: 9, PerLevel: 6 }
+    Stirrup:
+      Knockback: 300
+      Backstab: 3
+      Cost:
+        BlackMetal: { Amount: 12, PerLevel: 6 }
+    Stock:
+      SlotCost: { Fittings: { BlackMetal: { Amount: 1 } } }
+    Spanner:
+      Cost:
+        Iron: { Amount: 6, PerLevel: 3 }
+Mistlands:
+  ForgeLevel: 5
+  Sword:
+    Blade:
+      Damage: { Slash: 75, Frost: 40 }
+      DamagePerLevel: { Frost: 6, Spirit: 5 }
+      Stamina: 18.2
+      SecondaryStamina: 36.4
+      ToolTier: 5
+      Cost:
+        Iron: { Amount: 9, PerLevel: 6 }
+        Eitr: { Amount: 7, PerLevel: 3 }
+        Wisp: { Amount: 3, PerLevel: 1 }
+    Guard:
+      Block: 48
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Iron: { Amount: 4, PerLevel: 2 }
+        Eitr: { Amount: 2, PerLevel: 1 }
+    Grip:
+      StaminaFactor: 0.88
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        Iron: { Amount: 2, PerLevel: 2 }
+        Eitr: { Amount: 1, PerLevel: 1 }
+      SlotCost: { Fittings: { Iron: { Amount: 1 }, Eitr: { Amount: 1 } } }
+    Pommel:
+      Knockback: 48
+      Backstab: 3
+      Cost:
+        Iron: { Amount: 2, PerLevel: 2 }
+        Eitr: { Amount: 1, PerLevel: 1 }
+  Axe:
+    Head:
+      Damage: { Slash: 80, Chop: 70, Poison: 40 }
+      DamagePerLevel: { Slash: 5, Chop: 3 }
+      Stamina: 18.2
+      SecondaryStamina: 36.4
+      ToolTier: 4
+      Cost:
+        Iron: { Amount: 9, PerLevel: 6 }
+        Eitr: { Amount: 7, PerLevel: 1 }
+        Bilebag: { Amount: 3, PerLevel: 1 }
+    Collar:
+      Block: 48
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Iron: { Amount: 4, PerLevel: 2 }
+        Eitr: { Amount: 2 }
+    Haft:
+      SlotCost: { Fittings: { Iron: { Amount: 1 }, Eitr: { Amount: 1 } } }
+    Cap:
+      Knockback: 60
+      Backstab: 3
+      Cost:
+        Iron: { Amount: 2, PerLevel: 2 }
+        Eitr: { Amount: 1 }
+  Mace:
+    Head:
+      Damage: { Blunt: 115 }
+      DamagePerLevel: { Blunt: 6 }
+      Stamina: 17
+      SecondaryStamina: 31.8
+      ToolTier: 4
+      Cost:
+        BlackMarble: { Amount: 14, PerLevel: 7 }
+        Bronze: { Amount: 6, PerLevel: 3 }
+        Eitr: { Amount: 5, PerLevel: 2 }
+    Collar:
+      Block: 48
+      Deflection: 30
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        BlackMarble: { Amount: 4, PerLevel: 2 }
+        Bronze: { Amount: 2, PerLevel: 1 }
+        Eitr: { Amount: 2 }
+    Haft:
+      StaminaFactor: 0.88
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        BlackMarble: { Amount: 4, PerLevel: 2 }
+        Bronze: { Amount: 2, PerLevel: 1 }
+        Eitr: { Amount: 2 }
+      SlotCost: { Fittings: { Iron: { Amount: 1 }, Eitr: { Amount: 1 } } }
+    Cap:
+      Knockback: 100
+      Backstab: 3
+      Cost:
+        BlackMarble: { Amount: 2, PerLevel: 1 }
+        Bronze: { Amount: 2, PerLevel: 1 }
+        Eitr: { Amount: 1 }
+  Knife:
+    Blade:
+      Damage: { Slash: 39, Pierce: 39 }
+      DamagePerLevel: { Slash: 1, Pierce: 1 }
+      Stamina: 15.9
+      SecondaryStamina: 43.2
+      ToolTier: 4
+      Cost:
+        BlackMetal: { Amount: 5, PerLevel: 2 }
+        Eitr: { Amount: 3, PerLevel: 1 }
+    Guard:
+      Block: 4
+      Deflection: 18
+      DeflectionPerLevel: 5
+      Parry: 4
+      Cost:
+        BlackMetal: { Amount: 2, PerLevel: 1 }
+        Iron: { Amount: 1, PerLevel: 1 }
+    Handle:
+      StaminaFactor: 0.88
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        BlackMetal: { Amount: 1, PerLevel: 1 }
+        Iron: { Amount: 1, PerLevel: 1 }
+      SlotCost: { Fittings: { Iron: { Amount: 1 }, Eitr: { Amount: 1 } } }
+    Pommel:
+      Knockback: 14
+      Backstab: 6
+      Cost:
+        BlackMetal: { Amount: 1, PerLevel: 1 }
+        Iron: { Amount: 1, PerLevel: 1 }
+  Fist:
+    Head:
+      Damage: { Slash: 91 }
+      DamagePerLevel: { Slash: 4 }
+      Stamina: 14.8
+      SecondaryStamina: 22.7
+      ToolTier: 3
+      Cost:
+        BlackMetal: { Amount: 3, PerLevel: 1 }
+        Eitr: { Amount: 2, PerLevel: 1 }
+    Plate:
+      Block: 5
+      BlockPerLevel: 1
+      Deflection: 10
+      DeflectionPerLevel: 5
+      Parry: 6
+      Cost:
+        BlackMetal: { Amount: 1 }
+        Iron: { Amount: 1 }
+    Grip:
+      StaminaFactor: 0.88
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        ScaleHide: { Amount: 2, PerLevel: 1 }
+    Cuff:
+      Knockback: 20
+      Backstab: 6
+      Cost:
+        BlackMetal: { Amount: 1, PerLevel: 1 }
+        Iron: { Amount: 1 }
+  Spear:
+    Head:
+      Damage: { Pierce: 115 }
+      DamagePerLevel: { Pierce: 6 }
+      Stamina: 18.2
+      SecondaryStamina: 20.5
+      ToolTier: 5
+      Cost:
+        Iron: { Amount: 4, PerLevel: 2 }
+        Eitr: { Amount: 4, PerLevel: 1 }
+        Mandible: { Amount: 2, PerLevel: 1 }
+    Collar:
+      Block: 48
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Iron: { Amount: 2, PerLevel: 1 }
+        Eitr: { Amount: 1 }
+    Shaft:
+      SlotCost: { Fittings: { Iron: { Amount: 1 }, Eitr: { Amount: 1 } } }
+    Butt:
+      Knockback: 20
+      Backstab: 3
+      Cost:
+        Iron: { Amount: 1, PerLevel: 1 }
+        Eitr: { Amount: 1 }
+  Atgeir:
+    Head:
+      Damage: { Pierce: 85, Lightning: 40 }
+      DamagePerLevel: { Lightning: 6 }
+      Stamina: 22.7
+      SecondaryStamina: 45.5
+      ToolTier: 5
+      Cost:
+        Eitr: { Amount: 10, PerLevel: 8 }
+        Silver: { Amount: 3, PerLevel: 3 }
+        Mandible: { Amount: 2, PerLevel: 2 }
+    Collar:
+      Block: 64
+      Deflection: 40
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Eitr: { Amount: 3, PerLevel: 4 }
+        Silver: { Amount: 1, PerLevel: 1 }
+    Shaft:
+      SlotCost: { Fittings: { Iron: { Amount: 2 }, Eitr: { Amount: 1 } } }
+    Butt:
+      Knockback: 40
+      Backstab: 3
+      Cost:
+        Eitr: { Amount: 2, PerLevel: 3 }
+        Silver: { Amount: 1, PerLevel: 1 }
+  Greatsword:
+    Blade:
+      Damage: { Slash: 125, Lightning: 30 }
+      DamagePerLevel: { Slash: 6, Lightning: 5 }
+      Stamina: 22.7
+      SecondaryStamina: 45.5
+      ToolTier: 5
+      Cost:
+        Eitr: { Amount: 12, PerLevel: 6 }
+        Carapace: { PerLevel: 8 }
+    Guard:
+      Block: 62
+      Deflection: 50
+      DeflectionPerLevel: 10
+      Parry: 2
+      Cost:
+        Eitr: { Amount: 5, PerLevel: 2 }
+    Grip:
+      StaminaFactor: 0.88
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Eitr: { Amount: 3, PerLevel: 2 }
+      SlotCost: { Fittings: { Iron: { Amount: 2 }, Eitr: { Amount: 1 } } }
+    Pommel:
+      Knockback: 55
+      Backstab: 3
+      Cost:
+        Eitr: { Amount: 3, PerLevel: 2 }
+  Battleaxe:
+    Head:
+      Damage: { Slash: 130, Chop: 70 }
+      DamagePerLevel: { Slash: 6, Chop: 2.5 }
+      Stamina: 25
+      SecondaryStamina: 12.5
+      ToolTier: 4
+      Cost:
+        Iron: { Amount: 20, PerLevel: 10 }
+        Eitr: { Amount: 10 }
+    Collar:
+      Block: 64
+      Deflection: 70
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Iron: { Amount: 6, PerLevel: 3 }
+    Haft:
+      SlotCost: { Fittings: { Iron: { Amount: 2 }, Eitr: { Amount: 1 } } }
+    Cap:
+      Knockback: 70
+      Backstab: 3
+      Cost:
+        Iron: { Amount: 4, PerLevel: 2 }
+  Sledge:
+    Head:
+      Damage: { Blunt: 145 }
+      DamagePerLevel: { Blunt: 6 }
+      Stamina: 25
+      SecondaryStamina: 39.8
+      ToolTier: 5
+      Cost:
+        Iron: { Amount: 13, PerLevel: 10 }
+        Eitr: { Amount: 10, PerLevel: 2 }
+    Collar:
+      Block: 52
+      Deflection: 50
+      DeflectionPerLevel: 10
+      Parry: 2
+      Cost:
+        Iron: { Amount: 4, PerLevel: 3 }
+    Haft:
+      SlotCost: { Fittings: { Iron: { Amount: 2 }, Eitr: { Amount: 1 } } }
+    Cap:
+      Knockback: 100
+      Backstab: 2
+      Cost:
+        Iron: { Amount: 3, PerLevel: 2 }
+  Buckler:
+    Face:
+      Block: 78
+      BlockPerLevel: 6
+      Deflection: 30
+      Parry: 2.5
+      Weight: 5
+      Cost:
+        Carapace: { Amount: 10, PerLevel: 5 }
+        ScaleHide: { Amount: 3, PerLevel: 3 }
+        Eitr: { Amount: 10, PerLevel: 3 }
+    Boss:
+      Cost:
+        Carapace: { Amount: 2, PerLevel: 1 }
+    Rim:
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        Carapace: { Amount: 2, PerLevel: 1 }
+    Emblem:
+      Cost:
+        Carapace: { Amount: 2, PerLevel: 1 }
+  RoundShield:
+    Face:
+      Block: 96
+      BlockPerLevel: 6
+      Deflection: 50
+      DeflectionPerLevel: 5
+      Parry: 1.5
+      Weight: 5
+      Cost:
+        Carapace: { Amount: 12, PerLevel: 6 }
+        ScaleHide: { Amount: 3, PerLevel: 3 }
+        Eitr: { Amount: 10, PerLevel: 3 }
+    Boss:
+      Cost:
+        Carapace: { Amount: 3, PerLevel: 2 }
+    Rim:
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        Carapace: { Amount: 3, PerLevel: 1 }
+    Emblem:
+      Cost:
+        Carapace: { Amount: 2, PerLevel: 1 }
+  KiteShield:
+    Face:
+      Block: 109
+      BlockPerLevel: 6
+      Deflection: 150
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 5
+      Cost:
+        Carapace: { Amount: 18, PerLevel: 9 }
+        ScaleHide: { Amount: 5, PerLevel: 5 }
+        Eitr: { Amount: 15, PerLevel: 5 }
+    Boss:
+      Cost:
+        Carapace: { Amount: 5, PerLevel: 2 }
+    Rim:
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        Carapace: { Amount: 4, PerLevel: 2 }
+    Emblem:
+      Cost:
+        Carapace: { Amount: 3, PerLevel: 2 }
+  TowerShield:
+    Face:
+      Block: 122
+      BlockPerLevel: 6
+      Deflection: 150
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 5
+      Cost:
+        Carapace: { Amount: 18, PerLevel: 9 }
+        ScaleHide: { Amount: 5, PerLevel: 5 }
+        Eitr: { Amount: 15, PerLevel: 5 }
+    Boss:
+      Cost:
+        Carapace: { Amount: 5, PerLevel: 2 }
+    Rim:
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        Carapace: { Amount: 4, PerLevel: 2 }
+    Emblem:
+      Cost:
+        Carapace: { Amount: 3, PerLevel: 2 }
+  Shortbow:
+    Limb:
+      Damage: { Pierce: 50, Spirit: 4 }
+      DamagePerLevel: { Pierce: 3, Spirit: 4 }
+      DrawTime: 1.9
+      DrawStamina: 9.8
+      ArrowSpeed: 51
+      DrawnRun: 0.75
+      Cost:
+        YggdrasilWood: { Amount: 7, PerLevel: 3 }
+        BoneFragments: { Amount: 20, PerLevel: 10 }
+        Eitr: { Amount: 7 }
+    Grip:
+      SlotCost: { Fittings: { Iron: { Amount: 1 }, Eitr: { Amount: 1 } } }
+    Tip:
+      Knockback: 19
+      Backstab: 3
+      Cost:
+        BoneFragments: { Amount: 4, PerLevel: 2 }
+    Wrap:
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        BoneFragments: { Amount: 3, PerLevel: 1 }
+  Longbow:
+    Limb:
+      Damage: { Pierce: 72, Spirit: 5 }
+      DamagePerLevel: { Pierce: 4, Spirit: 5 }
+      DrawTime: 2.5
+      DrawStamina: 14
+      ArrowSpeed: 60
+      Cost:
+        YggdrasilWood: { Amount: 10, PerLevel: 5 }
+        BoneFragments: { Amount: 30, PerLevel: 15 }
+        Eitr: { Amount: 10 }
+    Grip:
+      SlotCost: { Fittings: { Iron: { Amount: 1 }, Eitr: { Amount: 1 } } }
+    Tip:
+      Knockback: 25
+      Backstab: 3
+      Cost:
+        BoneFragments: { Amount: 6, PerLevel: 3 }
+    Wrap:
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        BoneFragments: { Amount: 4, PerLevel: 2 }
+  Greatbow:
+    Limb:
+      Damage: { Pierce: 97, Spirit: 7 }
+      DamagePerLevel: { Pierce: 5, Spirit: 7 }
+      DrawTime: 3.75
+      SkilledDraw: 0.27
+      DrawStamina: 21
+      ArrowSpeed: 69
+      DrawnWalk: 0.17
+      Cost:
+        YggdrasilWood: { Amount: 15, PerLevel: 8 }
+        BoneFragments: { Amount: 45, PerLevel: 22 }
+        Eitr: { Amount: 15 }
+    Grip:
+      SlotCost: { Fittings: { Iron: { Amount: 1 }, Eitr: { Amount: 1 } } }
+    Tip:
+      Knockback: 50
+      Backstab: 3
+      Cost:
+        BoneFragments: { Amount: 9, PerLevel: 4 }
+    Wrap:
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        BoneFragments: { Amount: 6, PerLevel: 3 }
+  LightCrossbow:
+    Prod:
+      Damage: { Pierce: 130 }
+      DamagePerLevel: { Pierce: 2 }
+      ReloadTime: 2
+      ReloadStamina: 0.6
+      BoltSpeed: 170
+      Spread: 1
+      ReloadRun: 0.75
+      Cost:
+        YggdrasilWood: { Amount: 3, PerLevel: 1 }
+        Iron: { Amount: 3, PerLevel: 1 }
+        Root: { Amount: 3, PerLevel: 1 }
+    Stock:
+      Durability: 150
+      DurabilityPerLevel: 50
+      Cost:
+        Iron: { Amount: 1, PerLevel: 1 }
+      SlotCost: { Fittings: { Iron: { Amount: 1 }, Eitr: { Amount: 1 } } }
+    Stirrup:
+      Knockback: 126
+      Backstab: 3
+      Cost:
+        Iron: { Amount: 1, PerLevel: 1 }
+    Spanner:
+      Cost:
+        Iron: { Amount: 1, PerLevel: 1 }
+  Crossbow:
+    Prod:
+      Damage: { Pierce: 200 }
+      DamagePerLevel: { Pierce: 3 }
+      ReloadTime: 3.5
+      ReloadStamina: 1
+      BoltSpeed: 200
+      Cost:
+        YggdrasilWood: { Amount: 4, PerLevel: 2 }
+        Iron: { Amount: 4, PerLevel: 2 }
+        Root: { Amount: 4, PerLevel: 1 }
+    Stirrup:
+      Knockback: 210
+      Backstab: 3
+      Cost:
+        Iron: { Amount: 2, PerLevel: 1 }
+    Stock:
+      SlotCost: { Fittings: { Iron: { Amount: 1 }, Eitr: { Amount: 1 } } }
+    Spanner:
+      Cost:
+        Iron: { Amount: 2, PerLevel: 1 }
+  HeavyCrossbow:
+    Prod:
+      Damage: { Pierce: 300 }
+      DamagePerLevel: { Pierce: 4 }
+      ReloadTime: 6
+      SkilledReload: 0.6
+      ReloadStamina: 2
+      BoltSpeed: 220
+      ReloadWalk: 0.17
+      Cost:
+        YggdrasilWood: { Amount: 6, PerLevel: 3 }
+        Iron: { Amount: 6, PerLevel: 3 }
+        Root: { Amount: 6, PerLevel: 2 }
+    Stirrup:
+      Knockback: 315
+      Backstab: 3
+      Cost:
+        Iron: { Amount: 3, PerLevel: 2 }
+    Stock:
+      SlotCost: { Fittings: { Iron: { Amount: 1 }, Eitr: { Amount: 1 } } }
+    Spanner:
+      Cost:
+        Iron: { Amount: 3, PerLevel: 2 }
+Flametal:
+  ForgeLevel: 6
+  Sword:
+    Blade:
+      Damage: { Slash: 135 }
+      DamagePerLevel: { Slash: 6 }
+      Stamina: 18.8
+      SecondaryStamina: 33
+      ToolTier: 6
+      Cost:
+        FlametalNew: { Amount: 8, PerLevel: 7 }
+    Guard:
+      Block: 57
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        FlametalNew: { Amount: 2, PerLevel: 2 }
+    Grip:
+      StaminaFactor: 0.85
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        FlametalNew: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Fittings: { FlametalNew: { Amount: 1 } } }
+    Pommel:
+      Knockback: 50
+      Backstab: 3
+      Cost:
+        FlametalNew: { Amount: 2, PerLevel: 1 }
+  Axe:
+    Head:
+      Damage: { Slash: 140, Chop: 80 }
+      DamagePerLevel: { Slash: 5, Chop: 3 }
+      Stamina: 21.2
+      SecondaryStamina: 42.4
+      ToolTier: 6
+      Cost:
+        FlametalNew: { Amount: 8, PerLevel: 3 }
+    Collar:
+      Block: 57
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        FlametalNew: { Amount: 2, PerLevel: 2 }
+    Haft:
+      SlotCost: { Fittings: { FlametalNew: { Amount: 1 } } }
+    Cap:
+      Knockback: 60
+      Backstab: 3
+      Cost:
+        FlametalNew: { Amount: 2, PerLevel: 1 }
+  Mace:
+    Head:
+      Damage: { Blunt: 135 }
+      DamagePerLevel: { Blunt: 6 }
+      Stamina: 18.8
+      SecondaryStamina: 32.9
+      ToolTier: 6
+      Cost:
+        FlametalNew: { Amount: 10, PerLevel: 5 }
+        SulfurStone: { Amount: 5, PerLevel: 3 }
+    Collar:
+      Block: 57
+      Deflection: 30
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        FlametalNew: { Amount: 3, PerLevel: 2 }
+    Haft:
+      StaminaFactor: 0.85
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        FlametalNew: { Amount: 3, PerLevel: 2 }
+      SlotCost: { Fittings: { FlametalNew: { Amount: 1 } } }
+    Cap:
+      Knockback: 100
+      Backstab: 3
+      Cost:
+        FlametalNew: { Amount: 2, PerLevel: 1 }
+  Knife:
+    Blade:
+      Damage: { Slash: 45, Pierce: 45 }
+      DamagePerLevel: { Slash: 1, Pierce: 1 }
+      Stamina: 16.5
+      SecondaryStamina: 49.4
+      ToolTier: 4
+      Cost:
+        FlametalNew: { Amount: 6, PerLevel: 2 }
+    Guard:
+      Block: 2
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 4
+      Cost:
+        FlametalNew: { Amount: 2, PerLevel: 1 }
+    Handle:
+      StaminaFactor: 0.85
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        FlametalNew: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Fittings: { FlametalNew: { Amount: 1 } } }
+    Pommel:
+      Knockback: 15
+      Backstab: 6
+      Cost:
+        FlametalNew: { Amount: 2, PerLevel: 1 }
+  Fist:
+    Head:
+      Damage: { Slash: 103 }
+      DamagePerLevel: { Slash: 4 }
+      Stamina: 16.5
+      SecondaryStamina: 23.5
+      ToolTier: 3
+      Cost:
+        FlametalNew: { Amount: 5, PerLevel: 1 }
+    Plate:
+      Block: 5
+      BlockPerLevel: 1
+      Deflection: 10
+      DeflectionPerLevel: 5
+      Parry: 6
+      Cost:
+        FlametalNew: { Amount: 1, PerLevel: 1 }
+    Grip:
+      StaminaFactor: 0.85
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        AskHide: { Amount: 2, PerLevel: 1 }
+        MorgenSinew: { Amount: 2, PerLevel: 1 }
+    Cuff:
+      Knockback: 20
+      Backstab: 6
+      Cost:
+        FlametalNew: { Amount: 1, PerLevel: 1 }
+  # Flametal's second style, with the same numbers. Its bars are made at the black forge from flametal and frozen fuel.
+  Spear:
+    Head:
+      Damage: { Pierce: 135 }
+      DamagePerLevel: { Pierce: 6 }
+      Stamina: 18.8
+      SecondaryStamina: 21.2
+      ToolTier: 5
+      Cost:
+        FlametalNew: { Amount: 3, PerLevel: 3 }
+        BonemawSerpentTooth: { Amount: 3, PerLevel: 3 }
+    Collar:
+      Block: 57
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        FlametalNew: { Amount: 2, PerLevel: 2 }
+    Shaft:
+      SlotCost: { Fittings: { FlametalNew: { Amount: 1 } } }
+    Butt:
+      Knockback: 20
+      Backstab: 3
+      Cost:
+        FlametalNew: { Amount: 1, PerLevel: 1 }
+  Atgeir:
+    Head:
+      Damage: { Pierce: 145 }
+      DamagePerLevel: { Pierce: 6 }
+      Stamina: 25.9
+      SecondaryStamina: 49.4
+      ToolTier: 6
+      Cost:
+        FlametalNew: { Amount: 10, PerLevel: 6 }
+        Iron: { Amount: 4, PerLevel: 2 }
+    Collar:
+      Block: 64
+      Deflection: 40
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        FlametalNew: { Amount: 3, PerLevel: 2 }
+    Shaft:
+      SlotCost: { Fittings: { FlametalNew: { Amount: 2 } } }
+    Butt:
+      Knockback: 30
+      Backstab: 3
+      Cost:
+        FlametalNew: { Amount: 2, PerLevel: 2 }
+  Greatsword:
+    Blade:
+      Damage: { Slash: 170 }
+      DamagePerLevel: { Slash: 6 }
+      Stamina: 23.5
+      SecondaryStamina: 47.1
+      ToolTier: 6
+      Cost:
+        FlametalNew: { Amount: 20, PerLevel: 10 }
+    Guard:
+      Block: 64
+      Deflection: 50
+      DeflectionPerLevel: 10
+      Parry: 2
+      Cost:
+        FlametalNew: { Amount: 6, PerLevel: 3 }
+    Grip:
+      StaminaFactor: 0.85
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        FlametalNew: { Amount: 4, PerLevel: 2 }
+      SlotCost: { Fittings: { FlametalNew: { Amount: 2 } } }
+    Pommel:
+      Knockback: 55
+      Backstab: 3
+      Cost:
+        FlametalNew: { Amount: 4, PerLevel: 2 }
+  Battleaxe:
+    Head:
+      Damage: { Slash: 150, Chop: 90 }
+      DamagePerLevel: { Slash: 5, Chop: 2.5 }
+      Stamina: 32.9
+      SecondaryStamina: 16.5
+      ToolTier: 6
+      Cost:
+        FlametalNew: { Amount: 13, PerLevel: 6 }
+        CharredBone: { Amount: 20, PerLevel: 15 }
+    Collar:
+      Block: 78
+      Deflection: 70
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        FlametalNew: { Amount: 4, PerLevel: 2 }
+    Haft:
+      SlotCost: { Fittings: { FlametalNew: { Amount: 2 } } }
+    Cap:
+      Knockback: 70
+      Backstab: 3
+      Cost:
+        FlametalNew: { Amount: 3, PerLevel: 2 }
+  Sledge:
+    Head:
+      Damage: { Blunt: 165 }
+      DamagePerLevel: { Blunt: 6 }
+      Stamina: 28.2
+      SecondaryStamina: 35.3
+      ToolTier: 6
+      Cost:
+        FlametalNew: { Amount: 20, PerLevel: 10 }
+        Iron: { Amount: 4 }
+        Eitr: { Amount: 6, PerLevel: 3 }
+    Collar:
+      Block: 64
+      Deflection: 50
+      DeflectionPerLevel: 10
+      Parry: 2
+      Cost:
+        FlametalNew: { Amount: 6, PerLevel: 3 }
+    Haft:
+      SlotCost: { Fittings: { FlametalNew: { Amount: 2 } } }
+    Cap:
+      Knockback: 100
+      Backstab: 2
+      Cost:
+        FlametalNew: { Amount: 4, PerLevel: 2 }
+  Buckler:
+    Face:
+      Block: 83
+      BlockPerLevel: 6
+      Deflection: 30
+      Parry: 2.5
+      Weight: 4
+      Cost:
+        Blackwood: { Amount: 7, PerLevel: 7 }
+        AskHide: { Amount: 1, PerLevel: 1 }
+        FlametalNew: { Amount: 2 }
+    Boss:
+      Cost:
+        FlametalNew: { Amount: 1, PerLevel: 1 }
+    Rim:
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        FlametalNew: { Amount: 1, PerLevel: 1 }
+    Emblem:
+      Cost:
+        FlametalNew: { Amount: 1, PerLevel: 1 }
+  RoundShield:
+    Face:
+      Block: 114
+      BlockPerLevel: 6
+      Deflection: 50
+      DeflectionPerLevel: 5
+      Parry: 1.5
+      Weight: 5
+      Cost:
+        Blackwood: { Amount: 10, PerLevel: 10 }
+        AskHide: { Amount: 2, PerLevel: 2 }
+        FlametalNew: { Amount: 3, PerLevel: 1 }
+    Boss:
+      Cost:
+        FlametalNew: { Amount: 2, PerLevel: 1 }
+    Rim:
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        FlametalNew: { Amount: 2, PerLevel: 1 }
+    Emblem:
+      Cost:
+        FlametalNew: { Amount: 1, PerLevel: 1 }
+  KiteShield:
+    Face:
+      Block: 127
+      BlockPerLevel: 6
+      Deflection: 150
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 5
+      Cost:
+        Blackwood: { Amount: 15, PerLevel: 10 }
+        AskHide: { Amount: 5, PerLevel: 2 }
+        FlametalNew: { Amount: 4, PerLevel: 1 }
+    Boss:
+      Cost:
+        FlametalNew: { Amount: 3, PerLevel: 1 }
+    Rim:
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        FlametalNew: { Amount: 2, PerLevel: 1 }
+    Emblem:
+      Cost:
+        FlametalNew: { Amount: 1, PerLevel: 1 }
+  TowerShield:
+    Face:
+      Block: 140
+      BlockPerLevel: 6
+      Deflection: 150
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 5
+      Cost:
+        Blackwood: { Amount: 15, PerLevel: 10 }
+        AskHide: { Amount: 5, PerLevel: 2 }
+        FlametalNew: { Amount: 4, PerLevel: 1 }
+    Boss:
+      Cost:
+        FlametalNew: { Amount: 3, PerLevel: 1 }
+    Rim:
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        FlametalNew: { Amount: 2, PerLevel: 1 }
+    Emblem:
+      Cost:
+        FlametalNew: { Amount: 1, PerLevel: 1 }
+  Shortbow:
+    Limb:
+      Damage: { Pierce: 57 }
+      DamagePerLevel: { Pierce: 3, Spirit: 4 }
+      DrawTime: 1.9
+      DrawStamina: 9.8
+      ArrowSpeed: 51
+      DrawnRun: 0.75
+      Cost:
+        Blackwood: { Amount: 7, PerLevel: 3 }
+        CharredBone: { Amount: 11, PerLevel: 7 }
+        BonemawSerpentTooth: { Amount: 3, PerLevel: 3 }
+    Grip:
+      SlotCost: { Fittings: { FlametalNew: { Amount: 1 } } }
+    Tip:
+      Knockback: 19
+      Backstab: 3
+      Cost:
+        FlametalNew: { Amount: 2, PerLevel: 2 }
+    Wrap:
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        FlametalNew: { Amount: 1, PerLevel: 1 }
+  Longbow:
+    Limb:
+      Damage: { Pierce: 82 }
+      DamagePerLevel: { Pierce: 4, Spirit: 5 }
+      DrawTime: 2.5
+      DrawStamina: 14
+      ArrowSpeed: 60
+      Cost:
+        Blackwood: { Amount: 10, PerLevel: 5 }
+        CharredBone: { Amount: 16, PerLevel: 10 }
+        BonemawSerpentTooth: { Amount: 5, PerLevel: 5 }
+    Grip:
+      SlotCost: { Fittings: { FlametalNew: { Amount: 1 } } }
+    Tip:
+      Knockback: 25
+      Backstab: 3
+      Cost:
+        FlametalNew: { Amount: 3, PerLevel: 3 }
+    Wrap:
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        FlametalNew: { Amount: 2, PerLevel: 2 }
+  Greatbow:
+    Limb:
+      Damage: { Pierce: 111 }
+      DamagePerLevel: { Pierce: 5, Spirit: 7 }
+      DrawTime: 3.75
+      SkilledDraw: 0.27
+      DrawStamina: 21
+      ArrowSpeed: 69
+      DrawnWalk: 0.17
+      Cost:
+        Blackwood: { Amount: 15, PerLevel: 8 }
+        CharredBone: { Amount: 24, PerLevel: 15 }
+        BonemawSerpentTooth: { Amount: 8, PerLevel: 8 }
+    Grip:
+      SlotCost: { Fittings: { FlametalNew: { Amount: 1 } } }
+    Tip:
+      Knockback: 50
+      Backstab: 3
+      Cost:
+        FlametalNew: { Amount: 4, PerLevel: 4 }
+    Wrap:
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        FlametalNew: { Amount: 3, PerLevel: 3 }
+  LightCrossbow:
+    Prod:
+      Damage: { Pierce: 143 }
+      DamagePerLevel: { Pierce: 2 }
+      ReloadTime: 2
+      ReloadStamina: 0.6
+      BoltSpeed: 170
+      Spread: 1
+      ReloadRun: 0.75
+      Cost:
+        Blackwood: { Amount: 4, PerLevel: 2 }
+        FlametalNew: { Amount: 3, PerLevel: 1 }
+        MorgenSinew: { Amount: 1, PerLevel: 1 }
+    Stock:
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        FlametalNew: { Amount: 1, PerLevel: 1 }
+      SlotCost: { Fittings: { FlametalNew: { Amount: 1 } } }
+    Stirrup:
+      Knockback: 126
+      Backstab: 3
+      Cost:
+        FlametalNew: { Amount: 1, PerLevel: 1 }
+        BonemawSerpentTooth: { Amount: 3, PerLevel: 3 }
+    Spanner:
+      Cost:
+        FlametalNew: { Amount: 1, PerLevel: 1 }
+  Crossbow:
+    Prod:
+      Damage: { Pierce: 220 }
+      DamagePerLevel: { Pierce: 3 }
+      ReloadTime: 3.5
+      ReloadStamina: 1
+      BoltSpeed: 200
+      Cost:
+        Blackwood: { Amount: 6, PerLevel: 3 }
+        FlametalNew: { Amount: 4, PerLevel: 2 }
+        MorgenSinew: { Amount: 2, PerLevel: 1 }
+    Stirrup:
+      Knockback: 210
+      Backstab: 3
+      Cost:
+        FlametalNew: { Amount: 2, PerLevel: 1 }
+        BonemawSerpentTooth: { Amount: 4, PerLevel: 4 }
+    Stock:
+      SlotCost: { Fittings: { FlametalNew: { Amount: 1 } } }
+    Spanner:
+      Cost:
+        FlametalNew: { Amount: 2, PerLevel: 1 }
+  HeavyCrossbow:
+    Prod:
+      Damage: { Pierce: 330 }
+      DamagePerLevel: { Pierce: 4 }
+      ReloadTime: 6
+      SkilledReload: 0.6
+      ReloadStamina: 2
+      BoltSpeed: 220
+      ReloadWalk: 0.17
+      Cost:
+        Blackwood: { Amount: 9, PerLevel: 4 }
+        FlametalNew: { Amount: 6, PerLevel: 3 }
+        MorgenSinew: { Amount: 3, PerLevel: 2 }
+    Stirrup:
+      Knockback: 315
+      Backstab: 3
+      Cost:
+        FlametalNew: { Amount: 3, PerLevel: 2 }
+        BonemawSerpentTooth: { Amount: 6, PerLevel: 6 }
+    Stock:
+      SlotCost: { Fittings: { FlametalNew: { Amount: 1 } } }
+    Spanner:
+      Cost:
+        FlametalNew: { Amount: 3, PerLevel: 2 }
+Embersteel:
+  ForgeLevel: 6
+  Sword:
+    Blade:
+      Damage: { Slash: 135 }
+      DamagePerLevel: { Slash: 6 }
+      Stamina: 18.8
+      SecondaryStamina: 33
+      ToolTier: 6
+      Cost:
+        VAE_Embersteel: { Amount: 8, PerLevel: 7 }
+    Guard:
+      Block: 57
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        VAE_Embersteel: { Amount: 2, PerLevel: 2 }
+    Grip:
+      StaminaFactor: 0.85
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        VAE_Embersteel: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Fittings: { VAE_Embersteel: { Amount: 1 } } }
+    Pommel:
+      Knockback: 50
+      Backstab: 3
+      Cost:
+        VAE_Embersteel: { Amount: 2, PerLevel: 1 }
+  Axe:
+    Head:
+      Damage: { Slash: 140, Chop: 80 }
+      DamagePerLevel: { Slash: 5, Chop: 3 }
+      Stamina: 21.2
+      SecondaryStamina: 42.4
+      ToolTier: 6
+      Cost:
+        VAE_Embersteel: { Amount: 8, PerLevel: 3 }
+    Collar:
+      Block: 57
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        VAE_Embersteel: { Amount: 2, PerLevel: 2 }
+    Haft:
+      SlotCost: { Fittings: { VAE_Embersteel: { Amount: 1 } } }
+    Cap:
+      Knockback: 60
+      Backstab: 3
+      Cost:
+        VAE_Embersteel: { Amount: 2, PerLevel: 1 }
+  Mace:
+    Head:
+      Damage: { Blunt: 135 }
+      DamagePerLevel: { Blunt: 6 }
+      Stamina: 18.8
+      SecondaryStamina: 32.9
+      ToolTier: 6
+      Cost:
+        VAE_Embersteel: { Amount: 10, PerLevel: 5 }
+        SulfurStone: { Amount: 5, PerLevel: 3 }
+    Collar:
+      Block: 57
+      Deflection: 30
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        VAE_Embersteel: { Amount: 3, PerLevel: 2 }
+    Haft:
+      StaminaFactor: 0.85
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        VAE_Embersteel: { Amount: 3, PerLevel: 2 }
+      SlotCost: { Fittings: { VAE_Embersteel: { Amount: 1 } } }
+    Cap:
+      Knockback: 100
+      Backstab: 3
+      Cost:
+        VAE_Embersteel: { Amount: 2, PerLevel: 1 }
+  Knife:
+    Blade:
+      Damage: { Slash: 45, Pierce: 45 }
+      DamagePerLevel: { Slash: 1, Pierce: 1 }
+      Stamina: 16.5
+      SecondaryStamina: 49.4
+      ToolTier: 4
+      Cost:
+        VAE_Embersteel: { Amount: 6, PerLevel: 2 }
+    Guard:
+      Block: 2
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 4
+      Cost:
+        VAE_Embersteel: { Amount: 2, PerLevel: 1 }
+    Handle:
+      StaminaFactor: 0.85
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        VAE_Embersteel: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Fittings: { VAE_Embersteel: { Amount: 1 } } }
+    Pommel:
+      Knockback: 15
+      Backstab: 6
+      Cost:
+        VAE_Embersteel: { Amount: 2, PerLevel: 1 }
+  Fist:
+    Head:
+      Damage: { Slash: 103 }
+      DamagePerLevel: { Slash: 4 }
+      Stamina: 16.5
+      SecondaryStamina: 23.5
+      ToolTier: 3
+      Cost:
+        VAE_Embersteel: { Amount: 5, PerLevel: 1 }
+    Plate:
+      Block: 5
+      BlockPerLevel: 1
+      Deflection: 10
+      DeflectionPerLevel: 5
+      Parry: 6
+      Cost:
+        VAE_Embersteel: { Amount: 1, PerLevel: 1 }
+    Grip:
+      StaminaFactor: 0.85
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        AskHide: { Amount: 2, PerLevel: 1 }
+        MorgenSinew: { Amount: 2, PerLevel: 1 }
+    Cuff:
+      Knockback: 20
+      Backstab: 6
+      Cost:
+        VAE_Embersteel: { Amount: 1, PerLevel: 1 }
+  Spear:
+    Head:
+      Damage: { Pierce: 135 }
+      DamagePerLevel: { Pierce: 6 }
+      Stamina: 18.8
+      SecondaryStamina: 21.2
+      ToolTier: 5
+      Cost:
+        VAE_Embersteel: { Amount: 3, PerLevel: 3 }
+        BonemawSerpentTooth: { Amount: 3, PerLevel: 3 }
+    Collar:
+      Block: 57
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        VAE_Embersteel: { Amount: 2, PerLevel: 2 }
+    Shaft:
+      SlotCost: { Fittings: { VAE_Embersteel: { Amount: 1 } } }
+    Butt:
+      Knockback: 20
+      Backstab: 3
+      Cost:
+        VAE_Embersteel: { Amount: 1, PerLevel: 1 }
+  Atgeir:
+    Head:
+      Damage: { Pierce: 145 }
+      DamagePerLevel: { Pierce: 6 }
+      Stamina: 25.9
+      SecondaryStamina: 49.4
+      ToolTier: 6
+      Cost:
+        VAE_Embersteel: { Amount: 10, PerLevel: 6 }
+        Iron: { Amount: 4, PerLevel: 2 }
+    Collar:
+      Block: 64
+      Deflection: 40
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        VAE_Embersteel: { Amount: 3, PerLevel: 2 }
+    Shaft:
+      SlotCost: { Fittings: { VAE_Embersteel: { Amount: 2 } } }
+    Butt:
+      Knockback: 30
+      Backstab: 3
+      Cost:
+        VAE_Embersteel: { Amount: 2, PerLevel: 2 }
+  Greatsword:
+    Blade:
+      Damage: { Slash: 170 }
+      DamagePerLevel: { Slash: 6 }
+      Stamina: 23.5
+      SecondaryStamina: 47.1
+      ToolTier: 6
+      Cost:
+        VAE_Embersteel: { Amount: 20, PerLevel: 10 }
+    Guard:
+      Block: 64
+      Deflection: 50
+      DeflectionPerLevel: 10
+      Parry: 2
+      Cost:
+        VAE_Embersteel: { Amount: 6, PerLevel: 3 }
+    Grip:
+      StaminaFactor: 0.85
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        VAE_Embersteel: { Amount: 4, PerLevel: 2 }
+      SlotCost: { Fittings: { VAE_Embersteel: { Amount: 2 } } }
+    Pommel:
+      Knockback: 55
+      Backstab: 3
+      Cost:
+        VAE_Embersteel: { Amount: 4, PerLevel: 2 }
+  Battleaxe:
+    Head:
+      Damage: { Slash: 150, Chop: 90 }
+      DamagePerLevel: { Slash: 5, Chop: 2.5 }
+      Stamina: 32.9
+      SecondaryStamina: 16.5
+      ToolTier: 6
+      Cost:
+        VAE_Embersteel: { Amount: 13, PerLevel: 6 }
+        CharredBone: { Amount: 20, PerLevel: 15 }
+    Collar:
+      Block: 78
+      Deflection: 70
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        VAE_Embersteel: { Amount: 4, PerLevel: 2 }
+    Haft:
+      SlotCost: { Fittings: { VAE_Embersteel: { Amount: 2 } } }
+    Cap:
+      Knockback: 70
+      Backstab: 3
+      Cost:
+        VAE_Embersteel: { Amount: 3, PerLevel: 2 }
+  Sledge:
+    Head:
+      Damage: { Blunt: 165 }
+      DamagePerLevel: { Blunt: 6 }
+      Stamina: 28.2
+      SecondaryStamina: 35.3
+      ToolTier: 6
+      Cost:
+        VAE_Embersteel: { Amount: 20, PerLevel: 10 }
+        Iron: { Amount: 4 }
+        Eitr: { Amount: 6, PerLevel: 3 }
+    Collar:
+      Block: 64
+      Deflection: 50
+      DeflectionPerLevel: 10
+      Parry: 2
+      Cost:
+        VAE_Embersteel: { Amount: 6, PerLevel: 3 }
+    Haft:
+      SlotCost: { Fittings: { VAE_Embersteel: { Amount: 2 } } }
+    Cap:
+      Knockback: 100
+      Backstab: 2
+      Cost:
+        VAE_Embersteel: { Amount: 4, PerLevel: 2 }
+  Buckler:
+    Face:
+      Block: 83
+      BlockPerLevel: 6
+      Deflection: 30
+      Parry: 2.5
+      Weight: 4
+      Cost:
+        Blackwood: { Amount: 7, PerLevel: 7 }
+        AskHide: { Amount: 1, PerLevel: 1 }
+        VAE_Embersteel: { Amount: 2 }
+    Boss:
+      Cost:
+        VAE_Embersteel: { Amount: 1, PerLevel: 1 }
+    Rim:
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        VAE_Embersteel: { Amount: 1, PerLevel: 1 }
+    Emblem:
+      Cost:
+        VAE_Embersteel: { Amount: 1, PerLevel: 1 }
+  RoundShield:
+    Face:
+      Block: 114
+      BlockPerLevel: 6
+      Deflection: 50
+      DeflectionPerLevel: 5
+      Parry: 1.5
+      Weight: 5
+      Cost:
+        Blackwood: { Amount: 10, PerLevel: 10 }
+        AskHide: { Amount: 2, PerLevel: 2 }
+        VAE_Embersteel: { Amount: 3, PerLevel: 1 }
+    Boss:
+      Cost:
+        VAE_Embersteel: { Amount: 2, PerLevel: 1 }
+    Rim:
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        VAE_Embersteel: { Amount: 2, PerLevel: 1 }
+    Emblem:
+      Cost:
+        VAE_Embersteel: { Amount: 1, PerLevel: 1 }
+  KiteShield:
+    Face:
+      Block: 127
+      BlockPerLevel: 6
+      Deflection: 150
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 5
+      Cost:
+        Blackwood: { Amount: 15, PerLevel: 10 }
+        AskHide: { Amount: 5, PerLevel: 2 }
+        VAE_Embersteel: { Amount: 4, PerLevel: 1 }
+    Boss:
+      Cost:
+        VAE_Embersteel: { Amount: 3, PerLevel: 1 }
+    Rim:
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        VAE_Embersteel: { Amount: 2, PerLevel: 1 }
+    Emblem:
+      Cost:
+        VAE_Embersteel: { Amount: 1, PerLevel: 1 }
+  TowerShield:
+    Face:
+      Block: 140
+      BlockPerLevel: 6
+      Deflection: 150
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 5
+      Cost:
+        Blackwood: { Amount: 15, PerLevel: 10 }
+        AskHide: { Amount: 5, PerLevel: 2 }
+        VAE_Embersteel: { Amount: 4, PerLevel: 1 }
+    Boss:
+      Cost:
+        VAE_Embersteel: { Amount: 3, PerLevel: 1 }
+    Rim:
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        VAE_Embersteel: { Amount: 2, PerLevel: 1 }
+    Emblem:
+      Cost:
+        VAE_Embersteel: { Amount: 1, PerLevel: 1 }
+  Shortbow:
+    Limb:
+      Damage: { Pierce: 57 }
+      DamagePerLevel: { Pierce: 3, Spirit: 4 }
+      DrawTime: 1.9
+      DrawStamina: 9.8
+      ArrowSpeed: 51
+      DrawnRun: 0.75
+      Cost:
+        Blackwood: { Amount: 7, PerLevel: 3 }
+        CharredBone: { Amount: 11, PerLevel: 7 }
+        BonemawSerpentTooth: { Amount: 3, PerLevel: 3 }
+    Grip:
+      SlotCost: { Fittings: { VAE_Embersteel: { Amount: 1 } } }
+    Tip:
+      Knockback: 19
+      Backstab: 3
+      Cost:
+        VAE_Embersteel: { Amount: 2, PerLevel: 2 }
+    Wrap:
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        VAE_Embersteel: { Amount: 1, PerLevel: 1 }
+  Longbow:
+    Limb:
+      Damage: { Pierce: 82 }
+      DamagePerLevel: { Pierce: 4, Spirit: 5 }
+      DrawTime: 2.5
+      DrawStamina: 14
+      ArrowSpeed: 60
+      Cost:
+        Blackwood: { Amount: 10, PerLevel: 5 }
+        CharredBone: { Amount: 16, PerLevel: 10 }
+        BonemawSerpentTooth: { Amount: 5, PerLevel: 5 }
+    Grip:
+      SlotCost: { Fittings: { VAE_Embersteel: { Amount: 1 } } }
+    Tip:
+      Knockback: 25
+      Backstab: 3
+      Cost:
+        VAE_Embersteel: { Amount: 3, PerLevel: 3 }
+    Wrap:
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        VAE_Embersteel: { Amount: 2, PerLevel: 2 }
+  Greatbow:
+    Limb:
+      Damage: { Pierce: 111 }
+      DamagePerLevel: { Pierce: 5, Spirit: 7 }
+      DrawTime: 3.75
+      SkilledDraw: 0.27
+      DrawStamina: 21
+      ArrowSpeed: 69
+      DrawnWalk: 0.17
+      Cost:
+        Blackwood: { Amount: 15, PerLevel: 8 }
+        CharredBone: { Amount: 24, PerLevel: 15 }
+        BonemawSerpentTooth: { Amount: 8, PerLevel: 8 }
+    Grip:
+      SlotCost: { Fittings: { VAE_Embersteel: { Amount: 1 } } }
+    Tip:
+      Knockback: 50
+      Backstab: 3
+      Cost:
+        VAE_Embersteel: { Amount: 4, PerLevel: 4 }
+    Wrap:
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        VAE_Embersteel: { Amount: 3, PerLevel: 3 }
+  LightCrossbow:
+    Prod:
+      Damage: { Pierce: 143 }
+      DamagePerLevel: { Pierce: 2 }
+      ReloadTime: 2
+      ReloadStamina: 0.6
+      BoltSpeed: 170
+      Spread: 1
+      ReloadRun: 0.75
+      Cost:
+        Blackwood: { Amount: 4, PerLevel: 2 }
+        VAE_Embersteel: { Amount: 3, PerLevel: 1 }
+        MorgenSinew: { Amount: 1, PerLevel: 1 }
+    Stock:
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        VAE_Embersteel: { Amount: 1, PerLevel: 1 }
+      SlotCost: { Fittings: { VAE_Embersteel: { Amount: 1 } } }
+    Stirrup:
+      Knockback: 126
+      Backstab: 3
+      Cost:
+        VAE_Embersteel: { Amount: 1, PerLevel: 1 }
+        BonemawSerpentTooth: { Amount: 3, PerLevel: 3 }
+    Spanner:
+      Cost:
+        VAE_Embersteel: { Amount: 1, PerLevel: 1 }
+  Crossbow:
+    Prod:
+      Damage: { Pierce: 220 }
+      DamagePerLevel: { Pierce: 3 }
+      ReloadTime: 3.5
+      ReloadStamina: 1
+      BoltSpeed: 200
+      Cost:
+        Blackwood: { Amount: 6, PerLevel: 3 }
+        VAE_Embersteel: { Amount: 4, PerLevel: 2 }
+        MorgenSinew: { Amount: 2, PerLevel: 1 }
+    Stirrup:
+      Knockback: 210
+      Backstab: 3
+      Cost:
+        VAE_Embersteel: { Amount: 2, PerLevel: 1 }
+        BonemawSerpentTooth: { Amount: 4, PerLevel: 4 }
+    Stock:
+      SlotCost: { Fittings: { VAE_Embersteel: { Amount: 1 } } }
+    Spanner:
+      Cost:
+        VAE_Embersteel: { Amount: 2, PerLevel: 1 }
+  HeavyCrossbow:
+    Prod:
+      Damage: { Pierce: 330 }
+      DamagePerLevel: { Pierce: 4 }
+      ReloadTime: 6
+      SkilledReload: 0.6
+      ReloadStamina: 2
+      BoltSpeed: 220
+      ReloadWalk: 0.17
+      Cost:
+        Blackwood: { Amount: 9, PerLevel: 4 }
+        VAE_Embersteel: { Amount: 6, PerLevel: 3 }
+        MorgenSinew: { Amount: 3, PerLevel: 2 }
+    Stirrup:
+      Knockback: 315
+      Backstab: 3
+      Cost:
+        VAE_Embersteel: { Amount: 3, PerLevel: 2 }
+        BonemawSerpentTooth: { Amount: 6, PerLevel: 6 }
+    Stock:
+      SlotCost: { Fittings: { VAE_Embersteel: { Amount: 1 } } }
+    Spanner:
+      Cost:
+        VAE_Embersteel: { Amount: 3, PerLevel: 2 }
+Gold:
+  ForgeLevel: 7
+  Sword:
+    Blade:
+      Damage: { Slash: 170 }
+      DamagePerLevel: { Slash: 10 }
+      Stamina: 19.5
+      SecondaryStamina: 34.1
+      ToolTier: 6
+      Cost:
+        VAE_GoldBlade: { Amount: 1 }
+        Gold: { PerLevel: 6 }
+    Guard:
+      Block: 66
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Gold: { Amount: 4, PerLevel: 2 }
+    Grip:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        Gold: { Amount: 3, PerLevel: 2 }
+      SlotCost: { Fittings: { Gold: { Amount: 1 } } }
+    Pommel:
+      Knockback: 52
+      Backstab: 3
+      Cost:
+        Gold: { Amount: 3, PerLevel: 2 }
+  Axe:
+    Head:
+      Damage: { Slash: 176, Chop: 90 }
+      DamagePerLevel: { Slash: 10, Chop: 3 }
+      Stamina: 19.5
+      SecondaryStamina: 34.1
+      ToolTier: 6
+      Cost:
+        VAE_GoldAxeHead: { Amount: 1 }
+        Gold: { PerLevel: 9 }
+    Collar:
+      Block: 66
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Gold: { Amount: 4, PerLevel: 3 }
+    Haft:
+      SlotCost: { Fittings: { Gold: { Amount: 1 } } }
+    Cap:
+      Knockback: 60
+      Backstab: 3
+      Cost:
+        Gold: { Amount: 3, PerLevel: 3 }
+  Mace:
+    Head:
+      Damage: { Blunt: 170 }
+      DamagePerLevel: { Blunt: 10 }
+      Stamina: 19.5
+      SecondaryStamina: 34.1
+      ToolTier: 2
+      Cost:
+        VAE_GoldMaceHead: { Amount: 1 }
+        Gold: { PerLevel: 5 }
+    Collar:
+      Block: 66
+      Deflection: 30
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Gold: { Amount: 4, PerLevel: 3 }
+    Haft:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        Gold: { Amount: 4, PerLevel: 3 }
+      SlotCost: { Fittings: { Gold: { Amount: 1 } } }
+    Cap:
+      Knockback: 90
+      Backstab: 3
+      Cost:
+        Gold: { Amount: 3, PerLevel: 2 }
+  Knife:
+    Blade:
+      Damage: { Slash: 75, Pierce: 75 }
+      DamagePerLevel: { Slash: 5, Pierce: 5 }
+      Stamina: 17.1
+      SecondaryStamina: 51.2
+      ToolTier: 4
+      Cost:
+        VAE_GoldKnifeBlade: { Amount: 1 }
+        Gold: { PerLevel: 6 }
+    Guard:
+      Block: 2
+      Deflection: 22
+      DeflectionPerLevel: 5
+      Parry: 4
+      Cost:
+        Gold: { Amount: 4, PerLevel: 2 }
+    Handle:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        Gold: { Amount: 3, PerLevel: 2 }
+      SlotCost: { Fittings: { Gold: { Amount: 1 } } }
+    Pommel:
+      Knockback: 16
+      Backstab: 6
+      Cost:
+        Gold: { Amount: 3, PerLevel: 2 }
+  Fist:
+    Head:
+      Damage: { Slash: 114 }
+      DamagePerLevel: { Slash: 8 }
+      Stamina: 17.1
+      SecondaryStamina: 24.4
+      ToolTier: 3
+      Cost:
+        VAE_GoldFistHead: { Amount: 1 }
+        Gold: { PerLevel: 3 }
+    Plate:
+      Block: 5
+      BlockPerLevel: 1
+      Deflection: 10
+      DeflectionPerLevel: 5
+      Parry: 6
+      Cost:
+        Gold: { Amount: 4, PerLevel: 1 }
+    Grip:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        Frostwood: { Amount: 5, PerLevel: 3 }
+    Cuff:
+      Knockback: 20
+      Backstab: 6
+      Cost:
+        Gold: { Amount: 4, PerLevel: 1 }
+  Spear:
+    Head:
+      Damage: { Pierce: 170 }
+      DamagePerLevel: { Pierce: 10 }
+      Stamina: 19.5
+      SecondaryStamina: 22
+      ToolTier: 5
+      Cost:
+        VAE_GoldSpearHead: { Amount: 1 }
+        Gold: { PerLevel: 6 }
+    Collar:
+      Block: 66
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Gold: { Amount: 4, PerLevel: 2 }
+    Shaft:
+      SlotCost: { Fittings: { Gold: { Amount: 1 } } }
+    Butt:
+      Knockback: 20
+      Backstab: 3
+      Cost:
+        Gold: { Amount: 3, PerLevel: 2 }
+  Atgeir:
+    Head:
+      Damage: { Pierce: 182 }
+      DamagePerLevel: { Pierce: 10 }
+      Stamina: 24.4
+      SecondaryStamina: 48.8
+      ToolTier: 1
+      Cost:
+        VAE_GoldAtgeirHead: { Amount: 1 }
+        Gold: { PerLevel: 6 }
+    Collar:
+      Block: 88
+      Deflection: 40
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Gold: { Amount: 4, PerLevel: 2 }
+    Shaft:
+      SlotCost: { Fittings: { Gold: { Amount: 2 } } }
+    Butt:
+      Knockback: 30
+      Backstab: 3
+      Cost:
+        Gold: { Amount: 3, PerLevel: 2 }
+  Greatsword:
+    Blade:
+      Damage: { Slash: 210 }
+      DamagePerLevel: { Slash: 10 }
+      Stamina: 24.4
+      SecondaryStamina: 48.8
+      ToolTier: 5
+      Cost:
+        VAE_GoldGreatswordBlade: { Amount: 1 }
+        Gold: { PerLevel: 6 }
+    Guard:
+      Block: 76
+      Deflection: 50
+      DeflectionPerLevel: 10
+      Parry: 2
+      Cost:
+        Gold: { Amount: 4, PerLevel: 2 }
+    Grip:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        Gold: { Amount: 3, PerLevel: 2 }
+      SlotCost: { Fittings: { Gold: { Amount: 2 } } }
+    Pommel:
+      Knockback: 55
+      Backstab: 3
+      Cost:
+        Gold: { Amount: 3, PerLevel: 2 }
+  Battleaxe:
+    Head:
+      Damage: { Slash: 188, Chop: 90 }
+      DamagePerLevel: { Slash: 10, Chop: 2.5 }
+      Stamina: 26.8
+      SecondaryStamina: 13.4
+      ToolTier: 4
+      Cost:
+        VAE_GoldBattleaxeHead: { Amount: 1 }
+        Gold: { PerLevel: 6 }
+    Collar:
+      Block: 76
+      Deflection: 70
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Gold: { Amount: 4, PerLevel: 2 }
+    Haft:
+      SlotCost: { Fittings: { Gold: { Amount: 2 } } }
+    Cap:
+      Knockback: 70
+      Backstab: 3
+      Cost:
+        Gold: { Amount: 3, PerLevel: 2 }
+  Sledge:
+    Head:
+      Damage: { Blunt: 225 }
+      DamagePerLevel: { Blunt: 10 }
+      Stamina: 29.3
+      SecondaryStamina: 42.7
+      ToolTier: 5
+      Cost:
+        VAE_GoldSledgeHead: { Amount: 1 }
+        Gold: { PerLevel: 6 }
+    Collar:
+      Block: 52
+      Deflection: 50
+      DeflectionPerLevel: 10
+      Parry: 2
+      Cost:
+        Gold: { Amount: 4, PerLevel: 2 }
+    Haft:
+      SlotCost: { Fittings: { Gold: { Amount: 2 } } }
+    Cap:
+      Knockback: 100
+      Backstab: 2
+      Cost:
+        Gold: { Amount: 3, PerLevel: 2 }
+  Buckler:
+    Face:
+      Block: 88
+      BlockPerLevel: 6
+      Deflection: 30
+      Parry: 2.5
+      Weight: 4
+      Cost:
+        VAE_GoldBucklerFace: { Amount: 1 }
+        Frostwood: { Amount: 10, PerLevel: 5 }
+        Gold: { PerLevel: 2 }
+    Boss:
+      Cost:
+        Gold: { Amount: 1, PerLevel: 1 }
+    Rim:
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        Gold: { Amount: 1, PerLevel: 1 }
+    Emblem:
+      Cost:
+        Gold: { Amount: 1, PerLevel: 1 }
+  RoundShield:
+    Face:
+      Block: 132
+      BlockPerLevel: 6
+      Deflection: 50
+      DeflectionPerLevel: 5
+      Parry: 1.5
+      Weight: 5
+      Cost:
+        VAE_GoldRoundShieldFace: { Amount: 1 }
+        Frostwood: { Amount: 10, PerLevel: 5 }
+        Gold: { PerLevel: 5 }
+    Boss:
+      Cost:
+        Gold: { Amount: 2, PerLevel: 1 }
+    Rim:
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        Gold: { Amount: 1, PerLevel: 1 }
+    Emblem:
+      Cost:
+        Gold: { Amount: 1, PerLevel: 1 }
+  KiteShield:
+    Face:
+      Block: 145
+      BlockPerLevel: 6
+      Deflection: 150
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 5
+      Cost:
+        VAE_GoldKiteShieldFace: { Amount: 1 }
+        Frostwood: { Amount: 20, PerLevel: 10 }
+        Gold: { PerLevel: 6 }
+    Boss:
+      Cost:
+        Gold: { Amount: 2, PerLevel: 2 }
+    Rim:
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        Gold: { Amount: 2, PerLevel: 1 }
+    Emblem:
+      Cost:
+        Gold: { Amount: 1, PerLevel: 1 }
+  TowerShield:
+    Face:
+      Block: 158
+      BlockPerLevel: 6
+      Deflection: 150
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 5
+      Cost:
+        VAE_GoldTowerShieldFace: { Amount: 1 }
+        Frostwood: { Amount: 20, PerLevel: 10 }
+        Gold: { PerLevel: 6 }
+    Boss:
+      Cost:
+        Gold: { Amount: 2, PerLevel: 2 }
+    Rim:
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        Gold: { Amount: 2, PerLevel: 1 }
+    Emblem:
+      Cost:
+        Gold: { Amount: 1, PerLevel: 1 }
+  Shortbow:
+    Limb:
+      Damage: { Pierce: 70, Spirit: 7 }
+      DamagePerLevel: { Pierce: 6, Spirit: 8 }
+      DrawTime: 1.9
+      DrawStamina: 9.8
+      ArrowSpeed: 51
+      DrawnRun: 0.75
+      Cost:
+        VAE_GoldShortbowLimb: { Amount: 1 }
+        Frostwood: { Amount: 5, PerLevel: 3 }
+        Gold: { PerLevel: 4 }
+    Grip:
+      SlotCost: { Fittings: { Gold: { Amount: 1 } } }
+    Tip:
+      Knockback: 19
+      Backstab: 3
+      Cost:
+        Gold: { Amount: 1, PerLevel: 1 }
+    Wrap:
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        Gold: { Amount: 1, PerLevel: 1 }
+  Longbow:
+    Limb:
+      Damage: { Pierce: 100, Spirit: 10 }
+      DamagePerLevel: { Pierce: 8, Spirit: 12 }
+      DrawTime: 2.5
+      DrawStamina: 14
+      ArrowSpeed: 60
+      Cost:
+        VAE_GoldLongbowLimb: { Amount: 1 }
+        Frostwood: { Amount: 8, PerLevel: 4 }
+        Gold: { PerLevel: 6 }
+    Grip:
+      SlotCost: { Fittings: { Gold: { Amount: 1 } } }
+    Tip:
+      Knockback: 25
+      Backstab: 3
+      Cost:
+        Gold: { Amount: 2, PerLevel: 2 }
+    Wrap:
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        Gold: { Amount: 2, PerLevel: 2 }
+  Greatbow:
+    Limb:
+      Damage: { Pierce: 135, Spirit: 14 }
+      DamagePerLevel: { Pierce: 11, Spirit: 16 }
+      DrawTime: 3.75
+      SkilledDraw: 0.27
+      DrawStamina: 21
+      ArrowSpeed: 69
+      DrawnWalk: 0.17
+      Cost:
+        VAE_GoldGreatbowLimb: { Amount: 1 }
+        Frostwood: { Amount: 12, PerLevel: 6 }
+        Gold: { PerLevel: 9 }
+    Grip:
+      SlotCost: { Fittings: { Gold: { Amount: 1 } } }
+    Tip:
+      Knockback: 50
+      Backstab: 3
+      Cost:
+        Gold: { Amount: 3, PerLevel: 3 }
+    Wrap:
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        Gold: { Amount: 3, PerLevel: 3 }
+  LightCrossbow:
+    Prod:
+      Damage: { Pierce: 172 }
+      DamagePerLevel: { Pierce: 5, Chop: 3 }
+      ReloadTime: 2
+      ReloadStamina: 0.6
+      BoltSpeed: 170
+      Spread: 1
+      ReloadRun: 0.75
+      Cost:
+        VAE_GoldLightCrossbowProd: { Amount: 1 }
+        Frostwood: { Amount: 3, PerLevel: 2 }
+        Gold: { PerLevel: 4 }
+    Stock:
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        Gold: { Amount: 1, PerLevel: 1 }
+      SlotCost: { Fittings: { Gold: { Amount: 1 } } }
+    Stirrup:
+      Knockback: 126
+      Backstab: 3
+      Cost:
+        Gold: { Amount: 1, PerLevel: 1 }
+    Spanner:
+      Cost:
+        Gold: { Amount: 1, PerLevel: 1 }
+  Crossbow:
+    Prod:
+      Damage: { Pierce: 264 }
+      DamagePerLevel: { Pierce: 8, Chop: 5 }
+      ReloadTime: 3.5
+      ReloadStamina: 1
+      BoltSpeed: 200
+      Cost:
+        VAE_GoldCrossbowProd: { Amount: 1 }
+        Frostwood: { Amount: 5, PerLevel: 3 }
+        Gold: { PerLevel: 6 }
+    Stirrup:
+      Knockback: 210
+      Backstab: 3
+      Cost:
+        Gold: { Amount: 2, PerLevel: 2 }
+    Stock:
+      SlotCost: { Fittings: { Gold: { Amount: 1 } } }
+    Spanner:
+      Cost:
+        Gold: { Amount: 2, PerLevel: 2 }
+  HeavyCrossbow:
+    Prod:
+      Damage: { Pierce: 396 }
+      DamagePerLevel: { Pierce: 12, Chop: 8 }
+      ReloadTime: 6
+      SkilledReload: 0.6
+      ReloadStamina: 2
+      BoltSpeed: 220
+      ReloadWalk: 0.17
+      Cost:
+        VAE_GoldHeavyCrossbowProd: { Amount: 1 }
+        Frostwood: { Amount: 8, PerLevel: 4 }
+        Gold: { PerLevel: 9 }
+    Stirrup:
+      Knockback: 315
+      Backstab: 3
+      Cost:
+        Gold: { Amount: 3, PerLevel: 3 }
+    Stock:
+      SlotCost: { Fittings: { Gold: { Amount: 1 } } }
+    Spanner:
+      Cost:
+        Gold: { Amount: 3, PerLevel: 3 }
+Wood:
+  ForgeLevel: 1
+  Sword:
+    Grip:
+      StaminaFactor: 1.03
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        Wood: { Amount: 4, PerLevel: 2 }
+  Axe:
+    Haft:
+      StaminaFactor: 1.03
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        Wood: { Amount: 6, PerLevel: 2 }
+  Mace:
+    Haft:
+      StaminaFactor: 1.03
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        Wood: { Amount: 6, PerLevel: 2 }
+  Knife:
+    Handle:
+      StaminaFactor: 1.03
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        Wood: { Amount: 4, PerLevel: 2 }
+  Greatsword:
+    Grip:
+      StaminaFactor: 1.03
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        Wood: { Amount: 10, PerLevel: 5 }
+  Battleaxe:
+    Haft:
+      StaminaFactor: 1.03
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        Wood: { Amount: 20, PerLevel: 5 }
+  Sledge:
+    Haft:
+      StaminaFactor: 1.03
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        Wood: { Amount: 10, PerLevel: 5 }
+  Buckler:
+    Face:
+      Block: 8
+      BlockPerLevel: 6
+      Deflection: 30
+      Parry: 2.5
+      Weight: 2
+      Cost:
+        Wood: { Amount: 8, PerLevel: 3 }
+  RoundShield:
+    Face:
+      Block: 12
+      BlockPerLevel: 6
+      Deflection: 30
+      DeflectionPerLevel: 5
+      Parry: 1.5
+      Weight: 3
+      Cost:
+        Wood: { Amount: 12, PerLevel: 5 }
+  KiteShield:
+    Face:
+      Block: 14
+      BlockPerLevel: 6
+      Deflection: 100
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 3
+      Cost:
+        Wood: { Amount: 18, PerLevel: 8 }
+  TowerShield:
+    Face:
+      Block: 16
+      BlockPerLevel: 6
+      Deflection: 100
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 3
+      Cost:
+        Wood: { Amount: 18, PerLevel: 8 }
+  LightCrossbow:
+    Stock:
+      Durability: 75
+      DurabilityPerLevel: 50
+      Cost:
+        Wood: { Amount: 7, PerLevel: 3 }
+  Crossbow:
+    Stock:
+      Durability: 75
+      DurabilityPerLevel: 50
+      Cost:
+        Wood: { Amount: 10, PerLevel: 5 }
+  HeavyCrossbow:
+    Stock:
+      Durability: 75
+      DurabilityPerLevel: 50
+      Cost:
+        Wood: { Amount: 15, PerLevel: 8 }
+  Spear:
+    Shaft:
+      StaminaFactor: 1.03
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        Wood: { Amount: 10, PerLevel: 5 }
+  Atgeir:
+    Shaft:
+      StaminaFactor: 1.03
+      Durability: 125
+      DurabilityPerLevel: 50
+      Cost:
+        Wood: { Amount: 10 }
+  Shortbow:
+    Grip:
+      Spread: 2
+      Cost:
+        Wood: { Amount: 2, PerLevel: 1 }
+  Longbow:
+    Grip:
+      Spread: 1
+      Cost:
+        Wood: { Amount: 3, PerLevel: 1 }
+  Greatbow:
+    Grip:
+      Spread: 1
+      Cost:
+        Wood: { Amount: 4, PerLevel: 1 }
+Corewood:
+  ForgeLevel: 1
+  Sword:
+    Grip:
+      StaminaFactor: 1
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        RoundLog: { Amount: 4, PerLevel: 2 }
+  Axe:
+    Haft:
+      StaminaFactor: 1
+      Durability: 125
+      DurabilityPerLevel: 50
+      Cost:
+        RoundLog: { Amount: 6, PerLevel: 2 }
+  Mace:
+    Haft:
+      StaminaFactor: 1
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        RoundLog: { Amount: 6, PerLevel: 2 }
+  Knife:
+    Handle:
+      StaminaFactor: 1
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        RoundLog: { Amount: 4, PerLevel: 2 }
+  Greatsword:
+    Grip:
+      StaminaFactor: 1
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        RoundLog: { Amount: 10, PerLevel: 5 }
+  Battleaxe:
+    Haft:
+      StaminaFactor: 1
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        RoundLog: { Amount: 20, PerLevel: 5 }
+  Sledge:
+    Haft:
+      StaminaFactor: 1
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        RoundLog: { Amount: 10, PerLevel: 5 }
+  Buckler:
+    Face:
+      Block: 12
+      BlockPerLevel: 6
+      Deflection: 30
+      Parry: 2.5
+      Weight: 2
+      Cost:
+        RoundLog: { Amount: 8, PerLevel: 3 }
+  RoundShield:
+    Face:
+      Block: 18
+      BlockPerLevel: 6
+      Deflection: 30
+      DeflectionPerLevel: 5
+      Parry: 1.5
+      Weight: 3
+      Cost:
+        RoundLog: { Amount: 12, PerLevel: 5 }
+  KiteShield:
+    Face:
+      Block: 21
+      BlockPerLevel: 6
+      Deflection: 100
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 3
+      Cost:
+        RoundLog: { Amount: 18, PerLevel: 8 }
+  TowerShield:
+    Face:
+      Block: 24
+      BlockPerLevel: 6
+      Deflection: 100
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 3
+      Cost:
+        RoundLog: { Amount: 18, PerLevel: 8 }
+  LightCrossbow:
+    Stock:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        RoundLog: { Amount: 7, PerLevel: 3 }
+  Crossbow:
+    Stock:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        RoundLog: { Amount: 10, PerLevel: 5 }
+  HeavyCrossbow:
+    Stock:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        RoundLog: { Amount: 15, PerLevel: 8 }
+  Spear:
+    Shaft:
+      StaminaFactor: 1
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        RoundLog: { Amount: 10, PerLevel: 5 }
+  Atgeir:
+    Shaft:
+      StaminaFactor: 1
+      Durability: 125
+      DurabilityPerLevel: 50
+      Cost:
+        RoundLog: { Amount: 10 }
+  Shortbow:
+    Grip:
+      Spread: 2
+      Cost:
+        RoundLog: { Amount: 2, PerLevel: 1 }
+  Longbow:
+    Grip:
+      Spread: 1
+      Cost:
+        RoundLog: { Amount: 3, PerLevel: 1 }
+  Greatbow:
+    Grip:
+      Spread: 1
+      Cost:
+        RoundLog: { Amount: 4, PerLevel: 1 }
+Finewood:
+  ForgeLevel: 1
+  Sword:
+    Grip:
+      StaminaFactor: 0.985
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        FineWood: { Amount: 4, PerLevel: 2 }
+  Axe:
+    Haft:
+      StaminaFactor: 0.985
+      Durability: 125
+      DurabilityPerLevel: 50
+      Cost:
+        FineWood: { Amount: 6, PerLevel: 2 }
+  Mace:
+    Haft:
+      StaminaFactor: 0.985
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        FineWood: { Amount: 6, PerLevel: 2 }
+  Knife:
+    Handle:
+      StaminaFactor: 0.985
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        FineWood: { Amount: 4, PerLevel: 2 }
+  Greatsword:
+    Grip:
+      StaminaFactor: 0.985
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        FineWood: { Amount: 10, PerLevel: 5 }
+  Battleaxe:
+    Haft:
+      StaminaFactor: 0.985
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        FineWood: { Amount: 20, PerLevel: 5 }
+  Sledge:
+    Haft:
+      StaminaFactor: 0.985
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        FineWood: { Amount: 10, PerLevel: 5 }
+  Buckler:
+    Face:
+      Block: 14
+      BlockPerLevel: 6
+      Deflection: 30
+      Parry: 2.5
+      Weight: 2
+      Cost:
+        FineWood: { Amount: 8, PerLevel: 3 }
+  RoundShield:
+    Face:
+      Block: 21
+      BlockPerLevel: 6
+      Deflection: 30
+      DeflectionPerLevel: 5
+      Parry: 1.5
+      Weight: 3
+      Cost:
+        FineWood: { Amount: 12, PerLevel: 5 }
+  KiteShield:
+    Face:
+      Block: 25
+      BlockPerLevel: 6
+      Deflection: 100
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 3
+      Cost:
+        FineWood: { Amount: 18, PerLevel: 8 }
+  TowerShield:
+    Face:
+      Block: 29
+      BlockPerLevel: 6
+      Deflection: 100
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 3
+      Cost:
+        FineWood: { Amount: 18, PerLevel: 8 }
+  LightCrossbow:
+    Stock:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        FineWood: { Amount: 7, PerLevel: 3 }
+  Crossbow:
+    Stock:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        FineWood: { Amount: 10, PerLevel: 5 }
+  HeavyCrossbow:
+    Stock:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        FineWood: { Amount: 15, PerLevel: 8 }
+  Spear:
+    Shaft:
+      StaminaFactor: 0.94
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        FineWood: { Amount: 10, PerLevel: 5 }
+  Atgeir:
+    Shaft:
+      StaminaFactor: 0.94
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        FineWood: { Amount: 10 }
+  Shortbow:
+    Grip:
+      Spread: 1
+      Cost:
+        FineWood: { Amount: 2, PerLevel: 1 }
+  Longbow:
+    Grip:
+      Cost:
+        FineWood: { Amount: 3, PerLevel: 1 }
+  Greatbow:
+    Grip:
+      Cost:
+        FineWood: { Amount: 4, PerLevel: 1 }
+AncientBark:
+  ForgeLevel: 2
+  Sword:
+    Grip:
+      StaminaFactor: 0.97
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        ElderBark: { Amount: 4, PerLevel: 2 }
+  Axe:
+    Haft:
+      StaminaFactor: 0.97
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        ElderBark: { Amount: 6, PerLevel: 2 }
+  Mace:
+    Haft:
+      StaminaFactor: 0.97
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        ElderBark: { Amount: 6, PerLevel: 2 }
+  Knife:
+    Handle:
+      StaminaFactor: 0.97
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        ElderBark: { Amount: 4, PerLevel: 2 }
+  Greatsword:
+    Grip:
+      StaminaFactor: 0.97
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        ElderBark: { Amount: 10, PerLevel: 5 }
+  Battleaxe:
+    Haft:
+      StaminaFactor: 0.97
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        ElderBark: { Amount: 20, PerLevel: 5 }
+  Sledge:
+    Haft:
+      StaminaFactor: 0.97
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        ElderBark: { Amount: 10, PerLevel: 5 }
+  Buckler:
+    Face:
+      Block: 22
+      BlockPerLevel: 6
+      Deflection: 30
+      Parry: 2.5
+      Weight: 2
+      Cost:
+        ElderBark: { Amount: 8, PerLevel: 3 }
+  RoundShield:
+    Face:
+      Block: 33
+      BlockPerLevel: 6
+      Deflection: 40
+      DeflectionPerLevel: 5
+      Parry: 1.5
+      Weight: 3
+      Cost:
+        ElderBark: { Amount: 12, PerLevel: 5 }
+  KiteShield:
+    Face:
+      Block: 37
+      BlockPerLevel: 6
+      Deflection: 100
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 3
+      Cost:
+        ElderBark: { Amount: 18, PerLevel: 8 }
+  TowerShield:
+    Face:
+      Block: 41
+      BlockPerLevel: 6
+      Deflection: 100
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 3
+      Cost:
+        ElderBark: { Amount: 18, PerLevel: 8 }
+  LightCrossbow:
+    Stock:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        ElderBark: { Amount: 7, PerLevel: 3 }
+  Crossbow:
+    Stock:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        ElderBark: { Amount: 10, PerLevel: 5 }
+  HeavyCrossbow:
+    Stock:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        ElderBark: { Amount: 15, PerLevel: 8 }
+  Spear:
+    Shaft:
+      StaminaFactor: 0.97
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        ElderBark: { Amount: 10, PerLevel: 5 }
+  Atgeir:
+    Shaft:
+      StaminaFactor: 0.97
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        ElderBark: { Amount: 10 }
+  Shortbow:
+    Grip:
+      Spread: 1
+      Cost:
+        ElderBark: { Amount: 2, PerLevel: 1 }
+  Longbow:
+    Grip:
+      Cost:
+        ElderBark: { Amount: 3, PerLevel: 1 }
+  Greatbow:
+    Grip:
+      Cost:
+        ElderBark: { Amount: 4, PerLevel: 1 }
+TarredWood:
+  ForgeLevel: 4
+  Sword:
+    Grip:
+      StaminaFactor: 0.91
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Wood: { Amount: 4, PerLevel: 2 }
+        Tar: { Amount: 2 }
+  Axe:
+    Haft:
+      StaminaFactor: 0.91
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        Wood: { Amount: 6, PerLevel: 2 }
+        Tar: { Amount: 2 }
+  Mace:
+    Haft:
+      StaminaFactor: 0.91
+      Durability: 150
+      DurabilityPerLevel: 50
+      Cost:
+        Wood: { Amount: 6, PerLevel: 2 }
+        Tar: { Amount: 2 }
+  Knife:
+    Handle:
+      StaminaFactor: 0.91
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Wood: { Amount: 4, PerLevel: 2 }
+        Tar: { Amount: 2 }
+  Greatsword:
+    Grip:
+      StaminaFactor: 0.91
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        Wood: { Amount: 10, PerLevel: 5 }
+        Tar: { Amount: 2 }
+  Battleaxe:
+    Haft:
+      StaminaFactor: 0.91
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Wood: { Amount: 20, PerLevel: 5 }
+        Tar: { Amount: 2 }
+  Sledge:
+    Haft:
+      StaminaFactor: 0.91
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Wood: { Amount: 10, PerLevel: 5 }
+        Tar: { Amount: 2 }
+  Buckler:
+    Face:
+      Block: 50
+      BlockPerLevel: 6
+      Deflection: 30
+      Parry: 2.5
+      Weight: 2
+      Cost:
+        Wood: { Amount: 8, PerLevel: 3 }
+        Tar: { Amount: 4, PerLevel: 1 }
+  RoundShield:
+    Face:
+      Block: 64
+      BlockPerLevel: 6
+      Deflection: 50
+      DeflectionPerLevel: 5
+      Parry: 1.5
+      Weight: 3
+      Cost:
+        Wood: { Amount: 12, PerLevel: 5 }
+        Tar: { Amount: 6, PerLevel: 2 }
+  KiteShield:
+    Face:
+      Block: 75
+      BlockPerLevel: 6
+      Deflection: 150
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 3
+      Cost:
+        Wood: { Amount: 18, PerLevel: 8 }
+        Tar: { Amount: 8, PerLevel: 2 }
+  TowerShield:
+    Face:
+      Block: 86
+      BlockPerLevel: 6
+      Deflection: 150
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 3
+      Cost:
+        Wood: { Amount: 18, PerLevel: 8 }
+        Tar: { Amount: 8, PerLevel: 2 }
+  LightCrossbow:
+    Stock:
+      Durability: 125
+      DurabilityPerLevel: 50
+      Cost:
+        Wood: { Amount: 7, PerLevel: 3 }
+        Tar: { Amount: 2 }
+  Crossbow:
+    Stock:
+      Durability: 125
+      DurabilityPerLevel: 50
+      Cost:
+        Wood: { Amount: 10, PerLevel: 5 }
+        Tar: { Amount: 2 }
+  HeavyCrossbow:
+    Stock:
+      Durability: 125
+      DurabilityPerLevel: 50
+      Cost:
+        Wood: { Amount: 15, PerLevel: 8 }
+        Tar: { Amount: 2 }
+  Spear:
+    Shaft:
+      StaminaFactor: 0.91
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        Wood: { Amount: 10, PerLevel: 5 }
+        Tar: { Amount: 2 }
+  Atgeir:
+    Shaft:
+      StaminaFactor: 0.91
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        Wood: { Amount: 10 }
+        Tar: { Amount: 2 }
+  Shortbow:
+    Grip:
+      Spread: 1
+      Cost:
+        Wood: { Amount: 2, PerLevel: 1 }
+        Tar: { Amount: 1 }
+  Longbow:
+    Grip:
+      Cost:
+        Wood: { Amount: 3, PerLevel: 1 }
+        Tar: { Amount: 1 }
+  Greatbow:
+    Grip:
+      Cost:
+        Wood: { Amount: 4, PerLevel: 1 }
+        Tar: { Amount: 1 }
+YggdrasilWood:
+  ForgeLevel: 5
+  Sword:
+    Grip:
+      StaminaFactor: 0.88
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        YggdrasilWood: { Amount: 4, PerLevel: 2 }
+  Axe:
+    Haft:
+      StaminaFactor: 0.88
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        YggdrasilWood: { Amount: 6, PerLevel: 2 }
+  Mace:
+    Haft:
+      StaminaFactor: 0.88
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        YggdrasilWood: { Amount: 6, PerLevel: 2 }
+  Knife:
+    Handle:
+      StaminaFactor: 0.88
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        YggdrasilWood: { Amount: 4, PerLevel: 2 }
+  Greatsword:
+    Grip:
+      StaminaFactor: 0.88
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        YggdrasilWood: { Amount: 10, PerLevel: 5 }
+  Battleaxe:
+    Haft:
+      StaminaFactor: 0.88
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        YggdrasilWood: { Amount: 20, PerLevel: 5 }
+  Sledge:
+    Haft:
+      StaminaFactor: 0.88
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        YggdrasilWood: { Amount: 10, PerLevel: 5 }
+  Buckler:
+    Face:
+      Block: 66
+      BlockPerLevel: 6
+      Deflection: 30
+      Parry: 2.5
+      Weight: 2
+      Cost:
+        YggdrasilWood: { Amount: 8, PerLevel: 3 }
+  RoundShield:
+    Face:
+      Block: 81
+      BlockPerLevel: 6
+      Deflection: 50
+      DeflectionPerLevel: 5
+      Parry: 1.5
+      Weight: 3
+      Cost:
+        YggdrasilWood: { Amount: 12, PerLevel: 5 }
+  KiteShield:
+    Face:
+      Block: 92
+      BlockPerLevel: 6
+      Deflection: 150
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 3
+      Cost:
+        YggdrasilWood: { Amount: 18, PerLevel: 8 }
+  TowerShield:
+    Face:
+      Block: 103
+      BlockPerLevel: 6
+      Deflection: 150
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 3
+      Cost:
+        YggdrasilWood: { Amount: 18, PerLevel: 8 }
+  LightCrossbow:
+    Stock:
+      Durability: 150
+      DurabilityPerLevel: 50
+      Cost:
+        YggdrasilWood: { Amount: 7, PerLevel: 3 }
+  Crossbow:
+    Stock:
+      Durability: 150
+      DurabilityPerLevel: 50
+      Cost:
+        YggdrasilWood: { Amount: 10, PerLevel: 5 }
+  HeavyCrossbow:
+    Stock:
+      Durability: 150
+      DurabilityPerLevel: 50
+      Cost:
+        YggdrasilWood: { Amount: 15, PerLevel: 8 }
+  Spear:
+    Shaft:
+      StaminaFactor: 0.88
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        YggdrasilWood: { Amount: 10, PerLevel: 5 }
+  Atgeir:
+    Shaft:
+      StaminaFactor: 0.88
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        YggdrasilWood: { Amount: 10 }
+  Shortbow:
+    Grip:
+      Spread: 1
+      Cost:
+        YggdrasilWood: { Amount: 2, PerLevel: 1 }
+  Longbow:
+    Grip:
+      Cost:
+        YggdrasilWood: { Amount: 3, PerLevel: 1 }
+  Greatbow:
+    Grip:
+      Cost:
+        YggdrasilWood: { Amount: 4, PerLevel: 1 }
+Ashwood:
+  ForgeLevel: 6
+  Sword:
+    Grip:
+      StaminaFactor: 0.85
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        Blackwood: { Amount: 4, PerLevel: 2 }
+  Axe:
+    Haft:
+      StaminaFactor: 0.85
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        Blackwood: { Amount: 6, PerLevel: 2 }
+  Mace:
+    Haft:
+      StaminaFactor: 0.85
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        Blackwood: { Amount: 6, PerLevel: 2 }
+  Knife:
+    Handle:
+      StaminaFactor: 0.85
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Blackwood: { Amount: 4, PerLevel: 2 }
+  Greatsword:
+    Grip:
+      StaminaFactor: 0.85
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        Blackwood: { Amount: 10, PerLevel: 5 }
+  Battleaxe:
+    Haft:
+      StaminaFactor: 0.85
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Blackwood: { Amount: 20, PerLevel: 5 }
+  Sledge:
+    Haft:
+      StaminaFactor: 0.85
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        Blackwood: { Amount: 10, PerLevel: 5 }
+  Buckler:
+    Face:
+      Block: 72
+      BlockPerLevel: 6
+      Deflection: 30
+      Parry: 2.5
+      Weight: 2
+      Cost:
+        Blackwood: { Amount: 8, PerLevel: 3 }
+  RoundShield:
+    Face:
+      Block: 99
+      BlockPerLevel: 6
+      Deflection: 50
+      DeflectionPerLevel: 5
+      Parry: 1.5
+      Weight: 3
+      Cost:
+        Blackwood: { Amount: 12, PerLevel: 5 }
+  KiteShield:
+    Face:
+      Block: 110
+      BlockPerLevel: 6
+      Deflection: 150
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 3
+      Cost:
+        Blackwood: { Amount: 18, PerLevel: 8 }
+  TowerShield:
+    Face:
+      Block: 121
+      BlockPerLevel: 6
+      Deflection: 150
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 3
+      Cost:
+        Blackwood: { Amount: 18, PerLevel: 8 }
+  LightCrossbow:
+    Stock:
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Blackwood: { Amount: 7, PerLevel: 3 }
+  Crossbow:
+    Stock:
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Blackwood: { Amount: 10, PerLevel: 5 }
+  HeavyCrossbow:
+    Stock:
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Blackwood: { Amount: 15, PerLevel: 8 }
+  Spear:
+    Shaft:
+      StaminaFactor: 0.85
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        Blackwood: { Amount: 10, PerLevel: 5 }
+  Atgeir:
+    Shaft:
+      StaminaFactor: 0.85
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        Blackwood: { Amount: 10 }
+  Shortbow:
+    Grip:
+      Spread: 1
+      Cost:
+        Blackwood: { Amount: 2, PerLevel: 1 }
+  Longbow:
+    Grip:
+      Cost:
+        Blackwood: { Amount: 3, PerLevel: 1 }
+  Greatbow:
+    Grip:
+      Cost:
+        Blackwood: { Amount: 4, PerLevel: 1 }
+Timberwood:
+  ForgeLevel: 7
+  Sword:
+    Grip:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        Frostwood: { Amount: 4, PerLevel: 2 }
+  Axe:
+    Haft:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        Frostwood: { Amount: 6, PerLevel: 2 }
+  Mace:
+    Haft:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        Frostwood: { Amount: 6, PerLevel: 2 }
+  Knife:
+    Handle:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        Frostwood: { Amount: 4, PerLevel: 2 }
+  Greatsword:
+    Grip:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        Frostwood: { Amount: 10, PerLevel: 5 }
+  Battleaxe:
+    Haft:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        Frostwood: { Amount: 20, PerLevel: 5 }
+  Sledge:
+    Haft:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        Frostwood: { Amount: 10, PerLevel: 5 }
+  Buckler:
+    Face:
+      Block: 78
+      BlockPerLevel: 6
+      Deflection: 30
+      Parry: 2.5
+      Weight: 2
+      Cost:
+        Frostwood: { Amount: 8, PerLevel: 3 }
+  RoundShield:
+    Face:
+      Block: 117
+      BlockPerLevel: 6
+      Deflection: 50
+      DeflectionPerLevel: 5
+      Parry: 1.5
+      Weight: 3
+      Cost:
+        Frostwood: { Amount: 12, PerLevel: 5 }
+  KiteShield:
+    Face:
+      Block: 129
+      BlockPerLevel: 6
+      Deflection: 150
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 3
+      Cost:
+        Frostwood: { Amount: 18, PerLevel: 8 }
+  TowerShield:
+    Face:
+      Block: 141
+      BlockPerLevel: 6
+      Deflection: 150
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 3
+      Cost:
+        Frostwood: { Amount: 18, PerLevel: 8 }
+  LightCrossbow:
+    Stock:
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        Frostwood: { Amount: 7, PerLevel: 3 }
+  Crossbow:
+    Stock:
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        Frostwood: { Amount: 10, PerLevel: 5 }
+  HeavyCrossbow:
+    Stock:
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        Frostwood: { Amount: 15, PerLevel: 8 }
+  Spear:
+    Shaft:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        Frostwood: { Amount: 10, PerLevel: 5 }
+  Atgeir:
+    Shaft:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        Frostwood: { Amount: 10 }
+  Shortbow:
+    Grip:
+      Spread: 1
+      Cost:
+        Frostwood: { Amount: 2, PerLevel: 1 }
+  Longbow:
+    Grip:
+      Cost:
+        Frostwood: { Amount: 3, PerLevel: 1 }
+  Greatbow:
+    Grip:
+      Cost:
+        Frostwood: { Amount: 4, PerLevel: 1 }
+Bone:
+  ForgeLevel: 1
+  Knife:
+    Handle:
+      StaminaFactor: 1
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        BoneFragments: { Amount: 4, PerLevel: 2 }
+  Buckler:
+    Rim:
+      Durability: 150
+      DurabilityPerLevel: 50
+      Cost:
+        BoneFragments: { Amount: 6, PerLevel: 3 }
+  KiteShield:
+    Rim:
+      Durability: 150
+      DurabilityPerLevel: 50
+      Cost:
+        BoneFragments: { Amount: 8, PerLevel: 4 }
+  TowerShield:
+    Rim:
+      Durability: 150
+      DurabilityPerLevel: 50
+      Cost:
+        BoneFragments: { Amount: 8, PerLevel: 4 }
+  HeavyCrossbow:
+    Stock:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        BoneFragments: { Amount: 15, PerLevel: 8 }
+  Shortbow:
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        BoneFragments: { Amount: 2, PerLevel: 1 }
+  Longbow:
+    Limb:
+      Cost:
+        BoneFragments: { Amount: 6, PerLevel: 3 }
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        BoneFragments: { Amount: 2, PerLevel: 1 }
+  Greatbow:
+    Limb:
+      Cost:
+        BoneFragments: { Amount: 8, PerLevel: 4 }
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        BoneFragments: { Amount: 2, PerLevel: 1 }
+WitheredBone:
+  ForgeLevel: 2
+  Shortbow:
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        WitheredBone: { Amount: 1 }
+  Longbow:
+    Limb:
+      Cost:
+        WitheredBone: { Amount: 3, PerLevel: 2 }
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        WitheredBone: { Amount: 1 }
+  Greatbow:
+    Limb:
+      Cost:
+        WitheredBone: { Amount: 4, PerLevel: 2 }
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        WitheredBone: { Amount: 1 }
+UndeadBjornRibcage:
+  ForgeLevel: 4
+  Shortbow:
+    Wrap:
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        UndeadBjornRibcage: { Amount: 1 }
+  Longbow:
+    Limb:
+      Cost:
+        UndeadBjornRibcage: { Amount: 1, PerLevel: 1 }
+    Wrap:
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        UndeadBjornRibcage: { Amount: 1 }
+  Greatbow:
+    Limb:
+      Cost:
+        UndeadBjornRibcage: { Amount: 2, PerLevel: 1 }
+    Wrap:
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        UndeadBjornRibcage: { Amount: 1 }
+CharredBone:
+  ForgeLevel: 6
+  Shortbow:
+    Wrap:
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        CharredBone: { Amount: 2, PerLevel: 1 }
+  Longbow:
+    Limb:
+      Cost:
+        CharredBone: { Amount: 6, PerLevel: 3 }
+    Wrap:
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        CharredBone: { Amount: 2, PerLevel: 1 }
+  Greatbow:
+    Limb:
+      Cost:
+        CharredBone: { Amount: 8, PerLevel: 4 }
+    Wrap:
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        CharredBone: { Amount: 2, PerLevel: 1 }
+Chitin:
+  ForgeLevel: 2
+  Longbow:
+    Limb:
+      Cost:
+        Chitin: { Amount: 6, PerLevel: 3 }
+Carapace:
+  ForgeLevel: 5
+  Longbow:
+    Limb:
+      Cost:
+        Carapace: { Amount: 6, PerLevel: 3 }
+SerpentScale:
+  ForgeLevel: 3
+  RoundShield:
+    Face:
+      Block: 52
+      BlockPerLevel: 6
+      Deflection: 40
+      DeflectionPerLevel: 5
+      Parry: 1.5
+      Weight: 4
+      Cost:
+        SerpentScale: { Amount: 6, PerLevel: 3 }
+        FineWood: { Amount: 10, PerLevel: 5 }
+  KiteShield:
+    Face:
+      Block: 60
+      BlockPerLevel: 6
+      Deflection: 100
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 4
+      Cost:
+        SerpentScale: { Amount: 8, PerLevel: 4 }
+        FineWood: { Amount: 15, PerLevel: 8 }
+  TowerShield:
+    Face:
+      Block: 68
+      BlockPerLevel: 6
+      Deflection: 100
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 4
+      Cost:
+        SerpentScale: { Amount: 8, PerLevel: 4 }
+        FineWood: { Amount: 15, PerLevel: 8 }
+  Shortbow:
+    Grip:
+      Cost:
+        SerpentScale: { Amount: 2, PerLevel: 1 }
+  Longbow:
+    Grip:
+      Cost:
+        SerpentScale: { Amount: 3, PerLevel: 2 }
+  Greatbow:
+    Grip:
+      Cost:
+        SerpentScale: { Amount: 4, PerLevel: 2 }
+DeerHide:
+  ForgeLevel: 1
+  Sword:
+    Grip:
+      StaminaFactor: 1.03
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        DeerHide: { Amount: 3, PerLevel: 2 }
+  Axe:
+    Haft:
+      StaminaFactor: 1.03
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        DeerHide: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Binding: { DeerHide: { Amount: 1 } } }
+  Mace:
+    Haft:
+      StaminaFactor: 1.03
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        DeerHide: { Amount: 3, PerLevel: 1 }
+      SlotCost: { Binding: { DeerHide: { Amount: 1 } } }
+  Knife:
+    Handle:
+      StaminaFactor: 1.03
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        DeerHide: { Amount: 4, PerLevel: 2 }
+  Greatsword:
+    Grip:
+      StaminaFactor: 1.03
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        DeerHide: { Amount: 6, PerLevel: 3 }
+  Battleaxe:
+    Haft:
+      StaminaFactor: 1.03
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        DeerHide: { Amount: 4, PerLevel: 2 }
+      SlotCost: { Binding: { DeerHide: { Amount: 1 } } }
+  Sledge:
+    Haft:
+      StaminaFactor: 1.03
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        DeerHide: { Amount: 4, PerLevel: 2 }
+      SlotCost: { Binding: { DeerHide: { Amount: 1 } } }
+  Spear:
+    Shaft:
+      StaminaFactor: 1.03
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        DeerHide: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Binding: { DeerHide: { Amount: 1 } } }
+  Atgeir:
+    Shaft:
+      StaminaFactor: 1.03
+      Durability: 125
+      DurabilityPerLevel: 50
+      Cost:
+        DeerHide: { Amount: 3, PerLevel: 1 }
+      SlotCost: { Binding: { DeerHide: { Amount: 1 } } }
+  Fist:
+    Grip:
+      StaminaFactor: 1.03
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        DeerHide: { Amount: 3, PerLevel: 1 }
+      SlotCost: { Binding: { DeerHide: { Amount: 1 } } }
+    Cuff:
+      SlotCost: { Binding: { DeerHide: { Amount: 1 } } }
+  Shortbow:
+    Grip:
+      Spread: 2
+      Cost:
+        DeerHide: { Amount: 1, PerLevel: 1 }
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        DeerHide: { Amount: 2 }
+  Longbow:
+    Grip:
+      Spread: 1
+      Cost:
+        DeerHide: { Amount: 2, PerLevel: 2 }
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        DeerHide: { Amount: 3 }
+  Greatbow:
+    Grip:
+      Spread: 1
+      Cost:
+        DeerHide: { Amount: 3, PerLevel: 3 }
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        DeerHide: { Amount: 4 }
+BearHide:
+  ForgeLevel: 1
+  Sword:
+    Grip:
+      StaminaFactor: 1
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        BjornHide: { Amount: 3, PerLevel: 2 }
+  Axe:
+    Haft:
+      StaminaFactor: 1
+      Durability: 125
+      DurabilityPerLevel: 50
+      Cost:
+        BjornHide: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Binding: { BjornHide: { Amount: 1 } } }
+  Mace:
+    Haft:
+      StaminaFactor: 1
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        BjornHide: { Amount: 3, PerLevel: 1 }
+      SlotCost: { Binding: { BjornHide: { Amount: 1 } } }
+  Knife:
+    Handle:
+      StaminaFactor: 1
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        BjornHide: { Amount: 4, PerLevel: 2 }
+  Greatsword:
+    Grip:
+      StaminaFactor: 1
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        BjornHide: { Amount: 6, PerLevel: 3 }
+  Battleaxe:
+    Haft:
+      StaminaFactor: 1
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        BjornHide: { Amount: 4, PerLevel: 2 }
+      SlotCost: { Binding: { BjornHide: { Amount: 1 } } }
+  Sledge:
+    Haft:
+      StaminaFactor: 1
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        BjornHide: { Amount: 4, PerLevel: 2 }
+      SlotCost: { Binding: { BjornHide: { Amount: 1 } } }
+  Spear:
+    Shaft:
+      StaminaFactor: 1
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        BjornHide: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Binding: { BjornHide: { Amount: 1 } } }
+  Atgeir:
+    Shaft:
+      StaminaFactor: 1
+      Durability: 125
+      DurabilityPerLevel: 50
+      Cost:
+        BjornHide: { Amount: 3, PerLevel: 1 }
+      SlotCost: { Binding: { BjornHide: { Amount: 1 } } }
+  Fist:
+    Grip:
+      StaminaFactor: 1
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        BjornHide: { Amount: 4, PerLevel: 2 }
+      SlotCost: { Binding: { BjornHide: { Amount: 1 } } }
+    Cuff:
+      SlotCost: { Binding: { BjornHide: { Amount: 1 } } }
+  Shortbow:
+    Grip:
+      Spread: 2
+      Cost:
+        BjornHide: { Amount: 1, PerLevel: 1 }
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        BjornHide: { Amount: 2 }
+  Longbow:
+    Grip:
+      Spread: 1
+      Cost:
+        BjornHide: { Amount: 2, PerLevel: 2 }
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        BjornHide: { Amount: 3 }
+  Greatbow:
+    Grip:
+      Spread: 1
+      Cost:
+        BjornHide: { Amount: 3, PerLevel: 3 }
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        BjornHide: { Amount: 4 }
+TrollHide:
+  ForgeLevel: 1
+  Sword:
+    Grip:
+      StaminaFactor: 0.97
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        TrollHide: { Amount: 3, PerLevel: 2 }
+  Axe:
+    Haft:
+      StaminaFactor: 0.97
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        TrollHide: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Binding: { TrollHide: { Amount: 1 } } }
+  Mace:
+    Haft:
+      StaminaFactor: 0.97
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        TrollHide: { Amount: 3, PerLevel: 1 }
+      SlotCost: { Binding: { TrollHide: { Amount: 1 } } }
+  Knife:
+    Handle:
+      StaminaFactor: 0.97
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        TrollHide: { Amount: 4, PerLevel: 2 }
+  Greatsword:
+    Grip:
+      StaminaFactor: 0.97
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        TrollHide: { Amount: 6, PerLevel: 3 }
+  Battleaxe:
+    Haft:
+      StaminaFactor: 0.97
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        TrollHide: { Amount: 4, PerLevel: 2 }
+      SlotCost: { Binding: { TrollHide: { Amount: 1 } } }
+  Sledge:
+    Haft:
+      StaminaFactor: 0.97
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        TrollHide: { Amount: 4, PerLevel: 2 }
+      SlotCost: { Binding: { TrollHide: { Amount: 1 } } }
+  Spear:
+    Shaft:
+      StaminaFactor: 0.97
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        TrollHide: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Binding: { TrollHide: { Amount: 1 } } }
+  Atgeir:
+    Shaft:
+      StaminaFactor: 0.97
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        TrollHide: { Amount: 3, PerLevel: 1 }
+      SlotCost: { Binding: { TrollHide: { Amount: 1 } } }
+  Fist:
+    Grip:
+      StaminaFactor: 0.97
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        TrollHide: { Amount: 6, PerLevel: 6 }
+      SlotCost: { Binding: { TrollHide: { Amount: 1 } } }
+    Cuff:
+      SlotCost: { Binding: { TrollHide: { Amount: 1 } } }
+  Shortbow:
+    Grip:
+      Spread: 1
+      Cost:
+        TrollHide: { Amount: 1, PerLevel: 1 }
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        TrollHide: { Amount: 2 }
+  Longbow:
+    Grip:
+      Cost:
+        TrollHide: { Amount: 2, PerLevel: 2 }
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        TrollHide: { Amount: 3 }
+  Greatbow:
+    Grip:
+      Cost:
+        TrollHide: { Amount: 3, PerLevel: 3 }
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        TrollHide: { Amount: 4 }
+RedJute:
+  ForgeLevel: 3
+  Sword:
+    Grip:
+      StaminaFactor: 0.94
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        JuteRed: { Amount: 3, PerLevel: 2 }
+  Axe:
+    Haft:
+      StaminaFactor: 0.94
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        JuteRed: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Binding: { JuteRed: { Amount: 1 } } }
+  Mace:
+    Haft:
+      StaminaFactor: 0.94
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        JuteRed: { Amount: 3, PerLevel: 1 }
+      SlotCost: { Binding: { JuteRed: { Amount: 1 } } }
+  Knife:
+    Handle:
+      StaminaFactor: 0.94
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        JuteRed: { Amount: 4, PerLevel: 2 }
+  Greatsword:
+    Grip:
+      StaminaFactor: 0.94
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        JuteRed: { Amount: 6, PerLevel: 3 }
+  Battleaxe:
+    Haft:
+      StaminaFactor: 0.94
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        JuteRed: { Amount: 4, PerLevel: 2 }
+      SlotCost: { Binding: { JuteRed: { Amount: 1 } } }
+  Sledge:
+    Haft:
+      StaminaFactor: 0.94
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        JuteRed: { Amount: 4, PerLevel: 2 }
+      SlotCost: { Binding: { JuteRed: { Amount: 1 } } }
+  Spear:
+    Shaft:
+      StaminaFactor: 0.94
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        JuteRed: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Binding: { JuteRed: { Amount: 1 } } }
+  Atgeir:
+    Shaft:
+      StaminaFactor: 0.94
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        JuteRed: { Amount: 3, PerLevel: 1 }
+      SlotCost: { Binding: { JuteRed: { Amount: 1 } } }
+  Fist:
+    Grip:
+      StaminaFactor: 0.94
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        JuteRed: { Amount: 10, PerLevel: 1 }
+      SlotCost: { Binding: { JuteRed: { Amount: 1 } } }
+    Cuff:
+      SlotCost: { Binding: { JuteRed: { Amount: 1 } } }
+  Shortbow:
+    Grip:
+      Spread: 1
+      Cost:
+        JuteRed: { Amount: 1, PerLevel: 1 }
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        JuteRed: { Amount: 2 }
+  Longbow:
+    Grip:
+      Cost:
+        JuteRed: { Amount: 2, PerLevel: 2 }
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        JuteRed: { Amount: 3 }
+  Greatbow:
+    Grip:
+      Cost:
+        JuteRed: { Amount: 3, PerLevel: 3 }
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        JuteRed: { Amount: 4 }
+Linen:
+  ForgeLevel: 4
+  Sword:
+    Grip:
+      StaminaFactor: 0.91
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        LinenThread: { Amount: 6, PerLevel: 4 }
+  Axe:
+    Haft:
+      StaminaFactor: 0.91
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        LinenThread: { Amount: 4, PerLevel: 2 }
+      SlotCost: { Binding: { LinenThread: { Amount: 2 } } }
+  Mace:
+    Haft:
+      StaminaFactor: 0.91
+      Durability: 150
+      DurabilityPerLevel: 50
+      Cost:
+        LinenThread: { Amount: 6, PerLevel: 2 }
+      SlotCost: { Binding: { LinenThread: { Amount: 2 } } }
+  Knife:
+    Handle:
+      StaminaFactor: 0.91
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        LinenThread: { Amount: 8, PerLevel: 4 }
+  Greatsword:
+    Grip:
+      StaminaFactor: 0.91
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        LinenThread: { Amount: 12, PerLevel: 6 }
+  Battleaxe:
+    Haft:
+      StaminaFactor: 0.91
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        LinenThread: { Amount: 8, PerLevel: 4 }
+      SlotCost: { Binding: { LinenThread: { Amount: 2 } } }
+  Sledge:
+    Haft:
+      StaminaFactor: 0.91
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        LinenThread: { Amount: 8, PerLevel: 4 }
+      SlotCost: { Binding: { LinenThread: { Amount: 2 } } }
+  Spear:
+    Shaft:
+      StaminaFactor: 0.91
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        LinenThread: { Amount: 4, PerLevel: 2 }
+      SlotCost: { Binding: { LinenThread: { Amount: 2 } } }
+  Atgeir:
+    Shaft:
+      StaminaFactor: 0.91
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        LinenThread: { Amount: 6, PerLevel: 2 }
+      SlotCost: { Binding: { LinenThread: { Amount: 2 } } }
+  Fist:
+    Grip:
+      StaminaFactor: 0.91
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        LinenThread: { Amount: 6, PerLevel: 3 }
+      SlotCost: { Binding: { LinenThread: { Amount: 2 } } }
+    Cuff:
+      SlotCost: { Binding: { LinenThread: { Amount: 2 } } }
+  Shortbow:
+    Grip:
+      Spread: 1
+      Cost:
+        LinenThread: { Amount: 3, PerLevel: 3 }
+    Wrap:
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        LinenThread: { Amount: 4 }
+  Longbow:
+    Grip:
+      Cost:
+        LinenThread: { Amount: 5, PerLevel: 5 }
+    Wrap:
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        LinenThread: { Amount: 6 }
+  Greatbow:
+    Grip:
+      Cost:
+        LinenThread: { Amount: 8, PerLevel: 8 }
+    Wrap:
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        LinenThread: { Amount: 8 }
+BlueJute:
+  ForgeLevel: 5
+  Sword:
+    Grip:
+      StaminaFactor: 0.88
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        JuteBlue: { Amount: 3, PerLevel: 2 }
+  Axe:
+    Haft:
+      StaminaFactor: 0.88
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        JuteBlue: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Binding: { JuteBlue: { Amount: 1 } } }
+  Mace:
+    Haft:
+      StaminaFactor: 0.88
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        JuteBlue: { Amount: 3, PerLevel: 1 }
+      SlotCost: { Binding: { JuteBlue: { Amount: 1 } } }
+  Knife:
+    Handle:
+      StaminaFactor: 0.88
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        JuteBlue: { Amount: 4, PerLevel: 2 }
+  Greatsword:
+    Grip:
+      StaminaFactor: 0.88
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        JuteBlue: { Amount: 6, PerLevel: 3 }
+  Battleaxe:
+    Haft:
+      StaminaFactor: 0.88
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        JuteBlue: { Amount: 4, PerLevel: 2 }
+      SlotCost: { Binding: { JuteBlue: { Amount: 1 } } }
+  Sledge:
+    Haft:
+      StaminaFactor: 0.88
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        JuteBlue: { Amount: 4, PerLevel: 2 }
+      SlotCost: { Binding: { JuteBlue: { Amount: 1 } } }
+  Spear:
+    Shaft:
+      StaminaFactor: 0.88
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        JuteBlue: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Binding: { JuteBlue: { Amount: 1 } } }
+  Atgeir:
+    Shaft:
+      StaminaFactor: 0.88
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        JuteBlue: { Amount: 3, PerLevel: 1 }
+      SlotCost: { Binding: { JuteBlue: { Amount: 1 } } }
+  Fist:
+    Grip:
+      StaminaFactor: 0.88
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        JuteBlue: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Binding: { JuteBlue: { Amount: 1 } } }
+    Cuff:
+      SlotCost: { Binding: { JuteBlue: { Amount: 1 } } }
+  Shortbow:
+    Grip:
+      Spread: 1
+      Cost:
+        JuteBlue: { Amount: 1, PerLevel: 1 }
+    Wrap:
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        JuteBlue: { Amount: 2 }
+  Longbow:
+    Grip:
+      Cost:
+        JuteBlue: { Amount: 2, PerLevel: 2 }
+    Wrap:
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        JuteBlue: { Amount: 3 }
+  Greatbow:
+    Grip:
+      Cost:
+        JuteBlue: { Amount: 3, PerLevel: 3 }
+    Wrap:
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        JuteBlue: { Amount: 4 }
+MorgenSinew:
+  ForgeLevel: 6
+  Sword:
+    Grip:
+      StaminaFactor: 0.85
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        MorgenSinew: { Amount: 3, PerLevel: 2 }
+  Axe:
+    Haft:
+      StaminaFactor: 0.85
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        MorgenSinew: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Binding: { MorgenSinew: { Amount: 1 } } }
+  Mace:
+    Haft:
+      StaminaFactor: 0.85
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        MorgenSinew: { Amount: 3, PerLevel: 1 }
+      SlotCost: { Binding: { MorgenSinew: { Amount: 1 } } }
+  Knife:
+    Handle:
+      StaminaFactor: 0.85
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        MorgenSinew: { Amount: 4, PerLevel: 2 }
+  Greatsword:
+    Grip:
+      StaminaFactor: 0.85
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        MorgenSinew: { Amount: 6, PerLevel: 3 }
+  Battleaxe:
+    Haft:
+      StaminaFactor: 0.85
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        MorgenSinew: { Amount: 4, PerLevel: 2 }
+      SlotCost: { Binding: { MorgenSinew: { Amount: 1 } } }
+  Sledge:
+    Haft:
+      StaminaFactor: 0.85
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        MorgenSinew: { Amount: 4, PerLevel: 2 }
+      SlotCost: { Binding: { MorgenSinew: { Amount: 1 } } }
+  Spear:
+    Shaft:
+      StaminaFactor: 0.85
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        MorgenSinew: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Binding: { MorgenSinew: { Amount: 1 } } }
+  Atgeir:
+    Shaft:
+      StaminaFactor: 0.85
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        MorgenSinew: { Amount: 3, PerLevel: 1 }
+      SlotCost: { Binding: { MorgenSinew: { Amount: 1 } } }
+  Fist:
+    Grip:
+      StaminaFactor: 0.85
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        MorgenSinew: { Amount: 4, PerLevel: 2 }
+      SlotCost: { Binding: { MorgenSinew: { Amount: 1 } } }
+    Cuff:
+      SlotCost: { Binding: { MorgenSinew: { Amount: 1 } } }
+  Shortbow:
+    Grip:
+      Spread: 1
+      Cost:
+        MorgenSinew: { Amount: 1, PerLevel: 1 }
+    Wrap:
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        MorgenSinew: { Amount: 2 }
+  Longbow:
+    Grip:
+      Cost:
+        MorgenSinew: { Amount: 2, PerLevel: 2 }
+    Wrap:
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        MorgenSinew: { Amount: 3 }
+  Greatbow:
+    Grip:
+      Cost:
+        MorgenSinew: { Amount: 3, PerLevel: 3 }
+    Wrap:
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        MorgenSinew: { Amount: 4 }
+MooseSinew:
+  ForgeLevel: 7
+  Sword:
+    Grip:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        MooseSinew: { Amount: 3, PerLevel: 2 }
+  Axe:
+    Haft:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        MooseSinew: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Binding: { MooseSinew: { Amount: 1 } } }
+  Mace:
+    Haft:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        MooseSinew: { Amount: 3, PerLevel: 1 }
+      SlotCost: { Binding: { MooseSinew: { Amount: 1 } } }
+  Knife:
+    Handle:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        MooseSinew: { Amount: 4, PerLevel: 2 }
+  Greatsword:
+    Grip:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        MooseSinew: { Amount: 6, PerLevel: 3 }
+  Battleaxe:
+    Haft:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        MooseSinew: { Amount: 4, PerLevel: 2 }
+      SlotCost: { Binding: { MooseSinew: { Amount: 1 } } }
+  Sledge:
+    Haft:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        MooseSinew: { Amount: 4, PerLevel: 2 }
+      SlotCost: { Binding: { MooseSinew: { Amount: 1 } } }
+  Spear:
+    Shaft:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        MooseSinew: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Binding: { MooseSinew: { Amount: 1 } } }
+  Atgeir:
+    Shaft:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        MooseSinew: { Amount: 3, PerLevel: 1 }
+      SlotCost: { Binding: { MooseSinew: { Amount: 1 } } }
+  Fist:
+    Grip:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        MooseSinew: { Amount: 5, PerLevel: 3 }
+      SlotCost: { Binding: { MooseSinew: { Amount: 1 } } }
+    Cuff:
+      SlotCost: { Binding: { MooseSinew: { Amount: 1 } } }
+  Shortbow:
+    Grip:
+      Spread: 1
+      Cost:
+        MooseSinew: { Amount: 1, PerLevel: 1 }
+    Wrap:
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        MooseSinew: { Amount: 2 }
+  Longbow:
+    Grip:
+      Cost:
+        MooseSinew: { Amount: 2, PerLevel: 2 }
+    Wrap:
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        MooseSinew: { Amount: 3 }
+  Greatbow:
+    Grip:
+      Cost:
+        MooseSinew: { Amount: 3, PerLevel: 3 }
+    Wrap:
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        MooseSinew: { Amount: 4 }

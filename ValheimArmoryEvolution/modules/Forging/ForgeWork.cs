@@ -14,13 +14,13 @@ namespace ValheimArmoryEvolution.modules.Forging {
         internal readonly int Quality;
         internal readonly Piece.Requirement[] Price;
         internal readonly Dictionary<ItemDrop, int> Returned = new Dictionary<ItemDrop, int>();
-        private readonly List<Metal> metals;
+        private readonly List<PartMaterial> materials;
 
-        private ForgeWork(ItemDrop.ItemData item, WeaponBuild build, int quality, Dictionary<string, int> balance, IEnumerable<Metal> metals) {
+        private ForgeWork(ItemDrop.ItemData item, WeaponBuild build, int quality, Dictionary<string, int> balance, IEnumerable<PartMaterial> materials) {
             Item = item;
             Build = build;
             Quality = quality;
-            this.metals = metals.Distinct().ToList();
+            this.materials = materials.Distinct().ToList();
             List<Piece.Requirement> price = new List<Piece.Requirement>();
             foreach (KeyValuePair<string, int> entry in balance.Where(entry => entry.Value != 0)) {
                 ItemDrop material = PrefabManager.Instance.GetPrefab(entry.Key)?.GetComponent<ItemDrop>();
@@ -33,38 +33,38 @@ namespace ValheimArmoryEvolution.modules.Forging {
 
         internal static ForgeWork New(WeaponBuild build) {
             Dictionary<string, int> balance = new Dictionary<string, int>();
-            foreach (int part in WeaponBuild.Parts) { Add(balance, WeaponSettings.Metal(build, part).Cost, 1, 1f); }
+            foreach (int part in WeaponBuild.Parts) { Add(balance, build, part, 1, 1f); }
             AddGem(balance, build.Gem, 1);
-            return new ForgeWork(null, build, 1, balance, WeaponBuild.Parts.Select(part => build[part].Metal));
+            return new ForgeWork(null, build, 1, balance, WeaponBuild.Parts.SelectMany(part => build[part].Materials));
         }
 
         // New parts cost everything the weapon has been upgraded with so far; part of that comes back for the old ones.
         internal static ForgeWork Change(ItemDrop.ItemData item, WeaponBuild from, WeaponBuild to) {
             Dictionary<string, int> balance = new Dictionary<string, int>();
-            List<int> changed = WeaponBuild.Parts.Where(part => from[part].Style != to[part].Style || from[part].Metal != to[part].Metal).ToList();
+            List<int> changed = WeaponBuild.Parts.Where(part => from[part] != to[part]).ToList();
             foreach (int part in changed) {
-                Add(balance, WeaponSettings.Metal(to, part).Cost, item.m_quality, 1f);
-                Add(balance, WeaponSettings.Metal(from, part).Cost, item.m_quality, -ValConfig.PartRefund.Value);
+                Add(balance, to, part, item.m_quality, 1f);
+                Add(balance, from, part, item.m_quality, -ValConfig.PartRefund.Value);
             }
             if (from.Gem != to.Gem) {
                 AddGem(balance, to.Gem, 1);
                 AddGem(balance, from.Gem, -1);
             }
-            return new ForgeWork(item, to, item.m_quality, balance, changed.Select(part => to[part].Metal));
+            return new ForgeWork(item, to, item.m_quality, balance, changed.SelectMany(part => to[part].Materials));
         }
 
         internal static ForgeWork Upgrade(ItemDrop.ItemData item, WeaponBuild build) {
             Dictionary<string, int> balance = new Dictionary<string, int>();
             foreach (int part in WeaponBuild.Parts) {
-                foreach (KeyValuePair<string, PartCost> cost in WeaponSettings.Metal(build, part).Cost) { Add(balance, cost.Key, cost.Value.PerLevel * item.m_quality); }
+                foreach (KeyValuePair<string, PartCost> cost in WeaponSettings.Costs(build, part).SelectMany(costs => costs)) { Add(balance, cost.Key, cost.Value.PerLevel * item.m_quality); }
             }
-            return new ForgeWork(item, build, item.m_quality + 1, balance, WeaponBuild.Parts.Select(part => build[part].Metal));
+            return new ForgeWork(item, build, item.m_quality + 1, balance, WeaponBuild.Parts.SelectMany(part => build[part].Materials));
         }
 
         // The game's price of a quality above 1 is its per-level amount times the quality before it, so reaching
         // quality q takes the per-level amount 1 + 2 + ... + (q - 1) times on top of the first price.
-        private static void Add(Dictionary<string, int> balance, Dictionary<string, PartCost> costs, int quality, float factor) {
-            foreach (KeyValuePair<string, PartCost> cost in costs) {
+        private static void Add(Dictionary<string, int> balance, WeaponBuild build, int part, int quality, float factor) {
+            foreach (KeyValuePair<string, PartCost> cost in WeaponSettings.Costs(build, part).SelectMany(costs => costs)) {
                 int full = cost.Value.Amount + cost.Value.PerLevel * quality * (quality - 1) / 2;
                 Add(balance, cost.Key, factor >= 0f ? full : -Mathf.FloorToInt(full * -factor));
             }
@@ -82,8 +82,8 @@ namespace ValheimArmoryEvolution.modules.Forging {
         internal static bool IsFree(Player player) => player.NoCostCheat() || ZoneSystem.instance.GetGlobalKey(GlobalKeys.NoCraftCost);
 
         // Whether a player has found everything a part or gem is made of, as the game asks before it shows a recipe.
-        internal static bool Knows(Player player, WeaponComponent component, Metal metal) {
-            return player.NoCostCheat() || WeaponSettings.Tier(metal).Of(component).Cost.All(cost => cost.Value.Amount <= 0 || Knows(player, cost.Key));
+        internal static bool Knows(Player player, WeaponComponent component, MaterialSlot slot, PartMaterial material) {
+            return player.NoCostCheat() || WeaponSettings.Cost(component, slot, material).All(cost => cost.Value.Amount <= 0 || Knows(player, cost.Key));
         }
 
         internal static bool Knows(Player player, Gem gem) => gem == Gem.None || player.NoCostCheat() || Knows(player, WeaponSettings.Stats(gem).Item);
@@ -93,18 +93,17 @@ namespace ValheimArmoryEvolution.modules.Forging {
             return item == null || player.IsKnownMaterial(item.m_itemData.m_shared.m_name);
         }
 
+        // The level a forge works a material at: that of Materials.yaml, or the highest it can have.
+        internal static int LevelFor(PartMaterial material) => Mathf.Min(WeaponSettings.Tier(material).ForgeLevel, ForgeAddon.All.Length + 1);
+
         // Why the work cannot be done now, ready to show, or null when it can.
         internal string Problem(Player player, CraftingStation forge) {
             if (forge.CheckUsable(player, showMessage: false) == false) { return "$vae_forge_unusable"; }
             if (Item != null && player.GetInventory().ContainsItem(Item) == false) { return "$vae_forge_gone"; }
             if (IsFree(player) == false) {
-                foreach (Metal metal in metals) {
-                    MetalTier tier = WeaponSettings.Tier(metal);
-                    int level = tier.StationLevel + Quality - 1;
-                    CraftingStation station = PrefabManager.Instance.GetPrefab(tier.Station)?.GetComponent<CraftingStation>();
-                    if (station != null && WeaponForge.StationLevelNear(forge.transform.position, station.m_name) < level) {
-                        return Localization.instance.Localize("$vae_forge_station", Localization.instance.Localize(station.m_name), level.ToString());
-                    }
+                int level = materials.Select(LevelFor).DefaultIfEmpty().Max();
+                if (ForgeAddon.LevelOf(forge) < level) {
+                    return Localization.instance.Localize("$vae_forge_level", level.ToString(), Localization.instance.Localize(ForgeAddon.Missing(forge).NameToken));
                 }
                 if (player.HaveRequirementItems(PriceRecipe(), discover: false, 1) == false) { return "$msg_missingrequirement"; }
             }

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using ValheimArmoryEvolution.modules.Combat;
+using ValheimArmoryEvolution.modules.Forging;
 using ValheimArmoryEvolution.modules.Visuals;
 using ValheimArmoryEvolution.modules.Weapons;
 using ValheimAutoTest;
@@ -18,15 +19,15 @@ namespace VAEAutoTest {
         private static string firstRole, secondRole;
         private static int messages;
 
-        private static PartChoice Part(int style, Metal metal) => new PartChoice(style, metal);
+        private static PartChoice Part(int style, PartMaterial material) => new PartChoice(style, material);
 
         private static readonly Gem[] gems = { Gem.AncientOrange, Gem.Iolite, Gem.AncientGreen, Gem.AncientBlack, Gem.AncientPurple, Gem.Bloodstone, Gem.Ruby };
 
         // A sword for the main hand, and a fist weapon or an axe for the other.
         private static WeaponBuild Build(int seed) {
-            WeaponBuild build = WeaponBuild.Default(seed < 10 ? WeaponType.Sword : WeaponType.Axe + seed % 4, Metal.Iron).With(gems[seed % gems.Length]);
-            Metal[] metals = { Metal.Iron, WeaponCatalog.Metals[(seed * 5 + 1) % WeaponCatalog.Metals.Length], Metal.Bronze, Metal.Silver };
-            foreach (int part in WeaponBuild.Parts) { build = build.With(part, Part(seed % build.Component(part).Shapes.Count, metals[part])); }
+            WeaponBuild build = WeaponBuild.Default(seed < 10 ? WeaponType.Sword : WeaponType.Axe + seed % 4, PartMaterial.Iron).With(gems[seed % gems.Length]);
+            PartMaterial[] materials = { PartMaterial.Iron, Families.Metals[(seed * 5 + 1) % Families.Metals.Length], PartMaterial.Bronze, PartMaterial.Silver };
+            foreach (int part in WeaponBuild.Parts) { build = build.With(part, Part(seed % build.Component(part).Shapes.Count, materials[part])); }
             return build;
         }
 
@@ -38,10 +39,10 @@ namespace VAEAutoTest {
         }
 
         private static void Shows(string what, GameObject instance, WeaponBuild want) {
-            ulong shown = instance != null && instance.TryGetComponent(out WeaponAssembler weapon) ? weapon.Shown : 0ul;
+            WeaponBuild? shown = instance != null && instance.TryGetComponent(out WeaponAssembler weapon) ? weapon.Shown : null;
             int auras = instance == null ? 0 : instance.GetComponentsInChildren<Transform>().Count(part => part.name.StartsWith("aura"));
-            bool good = shown == want.Code && auras == (want.Gem >= Gem.Bloodstone ? 1 : 0);
-            AutoTest.Log($"multi {what}: {(good ? "ok" : $"FAILED, shows {shown:x} with {auras} auras, not {want.Code:x} with {want.Gem}")}");
+            bool good = shown == want && auras == (want.Gem >= Gem.Bloodstone ? 1 : 0);
+            AutoTest.Log($"multi {what}: {(good ? "ok" : $"FAILED, shows {shown?.ToText()} with {auras} auras, not {want.ToText()} with {want.Gem}")}");
             if (good == false) { AutoTest.Fail($"multi {what}: the other player's weapon is wrong here"); }
         }
 
@@ -58,6 +59,8 @@ namespace VAEAutoTest {
         internal static IEnumerator Run() => Together(Everything);
 
         internal static IEnumerator Crossbows() => Together(Reloads);
+
+        internal static IEnumerator Stations() => Together(Forges);
 
         private static IEnumerator Together(System.Func<Vector3, IEnumerator> watch) {
             (firstRole, secondRole) = AutoTest.Signalled("host.ready") ? ("host", "client1") : ("client1", "client2");
@@ -94,7 +97,7 @@ namespace VAEAutoTest {
             yield return Spear();
             float slant = Vector3.Angle(Vector3.forward, TwoHandSteps.Slant);
             WeaponBuild Mixed(WeaponType type, int lead) =>
-                WeaponBuild.Default(type, Metal.Iron).With(Gem.Ruby).With(0, Part(lead, Metal.Iron)).With(1, Part(5, Metal.Gold)).With(3, Part(5, Metal.Bronze));
+                WeaponBuild.Default(type, PartMaterial.Iron).With(Gem.Ruby).With(0, Part(lead, PartMaterial.Iron)).With(1, Part(5, PartMaterial.Gold)).With(3, Part(5, PartMaterial.Bronze));
             yield return TwoHanded("halberd", Mixed(WeaponType.Atgeir, 3), slant, 0f);
             yield return TwoHanded("zweihander", Mixed(WeaponType.Greatsword, 0), 0f, slant);
             yield return TwoHanded("moon axe", Mixed(WeaponType.Battleaxe, 3), 0f, slant);
@@ -102,11 +105,47 @@ namespace VAEAutoTest {
             yield return Marks();
         }
 
+        // One player builds a forge with add-ons and the other works at it. As with the game's forge, only the one who works at
+        // it sees it lit, and both see its level.
+        private static IEnumerator Forges(Vector3 mine) {
+            string[] first = { WeaponForge.PrefabName, "VAE_ForgeTrough", "VAE_ForgeBellows", "VAE_ForgeEtcher", "VAE_ForgeCrucible" };
+            if (First) { for (int i = 0; i < first.Length; i++) { StationSteps.Put(first[i], i == 0 ? new Vector3(0f, 0f, -5f) : new Vector3((i - 2.5f) * 2.2f, 0f, -2f)); } }
+            yield return Meet("built");
+            yield return new WaitForSeconds(3f);
+            CraftingStation forge = CraftingStation.m_allStations.FirstOrDefault(station => station.name.StartsWith(WeaponForge.PrefabName));
+            if (forge == null) { AutoTest.Fail("multi: the first player's forge is not here"); yield break; }
+            forge.m_craftRequireRoof = forge.m_craftRequireFire = false;
+            Near("level of the first player's forge", ForgeAddon.LevelOf(forge), 5f, 0f);
+            string problem = ForgeWork.New(WeaponBuild.Default(WeaponType.Sword, PartMaterial.Mistlands)).Problem(Me, forge);
+            if (problem != "$msg_missingrequirement") { AutoTest.Fail($"multi: a level 5 forge says '{problem}'"); }
+
+            yield return Meet("counted");
+            if (First == false) { StationSteps.Put("VAE_ForgeMouldTable", new Vector3(-4.2f, 0f, -5f)); }
+            yield return Meet("added");
+            yield return new WaitForSeconds(3f);
+            Near("level with the second player's add-on", ForgeAddon.LevelOf(forge), 6f, 0f);
+
+            for (float until = Time.time + 4f; Time.time < until;) {
+                if (First == false) { forge.PokeInUse(); }
+                yield return null;
+            }
+            int lit = Object.FindObjectsByType<AddonAtWork>(FindObjectsSortMode.None).Count(addon => addon.Effects != null && addon.Effects.activeSelf);
+            Near("add-ons at work", lit, First ? 0f : 5f, 0f);
+            AutoTest.Shot("multi_forge");
+            yield return new WaitForSeconds(0.5f);
+            yield return Meet("worked");
+
+            if (First) { foreach (Piece piece in Object.FindObjectsByType<Piece>(FindObjectsSortMode.None).Where(piece => piece.name.StartsWith("VAE_"))) { piece.GetComponent<WearNTear>().Remove(); } }
+            yield return Meet("removed");
+            yield return new WaitForSeconds(3f);
+            Near("pieces left", Object.FindObjectsByType<Piece>(FindObjectsSortMode.None).Count(piece => piece.name.StartsWith("VAE_")), 0f, 0f);
+        }
+
         // The first player holds a heavy crossbow and the second a light one. Each in turn shoots and reloads while the other
         // watches its string come back at the pace of the reload, then rest on the nut with a bolt on it.
         private static IEnumerator Reloads(Vector3 mine) {
-            WeaponBuild heavy = WeaponBuild.Default(WeaponType.HeavyCrossbow, Metal.Iron).With(Gem.Ruby).With(0, Part(3, Metal.Silver)).With(3, Part(4, Metal.Gold));
-            WeaponBuild light = WeaponBuild.Default(WeaponType.LightCrossbow, Metal.Iron).With(Gem.Iolite).With(1, Part(0, Metal.Bronze)).With(2, Part(5, Metal.Iron));
+            WeaponBuild heavy = WeaponBuild.Default(WeaponType.HeavyCrossbow, PartMaterial.Iron).With(Gem.Ruby).With(0, Part(3, PartMaterial.Silver)).With(3, Part(4, PartMaterial.Gold));
+            WeaponBuild light = WeaponBuild.Default(WeaponType.LightCrossbow, PartMaterial.Iron).With(Gem.Iolite).With(1, Part(0, PartMaterial.Corewood)).With(2, Part(5, PartMaterial.Iron));
             Me.GetInventory().AddItem("BoltIron", 100, 1, 0, 0L, "", false);
             Me.GetSkills().GetSkill(Skills.SkillType.Crossbows).m_level = 0f;
             Me.EquipItem(CoreSteps.Give(First ? heavy : light));
@@ -203,7 +242,7 @@ namespace VAEAutoTest {
         // then puts it away; the other one watches.
         private static IEnumerator Shields(Vector3 mine, int first) {
             int me = first + (First ? 0 : 1), other = first + (First ? 1 : 0);
-            WeaponBuild Changed(int shape) => CoreSteps.MixedShields[shape].With(1, Part(5, Metal.Embersteel)).Painted(9 + shape);
+            WeaponBuild Changed(int shape) => CoreSteps.MixedShields[shape].With(1, Part(5, PartMaterial.Embersteel)).Painted(9 + shape);
             ItemDrop.ItemData shield = CoreSteps.Give(CoreSteps.MixedShields[me]);
             Me.EquipItem(Arena.Give("SwordIron"));
             Me.EquipItem(shield);
@@ -311,7 +350,7 @@ namespace VAEAutoTest {
 
         // The second player stabs with a spear and throws it; the first one watches it turn over, fly and lie there.
         private static IEnumerator Spear() {
-            WeaponBuild build = WeaponBuild.Default(WeaponType.Spear, Metal.Iron).With(Gem.Iolite).With(1, Part(4, Metal.Gold)).With(3, Part(5, Metal.Bronze));
+            WeaponBuild build = WeaponBuild.Default(WeaponType.Spear, PartMaterial.Iron).With(Gem.Iolite).With(1, Part(4, PartMaterial.Gold)).With(3, Part(5, PartMaterial.Bronze));
             if (First == false) {
                 Me.EquipItem(CoreSteps.Give(build));
                 yield return new WaitForSeconds(1.5f);

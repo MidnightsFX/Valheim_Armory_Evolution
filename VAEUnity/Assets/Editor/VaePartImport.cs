@@ -1,12 +1,13 @@
 using UnityEditor;
 using UnityEngine;
 
-// The part FBXs come from ArtSource/build_parts.py, already in metres and in the joint standard's axes. Materials are
-// picked at runtime from the part's metal, so none are imported. A bow's parts and a crossbow's prod and its glow carry the
+// The part FBXs come from ArtSource/build_parts.py, already in metres and in the joint standard's axes, and those of the
+// Weapon Forge and its add-ons from ArtSource/build_stations.py. Materials are picked at runtime, so none are imported. A bow's parts and a crossbow's prod and its glow carry the
 // shape they bend to when drawn, which the mod blends in on the CPU, so it has to read them.
 public class VaePartImport : AssetPostprocessor {
     private void OnPreprocessModel() {
-        if (assetPath.StartsWith("Assets/VAE/Bundle/Parts/") == false) { return; }
+        bool station = assetPath.StartsWith("Assets/VAE/Bundle/Stations/");
+        if (station == false && assetPath.StartsWith("Assets/VAE/Bundle/Parts/") == false) { return; }
         ModelImporter importer = (ModelImporter)assetImporter;
         importer.globalScale = 1f;
         importer.useFileUnits = true;
@@ -20,8 +21,9 @@ public class VaePartImport : AssetPostprocessor {
         importer.importTangents = ModelImporterTangents.CalculateMikk;
         string name = System.IO.Path.GetFileNameWithoutExtension(assetPath);
         bool bow = name.StartsWith("Shortbow") || name.StartsWith("Longbow") || name.StartsWith("Greatbow") || name.Contains("CrossbowProd") || name.Contains("CrossbowAura");
-        importer.importBlendShapes = bow;
+        importer.importBlendShapes = bow || station;
         importer.importBlendShapeNormals = ModelImporterNormals.Calculate;
-        importer.isReadable = bow;
+        // The mod turns a hammer's glow round for some gems.
+        importer.isReadable = bow || name.StartsWith("MaceAura") || name.StartsWith("SledgeAura");
     }
 }

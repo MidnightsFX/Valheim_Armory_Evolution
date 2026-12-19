@@ -14,19 +14,31 @@ namespace ValheimArmoryEvolution.modules.Weapons {
     // Turns a build into the item data the game reads. Every weapon of the same build shares one result, and a settings
     // change rewrites the results in place, so weapons already in the world follow it.
     internal static class WeaponCompiler {
-        private static readonly Dictionary<ulong, CompiledWeapon> compiled = new Dictionary<ulong, CompiledWeapon>();
+        private static readonly Dictionary<WeaponBuild, CompiledWeapon> compiled = new Dictionary<WeaponBuild, CompiledWeapon>(), plain = new Dictionary<WeaponBuild, CompiledWeapon>();
 
         internal static void Register() {
             WeaponSettings.Changed += () => {
                 foreach (CompiledWeapon weapon in compiled.Values) { Fill(weapon); }
+                foreach (CompiledWeapon weapon in plain.Values) { weapon.Build.Definition.Compile(new WeaponDraft(weapon, plain: true)); }
             };
         }
 
         internal static CompiledWeapon Get(WeaponBuild build) {
-            if (compiled.TryGetValue(build.Code, out CompiledWeapon weapon)) { return weapon; }
+            if (compiled.TryGetValue(build, out CompiledWeapon weapon)) { return weapon; }
             weapon = new CompiledWeapon { Build = build };
-            compiled.Add(build.Code, weapon);
+            compiled.Add(build, weapon);
             Fill(weapon);
+            return weapon;
+        }
+
+        // The build without its gem and with shapes that change nothing, which the forge window measures what the shapes and
+        // the gem do against. Never an item: it has no recipe or icon.
+        internal static CompiledWeapon Plain(WeaponBuild build) {
+            build = build.With(Gem.None).Painted(0);
+            if (plain.TryGetValue(build, out CompiledWeapon weapon)) { return weapon; }
+            weapon = new CompiledWeapon { Build = build };
+            plain.Add(build, weapon);
+            build.Definition.Compile(new WeaponDraft(weapon, plain: true));
             return weapon;
         }
 

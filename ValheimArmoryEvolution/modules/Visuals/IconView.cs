@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 using ValheimArmoryEvolution.modules.Weapons;
 
@@ -28,9 +29,14 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         // Long side to the viewer and seen a little from above, like the game's bars.
         internal static readonly IconView Bar = new IconView(Quaternion.Euler(22f, 0f, 0f) * Quaternion.Euler(0f, 90f, 0f));
 
+        // A building piece from its front, seen from above and a little from its side, like those in the game's build menu, which
+        // are lit more brightly than its items.
+        internal static readonly IconView Piece = new IconView(Quaternion.Euler(22f, 0f, 0f) * Quaternion.Euler(0f, 28f, 0f)) { Exposure = 2.5f };
+
         internal readonly Quaternion Pose;
         // The middle of the picture and how far it reaches across, for an item in its pose and the camera.
         internal readonly Func<GameObject, Transform, (Vector3 Middle, float Across)> Frame;
+        internal float Exposure { get; private set; } = 1f;
 
         internal IconView(Quaternion pose, Func<GameObject, Transform, (Vector3, float)> frame = null) {
             Pose = pose;
@@ -39,7 +45,8 @@ namespace ValheimArmoryEvolution.modules.Visuals {
 
         private static (Vector3, float) AllOf(GameObject item, Transform lens) {
             Bounds bounds = default;
-            foreach (MeshRenderer part in item.GetComponentsInChildren<MeshRenderer>()) {
+            // One with a shape it moves to is skinned.
+            foreach (Renderer part in item.GetComponentsInChildren<Renderer>().Where(part => part is MeshRenderer or SkinnedMeshRenderer)) {
                 if (bounds.size == Vector3.zero) { bounds = part.bounds; } else { bounds.Encapsulate(part.bounds); }
             }
             return (bounds.center, Mathf.Max(bounds.size.x, bounds.size.y) * 0.92f + 0.09f);

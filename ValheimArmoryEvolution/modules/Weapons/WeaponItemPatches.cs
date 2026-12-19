@@ -1,4 +1,5 @@
 using HarmonyLib;
+using System.Linq;
 using System.Text;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
@@ -25,7 +26,9 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                 foreach (int i in WeaponBuild.Parts) {
                     WeaponComponent component = build.Component(i);
                     PartChoice part = build[i];
-                    text.Append($"\n{component.NameToken}: <color=orange>{WeaponCatalog.NameToken(part.Metal)} {component.ShapeToken(part.Style)}</color>");
+                    text.Append($"\n{component.NameToken}: <color=orange>{WeaponCatalog.NameToken(part.Material)} {component.ShapeToken(part.Style)}</color>");
+                    // What else it is made of, after the material that names it.
+                    if (part[1] != default) { text.Append($" ({string.Join(", ", part.Materials.Skip(1).Select(WeaponCatalog.NameToken))})"); }
                 }
                 if (build.Gem != Gem.None) {
                     text.Append($"\n$vae_gem: <color=orange>{WeaponCatalog.NameToken(build.Gem)}</color> {WeaponCatalog.NameToken(build.Gem)}_effect");

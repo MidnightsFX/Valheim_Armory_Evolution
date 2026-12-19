@@ -10,17 +10,19 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
     internal static class Mace {
         internal static readonly MeleeWeapon Definition = new MeleeWeapon(WeaponType.Mace,
-            lead: new WeaponComponent<MaceHead, LeadMetal>("Head", plain: MaceHead.Flanged),
-            guard: new WeaponComponent<MaceCollar, GuardMetal>("Collar"),
-            grip: new WeaponComponent<MaceHaft, GripMetal>("Haft"),
-            end: new WeaponComponent<MaceCap, EndMetal>("Cap")) {
+            lead: new WeaponComponent<MaceHead, LeadStats>("Head", plain: MaceHead.Flanged),
+            guard: new WeaponComponent<MaceCollar, GuardStats>("Collar"),
+            grip: new WeaponComponent<MaceHaft, GripStats>("Haft")
+                .Of(MaceHaft.Straight, MaterialSlot.Timber, MaterialSlot.Fittings).Of(MaceHaft.Wrapped, MaterialSlot.Wrap, MaterialSlot.Timber, MaterialSlot.Fittings)
+                .Of(MaceHaft.Iron, MaterialSlot.Metal, MaterialSlot.Binding).Of(MaceHaft.Long, MaterialSlot.Timber, MaterialSlot.Binding, MaterialSlot.Fittings),
+            end: new WeaponComponent<MaceCap, EndStats>("Cap")) {
             // The game has no mace of the Mistlands.
             Game = new GameWeapons {
                 Base = "MaceIron",
-                Tiers = new Dictionary<Metal, string> {
-                    { Metal.Bronze, "MaceBronze" }, { Metal.Iron, "MaceIron" }, { Metal.Silver, "MaceSilver" },
-                    { Metal.BlackMetal, "MaceNeedle" }, { Metal.Mistlands, "MaceNeedle" },
-                    { Metal.Flametal, "MaceEldner" }, { Metal.Embersteel, "MaceEldner" }, { Metal.Gold, "MaceGold" },
+                Tiers = new Dictionary<PartMaterial, string> {
+                    { PartMaterial.Bronze, "MaceBronze" }, { PartMaterial.Iron, "MaceIron" }, { PartMaterial.Silver, "MaceSilver" },
+                    { PartMaterial.BlackMetal, "MaceNeedle" }, { PartMaterial.Mistlands, "MaceNeedle" },
+                    { PartMaterial.Flametal, "MaceEldner" }, { PartMaterial.Embersteel, "MaceEldner" }, { PartMaterial.Gold, "MaceGold" },
                 },
                 WithGems = new Dictionary<Gem, string> {
                     { Gem.Bloodstone, "MaceEldnerBlood" }, { Gem.Iolite, "MaceEldnerLightning" }, { Gem.Jade, "MaceEldnerNature" },

@@ -6,16 +6,16 @@ namespace ValheimArmoryEvolution.modules.Weapons {
     internal static class MeleeCompiler {
         internal static void Fill(WeaponDraft draft, MeleeWeapon weapon) {
             WeaponBuild build = draft.Build;
-            LeadMetal lead = weapon.Lead.MetalOf(build);
-            GuardMetal guard = weapon.Guard.MetalOf(build);
-            GripMetal grip = weapon.Grip.MetalOf(build);
+            LeadStats lead = weapon.Lead.StatsOf(build);
+            GuardStats guard = weapon.Guard.StatsOf(build);
+            GripStats grip = weapon.Grip.StatsOf(build);
             ItemDrop.ItemData.SharedData shared = draft.Shared, vanilla = draft.Vanilla;
             ItemDrop.ItemData.SharedData combo = weapon.Game.Combo == null ? vanilla : WeaponItems.SharedOf(weapon.Game.Combo);
 
             shared.m_itemType = weapon.ItemType ?? vanilla.m_itemType;
             shared.m_animationState = combo.m_animationState;
             shared.m_toolTier = lead.ToolTier;
-            draft.SetDamage(lead.Damage, lead.DamagePerLevel, weapon.End.MetalOf(build));
+            draft.SetDamage(lead.Damage, lead.DamagePerLevel, weapon.End.StatsOf(build));
             draft.SetBlock(guard.Block, guard.BlockPerLevel, guard.Deflection, guard.DeflectionPerLevel, guard.Parry);
             draft.SetDurability(grip.Durability, grip.DurabilityPerLevel);
 
@@ -48,7 +48,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             Attack throwing = draft.Shared.m_secondaryAttack;
             throwing.m_damageMultiplier *= draft.Style.Throw;
             throwing.m_projectileVel *= draft.Style.ThrowSpeed;
-            throwing.m_attackProjectile = ThrownSpear.Prefab(draft.Build.Lead.Metal);
+            throwing.m_attackProjectile = ThrownSpear.Prefab(draft.Build.Lead.Material);
             // The game leaves an attack's own effects out of a throw; ThrownSpear hands these to what flies.
             throwing.m_hitEffect = WeaponDraft.With(Landing(draft.Vanilla), draft.WithGem == null ? draft.Mark?.HitEffect : Landing(draft.WithGem), Landing(draft.Plain));
         }

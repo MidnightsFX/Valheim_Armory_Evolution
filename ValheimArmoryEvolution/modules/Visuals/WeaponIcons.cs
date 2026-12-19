@@ -7,8 +7,8 @@ using ValheimArmoryEvolution.modules.Weapons;
 
 namespace ValheimArmoryEvolution.modules.Visuals {
 
-    // Draws the icons of builds and of the mod's own items, one a frame. Until its turn comes an item shows the icon of what
-    // it was cloned from.
+    // Draws the icons of builds and of the mod's own items and pieces, one a frame. Until its turn comes each shows the icon
+    // of what it was cloned from.
     internal class WeaponIcons : MonoBehaviour {
         private const int Size = 128;
         // The layer Jotunn draws item icons on; nothing in the world uses it.
@@ -26,7 +26,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         // The brightness that is shown as full white.
         private const float White = 4f;
 
-        private static readonly Queue<(ItemDrop.ItemData.SharedData Shared, Func<Sprite> Draw)> waiting = new Queue<(ItemDrop.ItemData.SharedData, Func<Sprite>)>();
+        private static readonly Queue<(Action<Sprite> Show, Func<Sprite> Draw)> waiting = new Queue<(Action<Sprite>, Func<Sprite>)>();
         private static readonly Dictionary<WeaponType, GameObject> models = new Dictionary<WeaponType, GameObject>();
         private static Camera lens;
 
@@ -41,14 +41,23 @@ namespace ValheimArmoryEvolution.modules.Visuals {
 
         internal static void RequestBar(ItemDrop.ItemData.SharedData shared, GameObject bar) => Request(shared, () => Draw(bar, IconView.Bar));
 
-        private static void Request(ItemDrop.ItemData.SharedData shared, Func<Sprite> draw) {
-            if (SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null) { waiting.Enqueue((shared, draw)); }
+        internal static void RequestPiece(GameObject piece, GameObject looks) {
+            Request(icon => {
+                piece.GetComponent<Piece>().m_icon = icon;
+                if (piece.TryGetComponent(out CraftingStation station)) { station.m_icon = icon; }
+            }, () => Draw(looks, IconView.Piece));
+        }
+
+        private static void Request(ItemDrop.ItemData.SharedData shared, Func<Sprite> draw) => Request(icon => shared.m_icons[0] = icon, draw);
+
+        private static void Request(Action<Sprite> show, Func<Sprite> draw) {
+            if (SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null) { waiting.Enqueue((show, draw)); }
         }
 
         private void Update() {
             if (waiting.Count == 0 || WeaponItems.Ready == false) { return; }
-            (ItemDrop.ItemData.SharedData shared, Func<Sprite> draw) = waiting.Dequeue();
-            shared.m_icons[0] = draw();
+            (Action<Sprite> show, Func<Sprite> draw) = waiting.Dequeue();
+            show(draw());
             Drawn?.Invoke();
         }
 
@@ -57,7 +66,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
                 GameObject holder = new GameObject("VAE_IconModel");
                 holder.SetActive(false);
                 DontDestroyOnLoad(holder);
-                models[build.Type] = model = Instantiate(WeaponItems.Prefab(build.Type, Metal.Iron).transform.Find("attach").gameObject, holder.transform);
+                models[build.Type] = model = Instantiate(WeaponItems.Prefab(build.Type, PartMaterial.Iron).transform.Find("attach").gameObject, holder.transform);
                 // Only its parts, and the frame some sit on.
                 Transform frame = model.GetComponent<WeaponAssembler>().Part(0).transform.parent;
                 foreach (Transform child in model.transform) {
@@ -104,6 +113,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         private static Sprite Draw(GameObject item, IconView view) {
             if (lens == null) { lens = Lens(); }
             GameObject copy = Instantiate(item, studio, view.Pose);
+            foreach (BowHangings hangings in copy.GetComponentsInChildren<BowHangings>(true)) { hangings.Settle(); }
             foreach (Transform part in copy.GetComponentsInChildren<Transform>(true)) { part.gameObject.layer = Layer; }
             (Vector3 middle, float across) = view.Frame(copy, lens.transform);
             lens.transform.position = middle + Vector3.forward * (across / 2f / Mathf.Tan(FieldOfView / 2f * Mathf.Deg2Rad));
@@ -128,7 +138,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
                 raw.ReadPixels(new Rect(0f, 0f, Size, Size), 0, 0);
                 // Inventory slots show icons at a fraction of this size, where a thin blade breaks up without mipmaps.
                 Texture2D icon = new Texture2D(Size, Size, TextureFormat.RGBA32, mipChain: true) { filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp };
-                icon.SetPixels(raw.GetPixels().Select(Developed).ToArray());
+                icon.SetPixels(raw.GetPixels().Select(seen => Developed(seen, view.Exposure)).ToArray());
                 icon.Apply(updateMipmaps: true, makeNoLongerReadable: true);
                 return Sprite.Create(icon, new Rect(0f, 0f, Size, Size), Vector2.one / 2f);
             } finally {
@@ -162,9 +172,9 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         }
 
         // Highlights are far brighter than an icon can show. Brought down by their brightest channel they keep their color.
-        private static Color Developed(Color seen) {
-            float peak = Mathf.Max(seen.r, seen.g, seen.b);
-            float shown = Mathf.Min(peak * (1f + peak / (White * White)) / (1f + peak), 1f);
+        private static Color Developed(Color seen, float exposure) {
+            float peak = Mathf.Max(seen.r, seen.g, seen.b), lit = peak * exposure;
+            float shown = Mathf.Min(lit * (1f + lit / (White * White)) / (1f + lit), 1f);
             Color color = peak > 0f ? (seen * (shown / peak)).gamma : Color.clear;
             color.a = Mathf.Clamp01(seen.a);
             return color;

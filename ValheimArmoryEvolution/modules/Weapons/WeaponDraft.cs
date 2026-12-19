@@ -20,12 +20,14 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         internal readonly ItemDrop.ItemData.SharedData WithGem, Plain;
         private readonly GameWeapons game;
 
-        internal WeaponDraft(CompiledWeapon weapon) {
+        // A plain draft keeps only the weight of the shapes.
+        internal WeaponDraft(CompiledWeapon weapon, bool plain = false) {
             Weapon = weapon;
             Build = weapon.Build;
             game = Build.Definition.Game;
             Style = Combined(Build);
-            Vanilla = WeaponItems.SharedOf(game.Tiers[Build.Lead.Metal]);
+            if (plain) { Style = new PartStyle { Weight = Style.Weight }; }
+            Vanilla = WeaponItems.SharedOf(game.Tiers[Build.Lead.Material]);
             Shared = weapon.Shared ??= Copy(Vanilla);
             Gem = WeaponSettings.Stats(Build.Gem);
             Mark = GemMarks.Of(Build.Gem);
@@ -34,13 +36,13 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                 Plain = WeaponItems.SharedOf(game.WithoutGem);
             }
 
-            Shared.m_name = $"{WeaponCatalog.NameToken(Build.Lead.Metal)} {Build.Component(0).ShapeToken(Build.Lead.Style)}";
+            Shared.m_name = $"{WeaponCatalog.NameToken(Build.Lead.Material)} {Build.Component(0).ShapeToken(Build.Lead.Style)}";
             Shared.m_description = Build.Definition.DescriptionToken;
             Shared.m_weight = Style.Weight;
             Shared.m_movementModifier = Style.MoveSpeed;
         }
 
-        internal void SetDamage(Damages damage, Damages perLevel, EndMetal end) {
+        internal void SetDamage(Damages damage, Damages perLevel, EndStats end) {
             Shared.m_damages = Rounded(damage, Style.Damage, Style.Chop);
             // The game's battleaxes gain half a point of chop a level.
             Shared.m_damagesPerLevel = Rounded(perLevel, chopStep: 0.5f);
@@ -138,7 +140,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             return result;
         }
 
-        // What the shares leave over stays as the metal has it, and the sum stays the same.
+        // What the shares leave over stays as the material has it, and the sum stays the same.
         private void Share(ref HitData.DamageTypes damage) {
             float given = Style.Slash + Style.Pierce + Style.Blunt;
             if (given <= 0f) { return; }

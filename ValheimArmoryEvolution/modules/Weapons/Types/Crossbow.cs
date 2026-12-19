@@ -6,9 +6,11 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
     internal static class Crossbow {
         internal static readonly CrossbowWeapon Definition = new CrossbowWeapon(WeaponType.Crossbow,
-            prod: new WeaponComponent<CrossbowProd, ProdMetal>("Prod", plain: CrossbowProd.Wooden) { Sheet = "CrossbowProdMetal" },
-            stock: new WeaponComponent<CrossbowStock, RimMetal>("Stock"),
-            spanner: new WeaponComponent<CrossbowSpanner, FittingMetal>("Spanner")) {
+            prod: new WeaponComponent<CrossbowProd, ProdStats>("Prod", plain: CrossbowProd.Wooden) { Sheet = "CrossbowProdMetal" },
+            stock: new WeaponComponent<CrossbowStock, RimStats>("Stock")
+                .Of(CrossbowStock.Straight, MaterialSlot.Timber, MaterialSlot.Fittings).Of(CrossbowStock.Tiller, MaterialSlot.Timber, MaterialSlot.Fittings)
+                .Of(CrossbowStock.Carved, MaterialSlot.Timber, MaterialSlot.Fittings).Of(CrossbowStock.Plated, MaterialSlot.Timber, MaterialSlot.Fittings),
+            spanner: new WeaponComponent<CrossbowSpanner, FittingStats>("Spanner")) {
             // Sized to its stock, as GEM_SIZE in ArtSource/crossbow_parts.py has it.
             GemSize = 1.4f,
             StringWidth = 0.005f,

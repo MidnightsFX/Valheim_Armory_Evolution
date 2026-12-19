@@ -3,6 +3,7 @@ using Jotunn.Managers;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using ValheimArmoryEvolution.modules.Forging;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
@@ -15,16 +16,19 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             Recipe recipe = weapon.Recipe;
             if (recipe == null) {
                 recipe = weapon.Recipe = ScriptableObject.CreateInstance<Recipe>();
-                recipe.name = $"Recipe_VAE_{build.Code:x}";
+                recipe.name = $"Recipe_VAE_{build.ToText()}";
                 recipe.m_item = WeaponItems.Prefab(build).GetComponent<ItemDrop>();
             }
-            MetalTier tier = WeaponSettings.Tier(build.Lead.Metal);
-            recipe.m_craftingStation = PrefabManager.Instance.GetPrefab(tier.Station)?.GetComponent<CraftingStation>();
-            recipe.m_minStationLevel = tier.StationLevel;
+            recipe.m_craftingStation = PrefabManager.Instance.GetPrefab(WeaponForge.PrefabName)?.GetComponent<CraftingStation>();
+            // For repairs, which a forge without add-ons can do: the game counts no station as more than level 4 for them.
+            recipe.m_minStationLevel = 1;
 
             Dictionary<string, PartCost> total = new Dictionary<string, PartCost>();
             foreach (int part in WeaponBuild.Parts) {
-                foreach (KeyValuePair<string, PartCost> cost in WeaponSettings.Metal(build, part).Cost) { Add(total, cost.Key, cost.Value.Amount, cost.Value.PerLevel); }
+                float times = WeaponSettings.Style(build, part).Cost;
+                foreach (KeyValuePair<string, PartCost> cost in WeaponSettings.Costs(build, part).SelectMany(costs => costs)) {
+                    Add(total, cost.Key, Mathf.RoundToInt(cost.Value.Amount * times), Mathf.RoundToInt(cost.Value.PerLevel * times));
+                }
             }
             if (WeaponSettings.Stats(build.Gem) is GemStats gem) { Add(total, gem.Item, 1, 0); }
             recipe.m_resources = total

@@ -100,12 +100,13 @@ namespace ValheimArmoryEvolution.modules.Forging {
             return types.Select(type => (type.Item1, type.Item2 + type.Item3 * (quality - 1))).Where(type => type.Item2 > 0f);
         }
 
-        // Two columns: names, and values with the change from the weapon it is now. Without one to compare with, only
-        // the values.
-        internal static (string names, string values) Compare(CompiledWeapon next, int nextQuality, CompiledWeapon now, int nowQuality) {
+        // Three columns: names; values, with the value of the weapon it is now where that differs; and how far the shapes and
+        // the gem take each value from what the same weapon would have without them.
+        internal static (string names, string values, string changes) Compare(CompiledWeapon next, int nextQuality, CompiledWeapon now, int nowQuality, CompiledWeapon plain) {
             List<StatLine> after = next.Build.Definition.Stats(next, nextQuality).ToList();
             List<StatLine> before = now == null ? after : now.Build.Definition.Stats(now, nowQuality).ToList();
-            List<string> names = new List<string>(), values = new List<string>();
+            List<StatLine> bare = plain.Build.Definition.Stats(plain, nextQuality).ToList();
+            List<string> names = new List<string>(), values = new List<string>(), changes = new List<string>();
             foreach (string name in after.Concat(before).Select(line => line.Name).Distinct()) {
                 StatLine new_ = after.FirstOrDefault(line => line.Name == name), old = before.FirstOrDefault(line => line.Name == name);
                 StatLine shown = new_.Name != null ? new_ : old;
@@ -116,11 +117,29 @@ namespace ValheimArmoryEvolution.modules.Forging {
                 }
                 names.Add(name);
                 values.Add(value);
+                changes.Add(new_.Name == null ? "" : Change(new_, bare.FirstOrDefault(line => line.Name == name).Value));
             }
-            return (string.Join("\n", names), string.Join("\n", values));
+            return (string.Join("\n", names), string.Join("\n", values), string.Join("\n", changes));
         }
 
-        private static string DamageText(Damages damage) => string.Join("\n", Values((damage ?? new Damages()).ToGame(), default, 1).Select(type => $"{type.Item1}: {type.Item2:0.#}"));
+        // A share of what it was, or the difference where the number is itself a share, an angle or a length, or was nothing.
+        private static string Change(StatLine line, float from) {
+            float change = line.Value - from;
+            if (Math.Abs(change) < 0.001f || line.Format == YesOrNo) { return ""; }
+            string text;
+            if (from == 0f || line.Format.Contains("%") || line.Format.Contains("°") || line.Format.Contains(" m")) {
+                text = Text(change, Signed(line.Format));
+            } else {
+                float share = change / from * 100f;
+                text = Text(share, Math.Abs(share) < 9.95f ? "+0.#\\%;-0.#\\%" : "+0\\%;-0\\%");
+            }
+            return $"<color={(change > 0f != line.LowerIsBetter ? Better : Worse)}>{text}</color>";
+        }
+
+        private static string Signed(string format) {
+            string plain = format.Split(';')[0].TrimStart('+', 'x');
+            return $"+{plain};-{plain}";
+        }
 
         private static string Text(float value, string format) => value.ToString(format, CultureInfo.InvariantCulture);
 
@@ -155,24 +174,68 @@ namespace ValheimArmoryEvolution.modules.Forging {
             return effects.Count == 0 ? "$vae_effect_none" : string.Join(", ", effects);
         }
 
-        // What a part takes from its metal.
-        internal static string Describe(WeaponComponent component, Metal metal) {
-            string text = WeaponSettings.Tier(metal).Of(component) switch {
-                LeadMetal lead => DamageText(lead.Damage)
-                    + $"\n$item_staminause: {lead.Stamina:0.#}" + (WeaponCatalog.Of(component.Weapon) is MeleeWeapon { ShowsFelling: true } ? $"\n$vae_stat_fells: {Text(Fells(lead.ToolTier), YesOrNo)}" : ""),
-                GuardMetal guard => $"$item_blockarmor: {guard.Block:0.#}\n$item_parrybonus: {guard.Parry:0.#}x",
-                GripMetal grip => $"$item_staminause: x{grip.StaminaFactor:0.##}\n$item_durability: {grip.Durability:0.#}",
-                EndMetal end => $"$item_knockback: {end.Knockback:0.#}\n$item_backstab: {end.Backstab:0.#}x",
-                FaceMetal face => $"$item_blockarmor: {face.Block:0.#}\n$item_blockforce: {face.Deflection:0.#}" + (face.Parry > 1f ? $"\n$item_parrybonus: {face.Parry:0.#}x" : ""),
-                RimMetal rim => $"$item_durability: {rim.Durability:0.#}",
-                LimbMetal limb => DamageText(limb.Damage)
-                    + $"\n$vae_stat_draw: {limb.DrawTime:0.##} s\n$vae_stat_drawstamina: {limb.DrawStamina:0.#}\n$vae_stat_arrowspeed: {limb.ArrowSpeed:0.#}",
-                BowGripMetal grip => $"$vae_stat_drawstamina: x{grip.StaminaFactor:0.##}\n$vae_stat_spread: {grip.Spread:0.#}°",
-                ProdMetal prod => DamageText(prod.Damage)
-                    + $"\n$vae_stat_reload: {prod.ReloadTime:0.##} s\n$vae_stat_reloadstamina: {prod.ReloadStamina:0.#}\n$vae_stat_boltspeed: {prod.BoltSpeed:0.#}",
-                _ => "",
-            };
-            return $"<color=orange>{WeaponCatalog.NameToken(metal)}</color>\n{text}";
+        // What a part takes from its material.
+        internal static IEnumerable<StatLine> Of(WeaponComponent component, PartMaterial material) {
+            switch (WeaponSettings.Tier(material).Of(component)) {
+                case LeadStats lead:
+                    foreach (StatLine line in Damage(lead.Damage)) { yield return line; }
+                    yield return new StatLine("$item_staminause", lead.Stamina, lowerIsBetter: true);
+                    if (WeaponCatalog.Of(component.Weapon) is MeleeWeapon { ShowsFelling: true }) { yield return new StatLine(FellsToughest, Fells(lead.ToolTier), YesOrNo); }
+                    break;
+                case GuardStats guard:
+                    yield return new StatLine("$item_blockarmor", guard.Block);
+                    yield return new StatLine("$item_parrybonus", guard.Parry, "0.#x");
+                    break;
+                case GripStats grip:
+                    yield return new StatLine("$item_staminause", grip.StaminaFactor, "x0.##", lowerIsBetter: true);
+                    yield return new StatLine("$item_durability", grip.Durability);
+                    break;
+                case EndStats end:
+                    yield return new StatLine("$item_knockback", end.Knockback);
+                    yield return new StatLine("$item_backstab", end.Backstab, "0.#x");
+                    break;
+                case FaceStats face:
+                    yield return new StatLine("$item_blockarmor", face.Block);
+                    yield return new StatLine("$item_blockforce", face.Deflection);
+                    if (face.Parry > 1f) { yield return new StatLine("$item_parrybonus", face.Parry, "0.#x"); }
+                    break;
+                case RimStats rim:
+                    yield return new StatLine("$item_durability", rim.Durability);
+                    break;
+                case LimbStats limb:
+                    foreach (StatLine line in Damage(limb.Damage)) { yield return line; }
+                    yield return new StatLine("$vae_stat_draw", limb.DrawTime, "0.## s", lowerIsBetter: true);
+                    yield return new StatLine("$vae_stat_drawstamina", limb.DrawStamina, lowerIsBetter: true);
+                    yield return new StatLine("$vae_stat_arrowspeed", limb.ArrowSpeed);
+                    break;
+                case BowGripStats grip:
+                    yield return new StatLine("$vae_stat_drawstamina", grip.StaminaFactor, "x0.##", lowerIsBetter: true);
+                    yield return new StatLine("$vae_stat_spread", grip.Spread, "0.#°", lowerIsBetter: true);
+                    break;
+                case ProdStats prod:
+                    foreach (StatLine line in Damage(prod.Damage)) { yield return line; }
+                    yield return new StatLine("$vae_stat_reload", prod.ReloadTime, "0.## s", lowerIsBetter: true);
+                    yield return new StatLine("$vae_stat_reloadstamina", prod.ReloadStamina, lowerIsBetter: true);
+                    yield return new StatLine("$vae_stat_boltspeed", prod.BoltSpeed);
+                    break;
+            }
+        }
+
+        private static IEnumerable<StatLine> Damage(Damages damage) => Values((damage ?? new Damages()).ToGame(), default, 1).Select(type => new StatLine(type.Item1, type.Item2));
+
+        // Numbers on one line, each with how far it is from another set's where one is given.
+        internal static string Line(IEnumerable<StatLine> lines, IEnumerable<StatLine> from = null) {
+            List<StatLine> these = lines.ToList(), those = from?.ToList();
+            IEnumerable<string> names = these.Select(line => line.Name);
+            if (those != null) { names = names.Concat(those.Select(line => line.Name)).Distinct(); }
+            return string.Join(",  ", names.Select(name => {
+                StatLine line = these.FirstOrDefault(one => one.Name == name), other = those?.FirstOrDefault(one => one.Name == name) ?? default;
+                StatLine shown = line.Name != null ? line : other;
+                string text = $"{name} {Text(line.Value, shown.Format)}";
+                float change = line.Value - other.Value;
+                if (those == null || Math.Abs(change) < 0.001f || shown.Format == YesOrNo) { return text; }
+                return $"{text} <color={(change > 0f != shown.LowerIsBetter ? Better : Worse)}>({Text(change, Signed(shown.Format))})</color>";
+            }));
         }
     }
 }

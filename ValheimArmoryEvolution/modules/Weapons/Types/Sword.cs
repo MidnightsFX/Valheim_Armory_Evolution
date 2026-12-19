@@ -9,16 +9,18 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
     internal static class Sword {
         internal static readonly MeleeWeapon Definition = new MeleeWeapon(WeaponType.Sword,
-            lead: new WeaponComponent<SwordBlade, LeadMetal>("Blade", plain: SwordBlade.Arming),
-            guard: new WeaponComponent<SwordGuard, GuardMetal>("Guard"),
-            grip: new WeaponComponent<SwordGrip, GripMetal>("Grip"),
-            end: new WeaponComponent<SwordPommel, EndMetal>("Pommel")) {
+            lead: new WeaponComponent<SwordBlade, LeadStats>("Blade", plain: SwordBlade.Arming),
+            guard: new WeaponComponent<SwordGuard, GuardStats>("Guard"),
+            grip: new WeaponComponent<SwordGrip, GripStats>("Grip")
+                .Of(SwordGrip.Leather, MaterialSlot.Wrap, MaterialSlot.Fittings).Of(SwordGrip.Wire, MaterialSlot.Metal)
+                .Of(SwordGrip.Wood, MaterialSlot.Timber, MaterialSlot.Fittings).Of(SwordGrip.LongGrip, MaterialSlot.Wrap, MaterialSlot.Fittings),
+            end: new WeaponComponent<SwordPommel, EndStats>("Pommel")) {
             Game = new GameWeapons {
                 Base = "SwordIron",
-                Tiers = new Dictionary<Metal, string> {
-                    { Metal.Bronze, "SwordBronze" }, { Metal.Iron, "SwordIron" }, { Metal.Silver, "SwordSilver" },
-                    { Metal.BlackMetal, "SwordBlackmetal" }, { Metal.Mistlands, "SwordMistwalker" },
-                    { Metal.Flametal, "SwordNiedhogg" }, { Metal.Embersteel, "SwordNiedhogg" }, { Metal.Gold, "SwordGold" },
+                Tiers = new Dictionary<PartMaterial, string> {
+                    { PartMaterial.Bronze, "SwordBronze" }, { PartMaterial.Iron, "SwordIron" }, { PartMaterial.Silver, "SwordSilver" },
+                    { PartMaterial.BlackMetal, "SwordBlackmetal" }, { PartMaterial.Mistlands, "SwordMistwalker" },
+                    { PartMaterial.Flametal, "SwordNiedhogg" }, { PartMaterial.Embersteel, "SwordNiedhogg" }, { PartMaterial.Gold, "SwordGold" },
                 },
                 WithGems = new Dictionary<Gem, string> {
                     { Gem.Bloodstone, "SwordNiedhoggBlood" }, { Gem.Iolite, "SwordNiedhoggLightning" }, { Gem.Jade, "SwordNiedhoggNature" },

@@ -179,9 +179,9 @@ namespace VAEAutoTest {
                 Me.UnequipAllItems();
                 Me.GetInventory().RemoveAll();
                 Arena.Place(Me, new Vector3(0f, 0f, -8f), Vector3.forward);
-                Metal iron = Metal.Iron;
+                PartMaterial iron = PartMaterial.Iron;
                 Me.EquipItem(head < 0 ? Arena.Give(weapons[type][0].Item)
-                    : CoreSteps.Give(new WeaponBuild(type, new PartChoice(head, iron), new PartChoice(head, iron), new PartChoice(head, iron), new PartChoice(head + 1, iron), Gem.None)));
+                    : CoreSteps.Give(Families.Sound(new WeaponBuild(type, new PartChoice(head, iron), new PartChoice(head, iron), new PartChoice(head, iron), new PartChoice(head + 1, iron), Gem.None))));
                 yield return new WaitForSeconds(2f);
                 string name = head < 0 ? "vanilla" : WeaponCatalog.Of(type).Components[0].Shapes[head];
                 Vector3 middle = Me.transform.position + Vector3.up * 1.0f + Me.transform.forward * 0.7f;

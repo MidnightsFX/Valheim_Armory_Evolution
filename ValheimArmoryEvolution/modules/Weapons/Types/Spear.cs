@@ -10,17 +10,19 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
     internal static class Spear {
         internal static readonly MeleeWeapon Definition = new MeleeWeapon(WeaponType.Spear,
-            lead: new WeaponComponent<SpearHead, LeadMetal>("Head", plain: SpearHead.Leaf),
-            guard: new WeaponComponent<SpearCollar, GuardMetal>("Collar"),
-            grip: new WeaponComponent<SpearShaft, GripMetal>("Shaft"),
-            end: new WeaponComponent<SpearButt, EndMetal>("Butt")) {
+            lead: new WeaponComponent<SpearHead, LeadStats>("Head", plain: SpearHead.Leaf),
+            guard: new WeaponComponent<SpearCollar, GuardStats>("Collar"),
+            grip: new WeaponComponent<SpearShaft, GripStats>("Shaft")
+                .Of(SpearShaft.Straight, MaterialSlot.Timber, MaterialSlot.Fittings).Of(SpearShaft.Wrapped, MaterialSlot.Wrap, MaterialSlot.Timber, MaterialSlot.Fittings)
+                .Of(SpearShaft.Carved, MaterialSlot.Timber, MaterialSlot.Fittings).Of(SpearShaft.Long, MaterialSlot.Timber, MaterialSlot.Binding, MaterialSlot.Fittings),
+            end: new WeaponComponent<SpearButt, EndStats>("Butt")) {
             // The game has no spear of black metal.
             Game = new GameWeapons {
                 Base = "SpearWolfFang",
-                Tiers = new Dictionary<Metal, string> {
-                    { Metal.Bronze, "SpearBronze" }, { Metal.Iron, "SpearElderbark" }, { Metal.Silver, "SpearWolfFang" },
-                    { Metal.BlackMetal, "SpearElderbark" }, { Metal.Mistlands, "SpearCarapace" },
-                    { Metal.Flametal, "SpearSplitner" }, { Metal.Embersteel, "SpearSplitner" }, { Metal.Gold, "SpearGold" },
+                Tiers = new Dictionary<PartMaterial, string> {
+                    { PartMaterial.Bronze, "SpearBronze" }, { PartMaterial.Iron, "SpearElderbark" }, { PartMaterial.Silver, "SpearWolfFang" },
+                    { PartMaterial.BlackMetal, "SpearElderbark" }, { PartMaterial.Mistlands, "SpearCarapace" },
+                    { PartMaterial.Flametal, "SpearSplitner" }, { PartMaterial.Embersteel, "SpearSplitner" }, { PartMaterial.Gold, "SpearGold" },
                 },
                 WithGems = new Dictionary<Gem, string> {
                     { Gem.Bloodstone, "SpearSplitner_Blood" }, { Gem.Iolite, "SpearSplitner_Lightning" }, { Gem.Jade, "SpearSplitner_Nature" },

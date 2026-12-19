@@ -2,7 +2,6 @@
 
 ## Before the first release
 
-- A Weapon Forge model of its own. It is still a copy of the game's forge.
 - New attack animations in place of the game's own, such as real punches for fist weapons.
 - A balance pass over all weapon types, shields, bows and crossbows.
 - Play beside Epic Loot, Jewelcrafting, AlmanacClasses and another dual wielding mod, and with a controller.

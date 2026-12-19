@@ -18,7 +18,10 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             AddGems(parts[weapon.GemPart].transform);
             AddBox(frame);
             FindUpgradeGlow();
-            if (bow) { gameObject.AddComponent<BowDraw>().Set(parts); }
+            if (bow) {
+                gameObject.AddComponent<BowDraw>().Set(parts);
+                gameObject.AddComponent<BowHangings>().Set(parts[((BowWeapon)weapon).Wrap.Part].transform);
+            }
             else { gameObject.AddComponent<CrossbowLoad>().Set(parts); }
         }
 
@@ -46,7 +49,10 @@ namespace ValheimArmoryEvolution.modules.Visuals {
                     : GemAura.AddToCrossbow(frame, build.Gem, shell, out shells);
             }
             Material grip = PartModels.Grip(weapon);
-            if (weapon is BowWeapon) { GetComponent<BowDraw>().Show(weapon.StringWidth, models[2], grip, shells); }
+            if (weapon is BowWeapon bow) {
+                GetComponent<BowDraw>().Show(weapon.StringWidth, models[2], grip, shells);
+                GetComponent<BowHangings>().Show(models[bow.Wrap.Part], Part(bow.Wrap.Part).sharedMaterials);
+            }
             else { GetComponent<CrossbowLoad>().Show(weapon.StringWidth, models[0], models[1], models[3], grip, shells); }
         }
     }

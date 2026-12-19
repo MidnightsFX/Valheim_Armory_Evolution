@@ -10,7 +10,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         // In the order of the weapon's components.
         [SerializeField] protected MeshFilter[] parts;
 
-        internal ulong Shown { get; private set; }
+        internal WeaponBuild? Shown { get; private set; }
         // Null until it shows something.
         internal WeaponDefinition Definition { get; private set; }
         internal Renderer Part(int part) => parts[part].GetComponent<MeshRenderer>();
@@ -39,8 +39,8 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         // Only a weapon someone carries clears mist: one on a wall would otherwise be a wisp torch that needs no fuel.
         // A bare one is shown without what its gem puts round it.
         internal void Show(WeaponBuild build, bool carried = false, bool bare = false, bool leftHand = false) {
-            if (build.Code == Shown) { return; }
-            Shown = build.Code;
+            if (build == Shown) { return; }
+            Shown = build;
             Definition = build.Definition;
 
             PartModel[] models = WeaponBuild.Parts.Select(part => PartModels.Get(build, part)).ToArray();
@@ -60,6 +60,14 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             socket.layer = parent.gameObject.layer;
             socket.transform.SetParent(parent, false);
             return socket.GetComponent<MeshFilter>();
+        }
+
+        // Hidden by its renderer, not by switching the object off: the character's LOD group only picks up active objects.
+        protected static void Fit(MeshFilter socket, PartModel model, Material material) {
+            socket.sharedMesh = model?.Mesh;
+            MeshRenderer renderer = socket.GetComponent<MeshRenderer>();
+            renderer.enabled = material != null;
+            if (material != null) { renderer.sharedMaterial = material; }
         }
 
         protected static Bounds BoundsOf(PartModel[] models) {
@@ -98,7 +106,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             mount.SetLocalPositionAndRotation(at, turn);
             mount.localScale = Vector3.one * size;
             bool set = build.Gem != Gem.None;
-            Fit(mounts[side], PartModels.GemMount, set ? PartModels.Mount(build[build.Definition.GemPart].Metal) : null);
+            Fit(mounts[side], PartModels.GemMount, set ? PartModels.Mount(build[build.Definition.GemPart].Material) : null);
             Fit(stones[side], PartModels.GemStone, set ? PartModels.Of(build.Gem) : null);
         }
 
@@ -111,14 +119,6 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             shape.shapeType = ParticleSystemShapeType.Box;
             glow.SetPositionAndRotation(at, rotation);
             shape.scale = new Vector3(size.x / glow.localScale.x, size.y / glow.localScale.y, size.z / glow.localScale.z);
-        }
-
-        // Hidden by its renderer, not by switching the object off: the character's LOD group only picks up active objects.
-        protected static void Fit(MeshFilter socket, PartModel model, Material material) {
-            socket.sharedMesh = model.Mesh;
-            MeshRenderer renderer = socket.GetComponent<MeshRenderer>();
-            renderer.enabled = material != null;
-            if (material != null) { renderer.sharedMaterial = material; }
         }
     }
 }

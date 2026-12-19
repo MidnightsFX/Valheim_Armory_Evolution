@@ -13,10 +13,10 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         // The game's crossbows start in the Mistlands; Valheim Armory's fill the tiers before.
         private static readonly GameWeapons crossbows = new GameWeapons {
             Base = "CrossbowArbalest",
-            Tiers = new Dictionary<Metal, string> {
-                { Metal.Bronze, "VACrossbowBronze" }, { Metal.Iron, "VACrossbowIron" }, { Metal.Silver, "VACrossbowSilver" },
-                { Metal.BlackMetal, "VACrossbowBlackmetal" }, { Metal.Mistlands, "CrossbowArbalest" },
-                { Metal.Flametal, "CrossbowRipper" }, { Metal.Embersteel, "CrossbowRipper" }, { Metal.Gold, "CrossbowGold" },
+            Tiers = new Dictionary<PartMaterial, string> {
+                { PartMaterial.Bronze, "VACrossbowBronze" }, { PartMaterial.Iron, "VACrossbowIron" }, { PartMaterial.Silver, "VACrossbowSilver" },
+                { PartMaterial.BlackMetal, "VACrossbowBlackmetal" }, { PartMaterial.Mistlands, "CrossbowArbalest" },
+                { PartMaterial.Flametal, "CrossbowRipper" }, { PartMaterial.Embersteel, "CrossbowRipper" }, { PartMaterial.Gold, "CrossbowGold" },
             },
             WithGems = new Dictionary<Gem, string> {
                 { Gem.Bloodstone, "CrossbowRipperBlood" }, { Gem.Iolite, "CrossbowRipperLightning" }, { Gem.Jade, "CrossbowRipperNature" },
@@ -24,14 +24,14 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             WithoutGem = "CrossbowRipper",
         };
 
-        internal readonly WeaponComponent<ProdMetal> Prod;
-        internal readonly WeaponComponent<RimMetal> Stock;
-        internal readonly WeaponComponent<EndMetal> Stirrup;
+        internal readonly WeaponComponent<ProdStats> Prod;
+        internal readonly WeaponComponent<RimStats> Stock;
+        internal readonly WeaponComponent<EndStats> Stirrup;
 
-        internal CrossbowWeapon(WeaponType type, WeaponComponent<ProdMetal> prod, WeaponComponent<RimMetal> stock, WeaponComponent<FittingMetal> spanner)
-            : this(type, prod, stock, new WeaponComponent<CrossbowStirrup, EndMetal>("Stirrup"), spanner) { }
+        internal CrossbowWeapon(WeaponType type, WeaponComponent<ProdStats> prod, WeaponComponent<RimStats> stock, WeaponComponent<FittingStats> spanner)
+            : this(type, prod, stock, new WeaponComponent<CrossbowStirrup, EndStats>("Stirrup"), spanner) { }
 
-        private CrossbowWeapon(WeaponType type, WeaponComponent<ProdMetal> prod, WeaponComponent<RimMetal> stock, WeaponComponent<EndMetal> stirrup, WeaponComponent<FittingMetal> spanner)
+        private CrossbowWeapon(WeaponType type, WeaponComponent<ProdStats> prod, WeaponComponent<RimStats> stock, WeaponComponent<EndStats> stirrup, WeaponComponent<FittingStats> spanner)
             : base(type, prod, stock, stirrup, spanner) {
             (Prod, Stock, Stirrup) = (prod, stock, stirrup);
             GripSheet = "CrossbowGrip";

@@ -2,7 +2,7 @@ using System.ComponentModel;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    // What a part's shape does, on top of what its metal gives. Everything multiplies except Slash, Pierce and Blunt, which
+    // What a part's shape does, on top of what its material gives. Everything multiplies except Slash, Pierce and Blunt, which
     // part of those three damages together is of that kind, and Range, MoveSpeed and Weight, which are added up.
     public class PartStyle {
         [DefaultValue(1f)] public float Damage = 1f;
@@ -28,5 +28,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         public float Weight;
         // Degrees an arrow or bolt may stray.
         public float Spread;
+        // How many times what its material costs.
+        [DefaultValue(1f)] public float Cost = 1f;
     }
 }

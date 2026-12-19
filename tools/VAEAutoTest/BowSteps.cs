@@ -31,9 +31,9 @@ namespace VAEAutoTest {
         private static readonly WeaponType[] sizes = { WeaponType.Shortbow, WeaponType.Longbow, WeaponType.Greatbow };
 
         // The game's bow each plain longbow is, where there is one.
-        private static readonly Dictionary<Metal, string> game = new Dictionary<Metal, string> {
-            { Metal.Bronze, "BowFineWood" }, { Metal.Iron, "BowHuntsman" }, { Metal.Silver, "BowDraugrFang" }, { Metal.Mistlands, "BowSpineSnap" },
-            { Metal.Flametal, "BowAshlands" }, { Metal.Embersteel, "BowAshlands" }, { Metal.Gold, "BowGold" },
+        private static readonly Dictionary<PartMaterial, string> game = new Dictionary<PartMaterial, string> {
+            { PartMaterial.Bronze, "BowFineWood" }, { PartMaterial.Iron, "BowHuntsman" }, { PartMaterial.Silver, "BowDraugrFang" }, { PartMaterial.Mistlands, "BowSpineSnap" },
+            { PartMaterial.Flametal, "BowAshlands" }, { PartMaterial.Embersteel, "BowAshlands" }, { PartMaterial.Gold, "BowGold" },
         };
 
         internal static string Damage(HitData.DamageTypes d) => string.Join(" ", new[] {
@@ -52,31 +52,31 @@ namespace VAEAutoTest {
 
         // A plain longbow is the game's bow of its tier, and the other sizes are scaled from it.
         internal static IEnumerator Numbers() {
-            foreach (Metal metal in WeaponCatalog.Metals) {
-                CompiledWeapon[] made = sizes.Select(size => WeaponCompiler.Get(WeaponBuild.Default(size, metal))).ToArray();
+            foreach (PartMaterial material in Families.Metals) {
+                CompiledWeapon[] made = sizes.Select(size => WeaponCompiler.Get(WeaponBuild.Default(size, material))).ToArray();
                 for (int i = 0; i < sizes.Length; i++) {
-                    AutoTest.Log($"bow {metal} {sizes[i]}: {Stats(made[i].Shared)} {Carried(made[i].Shared)} drawn walk {F(made[i].DrawnWalk)} run {F(made[i].DrawnRun)}");
-                    AutoTest.Log($"bow {metal} {sizes[i]} costs {Costs(made[i].Recipe)}");
-                    Expect($"{metal} {sizes[i]} is a bow", $"{made[i].Shared.m_itemType} {made[i].Shared.m_attack.m_bowDraw}", "Bow True");
+                    AutoTest.Log($"bow {material} {sizes[i]}: {Stats(made[i].Shared)} {Carried(made[i].Shared)} drawn walk {F(made[i].DrawnWalk)} run {F(made[i].DrawnRun)}");
+                    AutoTest.Log($"bow {material} {sizes[i]} costs {Costs(made[i].Recipe)}");
+                    Expect($"{material} {sizes[i]} is a bow", $"{made[i].Shared.m_itemType} {made[i].Shared.m_attack.m_bowDraw}", "Bow True");
                 }
                 ItemDrop.ItemData.SharedData longbow = made[1].Shared;
-                if (game.TryGetValue(metal, out string bow)) {
+                if (game.TryGetValue(material, out string bow)) {
                     ItemDrop.ItemData.SharedData source = WeaponItems.SharedOf(bow);
-                    Expect($"{metal} longbow is the game's {bow}", Stats(longbow), Stats(source));
+                    Expect($"{material} longbow is the game's {bow}", Stats(longbow), Stats(source));
                     Recipe recipe = ObjectDB.instance.m_recipes.FirstOrDefault(r => r.m_item != null && r.m_item.name == bow);
-                    AutoTest.Log($"bow {metal}: the game's {bow} costs {Costs(recipe)}");
+                    AutoTest.Log($"bow {material}: the game's {bow} costs {Costs(recipe)}");
                 }
                 float pierce = longbow.m_damages.m_pierce;
-                Near($"{metal} shortbow damage", made[0].Shared.m_damages.m_pierce / pierce, 0.7f, 0.03f);
-                Near($"{metal} greatbow damage", made[2].Shared.m_damages.m_pierce / pierce, 1.35f, 0.03f);
-                Expect($"{metal} draw times", string.Join(" ", made.Select(m => F(m.Shared.m_attack.m_drawDurationMin))), "1.9 2.5 3.75");
-                Expect($"{metal} carried", string.Join(", ", made.Select(m => Carried(m.Shared))), "weight 1 move -0.025, weight 1.5 move -0.05, weight 3 move -0.1");
-                Expect($"{metal} drawn", string.Join(", ", made.Select(m => $"{F(m.DrawnWalk)}/{F(m.DrawnRun)}")), "1/0.75, 1/0, 0.17/0");
+                Near($"{material} shortbow damage", made[0].Shared.m_damages.m_pierce / pierce, 0.7f, 0.03f);
+                Near($"{material} greatbow damage", made[2].Shared.m_damages.m_pierce / pierce, 1.35f, 0.03f);
+                Expect($"{material} draw times", string.Join(" ", made.Select(m => F(m.Shared.m_attack.m_drawDurationMin))), "1.9 2.5 3.75");
+                Expect($"{material} carried", string.Join(", ", made.Select(m => Carried(m.Shared))), "weight 1 move -0.025, weight 1.5 move -0.05, weight 3 move -0.1");
+                Expect($"{material} drawn", string.Join(", ", made.Select(m => $"{F(m.DrawnWalk)}/{F(m.DrawnRun)}")), "1/0.75, 1/0, 0.17/0");
             }
             yield break;
         }
 
-        private static ItemDrop.ItemData Plain(WeaponType size, Metal metal = Metal.Iron) => CoreSteps.Give(WeaponBuild.Default(size, metal), 1);
+        private static ItemDrop.ItemData Plain(WeaponType size, PartMaterial material = PartMaterial.Iron) => CoreSteps.Give(WeaponBuild.Default(size, material), 1);
 
         private static IEnumerator Holding(ItemDrop.ItemData bow) {
             Me.UnequipAllItems();
@@ -182,7 +182,7 @@ namespace VAEAutoTest {
             foreach (Gem gem in new[] { Gem.None, Gem.Ruby, Gem.Amber, Gem.Silver, Gem.Bloodstone, Gem.Iolite, Gem.AncientBlack, Gem.AncientGreen, Gem.AncientOrange, Gem.AncientPurple }) {
                 Me.GetInventory().RemoveAll();
                 Me.GetInventory().AddItem("ArrowWood", 20, 1, 0, 0L, "", false);
-                WeaponBuild build = WeaponBuild.Default(WeaponType.Longbow, Metal.Iron).With(gem);
+                WeaponBuild build = WeaponBuild.Default(WeaponType.Longbow, PartMaterial.Iron).With(gem);
                 yield return Holding(CoreSteps.Give(build, 1));
                 Character troll = Arena.Spawn("Troll", Vector3.zero);
                 yield return new WaitForSeconds(1f);
@@ -329,38 +329,42 @@ namespace VAEAutoTest {
             Arena.Leave();
         }
 
+        // Every shape of every part, with a wrap that hangs in the second, fourth and fifth.
         private static readonly Dictionary<WeaponType, string[][]> mixes = new Dictionary<WeaponType, string[][]> {
             [WeaponType.Shortbow] = new[] {
-                new[] { "Recurve", "Wrapped", "Horn", "Sinew" }, new[] { "Horn", "Carved", "Capped", "Leather" }, new[] { "Reflex", "Plated", "Hooked", "Bands" },
-                new[] { "Hunter", "Antler", "Spur", "Runes" }, new[] { "Recurve", "Plated", "Wolf", "Feathers" }, new[] { "Horn", "Wrapped", "Dragon", "Fur" },
-                new[] { "Reflex", "Antler", "Horn", "Runes" }, new[] { "Hunter", "Carved", "Hooked", "Feathers" },
+                new[] { "Recurve", "Wrapped", "Pinecone", "Sinew" }, new[] { "Horn", "Roped", "Lyre", "Charms" }, new[] { "Reflex", "Coiled", "Wing", "Coil" },
+                new[] { "Hunter", "Scaled", "Maul", "Ribbons" }, new[] { "Winged", "Furred", "Crescent", "Chains" }, new[] { "Ram", "Guarded", "Curl", "Scroll" },
+                new[] { "Shard", "Laced", "Spur", "Knobbed" }, new[] { "Recurve", "Scaled", "Wolf", "Feathers" }, new[] { "Horn", "Laced", "Dragon", "Fur" },
+                new[] { "Reflex", "Wrapped", "Raven", "Charms" },
             },
             [WeaponType.Longbow] = new[] {
-                new[] { "Selfbow", "Wrapped", "Horn", "Sinew" }, new[] { "Flatbow", "Carved", "Capped", "Leather" }, new[] { "Backed", "Plated", "Hooked", "Bands" },
-                new[] { "Warbow", "Antler", "Spur", "Runes" }, new[] { "Selfbow", "Plated", "Wolf", "Feathers" }, new[] { "Flatbow", "Wrapped", "Dragon", "Fur" },
-                new[] { "Backed", "Antler", "Horn", "Runes" }, new[] { "Warbow", "Carved", "Hooked", "Feathers" },
+                new[] { "Selfbow", "Wrapped", "Pinecone", "Sinew" }, new[] { "Knotwork", "Roped", "Lyre", "Charms" }, new[] { "Twisted", "Coiled", "Wing", "Coil" },
+                new[] { "Carapace", "Scaled", "Maul", "Ribbons" }, new[] { "Braided", "Furred", "Crescent", "Chains" }, new[] { "Tendril", "Guarded", "Curl", "Scroll" },
+                new[] { "Spine", "Laced", "Spur", "Knobbed" }, new[] { "Selfbow", "Scaled", "Wolf", "Feathers" }, new[] { "Knotwork", "Laced", "Dragon", "Fur" },
+                new[] { "Twisted", "Wrapped", "Raven", "Charms" },
             },
             [WeaponType.Greatbow] = new[] {
-                new[] { "Heavy", "Wrapped", "Horn", "Sinew" }, new[] { "Laminated", "Carved", "Capped", "Leather" }, new[] { "Boned", "Plated", "Hooked", "Bands" },
-                new[] { "Bladed", "Antler", "Spur", "Runes" }, new[] { "Heavy", "Plated", "Wolf", "Feathers" }, new[] { "Laminated", "Wrapped", "Dragon", "Fur" },
-                new[] { "Boned", "Antler", "Horn", "Runes" }, new[] { "Bladed", "Carved", "Hooked", "Feathers" },
+                new[] { "Heavy", "Wrapped", "Pinecone", "Sinew" }, new[] { "Twin", "Roped", "Lyre", "Charms" }, new[] { "Boned", "Coiled", "Wing", "Coil" },
+                new[] { "Clubbed", "Scaled", "Maul", "Ribbons" }, new[] { "Rooted", "Furred", "Crescent", "Chains" }, new[] { "Scrolled", "Guarded", "Curl", "Scroll" },
+                new[] { "Ribbed", "Laced", "Spur", "Knobbed" }, new[] { "Heavy", "Scaled", "Wolf", "Feathers" }, new[] { "Twin", "Laced", "Dragon", "Fur" },
+                new[] { "Boned", "Wrapped", "Raven", "Charms" },
             },
         };
 
-        // The mixes each size films: one of each limb that bends in its own way.
+        // The mixes each size films: the ones with a wrap that hangs.
         private static readonly Dictionary<WeaponType, int[]> filmed = new Dictionary<WeaponType, int[]> {
-            [WeaponType.Shortbow] = new[] { 0, 2, 3 },
-            [WeaponType.Longbow] = new[] { 1, 2, 3 },
-            [WeaponType.Greatbow] = new[] { 1, 2, 3 },
+            [WeaponType.Shortbow] = new[] { 1, 3, 4 },
+            [WeaponType.Longbow] = new[] { 1, 3, 4 },
+            [WeaponType.Greatbow] = new[] { 1, 3, 4 },
         };
 
-        private static WeaponBuild Mixed(WeaponType size, Metal metal, string[] names, Gem gem) {
-            WeaponBuild build = WeaponBuild.Default(size, metal).With(gem);
+        private static WeaponBuild Mixed(WeaponType size, PartMaterial material, string[] names, Gem gem) {
+            WeaponBuild build = WeaponBuild.Default(size, material).With(gem);
             for (int i = 0; i < 4; i++) {
                 IReadOnlyList<string> styles = WeaponCatalog.Of(size).Components[i].Shapes;
-                build = build.With(i, new PartChoice(styles.ToList().FindIndex(s => s.Equals(names[i], System.StringComparison.OrdinalIgnoreCase)), metal));
+                build = build.With(i, new PartChoice(styles.ToList().FindIndex(s => s.Equals(names[i], System.StringComparison.OrdinalIgnoreCase)), material));
             }
-            return build;
+            return Families.Sound(build);
         }
 
         private static IEnumerator Drawing(float seconds) {
@@ -387,7 +391,7 @@ namespace VAEAutoTest {
                 Me.GetInventory().RemoveAll();
                 Me.GetInventory().AddItem("ArrowWood", 100, 1, 0, 0L, "", false);
                 Arena.Place(Me, new Vector3(0f, 0f, -8f), Vector3.forward);
-                yield return Holding(CoreSteps.Give(Mixed(size, WeaponCatalog.Metals[n % 8], styles, n % 2 == 0 ? Gem.Ruby : Gem.None), 1));
+                yield return Holding(CoreSteps.Give(Mixed(size, Families.Metals[n % 8], styles, n % 2 == 0 ? Gem.Ruby : Gem.None), 1));
                 string name = $"held_{n++}_{size}_{string.Join("_", styles)}";
                 yield return Close(name + "_rest", Me.m_visEquipment.m_leftItemInstance, -1.25f, 0.5f);
                 yield return Drawing(2.5f);
@@ -420,7 +424,7 @@ namespace VAEAutoTest {
                 AutoTest.RunCommand("tod " + tod);
                 yield return new WaitForSeconds(3f);
                 foreach (WeaponType size in Families.Bows) {
-                    List<GameObject> bows = WeaponCatalog.Metals.Select((metal, i) => LookSteps.Ours(Mixed(size, metal, mixes[size][i], gems[i]), 1)).ToList();
+                    List<GameObject> bows = Families.Metals.Select((material, i) => LookSteps.Ours(Mixed(size, material, mixes[size][i], gems[i]), 1)).ToList();
                     Vector3 origin = Me.transform.position + Vector3.up * 30f;
                     bows[0].transform.SetPositionAndRotation(origin, upright);
                     float length = Whole(bows[0]).size.y, apart = length * 0.36f;
@@ -453,7 +457,7 @@ namespace VAEAutoTest {
             Gem[] gems = { Gem.Bloodstone, Gem.Iolite, Gem.Jade, Gem.AncientBlack, Gem.AncientGreen, Gem.AncientOrange, Gem.AncientPurple };
             Quaternion upright = Quaternion.LookRotation(Vector3.up, Vector3.right) * Quaternion.Inverse(BowWeapon.Frame);
             foreach (WeaponType size in Families.Bows) {
-                List<GameObject> bows = gems.Select((gem, i) => LookSteps.Ours(Mixed(size, Metal.Iron, mixes[size][i], gem), 1)).ToList();
+                List<GameObject> bows = gems.Select((gem, i) => LookSteps.Ours(Mixed(size, PartMaterial.Iron, mixes[size][i], gem), 1)).ToList();
                 Vector3 origin = Me.transform.position + Vector3.up * 30f;
                 bows[0].transform.SetPositionAndRotation(origin, upright);
                 float length = Whole(bows[0]).size.y, apart = length * 0.36f;
@@ -474,7 +478,7 @@ namespace VAEAutoTest {
                 Me.GetInventory().RemoveAll();
                 Me.GetInventory().AddItem("ArrowWood", 100, 1, 0, 0L, "", false);
                 Arena.Place(Me, new Vector3(0f, 0f, -8f), Vector3.forward);
-                yield return Holding(CoreSteps.Give(Mixed(size, Metal.Iron, mixes[size][2], Gem.Jade), 1));
+                yield return Holding(CoreSteps.Give(Mixed(size, PartMaterial.Iron, mixes[size][2], Gem.Jade), 1));
                 yield return new WaitForSeconds(1.5f);
                 yield return Close($"aura_held_{size}_rest", Me.m_visEquipment.m_leftItemInstance, -1.25f, 0.5f);
                 yield return Drawing(2.5f);
@@ -489,6 +493,61 @@ namespace VAEAutoTest {
             Me.GetInventory().RemoveAll();
             Arena.Leave();
             AutoTest.RunCommand("tod 0.5");
+        }
+
+        // What hangs from a wrap hangs down, in the hand, at full draw, where it goes with the limb, and on the back.
+        internal static IEnumerator Hanging() {
+            Me.SetGodMode(true);
+            AutoTest.RunCommand("tod 0.5");
+            AutoTest.RunCommand("env Clear");
+            yield return Arena.Enter(new Vector3(0f, 110f, 0f));
+            PlayerController controller = Me.GetComponent<PlayerController>();
+            controller.enabled = false;
+            Me.GetSkills().GetSkill(Skills.SkillType.Bows).m_level = 100f;
+            foreach ((WeaponType size, int mix, int count) in new[] { (WeaponType.Shortbow, 1, 6), (WeaponType.Longbow, 3, 4), (WeaponType.Greatbow, 4, 4) }) {
+                Me.UnequipAllItems();
+                Me.GetInventory().RemoveAll();
+                Me.GetInventory().AddItem("ArrowWood", 100, 1, 0, 0L, "", false);
+                Arena.Place(Me, new Vector3(0f, 0f, -8f), Vector3.forward);
+                ItemDrop.ItemData bow = CoreSteps.Give(Mixed(size, PartMaterial.Iron, mixes[size][mix], Gem.None), 1);
+                string wrap = mixes[size][mix][3];
+                yield return Holding(bow);
+                yield return new WaitForSeconds(2f);
+                GameObject held = Me.m_visEquipment.m_leftItemInstance;
+                Vector3[] braced = Hung(held).Select(piece => piece.localPosition).ToArray();
+                Expect($"{size} {wrap} in the hand", Hangs(held), $"{count} hang down");
+                yield return Close($"hang_{size}_{wrap}_rest", held, -1.25f, 0.5f);
+                yield return Drawing(2.5f);
+                Controls(true);
+                float moved = Hung(held).Select((piece, i) => (piece.localPosition - braced[i]).magnitude).DefaultIfEmpty(0f).Min();
+                Expect($"{size} {wrap} goes with the limb at full draw", $"{moved > 0.02f} {Hangs(held)}", $"True {count} hang down");
+                yield return Close($"hang_{size}_{wrap}_drawn", held, -1.25f, 0.1f);
+                Controls(false);
+                yield return new WaitForSeconds(1f);
+                Me.HideHandItems();
+                yield return new WaitForSeconds(3f);
+                GameObject carried = Me.m_visEquipment.m_leftBackItemInstance;
+                Expect($"{size} {wrap} on the back", carried == null ? "no bow" : Hangs(carried), $"{count} hang down");
+                if (carried != null) { yield return LookSteps.Photo($"hang_{size}_{wrap}_back", Me.transform.position + Vector3.up * 1.3f - Me.transform.forward * 1.6f, Me.transform.position + Vector3.up * 1.2f); }
+            }
+            controller.enabled = true;
+            Me.GetSkills().GetSkill(Skills.SkillType.Bows).m_level = 0f;
+            Me.UnequipAllItems();
+            Me.GetInventory().RemoveAll();
+            Arena.Leave();
+        }
+
+        private static Transform[] Hung(GameObject bow) => bow.GetComponentsInChildren<Transform>().Where(piece => piece.name == "hanging").ToArray();
+
+        // How many things hang from the bow, and whether each lies within a few degrees of straight down from where it hangs.
+        private static string Hangs(GameObject bow) {
+            Transform[] pieces = Hung(bow);
+            int down = pieces.Count(piece => {
+                Bounds box = piece.GetComponent<MeshRenderer>().bounds;
+                Vector3 off = box.center - piece.position;
+                return off.y < -0.01f && Vector3.Angle(off, Vector3.down) < 20f;
+            });
+            return down == pieces.Length ? $"{pieces.Length} hang down" : $"{down} of {pieces.Length} hang down";
         }
 
         // A picture of the bow alone, from this far to the player's right and ahead of it, sized to the whole bow.
@@ -512,7 +571,7 @@ namespace VAEAutoTest {
                 Me.GetInventory().RemoveAll();
                 Me.GetInventory().AddItem("ArrowWood", 100, 1, 0, 0L, "", false);
                 Arena.Place(Me, new Vector3(0f, 0f, -8f), Vector3.forward);
-                yield return Holding(CoreSteps.Give(Mixed(size, Metal.Iron, mixes[size][n], Gem.Ruby), 1));
+                yield return Holding(CoreSteps.Give(Mixed(size, PartMaterial.Iron, mixes[size][n], Gem.Ruby), 1));
                 Vector3 middle = Me.transform.position + Vector3.up * 1.25f + Me.transform.forward * 0.35f;
                 yield return Film.Record($"film_{size}_{n}", middle - Me.transform.right * 1.9f + Me.transform.forward * 0.2f + Vector3.up * 0.05f, middle, 7f, Shots());
                 Controls(false);

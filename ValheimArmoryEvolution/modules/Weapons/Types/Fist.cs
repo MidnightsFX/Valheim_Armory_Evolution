@@ -11,17 +11,18 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
     internal static class Fist {
         internal static readonly MeleeWeapon Definition = new MeleeWeapon(WeaponType.Fist,
-            lead: new WeaponComponent<FistHead, LeadMetal>("Head", plain: FistHead.Claws),
-            guard: new WeaponComponent<FistPlate, GuardMetal>("Plate"),
-            grip: new WeaponComponent<FistGrip, GripMetal>("Grip"),
-            end: new WeaponComponent<FistCuff, EndMetal>("Cuff")) {
+            lead: new WeaponComponent<FistHead, LeadStats>("Head", plain: FistHead.Claws),
+            guard: new WeaponComponent<FistPlate, GuardStats>("Plate"),
+            grip: new WeaponComponent<FistGrip, GripStats>("Grip")
+                .Only(FistGrip.Leather, MaterialKind.Leather).Only(FistGrip.Linen, MaterialKind.Leather).Of(FistGrip.Mail, MaterialSlot.Metal, MaterialSlot.Binding),
+            end: new WeaponComponent<FistCuff, EndStats>("Cuff").Of(FistCuff.Strap, MaterialSlot.Fittings, MaterialSlot.Binding)) {
             // The game's fist weapons are a pair in one item, worn as part of the body. Ours are one a hand, made like a knife.
             Game = new GameWeapons {
                 Base = "KnifeCopper",
-                Tiers = new Dictionary<Metal, string> {
-                    { Metal.Bronze, "FistBjornClaw" }, { Metal.Iron, "FistBjornClaw" }, { Metal.Silver, "FistFenrirClaw" },
-                    { Metal.BlackMetal, "FistBjornUndeadClaw" }, { Metal.Mistlands, "FistBjornUndeadClaw" },
-                    { Metal.Flametal, "FistBjornUndeadClaw" }, { Metal.Embersteel, "FistBjornUndeadClaw" }, { Metal.Gold, "FistGold" },
+                Tiers = new Dictionary<PartMaterial, string> {
+                    { PartMaterial.Bronze, "FistBjornClaw" }, { PartMaterial.Iron, "FistBjornClaw" }, { PartMaterial.Silver, "FistFenrirClaw" },
+                    { PartMaterial.BlackMetal, "FistBjornUndeadClaw" }, { PartMaterial.Mistlands, "FistBjornUndeadClaw" },
+                    { PartMaterial.Flametal, "FistBjornUndeadClaw" }, { PartMaterial.Embersteel, "FistBjornUndeadClaw" }, { PartMaterial.Gold, "FistGold" },
                 },
                 WithGems = new Dictionary<Gem, string> {
                     { Gem.Bloodstone, "SwordNiedhoggBlood" }, { Gem.Iolite, "SwordNiedhoggLightning" }, { Gem.Jade, "SwordNiedhoggNature" },

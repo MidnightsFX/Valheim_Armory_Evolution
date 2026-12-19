@@ -15,11 +15,11 @@ namespace ValheimArmoryEvolution.modules.Combat {
         // The tip goes this far into what it hits, as the game's do.
         private const float Depth = 0.2f;
 
-        private static readonly Dictionary<Metal, GameObject> prefabs = new Dictionary<Metal, GameObject>();
+        private static readonly Dictionary<PartMaterial, GameObject> prefabs = new Dictionary<PartMaterial, GameObject>();
 
-        internal static GameObject Prefab(Metal tier) => prefabs[tier];
+        internal static GameObject Prefab(PartMaterial tier) => prefabs[tier];
 
-        internal static void Create(Metal tier, GameObject vanilla, Transform attach) {
+        internal static void Create(PartMaterial tier, GameObject vanilla, Transform attach) {
             GameObject prefab = PrefabManager.Instance.CreateClonedPrefab($"VAE_SpearThrown{tier}", vanilla);
             foreach (MeshRenderer model in prefab.GetComponentsInChildren<MeshRenderer>(true).ToArray()) { DestroyImmediate(model.gameObject); }
             GameObject spear = Instantiate(attach.gameObject, prefab.transform);
@@ -30,7 +30,7 @@ namespace ValheimArmoryEvolution.modules.Combat {
         }
 
         private void Start() {
-            if (WeaponBuild.TryFromCode((ulong)GetComponent<ZNetView>().GetZDO().GetLong(key, 0L), out WeaponBuild build) == false) { return; }
+            if (WeaponBuild.TryParse(GetComponent<ZNetView>().GetZDO().GetString(key), out WeaponBuild build) == false) { return; }
             MeleeAssembler spear = GetComponentInChildren<MeleeAssembler>();
             spear.Show(build);
             spear.transform.SetLocalPositionAndRotation(Vector3.forward * (Depth - spear.Tip), Quaternion.identity);
@@ -41,7 +41,7 @@ namespace ValheimArmoryEvolution.modules.Combat {
         private static class Projectile_Setup {
             private static void Postfix(Projectile __instance, ItemDrop.ItemData item) {
                 if (__instance.TryGetComponent(out ThrownSpear _) == false || WeaponItems.TryGetBuild(item, out WeaponBuild build) == false) { return; }
-                __instance.m_nview.GetZDO().Set(key, (long)build.Code);
+                __instance.m_nview.GetZDO().Set(key, build.ToText());
                 __instance.m_hitEffects = item.m_shared.m_secondaryAttack.m_hitEffect;
             }
         }

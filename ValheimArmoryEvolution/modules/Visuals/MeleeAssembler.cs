@@ -47,7 +47,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             lead.localPosition = guard.localPosition + models[1].Mark(joints.Lead);
 
             Vector3 gemAt = (joints.GemBand ? PartModels.GemBand : models[joints.GemPart]).Mark("gem");
-            Fit(band, PartModels.GemBand, joints.GemBand && build.Gem != Gem.None ? PartModels.Band(build[joints.GemPart].Metal) : null);
+            Fit(band, PartModels.GemBand, joints.GemBand && build.Gem != Gem.None ? PartModels.Band(build[joints.GemPart].Material) : null);
             HideBackGem(joints.Worn);
             PlaceGem(0, gemAt, Quaternion.identity, joints.GemSize, build);
             PlaceGem(1, new Vector3(gemAt.x, -gemAt.y, gemAt.z), Quaternion.Euler(0f, 0f, 180f), joints.GemSize, build);
@@ -63,7 +63,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             if (bare == false && build.Gem == Gem.Wisp) {
                 aura = WispGlow.AddTo(parts[joints.GemPart].transform, joints.Worn ? gemAt : new Vector3(gemAt.x, 0f, gemAt.z), clearsMist: carried);
             } else if (bare == false) {
-                Mesh shell = PartModels.Aura(build).Mesh;
+                Mesh shell = GemAura.Shell(PartModels.Aura(build), build.Gem);
                 float from = joints.Neck ?? (joints.Headed ? HandTop - lead.localPosition.z : 0f);
                 aura = joints.Worn
                     ? GemAura.AddTo(lead, build.Gem, shell, from, shell.bounds.max.z, shell.bounds)

@@ -17,38 +17,45 @@ namespace ValheimArmoryEvolution {
             string name = weapon.Type.ToString().ToLowerInvariant(), command = $"{CommandPrefix}-{name}";
             string components = string.Join(", ", weapon.Components.Select(component => component.Name.ToLowerInvariant()));
             string example = string.Join(" ", weapon.Components.Select(component => component.Shapes.Last() + (component.Part == 1 ? ":Silver" : "")));
-            _ = new ModCommand(command, $"Format: <metal> [shape:metal for {components}]{(weapon.TakesGem ? " [gem]" : "")} [quality] Makes one of this type, eg {command} Iron {example}{(weapon.TakesGem ? " Ruby" : "")} 3. Parts left out are the plain ones.",
+            _ = new ModCommand(command, $"Format: <material> [shape:material for {components}]{(weapon.TakesGem ? " [gem]" : "")} [quality] Makes one of this type, eg {command} Iron {example}{(weapon.TakesGem ? " Ruby" : "")} 3. Parts left out are the plain ones.",
                 args => Make(weapon, args), name + "s", input => WeaponOptions(weapon, input), isCheat: true);
         }
 
         private static List<string> WeaponOptions(WeaponDefinition weapon, string[] input) {
             int argument = input.Length - 2;
-            if (argument == 0) { return WeaponCatalog.Metals.Select(metal => metal.ToString()).ToList(); }
+            if (argument == 0) { return Taken(weapon).Select(material => material.ToString()).ToList(); }
             List<string> options = new List<string>();
             if (argument <= weapon.Components.Count) { options.AddRange(weapon.Components[argument - 1].Shapes); }
             if (weapon.TakesGem) { options.AddRange(WeaponCatalog.Gems.Select(gem => gem.ToString())); }
             return options;
         }
 
+        private static IEnumerable<PartMaterial> Taken(WeaponDefinition weapon) => WeaponCatalog.Materials.Where(material => weapon.Components.Any(component => component.Takes(material)));
+
         private static void Make(WeaponDefinition weapon, ModCommandArgs args) {
             if (Player.m_localPlayer == null || WeaponItems.Ready == false) {
                 args.Output.Error("You must be in a world to make a weapon.");
                 return;
             }
-            if (Enum.TryParse(args.Args.GetString(0, ""), true, out Metal metal) == false || WeaponCatalog.Has(metal) == false) {
-                args.Output.Error($"Start with a metal: {string.Join(", ", WeaponCatalog.Metals)}.");
+            if (Enum.TryParse(args.Args.GetString(0, ""), true, out PartMaterial material) == false || Taken(weapon).Contains(material) == false) {
+                args.Output.Error($"Start with a material: {string.Join(", ", Taken(weapon))}.");
                 return;
             }
 
-            WeaponBuild build = WeaponBuild.Default(weapon.Type, metal);
+            WeaponBuild build = WeaponBuild.Default(weapon.Type, material);
             int quality = 1, next = 0;
             foreach (string word in args.Args.Skip(1)) {
                 if (int.TryParse(word, out int level)) { quality = level; continue; }
                 WeaponComponent component = next < weapon.Components.Count ? weapon.Components[next] : null;
                 string[] halves = word.Split(':');
-                Metal partMetal = metal;
-                if (component != null && component.Find(halves[0]) >= 0 && (halves.Length == 1 || Enum.TryParse(halves[1], true, out partMetal))) {
-                    build = build.With(next++, new PartChoice(component.Find(halves[0]), partMetal));
+                PartMaterial partMaterial = component != null ? build[next].Material : material;
+                if (component != null && component.Find(halves[0]) >= 0 && (halves.Length == 1 || Enum.TryParse(halves[1], true, out partMaterial))) {
+                    int shape = component.Find(halves[0]);
+                    if (WeaponCatalog.Has(partMaterial) == false || component.Takes(shape, partMaterial) == false) {
+                        args.Output.Error($"{component.Shapes[shape]} does not come in {partMaterial}, only in {string.Join(", ", WeaponCatalog.Materials.Where(one => component.Takes(shape, one)))}.");
+                        return;
+                    }
+                    build = build.With(next++, new PartChoice(shape, partMaterial));
                     continue;
                 }
                 if (weapon.TakesGem && Enum.TryParse(word, true, out Gem gem)) { build = build.With(gem); continue; }
