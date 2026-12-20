@@ -4,7 +4,7 @@
 
 ## Don't find your weapon. Forge it.
 
-**20 weapon types. 495 part shapes. 51,027,595,264 weapons.** Odds are, nobody else has yours.
+**20 weapon types. 495 part shapes. 51,027,595,264 weapons.** Make something fun.
 
 - **Everything from knives to sledges** Swords, axes, maces, knives, fist weapons, spears, atgeirs, greatswords, battleaxes and sledges, four kinds of shield, and three sizes of bow and crossbow.
 - **Piece by piece** A longer blade reaches further, a heavy head hits harder, a light grip saves your breath. The shape decides how you swing.

@@ -1,12 +1,12 @@
 {
   "name": "ValheimArmoryEvolution",
   "description": "Forge your own weapons, shields, bows and crossbows from interchangeable parts and gems, and wield a different weapon in each hand.",
-  "version_number": "0.1.0",
-  "website_url": "",
+  "version_number": "1.0.0",
+  "website_url": "https://discord.gg/Dmr9PQTy9m",
   "dependencies": [
     "denikson-BepInExPack_Valheim-5.4.2360",
     "ValheimModding-Jotunn-2.30.3",
     "ValheimModding-YamlDotNet-16.3.1",
-    "MidnightMods-ValheimArmory-1.39.0"
+    "MidnightMods-ValheimArmory-1.38.1"
   ]
 }
