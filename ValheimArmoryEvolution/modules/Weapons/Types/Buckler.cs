@@ -11,9 +11,9 @@ namespace ValheimArmoryEvolution.modules.Weapons {
     internal static class Buckler {
         internal static readonly ShieldWeapon Definition = new ShieldWeapon(WeaponType.Buckler,
             strap: new Strap { Out = new Vector3(0.49f, -0.87f, -0.06f), Up = new Vector3(-0.16f, -0.157f, 0.974f), Hand = new Vector3(0f, -0.095f, 0f) },
-            // A wooden face is of boards, on a layout of their own.
-            face: new WeaponComponent<BucklerFace, FaceStats>("Face", kinds: MaterialKind.Metal | MaterialKind.Wood) {
-                Sheet = "BucklerFaceMetal", KindSheets = { [MaterialKind.Wood] = "BucklerBoards" },
+            // A face of metal, of boards or of scales, each on a layout of its own.
+            face: new WeaponComponent<BucklerFace, FaceStats>("Face", kinds: MaterialKind.Metal | MaterialKind.Wood | MaterialKind.Scale) {
+                Sheet = "BucklerFaceMetal", KindSheets = { [MaterialKind.Wood] = "BucklerBoards", [MaterialKind.Scale] = "BucklerScales" },
             },
             rim: new WeaponComponent<BucklerRim, RimStats>("Rim", kinds: MaterialKind.Metal | MaterialKind.Bone)
                 .Only(BucklerRim.Chained, MaterialKind.Metal).Only(BucklerRim.Bones, MaterialKind.Bone).Only(BucklerRim.Vined, MaterialKind.Metal),
@@ -30,6 +30,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                     { PartMaterial.Wood, "ShieldWood" }, { PartMaterial.Corewood, "ShieldWood" }, { PartMaterial.Finewood, "ShieldBanded" },
                     { PartMaterial.AncientBark, "ShieldBanded" }, { PartMaterial.TarredWood, "ShieldBanded" }, { PartMaterial.YggdrasilWood, "ShieldBanded" },
                     { PartMaterial.Ashwood, "ShieldBanded" }, { PartMaterial.Timberwood, "ShieldBanded" },
+                    { PartMaterial.SerpentScale, "ShieldSerpentscale" },
                 },
             },
             Cast = new GoldCast { Item = "VAE_GoldBucklerFace", Looks = "ShieldBucklerGoldUncooked", Name = "Buckler Face", Weapon = "a buckler", Mould = "MoldShieldBuckler", Gold = 7 },

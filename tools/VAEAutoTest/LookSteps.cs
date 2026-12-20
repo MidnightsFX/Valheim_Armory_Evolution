@@ -95,7 +95,7 @@ namespace VAEAutoTest {
             yield return Sheet("spears_parts", Enumerable.Range(0, 8).Select(i => Ours(Build(i, PartMaterial.Iron))), 0.50f, high: 0f, far: 3.4f);
             yield return Sheet("spears_metals", Families.Metals.Select((material, i) => Ours(WeaponBuild.Default(type, material).With((Gem)(1 + i)))), 0.42f, high: 0f, far: 3.4f);
             yield return Sheet("spears_tiers", tiers.SelectMany(pair => new[] { Turned(pair.Prefab), Ours(WeaponBuild.Default(type, pair.Material)) }), 0.34f, high: 0f, far: 3.4f);
-            for (int i = 0; i < 8; i++) {
+            for (int i = 0; i < 12; i++) {
                 yield return Sheet($"spear_heads{i}", Families.Metals.Skip(i % 2 * 4).Take(4).Select(material => Ours(WeaponBuild.Default(type, material).With(0, new PartChoice(i / 2, material)).With(1, new PartChoice(i / 2 * 5 % 6, material)))), 0.40f, high: 0.92f, far: 1.1f);
             }
             Arena.Leave();
@@ -178,7 +178,14 @@ namespace VAEAutoTest {
             yield return Sheet("atgeirs_parts", Enumerable.Range(0, 8).Select(i => Ours(Build(i, PartMaterial.Iron))), 0.62f, high: 0.75f, far: 4.6f);
             yield return Sheet("atgeirs_metals", Families.Metals.Select((material, i) => Ours(WeaponBuild.Default(type, material).With((Gem)(1 + i)))), 0.55f, high: 0.75f, far: 4.6f);
             yield return Sheet("atgeirs_tiers", tiers.SelectMany(pair => new[] { Upright(pair.Prefab), Ours(WeaponBuild.Default(type, pair.Material)) }), 0.40f, high: 0.75f, far: 4.6f);
-            for (int i = 0; i < 8; i++) {
+            // The newer shapes of every part, which the sheets above do not reach.
+            WeaponDefinition own = WeaponCatalog.Of(type);
+            WeaponBuild Newer(int i) => new WeaponBuild(type, own.Components[0].Beside(i % 6, PartMaterial.Iron), own.Components[1].Beside(6 + i % 3, PartMaterial.Iron),
+                own.Components[2].Beside(4 + i % 3, PartMaterial.Iron), own.Components[3].Beside(6 + i % 3, PartMaterial.Iron), Gem.Ruby);
+            yield return Sheet("atgeirs_newer", Enumerable.Range(0, 6).Select(i => Ours(Newer(i))), 0.62f, high: 0.75f, far: 4.6f);
+            for (int i = 0; i < 2; i++) { yield return Sheet($"atgeir_newer_heads{i}", Enumerable.Range(i * 3, 3).Select(n => Ours(Newer(n))), 0.55f, high: 1.85f, far: 1.6f); }
+            yield return Sheet("atgeir_newer_butts", Enumerable.Range(0, 3).Select(n => Ours(Newer(n))), 0.55f, high: 0.05f, far: 1.6f);
+            for (int i = 0; i < 12; i++) {
                 yield return Sheet($"atgeir_heads{i}", Families.Metals.Skip(i % 2 * 4).Take(4).Select(material => Ours(WeaponBuild.Default(type, material).With(0, new PartChoice(i / 2, material)).With(1, new PartChoice(i / 2 * 5 % 6, material)))), 0.55f, high: 1.85f, far: 1.6f);
             }
             Arena.Leave();
@@ -188,6 +195,7 @@ namespace VAEAutoTest {
                 WeaponBuild build = Build(head, PartMaterial.Iron).With(Gem.Ruby);
                 yield return Carried("atgeir_", build.Component(0).Shapes[head], () => CoreSteps.Give(build), 1.1f, 1.4f);
             }
+            yield return Carried("atgeir_", "charms", () => CoreSteps.Give(Newer(2)), 1.1f, 1.4f);
             yield return Bag("atgeirs_icons", i => Build(i, Families.Metals[i % 8]));
         }
 

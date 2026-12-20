@@ -227,6 +227,11 @@ Bronze:
       Cost:
         Bronze: { Amount: 2, PerLevel: 1 }
     Shaft:
+      StaminaFactor: 1
+      Durability: 125
+      DurabilityPerLevel: 50
+      Cost:
+        Bronze: { Amount: 6, PerLevel: 3 }
       SlotCost: { Fittings: { Bronze: { Amount: 2 } } }
     Butt:
       Knockback: 30
@@ -476,6 +481,7 @@ Bronze:
       BoltSpeed: 170
       Spread: 1
       ReloadRun: 0.75
+      SlotCost: { Fittings: { Bronze: { Amount: 2 } } }
       Cost:
         FineWood: { Amount: 7, PerLevel: 3 }
         Bronze: { Amount: 2 }
@@ -500,6 +506,7 @@ Bronze:
       ReloadTime: 3.5
       ReloadStamina: 1
       BoltSpeed: 200
+      SlotCost: { Fittings: { Bronze: { Amount: 2 } } }
       Cost:
         FineWood: { Amount: 10, PerLevel: 5 }
         Bronze: { Amount: 3 }
@@ -522,6 +529,7 @@ Bronze:
       ReloadStamina: 2
       BoltSpeed: 220
       ReloadWalk: 0.17
+      SlotCost: { Fittings: { Bronze: { Amount: 2 } } }
       Cost:
         FineWood: { Amount: 15, PerLevel: 8 }
         Bronze: { Amount: 4 }
@@ -712,6 +720,11 @@ Iron:
       Cost:
         Iron: { Amount: 6, PerLevel: 3 }
     Shaft:
+      StaminaFactor: 0.97
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        Iron: { Amount: 6, PerLevel: 3 }
       SlotCost: { Fittings: { Iron: { Amount: 2 } } }
     Butt:
       Knockback: 30
@@ -961,6 +974,7 @@ Iron:
       BoltSpeed: 170
       Spread: 1
       ReloadRun: 0.75
+      SlotCost: { Fittings: { Iron: { Amount: 2 } } }
       Cost:
         FineWood: { Amount: 7, PerLevel: 3 }
         Iron: { Amount: 4, PerLevel: 1 }
@@ -985,6 +999,7 @@ Iron:
       ReloadTime: 3.5
       ReloadStamina: 1
       BoltSpeed: 200
+      SlotCost: { Fittings: { Iron: { Amount: 3 } } }
       Cost:
         FineWood: { Amount: 10, PerLevel: 5 }
         Iron: { Amount: 6, PerLevel: 1 }
@@ -1007,6 +1022,7 @@ Iron:
       ReloadStamina: 2
       BoltSpeed: 220
       ReloadWalk: 0.17
+      SlotCost: { Fittings: { Iron: { Amount: 5, PerLevel: 1 } } }
       Cost:
         FineWood: { Amount: 15, PerLevel: 8 }
         Iron: { Amount: 9, PerLevel: 2 }
@@ -1203,6 +1219,11 @@ Silver:
       Cost:
         Silver: { Amount: 6, PerLevel: 2 }
     Shaft:
+      StaminaFactor: 0.94
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        Silver: { Amount: 6, PerLevel: 3 }
       SlotCost: { Fittings: { Silver: { Amount: 2 } } }
     Butt:
       Knockback: 30
@@ -1454,6 +1475,7 @@ Silver:
       BoltSpeed: 170
       Spread: 1
       ReloadRun: 0.75
+      SlotCost: { Fittings: { Silver: { Amount: 3 } } }
       Cost:
         ElderBark: { Amount: 7, PerLevel: 3 }
         Silver: { Amount: 5, PerLevel: 1 }
@@ -1479,6 +1501,7 @@ Silver:
       ReloadTime: 3.5
       ReloadStamina: 1
       BoltSpeed: 200
+      SlotCost: { Fittings: { Silver: { Amount: 4 } } }
       Cost:
         ElderBark: { Amount: 10, PerLevel: 5 }
         Silver: { Amount: 8, PerLevel: 1 }
@@ -1502,6 +1525,7 @@ Silver:
       ReloadStamina: 2
       BoltSpeed: 220
       ReloadWalk: 0.17
+      SlotCost: { Fittings: { Silver: { Amount: 6, PerLevel: 1 } } }
       Cost:
         ElderBark: { Amount: 15, PerLevel: 8 }
         Silver: { Amount: 12, PerLevel: 2 }
@@ -1697,6 +1721,11 @@ BlackMetal:
       Cost:
         BlackMetal: { Amount: 6, PerLevel: 3 }
     Shaft:
+      StaminaFactor: 0.91
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        BlackMetal: { Amount: 6, PerLevel: 3 }
       SlotCost: { Fittings: { BlackMetal: { Amount: 2 } } }
     Butt:
       Knockback: 30
@@ -1946,6 +1975,7 @@ BlackMetal:
       BoltSpeed: 170
       Spread: 1
       ReloadRun: 0.75
+      SlotCost: { Fittings: { BlackMetal: { Amount: 4, PerLevel: 2 } } }
       Cost:
         FineWood: { Amount: 5, PerLevel: 3 }
         BlackMetal: { Amount: 8, PerLevel: 4 }
@@ -1971,6 +2001,7 @@ BlackMetal:
       ReloadTime: 3.5
       ReloadStamina: 1
       BoltSpeed: 200
+      SlotCost: { Fittings: { BlackMetal: { Amount: 6, PerLevel: 3 } } }
       Cost:
         FineWood: { Amount: 8, PerLevel: 4 }
         BlackMetal: { Amount: 12, PerLevel: 6 }
@@ -1994,6 +2025,7 @@ BlackMetal:
       ReloadStamina: 2
       BoltSpeed: 220
       ReloadWalk: 0.17
+      SlotCost: { Fittings: { BlackMetal: { Amount: 9, PerLevel: 4 } } }
       Cost:
         FineWood: { Amount: 12, PerLevel: 6 }
         BlackMetal: { Amount: 18, PerLevel: 9 }
@@ -2216,6 +2248,12 @@ Mistlands:
         Eitr: { Amount: 3, PerLevel: 4 }
         Silver: { Amount: 1, PerLevel: 1 }
     Shaft:
+      StaminaFactor: 0.88
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        Iron: { Amount: 6, PerLevel: 3 }
+        Eitr: { Amount: 3, PerLevel: 2 }
       SlotCost: { Fittings: { Iron: { Amount: 2 }, Eitr: { Amount: 1 } } }
     Butt:
       Knockback: 40
@@ -2472,6 +2510,7 @@ Mistlands:
       BoltSpeed: 170
       Spread: 1
       ReloadRun: 0.75
+      SlotCost: { Fittings: { Iron: { Amount: 2 }, Eitr: { Amount: 1 } } }
       Cost:
         YggdrasilWood: { Amount: 3, PerLevel: 1 }
         Iron: { Amount: 3, PerLevel: 1 }
@@ -2497,6 +2536,7 @@ Mistlands:
       ReloadTime: 3.5
       ReloadStamina: 1
       BoltSpeed: 200
+      SlotCost: { Fittings: { Iron: { Amount: 2, PerLevel: 1 }, Eitr: { Amount: 1 } } }
       Cost:
         YggdrasilWood: { Amount: 4, PerLevel: 2 }
         Iron: { Amount: 4, PerLevel: 2 }
@@ -2520,6 +2560,7 @@ Mistlands:
       ReloadStamina: 2
       BoltSpeed: 220
       ReloadWalk: 0.17
+      SlotCost: { Fittings: { Iron: { Amount: 3, PerLevel: 1 }, Eitr: { Amount: 1 } } }
       Cost:
         YggdrasilWood: { Amount: 6, PerLevel: 3 }
         Iron: { Amount: 6, PerLevel: 3 }
@@ -2716,6 +2757,11 @@ Flametal:
       Cost:
         FlametalNew: { Amount: 3, PerLevel: 2 }
     Shaft:
+      StaminaFactor: 0.85
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        FlametalNew: { Amount: 6, PerLevel: 3 }
       SlotCost: { Fittings: { FlametalNew: { Amount: 2 } } }
     Butt:
       Knockback: 30
@@ -2971,6 +3017,7 @@ Flametal:
       BoltSpeed: 170
       Spread: 1
       ReloadRun: 0.75
+      SlotCost: { Fittings: { FlametalNew: { Amount: 2 } } }
       Cost:
         Blackwood: { Amount: 4, PerLevel: 2 }
         FlametalNew: { Amount: 3, PerLevel: 1 }
@@ -2997,6 +3044,7 @@ Flametal:
       ReloadTime: 3.5
       ReloadStamina: 1
       BoltSpeed: 200
+      SlotCost: { Fittings: { FlametalNew: { Amount: 2, PerLevel: 1 } } }
       Cost:
         Blackwood: { Amount: 6, PerLevel: 3 }
         FlametalNew: { Amount: 4, PerLevel: 2 }
@@ -3021,6 +3069,7 @@ Flametal:
       ReloadStamina: 2
       BoltSpeed: 220
       ReloadWalk: 0.17
+      SlotCost: { Fittings: { FlametalNew: { Amount: 3, PerLevel: 1 } } }
       Cost:
         Blackwood: { Amount: 9, PerLevel: 4 }
         FlametalNew: { Amount: 6, PerLevel: 3 }
@@ -3217,6 +3266,11 @@ Embersteel:
       Cost:
         VAE_Embersteel: { Amount: 3, PerLevel: 2 }
     Shaft:
+      StaminaFactor: 0.85
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        VAE_Embersteel: { Amount: 6, PerLevel: 3 }
       SlotCost: { Fittings: { VAE_Embersteel: { Amount: 2 } } }
     Butt:
       Knockback: 30
@@ -3472,6 +3526,7 @@ Embersteel:
       BoltSpeed: 170
       Spread: 1
       ReloadRun: 0.75
+      SlotCost: { Fittings: { VAE_Embersteel: { Amount: 2 } } }
       Cost:
         Blackwood: { Amount: 4, PerLevel: 2 }
         VAE_Embersteel: { Amount: 3, PerLevel: 1 }
@@ -3498,6 +3553,7 @@ Embersteel:
       ReloadTime: 3.5
       ReloadStamina: 1
       BoltSpeed: 200
+      SlotCost: { Fittings: { VAE_Embersteel: { Amount: 2, PerLevel: 1 } } }
       Cost:
         Blackwood: { Amount: 6, PerLevel: 3 }
         VAE_Embersteel: { Amount: 4, PerLevel: 2 }
@@ -3522,6 +3578,7 @@ Embersteel:
       ReloadStamina: 2
       BoltSpeed: 220
       ReloadWalk: 0.17
+      SlotCost: { Fittings: { VAE_Embersteel: { Amount: 3, PerLevel: 1 } } }
       Cost:
         Blackwood: { Amount: 9, PerLevel: 4 }
         VAE_Embersteel: { Amount: 6, PerLevel: 3 }
@@ -3721,6 +3778,11 @@ Gold:
       Cost:
         Gold: { Amount: 4, PerLevel: 2 }
     Shaft:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        Gold: { Amount: 6, PerLevel: 3 }
       SlotCost: { Fittings: { Gold: { Amount: 2 } } }
     Butt:
       Knockback: 30
@@ -3976,6 +4038,7 @@ Gold:
       BoltSpeed: 170
       Spread: 1
       ReloadRun: 0.75
+      SlotCost: { Fittings: { Gold: { Amount: 2, PerLevel: 2 } } }
       Cost:
         VAE_GoldLightCrossbowProd: { Amount: 1 }
         Frostwood: { Amount: 3, PerLevel: 2 }
@@ -4001,6 +4064,7 @@ Gold:
       ReloadTime: 3.5
       ReloadStamina: 1
       BoltSpeed: 200
+      SlotCost: { Fittings: { Gold: { Amount: 3, PerLevel: 3 } } }
       Cost:
         VAE_GoldCrossbowProd: { Amount: 1 }
         Frostwood: { Amount: 5, PerLevel: 3 }
@@ -4024,6 +4088,7 @@ Gold:
       ReloadStamina: 2
       BoltSpeed: 220
       ReloadWalk: 0.17
+      SlotCost: { Fittings: { Gold: { Amount: 4, PerLevel: 4 } } }
       Cost:
         VAE_GoldHeavyCrossbowProd: { Amount: 1 }
         Frostwood: { Amount: 8, PerLevel: 4 }
@@ -4129,12 +4194,18 @@ Wood:
       Cost:
         Wood: { Amount: 18, PerLevel: 8 }
   LightCrossbow:
+    Prod:
+      Cost:
+        Wood: { Amount: 7, PerLevel: 3 }
     Stock:
       Durability: 75
       DurabilityPerLevel: 50
       Cost:
         Wood: { Amount: 7, PerLevel: 3 }
   Crossbow:
+    Prod:
+      Cost:
+        Wood: { Amount: 10, PerLevel: 5 }
     Stock:
       Durability: 75
       DurabilityPerLevel: 50
@@ -4266,12 +4337,18 @@ Corewood:
       Cost:
         RoundLog: { Amount: 18, PerLevel: 8 }
   LightCrossbow:
+    Prod:
+      Cost:
+        RoundLog: { Amount: 7, PerLevel: 3 }
     Stock:
       Durability: 100
       DurabilityPerLevel: 50
       Cost:
         RoundLog: { Amount: 7, PerLevel: 3 }
   Crossbow:
+    Prod:
+      Cost:
+        RoundLog: { Amount: 10, PerLevel: 5 }
     Stock:
       Durability: 100
       DurabilityPerLevel: 50
@@ -4403,12 +4480,18 @@ Finewood:
       Cost:
         FineWood: { Amount: 18, PerLevel: 8 }
   LightCrossbow:
+    Prod:
+      Cost:
+        FineWood: { Amount: 7, PerLevel: 3 }
     Stock:
       Durability: 100
       DurabilityPerLevel: 50
       Cost:
         FineWood: { Amount: 7, PerLevel: 3 }
   Crossbow:
+    Prod:
+      Cost:
+        FineWood: { Amount: 10, PerLevel: 5 }
     Stock:
       Durability: 100
       DurabilityPerLevel: 50
@@ -4538,12 +4621,18 @@ AncientBark:
       Cost:
         ElderBark: { Amount: 18, PerLevel: 8 }
   LightCrossbow:
+    Prod:
+      Cost:
+        ElderBark: { Amount: 7, PerLevel: 3 }
     Stock:
       Durability: 100
       DurabilityPerLevel: 50
       Cost:
         ElderBark: { Amount: 7, PerLevel: 3 }
   Crossbow:
+    Prod:
+      Cost:
+        ElderBark: { Amount: 10, PerLevel: 5 }
     Stock:
       Durability: 100
       DurabilityPerLevel: 50
@@ -4684,6 +4773,10 @@ TarredWood:
         Wood: { Amount: 18, PerLevel: 8 }
         Tar: { Amount: 8, PerLevel: 2 }
   LightCrossbow:
+    Prod:
+      Cost:
+        Wood: { Amount: 7, PerLevel: 3 }
+        Tar: { Amount: 1 }
     Stock:
       Durability: 125
       DurabilityPerLevel: 50
@@ -4691,6 +4784,10 @@ TarredWood:
         Wood: { Amount: 7, PerLevel: 3 }
         Tar: { Amount: 2 }
   Crossbow:
+    Prod:
+      Cost:
+        Wood: { Amount: 10, PerLevel: 5 }
+        Tar: { Amount: 1 }
     Stock:
       Durability: 125
       DurabilityPerLevel: 50
@@ -4827,12 +4924,18 @@ YggdrasilWood:
       Cost:
         YggdrasilWood: { Amount: 18, PerLevel: 8 }
   LightCrossbow:
+    Prod:
+      Cost:
+        YggdrasilWood: { Amount: 7, PerLevel: 3 }
     Stock:
       Durability: 150
       DurabilityPerLevel: 50
       Cost:
         YggdrasilWood: { Amount: 7, PerLevel: 3 }
   Crossbow:
+    Prod:
+      Cost:
+        YggdrasilWood: { Amount: 10, PerLevel: 5 }
     Stock:
       Durability: 150
       DurabilityPerLevel: 50
@@ -4962,12 +5065,18 @@ Ashwood:
       Cost:
         Blackwood: { Amount: 18, PerLevel: 8 }
   LightCrossbow:
+    Prod:
+      Cost:
+        Blackwood: { Amount: 7, PerLevel: 3 }
     Stock:
       Durability: 200
       DurabilityPerLevel: 50
       Cost:
         Blackwood: { Amount: 7, PerLevel: 3 }
   Crossbow:
+    Prod:
+      Cost:
+        Blackwood: { Amount: 10, PerLevel: 5 }
     Stock:
       Durability: 200
       DurabilityPerLevel: 50
@@ -5097,12 +5206,18 @@ Timberwood:
       Cost:
         Frostwood: { Amount: 18, PerLevel: 8 }
   LightCrossbow:
+    Prod:
+      Cost:
+        Frostwood: { Amount: 7, PerLevel: 3 }
     Stock:
       Durability: 300
       DurabilityPerLevel: 50
       Cost:
         Frostwood: { Amount: 7, PerLevel: 3 }
   Crossbow:
+    Prod:
+      Cost:
+        Frostwood: { Amount: 10, PerLevel: 5 }
     Stock:
       Durability: 300
       DurabilityPerLevel: 50
@@ -5168,12 +5283,33 @@ Bone:
       DurabilityPerLevel: 50
       Cost:
         BoneFragments: { Amount: 8, PerLevel: 4 }
+  LightCrossbow:
+    Prod:
+      Cost:
+        BoneFragments: { Amount: 7, PerLevel: 3 }
+    Stock:
+      SlotCost:
+        Bone:
+          BoneFragments: { Amount: 3, PerLevel: 1 }
+  Crossbow:
+    Stock:
+      SlotCost:
+        Bone:
+          BoneFragments: { Amount: 4, PerLevel: 2 }
   HeavyCrossbow:
+    Prod:
+      Cost:
+        BoneFragments: { Amount: 15, PerLevel: 8 }
     Stock:
       Durability: 100
       DurabilityPerLevel: 50
       Cost:
         BoneFragments: { Amount: 15, PerLevel: 8 }
+  Atgeir:
+    Collar:
+      SlotCost: { Bone: { BoneFragments: { Amount: 3 } }, Charms: { BoneFragments: { Amount: 2 } } }
+    Shaft:
+      SlotCost: { Bone: { BoneFragments: { Amount: 6 } } }
   Shortbow:
     Wrap:
       Durability: 100
@@ -5200,6 +5336,11 @@ Bone:
         BoneFragments: { Amount: 2, PerLevel: 1 }
 WitheredBone:
   ForgeLevel: 2
+  Atgeir:
+    Collar:
+      SlotCost: { Bone: { WitheredBone: { Amount: 1 } }, Charms: { WitheredBone: { Amount: 1 } } }
+    Shaft:
+      SlotCost: { Bone: { WitheredBone: { Amount: 1 } } }
   Shortbow:
     Wrap:
       Durability: 100
@@ -5226,6 +5367,11 @@ WitheredBone:
         WitheredBone: { Amount: 1 }
 UndeadBjornRibcage:
   ForgeLevel: 4
+  Atgeir:
+    Collar:
+      SlotCost: { Bone: { UndeadBjornRibcage: { Amount: 1 } }, Charms: { UndeadBjornRibcage: { Amount: 1 } } }
+    Shaft:
+      SlotCost: { Bone: { UndeadBjornRibcage: { Amount: 1 } } }
   Shortbow:
     Wrap:
       Durability: 175
@@ -5252,6 +5398,11 @@ UndeadBjornRibcage:
         UndeadBjornRibcage: { Amount: 1 }
 CharredBone:
   ForgeLevel: 6
+  Atgeir:
+    Collar:
+      SlotCost: { Bone: { CharredBone: { Amount: 1 } }, Charms: { CharredBone: { Amount: 1 } } }
+    Shaft:
+      SlotCost: { Bone: { CharredBone: { Amount: 1 } } }
   Shortbow:
     Wrap:
       Durability: 300
@@ -5290,6 +5441,16 @@ Carapace:
         Carapace: { Amount: 6, PerLevel: 3 }
 SerpentScale:
   ForgeLevel: 3
+  Buckler:
+    Face:
+      Block: 38
+      BlockPerLevel: 6
+      Deflection: 30
+      Parry: 2.5
+      Weight: 3
+      Cost:
+        SerpentScale: { Amount: 4, PerLevel: 2 }
+        FineWood: { Amount: 7, PerLevel: 4 }
   RoundShield:
     Face:
       Block: 52
@@ -5399,6 +5560,8 @@ DeerHide:
         DeerHide: { Amount: 2, PerLevel: 1 }
       SlotCost: { Binding: { DeerHide: { Amount: 1 } } }
   Atgeir:
+    Collar:
+      SlotCost: { Binding: { DeerHide: { Amount: 1 } } }
     Shaft:
       StaminaFactor: 1.03
       Durability: 125
@@ -5510,6 +5673,8 @@ BearHide:
         BjornHide: { Amount: 2, PerLevel: 1 }
       SlotCost: { Binding: { BjornHide: { Amount: 1 } } }
   Atgeir:
+    Collar:
+      SlotCost: { Binding: { BjornHide: { Amount: 1 } } }
     Shaft:
       StaminaFactor: 1
       Durability: 125
@@ -5621,6 +5786,8 @@ TrollHide:
         TrollHide: { Amount: 2, PerLevel: 1 }
       SlotCost: { Binding: { TrollHide: { Amount: 1 } } }
   Atgeir:
+    Collar:
+      SlotCost: { Binding: { TrollHide: { Amount: 1 } } }
     Shaft:
       StaminaFactor: 0.97
       Durability: 175
@@ -5730,6 +5897,8 @@ RedJute:
         JuteRed: { Amount: 2, PerLevel: 1 }
       SlotCost: { Binding: { JuteRed: { Amount: 1 } } }
   Atgeir:
+    Collar:
+      SlotCost: { Binding: { JuteRed: { Amount: 1 } } }
     Shaft:
       StaminaFactor: 0.94
       Durability: 175
@@ -5839,6 +6008,8 @@ Linen:
         LinenThread: { Amount: 4, PerLevel: 2 }
       SlotCost: { Binding: { LinenThread: { Amount: 2 } } }
   Atgeir:
+    Collar:
+      SlotCost: { Binding: { LinenThread: { Amount: 2 } } }
     Shaft:
       StaminaFactor: 0.91
       Durability: 175
@@ -5948,6 +6119,8 @@ BlueJute:
         JuteBlue: { Amount: 2, PerLevel: 1 }
       SlotCost: { Binding: { JuteBlue: { Amount: 1 } } }
   Atgeir:
+    Collar:
+      SlotCost: { Binding: { JuteBlue: { Amount: 1 } } }
     Shaft:
       StaminaFactor: 0.88
       Durability: 250
@@ -6057,6 +6230,8 @@ MorgenSinew:
         MorgenSinew: { Amount: 2, PerLevel: 1 }
       SlotCost: { Binding: { MorgenSinew: { Amount: 1 } } }
   Atgeir:
+    Collar:
+      SlotCost: { Binding: { MorgenSinew: { Amount: 1 } } }
     Shaft:
       StaminaFactor: 0.85
       Durability: 175
@@ -6166,6 +6341,8 @@ MooseSinew:
         MooseSinew: { Amount: 2, PerLevel: 1 }
       SlotCost: { Binding: { MooseSinew: { Amount: 1 } } }
   Atgeir:
+    Collar:
+      SlotCost: { Binding: { MooseSinew: { Amount: 1 } } }
     Shaft:
       StaminaFactor: 0.82
       Durability: 400

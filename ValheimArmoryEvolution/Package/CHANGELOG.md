@@ -19,8 +19,13 @@
 - Charms, ribbons and chains tied to a bow hang and swing as you move.
 - Bows take withered bone, charred bone, vile ribcages, chitin, carapace and Serpent scale for the parts made of them.
 - Crossbow stocks are made of any wood, and the heavy crossbow's bone stock is made of bone.
+- Crossbows have many more prods, stocks and stirrups, with fangs, antlers, blades, chains, wheels and the heads of beasts.
 - Grips, handles, hafts, shafts and stocks are made of up to three materials, each chosen on its own at the Weapon Forge: the wrap, the wood and the metal of the fittings.
 - Crossbows pull their string back as you reload, and a gem in a crossbow goes with every bolt.
 - Light crossbows let you run while reloading, and heavy crossbows hit hardest but slow you to a crawl while reloading.
 - Hold a one-handed weapon in each hand, with moves of their own for light, balanced and heavy pairs.
 - Long sword blades of black metal are raw and roughly hewn, and those of Nord gold carry an interlaced plait.
+- Atgeirs have trident, bardiche, curled and twin-bladed heads, and more collars, shafts and butts, with raven wings, antlers, swinging bone charms, a backbone and a shaft forged of metal.
+- Spears have a ranseur and a dragon head.
+- Every new atgeir and spear head fights with moves of its own.
+- A leap made with a shield on the arm keeps the shield at your side.

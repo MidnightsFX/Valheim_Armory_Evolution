@@ -80,7 +80,7 @@ namespace VAEAutoTest {
             foreach (Gem gem in ancient) {
                 WeaponBuild atgeir = WeaponBuild.Default(WeaponType.Atgeir, PartMaterial.Iron);
                 yield return Swing("spin of an Atgeir", gem, atgeir, true, 1.6f);
-                yield return Swing("smash of a Lucerne", gem, atgeir.With(0, new PartChoice(0, PartMaterial.Iron)), false, 2.5f);
+                yield return Swing("smash of the Abyssal blades", gem, atgeir.With(0, new PartChoice((int)AtgeirHead.Abyssal, PartMaterial.Iron)), true, 2.5f);
                 yield return Swing("lunge of a Greatsword", gem, WeaponBuild.Default(WeaponType.Greatsword, PartMaterial.Iron), true, 2.2f);
                 WeaponBuild battleaxe = WeaponBuild.Default(WeaponType.Battleaxe, PartMaterial.Iron);
                 yield return Swing("shove of a Battleaxe", gem, battleaxe, true, 1.6f);

@@ -23,7 +23,7 @@ namespace VAEAutoTest {
             yield return Arena.Enter();
             float game = 0f;
             foreach ((string name, WeaponBuild? build) in new (string, WeaponBuild?)[] {
-                ("the game's", null), ("leaf", Iron(1)), ("javelin", Iron(0)), ("winged", Iron(2)), ("hewing", Iron(3)), ("leaf with feathers", Iron(1, collar: 3)), ("long leaf", Iron(1, shaft: 3)),
+                ("the game's", null), ("leaf", Iron(1)), ("javelin", Iron(0)), ("winged", Iron(2)), ("hewing", Iron(3)), ("ranseur", Iron(4)), ("dragon", Iron(5)), ("leaf with feathers", Iron(1, collar: 3)), ("long leaf", Iron(1, shaft: 3)),
             }) {
                 Arena.Place(Me, new Vector3(0f, 0f, -8f), Vector3.forward);
                 Character troll = Arena.Spawn("Troll", new Vector3(0f, 0f, 2f));

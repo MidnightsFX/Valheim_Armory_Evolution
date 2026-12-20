@@ -69,6 +69,7 @@ namespace VAEAutoTest {
             Step("battleaxemoves", MoveSteps.Battleaxes);
             Step("sledgemoves", MoveSteps.Sledges);
             Step("throws", SpearSteps.Throws);
+            Step("lunge", LungeSteps.Probe);
             Step("throwgems", SpearSteps.Gems);
             Step("throwends", SpearSteps.Ends);
             Step("trees", TreeSteps.Run);
@@ -119,7 +120,9 @@ namespace VAEAutoTest {
             if (AutoTest.Role != "" && AutoTest.IsServer == false) {
                 Step("multi", MultiSteps.Run);
                 Step("multixbow", MultiSteps.Crossbows);
+                Step("multibow", MultiSteps.BowsOnly);
                 Step("multistation", MultiSteps.Stations);
+                Step("multilunge", MultiSteps.Lunges);
             }
         }
 

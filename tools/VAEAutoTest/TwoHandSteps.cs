@@ -96,8 +96,8 @@ namespace VAEAutoTest {
             yield return new WaitForSeconds(1f);
         }
 
-        // One smash of the hammer hits all that stand round where its head comes down, and nothing behind the one who swings it.
-        internal static IEnumerator Smash() => Crash("smash", "atgeir0", secondary: false, new[] {
+        // One smash of the Abyssal blades hits all that stand round where they come down, and nothing behind the one who swings them.
+        internal static IEnumerator Smash() => Crash("smash", "atgeir3", secondary: true, new[] {
             ("ahead", new Vector3(0f, 0f, -5.5f), true), ("left", new Vector3(-1.8f, 0f, -5.5f), true), ("right", new Vector3(1.8f, 0f, -5.5f), true),
             ("beyond", new Vector3(0f, 0f, -4.0f), true), ("behind", new Vector3(0f, 0f, -9.8f), false),
         });

@@ -189,12 +189,25 @@ Weapons:
       - { Animation: swing_longsword1, Speed: 0.9, Angle: 90, Stagger: 1.3 }
       - { Animation: swing_axe2, Speed: 0.9, Damage: 2, Overhead: true, Stagger: 1.5 }
       Secondary: { Animation: spear_throw, Speed: 0.9 }
-  Atgeir:
-    Lucerne:
+    Ranseur:
       Combo:
-      - { Animation: atgeir_attack2, Range: -0.7, Radius: 2.5, Stagger: 2 }
-      - { Animation: battleaxe_attack2, Range: -0.7, Radius: 2.5, Damage: 1.5, Stagger: 3 }
-      Secondary: { Animation: atgeir_secondary, Speed: 0.9, Stagger: 1.5 }
+      - { Animation: spear_poke, NextAfter: 0.3 }
+      - { Animation: sword_secondary, Speed: 1.4, Stagger: 1.5, NextAfter: 0.2 }
+      - { Animation: swing_longsword1, Speed: 0.9, Angle: 120, Damage: 2, Stagger: 2.5, Knockback: 1.5 }
+      Secondary: { Animation: spear_throw, Speed: 0.9 }
+    Dragon:
+      Combo:
+      - { Animation: swing_longsword0, Angle: 90 }
+      - { Animation: swing_longsword1, Angle: 90 }
+      - { Animation: knife_secondary, Damage: 2, Stagger: 1.5 }
+      Secondary: { Animation: spear_throw }
+  Atgeir:
+    Trident:
+      Combo:
+      - { Animation: atgeir_attack0, Speed: 1.2, Damage: 0.9, Angle: 30, Range: 0.3 }
+      - { Animation: atgeir_attack1, Speed: 1.2, Damage: 0.9, Angle: 30, Range: 0.3 }
+      - { Animation: atgeir_attack2, Angle: 30, Range: 0.3, Damage: 2, Stagger: 1.5 }
+      Secondary: { Animation: greatsword_secondary, Range: 0.5 }
     Atgeir:
       Combo:
       - { Animation: atgeir_attack0 }
@@ -207,12 +220,24 @@ Weapons:
       - { Animation: greatsword1, Angle: 120 }
       - { Animation: greatsword2, Angle: 120, Damage: 2 }
       Secondary: { Animation: atgeir_secondary, Range: 0.5 }
-    Halberd:
+    Abyssal:
+      Combo:
+      - { Animation: greatsword0, Speed: 1.1, Angle: 120 }
+      - { Animation: greatsword1, Speed: 1.1, Angle: 120 }
+      - { Animation: atgeir_secondary, Damage: 2 }
+      Secondary: { Animation: atgeir_attack2, Range: -0.7, Radius: 2.5, Stagger: 2 }
+    Bardiche:
       Combo:
       - { Animation: battleaxe_attack0, Angle: 90, Stagger: 1.5 }
       - { Animation: battleaxe_attack1, Angle: 90, Stagger: 1.5 }
       - { Animation: battleaxe_attack2, Angle: 60, Damage: 2, Overhead: true, Stagger: 2.5 }
       Secondary: { Animation: atgeir_secondary, Speed: 0.85, Damage: 1.15, Knockback: 1.5 }
+    Curled:
+      Combo:
+      - { Animation: atgeir_attack0, Knockback: -1 }
+      - { Animation: atgeir_attack1, Knockback: -1 }
+      - { Animation: battleaxe_attack2, Angle: 60, Damage: 2, Overhead: true, Stagger: 2 }
+      Secondary: { Animation: atgeir_secondary, Knockback: -1.5 }
   Greatsword:
     Zweihander:
       Combo:

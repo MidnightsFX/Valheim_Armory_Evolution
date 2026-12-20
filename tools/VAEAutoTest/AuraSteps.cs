@@ -123,7 +123,7 @@ namespace VAEAutoTest {
                 yield return Sheet($"{time}_upgraded", new[] { 4, 5, 12 }.SelectMany(quality => new[] { worn ? LookSteps.Ours(Build(Gem.None, 3, PartMaterial.Iron), quality) : Game(vanilla, quality), LookSteps.Ours(Build(Gem.None, 1, PartMaterial.Iron), quality) }), 0.45f);
             }
             foreach (Gem gem in gems) {
-                yield return Sheet(gem.ToString(), Enumerable.Range(0, 4).Select(head => LookSteps.Ours(Build(gem, head, PartMaterial.Silver), 1)), 0.55f);
+                yield return Sheet(gem.ToString(), Enumerable.Range(0, spear || atgeir ? 6 : 4).Select(head => LookSteps.Ours(Build(gem, head, PartMaterial.Silver), 1)), 0.55f);
             }
             if (spear == false && atgeir == false && straight == false) { yield return Pair(name + "_aura", Build(Gem.AncientOrange, 2, PartMaterial.Gold), Build(Gem.Iolite, 0, PartMaterial.Flametal), 1, worn ? 0.8f : size); }
             // Down in the world, rocks and trees stand in front of a camera this far out.

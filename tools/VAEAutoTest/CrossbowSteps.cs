@@ -403,18 +403,24 @@ namespace VAEAutoTest {
                 new[] { "Recurve", "Thick", "Hooked", "BeltHook" }, new[] { "Steel", "Forged", "Spurred", "SlidingRack" },
                 new[] { "Horn", "Straight", "Ringed", "CordPulley" }, new[] { "Recurve", "Forged", "Capped", "PushLever" },
                 new[] { "Steel", "Carved", "Broad", "ThumbLever" }, new[] { "Wooden", "Thick", "Capped", "SlidingRack" },
+                new[] { "Fanged", "Raven", "Clawed", "BeltHook" }, new[] { "Antler", "Bone", "Horned", "GoatsFoot" },
+                new[] { "Forked", "Raven", "Anchor", "CordPulley" }, new[] { "Fanged", "Bone", "Jawed", "PushLever" },
             },
             [WeaponType.Crossbow] = new[] {
                 new[] { "Wooden", "Straight", "Loop", "GoatsFoot" }, new[] { "Composite", "Tiller", "Broad", "BeltClaw" },
                 new[] { "Recurved", "Carved", "Hooked", "Lever" }, new[] { "Steel", "Plated", "Spurred", "Cranequin" },
                 new[] { "Composite", "Straight", "Ringed", "Pulley" }, new[] { "Recurved", "Plated", "Capped", "Windlass" },
                 new[] { "Steel", "Tiller", "Broad", "Windlass" }, new[] { "Wooden", "Carved", "Capped", "BeltClaw" },
+                new[] { "Rooted", "Wolf", "Clawed", "Lever" }, new[] { "Jagged", "Bone", "Horned", "Pulley" },
+                new[] { "Bladed", "Wolf", "Anchor", "Cranequin" }, new[] { "Rooted", "Bone", "Jawed", "GoatsFoot" },
             },
             [WeaponType.HeavyCrossbow] = new[] {
                 new[] { "Steel", "Tiller", "Loop", "Windlass" }, new[] { "Laminated", "Braced", "Broad", "DoubleWindlass" },
-                new[] { "Boxed", "Plated", "Hooked", "Cranequin" }, new[] { "Winged", "Bone", "Spurred", "Ratchet" },
-                new[] { "Laminated", "Tiller", "Ringed", "Screw" }, new[] { "Boxed", "Bone", "Capped", "GearedWinch" },
+                new[] { "Wheeled", "Plated", "Hooked", "Cranequin" }, new[] { "Winged", "Bone", "Spurred", "Ratchet" },
+                new[] { "Laminated", "Tiller", "Ringed", "Screw" }, new[] { "Wheeled", "Bone", "Capped", "GearedWinch" },
                 new[] { "Winged", "Plated", "Broad", "Windlass" }, new[] { "Steel", "Braced", "Capped", "Screw" },
+                new[] { "Skeletal", "Beast", "Clawed", "Ratchet" }, new[] { "Chained", "Boar", "Horned", "GearedWinch" },
+                new[] { "Scythed", "Beast", "Anchor", "DoubleWindlass" }, new[] { "Wheeled", "Boar", "Jawed", "Cranequin" },
             },
         };
 
@@ -511,8 +517,8 @@ namespace VAEAutoTest {
             yield return LookSteps.Photo(name, at.center + from, at.center);
         }
 
-        // Each kind in the eight metals, a gem in every one, by day and at midnight, for the glow of the Mistlands and
-        // Embersteel metals and of the gems; then at midnight with each of the seven gems that glow along the prod.
+        // Every mix of each kind, through the eight metals with a gem in every one, by day and at midnight, for the glow of the
+        // Mistlands and Embersteel metals and of the gems; then at midnight through the seven gems that glow along the prod.
         internal static IEnumerator Glow() {
             Me.SetGodMode(true);
             AutoTest.RunCommand("env Clear");
@@ -523,19 +529,21 @@ namespace VAEAutoTest {
                 AutoTest.RunCommand("tod " + tod);
                 yield return new WaitForSeconds(3f);
                 foreach (WeaponType kind in kinds) {
-                    for (int i = 0; i < 8; i++) {
-                        GameObject crossbow = LookSteps.Ours(Mixed(kind, Families.Metals[i], mixes[kind][i], gems[i]), 1);
+                    for (int i = 0; i < mixes[kind].Length; i++) {
+                        PartMaterial metal = Families.Metals[i % 8];
+                        GameObject crossbow = LookSteps.Ours(Mixed(kind, metal, mixes[kind][i], gems[i % 8]), 1);
                         Lay(crossbow, at);
                         yield return new WaitForSeconds(0.3f);
-                        yield return Display($"glow_{kind}_{when}_{i}_{Families.Metals[i]}", crossbow);
+                        yield return Display($"glow_{kind}_{when}_{i}_{metal}", crossbow);
                         Object.Destroy(crossbow);
                     }
                     if (when == "day") { continue; }
-                    for (int i = 0; i < auras.Length; i++) {
-                        GameObject crossbow = LookSteps.Ours(Mixed(kind, PartMaterial.Iron, mixes[kind][i], auras[i]), 1);
+                    for (int i = 0; i < mixes[kind].Length; i++) {
+                        Gem aura = auras[i % auras.Length];
+                        GameObject crossbow = LookSteps.Ours(Mixed(kind, PartMaterial.Iron, mixes[kind][i], aura), 1);
                         Lay(crossbow, at);
                         yield return new WaitForSeconds(1.5f);
-                        yield return Display($"aura_{kind}_{i}_{auras[i]}", crossbow);
+                        yield return Display($"aura_{kind}_{i}_{aura}", crossbow);
                         Object.Destroy(crossbow);
                     }
                 }

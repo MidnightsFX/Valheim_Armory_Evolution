@@ -5,7 +5,7 @@ using ValheimArmoryEvolution.modules.Visuals;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    internal enum CrossbowStirrup { Loop, Hooked, Spurred, Ringed, Broad, Capped }
+    internal enum CrossbowStirrup { Loop, Hooked, Spurred, Ringed, Broad, Capped, Clawed, Horned, Anchor, Jawed }
 
     // Its prod sets its tier and how it shoots, its stock holds the gem and sets how long it lasts, its stirrup how hard the
     // bolt strikes, and its spanner only how it loads.

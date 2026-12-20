@@ -10,7 +10,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
     // A part's mesh, and the points on it where the next part joins.
     internal class PartModel {
         internal readonly Mesh Mesh;
-        // What hangs from a bow's wrap and swings, each about its mark "hang_" and its number.
+        // What hangs from a bow's wrap or an atgeir's collar and swings, each about its mark "hang_" and its number.
         internal readonly Mesh[] Hangs;
         private readonly Dictionary<string, Vector3> marks = new Dictionary<string, Vector3>();
 
@@ -31,7 +31,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         internal bool HasMetal => marks.ContainsKey("no_metal") == false;
         // A shield board's back: its own slot of wood, last, that takes no paint.
         internal bool HasBare => marks.ContainsKey("bare");
-        // A haft's winding where its wood is a material of its own: a slot after those.
+        // A haft's winding where its wood is a material of its own, or the bone threaded on one: a slot after those.
         internal bool HasLeather => marks.ContainsKey("leather");
     }
 
@@ -162,16 +162,18 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             List<Material> used = new List<Material>();
             IReadOnlyList<MaterialSlot> slots = component.SlotsOf(build[part].Style);
             if (slots.Count > 1) {
-                PartMaterial metal = default, leather = default, other = default;
+                PartMaterial metal = default, leather = default, other = default, second = default;
                 for (int slot = 0; slot < slots.Count; slot++) {
                     if (slots[slot].Kinds == MaterialKind.Metal) { metal = build[part][slot]; }
                     else if (slots[slot].Kinds == MaterialKind.Leather) { leather = build[part][slot]; }
-                    else { other = build[part][slot]; }
+                    // A stock of wood set with bone is painted as its wood: the bone on it is the same on every wood.
+                    else if (other == default) { other = build[part][slot]; }
+                    else { second = build[part][slot]; }
                 }
                 if (model.HasMetal) { used.Add(Material($"{SheetOf(component, metal)}_{metal}")); }
                 // A winding with no wood of its own beside it is the model's grip.
                 if (model.HasMetal == false || model.Mesh.subMeshCount > 1) { used.Add(Material($"{weapon.GripSheet}_{(other != default ? other : leather)}")); }
-                if (model.HasLeather) { used.Add(Material($"{weapon.GripSheet}_{leather}")); }
+                if (model.HasLeather) { used.Add(Material($"{weapon.GripSheet}_{(leather != default ? leather : second)}")); }
                 return used.ToArray();
             }
             if (model.HasMetal) { used.Add(ShieldPaints.On(Material($"{NameOf(build, part)}__{material}") ?? Material($"{sheet}_{material}"), sheet, build.Paint)); }

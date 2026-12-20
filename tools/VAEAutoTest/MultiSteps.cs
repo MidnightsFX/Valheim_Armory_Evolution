@@ -28,7 +28,7 @@ namespace VAEAutoTest {
             WeaponBuild build = WeaponBuild.Default(seed < 10 ? WeaponType.Sword : WeaponType.Axe + seed % 4, PartMaterial.Iron).With(gems[seed % gems.Length]);
             PartMaterial[] materials = { PartMaterial.Iron, Families.Metals[(seed * 5 + 1) % Families.Metals.Length], PartMaterial.Bronze, PartMaterial.Silver };
             foreach (int part in WeaponBuild.Parts) { build = build.With(part, Part(seed % build.Component(part).Shapes.Count, materials[part])); }
-            return build;
+            return Families.Sound(build);
         }
 
         private static IEnumerator Meet(string point) {
@@ -59,6 +59,53 @@ namespace VAEAutoTest {
         internal static IEnumerator Run() => Together(Everything);
 
         internal static IEnumerator Crossbows() => Together(Reloads);
+
+        internal static IEnumerator BowsOnly() => Together(BothBows);
+
+        private static IEnumerator BothBows(Vector3 mine) {
+            yield return Bows(mine, 0);
+            yield return Bows(mine, 2);
+        }
+
+        internal static IEnumerator Lunges() => Together(Lunge);
+
+        // The second player leaps with a spear and a shield; the first one sees whether the shield arm stays down at the side.
+        private static IEnumerator Lunge(Vector3 mine) {
+            if (First == false) {
+                Me.EquipItem(Arena.Give("spearhead5"));
+                Me.EquipItem(Arena.Give("ShieldBanded"));
+                yield return new WaitForSeconds(1.5f);
+                yield return Meet("lunge");
+                for (float until = Time.time + 8f; Time.time < until;) {
+                    Me.m_queuedAttackTimer = 0.5f;
+                    Me.m_stamina = Me.GetMaxStamina();
+                    Me.m_lookYaw = Quaternion.identity;
+                    Me.m_lookDir = Vector3.forward;
+                    yield return null;
+                }
+                Me.m_queuedAttackTimer = 0f;
+                yield return new WaitForSeconds(2f);
+                yield return Meet("lunged");
+                yield break;
+            }
+            yield return Meet("lunge");
+            Animator animator = Other.m_animator;
+            Transform shoulder = animator.GetBoneTransform(HumanBodyBones.LeftUpperArm), hand = animator.GetBoneTransform(HumanBodyBones.LeftHand);
+            int frames = 0;
+            float highest = float.MinValue;
+            bool shot = false;
+            for (float until = Time.time + 9f; Time.time < until;) {
+                yield return new WaitForEndOfFrame();
+                if (animator.GetCurrentAnimatorClipInfo(0).Any(clip => clip.clip.name == "Knife JumpAttack" && clip.weight > 0.95f) == false) { continue; }
+                frames++;
+                highest = Mathf.Max(highest, hand.position.y - shoulder.position.y);
+                if (shot == false && frames == 20) { shot = true; AutoTest.Shot("multi_lunge"); }
+            }
+            AutoTest.Log($"multi lunge: {frames} frames of the leap seen, the shield hand at most {highest:0.00} m above its shoulder");
+            if (frames < 10) { AutoTest.Fail("multi: the other player's leap does not show"); }
+            if (highest > -0.1f) { AutoTest.Fail("multi: the other player's shield arm leaves their side in the leap"); }
+            yield return Meet("lunged");
+        }
 
         internal static IEnumerator Stations() => Together(Forges);
 
@@ -91,8 +138,7 @@ namespace VAEAutoTest {
             yield return Weapons(mine);
             yield return Shields(mine, 0);
             yield return Shields(mine, 2);
-            yield return Bows(mine, 0);
-            yield return Bows(mine, 2);
+            yield return BothBows(mine);
             yield return Swing();
             yield return Spear();
             float slant = Vector3.Angle(Vector3.forward, TwoHandSteps.Slant);
@@ -274,16 +320,40 @@ namespace VAEAutoTest {
 
         // Each player draws a bow of mixed parts, of the two sizes from first, and puts it away; the other one watches its parts,
         // its bend and its string.
+        // The mixed bow of a size with a wrap that hangs: charms, ribbons or chains.
+        private static WeaponBuild HungBow(int size) {
+            WeaponBuild bow = CoreSteps.MixedBows[size];
+            return bow.With(3, bow.Component(3).Beside((int)BowWrap.Charms + size, PartMaterial.Flametal));
+        }
+
+        // They may still swing from the bow's last move, and must come to rest hanging down.
+        private static IEnumerator Hangs(string what, GameObject instance) {
+            string hangs = "no bow";
+            float began = Time.time;
+            while (instance != null) {
+                hangs = BowSteps.Hangs(instance);
+                if (hangs.EndsWith("hang down") || Time.time > began + 3f) { break; }
+                yield return null;
+            }
+            if (Time.time - began > 0.5f) { AutoTest.Log($"multi {what}: swung for {Time.time - began:0.0} s"); }
+            bool good = hangs.EndsWith("hang down") && hangs.StartsWith("0 ") == false;
+            AutoTest.Log($"multi {what}: {(good ? "ok" : "FAILED")}, {hangs}");
+            if (good == false) { AutoTest.Fail($"multi {what}: {hangs}"); }
+        }
+
         private static IEnumerator Bows(Vector3 mine, int first) {
             int me = (first + (First ? 0 : 1)) % 3, other = (first + (First ? 1 : 0)) % 3;
-            WeaponBuild want = CoreSteps.MixedBows[other];
+            WeaponBuild want = HungBow(other);
             Me.GetInventory().AddItem("ArrowWood", 100, 1, 0, 0L, "", false);
             Me.GetSkills().GetSkill(Skills.SkillType.Bows).m_level = 100f;
-            Me.EquipItem(CoreSteps.Give(CoreSteps.MixedBows[me]));
+            Me.EquipItem(CoreSteps.Give(HungBow(me)));
             yield return Meet("bows " + first);
-            yield return new WaitForSeconds(2f);
+            yield return new WaitForSeconds(4f);
             VisEquipment seen = Other.GetComponent<VisEquipment>();
             Shows($"{want.Type} in hand", seen.m_leftItemInstance, want);
+            Vector3 chest = Other.transform.position + Vector3.up * 1.4f;
+            yield return LookSteps.Photo($"multi_other_bow_rest_{first}", chest + Vector3.forward * 1.6f + Vector3.right * (First ? 0.6f : -0.6f), chest, 2f);
+            yield return Hangs($"{want.Type}'s wrap in the other's hand", seen.m_leftItemInstance);
 
             PlayerController controller = Me.GetComponent<PlayerController>();
             controller.enabled = false;
@@ -295,6 +365,7 @@ namespace VAEAutoTest {
             yield return Meet("drawn " + first);
             yield return new WaitForSeconds(1f);
             BowSteps.AtHand($"multi other's {want.Type}", seen.m_leftItemInstance, seen);
+            yield return Hangs($"{want.Type}'s wrap at the other's full draw", seen.m_leftItemInstance);
             Vector3 middle = Other.transform.position + Vector3.up * 1.4f;
             yield return LookSteps.Photo($"multi_other_bow_{first}", middle + Vector3.forward * 2f + Vector3.right * (First ? 0.6f : -0.6f), middle, 2f);
             yield return Meet("watched draw " + first);
@@ -304,8 +375,9 @@ namespace VAEAutoTest {
 
             Me.HideHandItems();
             yield return Meet("bows away " + first);
-            yield return new WaitForSeconds(2f);
+            yield return new WaitForSeconds(4f);
             Shows($"{want.Type} on the back", seen.m_leftBackItemInstance, want);
+            yield return Hangs($"{want.Type}'s wrap on the other's back", seen.m_leftBackItemInstance);
             yield return Meet("watched bows " + first);
             Me.GetSkills().GetSkill(Skills.SkillType.Bows).m_level = 0f;
             Me.GetInventory().RemoveAll();

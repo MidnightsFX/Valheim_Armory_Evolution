@@ -86,6 +86,14 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             Bend(0f);
         }
 
+        // An icon is drawn without smoothing, where a string thinner than a pixel shows whole or not at all.
+        internal void Thicken(float least) {
+            foreach (Transform piece in strands) {
+                Vector3 size = piece.localScale;
+                piece.localScale = new Vector3(Mathf.Max(size.x, least), Mathf.Max(size.y, least), size.z);
+            }
+        }
+
         private static Vector3[] Points(PartModel tips, string end, string drawn) {
             List<Vector3> points = new List<Vector3>();
             for (int i = 0; tips.HasMark($"belly_{end}_{i}"); i++) { points.Add(tips.Mark($"belly_{end}_{i}{drawn}")); }

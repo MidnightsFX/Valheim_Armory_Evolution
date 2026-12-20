@@ -126,6 +126,9 @@ namespace VAEAutoTest {
             Expect("whorled timberwood round shield", Stats(WeaponCompiler.Get(boards).Shared), "Shield block 135+6 force 58+5 parry 1.5 weight 4.25 speed -0.07 durability 200+50");
             WeaponBuild mixed = WeaponBuild.Default(WeaponType.Buckler, PartMaterial.Gold).With(2, new PartChoice(0, PartMaterial.Bronze));
             Expect("gold buckler with a bronze rim", Stats(WeaponCompiler.Get(mixed).Shared), "Shield block 88+6 force 30+0 parry 2.5 weight 4 speed -0.05 durability 200+50");
+            WeaponBuild scaly = Families.Mixed(WeaponType.Buckler, PartMaterial.Iron, "Plain:SerpentScale", "Flat", "Rolled", "Rivets");
+            Expect("serpent scale buckler", Stats(WeaponCompiler.Get(scaly).Shared), "Shield block 38+6 force 30+0 parry 2.5 weight 3 speed -0.05 durability 200+50");
+            Expect("its costs", $"{Costs(WeaponCompiler.Get(scaly).Recipe)} at {Station(WeaponCompiler.Get(scaly).Recipe)}", "FineWood:7/4 Iron:5/3 SerpentScale:4/2 at VAE_WeaponForge 1");
             WeaponBuild lashed = Families.Mixed(WeaponType.Buckler, PartMaterial.Bronze, "Plain:Wood", "Flat", "Bones:Bone", "Rivets");
             Expect("wooden buckler with a rim of bones", Stats(WeaponCompiler.Get(lashed).Shared), "Shield block 8+6 force 30+0 parry 2.6 weight 1.9 speed -0.05 durability 135+50");
             Expect("its costs", $"{Costs(WeaponCompiler.Get(lashed).Recipe)} at {Station(WeaponCompiler.Get(lashed).Recipe)}", "BoneFragments:6/3 Bronze:3/2 Wood:8/3 at VAE_WeaponForge 1");
@@ -142,7 +145,7 @@ namespace VAEAutoTest {
                 ("a vined rim of gold", iron.With(2, new PartChoice(vined, PartMaterial.Gold)), true), ("a vined rim of bone", iron.With(2, new PartChoice(vined, PartMaterial.Bone)), false),
                 ("a wooden emblem", iron.With(3, new PartChoice(0, PartMaterial.Wood)), false),
                 ("a wooden sword blade", WeaponBuild.Default(WeaponType.Sword, PartMaterial.Iron).With(0, new PartChoice(0, PartMaterial.Wood)), false),
-                ("a buckler's face of scale", iron.With(0, new PartChoice(0, PartMaterial.SerpentScale)), false),
+                ("a buckler's face of scale", iron.With(0, new PartChoice(0, PartMaterial.SerpentScale)), true),
                 ("a round shield's face of wood", WeaponBuild.Default(WeaponType.RoundShield, PartMaterial.Iron).With(0, new PartChoice(0, PartMaterial.Wood)), true),
                 ("a round shield's face of scale", WeaponBuild.Default(WeaponType.RoundShield, PartMaterial.Iron).With(0, new PartChoice(0, PartMaterial.SerpentScale)), true),
                 ("a round shield's rim of scale", WeaponBuild.Default(WeaponType.RoundShield, PartMaterial.Iron).With(2, new PartChoice(0, PartMaterial.SerpentScale)), false),
@@ -288,6 +291,9 @@ namespace VAEAutoTest {
             (WeaponType.Buckler, new[] { "Stepped:Finewood", "Raised", "Spiked", "Rivets" }), (WeaponType.Buckler, new[] { "Fluted:AncientBark", "Flanged", "Bones:Bone", "Raven" }),
             (WeaponType.Buckler, new[] { "Ribbed:TarredWood", "Cone", "Notched:Bone", "Knot" }), (WeaponType.Buckler, new[] { "Waisted:YggdrasilWood", "Wolf", "Bones:Bone", "Rivets" }),
             (WeaponType.Buckler, new[] { "Plain:Ashwood", "Dragon", "Chained", "Ring" }), (WeaponType.Buckler, new[] { "Waisted:Timberwood", "Raised", "Spiked:Bone", "Raven" }),
+            (WeaponType.Buckler, new[] { "Plain:SerpentScale", "Flat", "Rolled", "Rivets" }), (WeaponType.Buckler, new[] { "Ribbed:SerpentScale", "Dome", "Bones:Bone", "Ring" }),
+            (WeaponType.Buckler, new[] { "Stepped:SerpentScale", "Raised", "Spiked", "Knot" }), (WeaponType.Buckler, new[] { "Fluted:SerpentScale", "Flanged", "Chained", "Raven" }),
+            (WeaponType.Buckler, new[] { "Waisted:SerpentScale", "Wolf", "Vined", "Rivets" }),
             (WeaponType.Buckler, new[] { "Plain", "Flat", "Vined", "Rivets" }), (WeaponType.Buckler, new[] { "Waisted", "Raised", "Vined", "Ring" }),
             (WeaponType.Buckler, new[] { "Ribbed:Finewood", "Dome", "Vined", "Raven" }), (WeaponType.Buckler, new[] { "Fluted", "Wolf", "Vined", "Knot" }),
             (WeaponType.RoundShield, new[] { "Banded", "Dome", "Band", "Rivets" }), (WeaponType.RoundShield, new[] { "Plain", "Spiked", "Rawhide", "Ring" }),

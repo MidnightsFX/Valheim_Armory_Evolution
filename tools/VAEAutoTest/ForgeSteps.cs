@@ -349,6 +349,40 @@ namespace VAEAutoTest {
                 Expect($"price of an iron {kind} at quality 2", Priced(ForgeWork.Upgrade(crossbow, iron)), upgrade);
                 if (kind == WeaponType.Crossbow) { standard = crossbow; }
             }
+            foreach ((WeaponType kind, int part, string shape, string price) in new[] {
+                (WeaponType.LightCrossbow, 0, "Fanged", "ElderBark:7 FineWood:7 Iron:8 IronNails:1"),
+                (WeaponType.LightCrossbow, 0, "Antler", "BoneFragments:7 ElderBark:7 Iron:6 IronNails:1"),
+                (WeaponType.LightCrossbow, 0, "Forked", "ElderBark:14 Iron:6 IronNails:1"),
+                (WeaponType.LightCrossbow, 1, "Bone", "BoneFragments:3 ElderBark:7 FineWood:7 Iron:8 IronNails:1"),
+                (WeaponType.LightCrossbow, 1, "Raven", "ElderBark:7 FineWood:7 Iron:8 IronNails:1"),
+                (WeaponType.LightCrossbow, 2, "Clawed", "ElderBark:7 FineWood:7 Iron:8 IronNails:1"),
+                (WeaponType.LightCrossbow, 2, "Horned", "ElderBark:7 FineWood:7 Iron:8 IronNails:1"),
+                (WeaponType.LightCrossbow, 2, "Anchor", "ElderBark:7 FineWood:7 Iron:8 IronNails:1"),
+                (WeaponType.LightCrossbow, 2, "Jawed", "ElderBark:7 FineWood:7 Iron:8 IronNails:1"),
+                (WeaponType.Crossbow, 0, "Rooted", "ElderBark:20 Iron:8 IronNails:2"),
+                (WeaponType.Crossbow, 0, "Jagged", "ElderBark:10 FineWood:10 Iron:11 IronNails:2"),
+                (WeaponType.Crossbow, 0, "Bladed", "ElderBark:20 Iron:8 IronNails:2"),
+                (WeaponType.Crossbow, 1, "Bone", "BoneFragments:4 ElderBark:10 FineWood:10 Iron:11 IronNails:2"),
+                (WeaponType.Crossbow, 1, "Wolf", "ElderBark:10 FineWood:10 Iron:11 IronNails:2"),
+                (WeaponType.Crossbow, 2, "Clawed", "ElderBark:10 FineWood:10 Iron:11 IronNails:2"),
+                (WeaponType.Crossbow, 2, "Horned", "ElderBark:10 FineWood:10 Iron:11 IronNails:2"),
+                (WeaponType.Crossbow, 2, "Anchor", "ElderBark:10 FineWood:10 Iron:11 IronNails:2"),
+                (WeaponType.Crossbow, 2, "Jawed", "ElderBark:10 FineWood:10 Iron:11 IronNails:2"),
+                (WeaponType.HeavyCrossbow, 0, "Wheeled", "ElderBark:15 FineWood:15 Iron:16 IronNails:3"),
+                (WeaponType.HeavyCrossbow, 0, "Skeletal", "BoneFragments:15 ElderBark:15 Iron:12 IronNails:3"),
+                (WeaponType.HeavyCrossbow, 0, "Chained", "ElderBark:15 FineWood:15 Iron:16 IronNails:3"),
+                (WeaponType.HeavyCrossbow, 0, "Scythed", "ElderBark:15 FineWood:15 Iron:16 IronNails:3"),
+                (WeaponType.HeavyCrossbow, 1, "Beast", "ElderBark:15 FineWood:15 Iron:16 IronNails:3"),
+                (WeaponType.HeavyCrossbow, 1, "Boar", "ElderBark:15 FineWood:15 Iron:16 IronNails:3"),
+                (WeaponType.HeavyCrossbow, 2, "Clawed", "ElderBark:15 FineWood:15 Iron:16 IronNails:3"),
+                (WeaponType.HeavyCrossbow, 2, "Horned", "ElderBark:15 FineWood:15 Iron:16 IronNails:3"),
+                (WeaponType.HeavyCrossbow, 2, "Anchor", "ElderBark:15 FineWood:15 Iron:16 IronNails:3"),
+                (WeaponType.HeavyCrossbow, 2, "Jawed", "ElderBark:15 FineWood:15 Iron:16 IronNails:3"),
+            }) {
+                WeaponBuild iron = WeaponBuild.Default(kind, PartMaterial.Iron);
+                WeaponComponent component = iron.Component(part);
+                Expect($"price of an iron {kind} with a {shape} {component.Name}", Priced(ForgeWork.New(iron.With(part, component.Beside(component.Find(shape), PartMaterial.Iron)))), price);
+            }
             Me.EquipItem(standard);
             yield return new WaitForSeconds(1f);
 

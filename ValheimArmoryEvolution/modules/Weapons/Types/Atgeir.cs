@@ -3,18 +3,24 @@ using ValheimArmoryEvolution.modules.Visuals;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    internal enum AtgeirHead { Lucerne, Atgeir, Glaive, Halberd }
-    internal enum AtgeirCollar { Band, Langets, Rondel, Tassel, Wolf, Dragon }
-    internal enum AtgeirShaft { Straight, Wrapped, Carved, Banded }
-    internal enum AtgeirButt { Cap, Spike, Knob, Ring, Wolf, Raven }
+    internal enum AtgeirHead { Trident, Atgeir, Glaive, Abyssal, Bardiche, Curled }
+    internal enum AtgeirCollar { Band, Langets, Rondel, Tassel, Wolf, Dragon, Raven, Antler, Charms }
+    internal enum AtgeirShaft { Straight, Wrapped, Carved, Banded, Twisted, Boned, Forged }
+    internal enum AtgeirButt { Cap, Spike, Knob, Ring, Wolf, Raven, Boar, Talon, Curl }
 
     internal static class Atgeir {
+        // A slot of its own, as charms take less bone than antlers do.
+        private static readonly MaterialSlot charms = new MaterialSlot("Charms", MaterialKind.Bone | MaterialKind.RareBone);
+
         internal static readonly MeleeWeapon Definition = new MeleeWeapon(WeaponType.Atgeir,
             lead: new WeaponComponent<AtgeirHead, LeadStats>("Head", plain: AtgeirHead.Atgeir),
-            guard: new WeaponComponent<AtgeirCollar, GuardStats>("Collar"),
+            guard: new WeaponComponent<AtgeirCollar, GuardStats>("Collar")
+                .Of(AtgeirCollar.Antler, MaterialSlot.Metal, MaterialSlot.Bones).Of(AtgeirCollar.Charms, MaterialSlot.Metal, MaterialSlot.Binding, charms),
             grip: new WeaponComponent<AtgeirShaft, GripStats>("Shaft")
                 .Of(AtgeirShaft.Straight, MaterialSlot.Timber, MaterialSlot.Fittings).Of(AtgeirShaft.Wrapped, MaterialSlot.Wrap, MaterialSlot.Timber, MaterialSlot.Fittings)
-                .Of(AtgeirShaft.Carved, MaterialSlot.Timber, MaterialSlot.Fittings).Of(AtgeirShaft.Banded, MaterialSlot.Timber, MaterialSlot.Binding, MaterialSlot.Fittings),
+                .Of(AtgeirShaft.Carved, MaterialSlot.Timber, MaterialSlot.Fittings).Of(AtgeirShaft.Banded, MaterialSlot.Timber, MaterialSlot.Binding, MaterialSlot.Fittings)
+                .Of(AtgeirShaft.Twisted, MaterialSlot.Timber, MaterialSlot.Fittings).Of(AtgeirShaft.Boned, MaterialSlot.Timber, MaterialSlot.Bones, MaterialSlot.Fittings)
+                .Of(AtgeirShaft.Forged, MaterialSlot.Metal),
             end: new WeaponComponent<AtgeirButt, EndStats>("Butt")) {
             // The game has no atgeir of silver or flametal, or with an Ashlands gem.
             Game = new GameWeapons {

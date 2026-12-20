@@ -3,7 +3,7 @@ using ValheimArmoryEvolution.modules.Visuals;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    internal enum SpearHead { Javelin, Leaf, Winged, Hewing }
+    internal enum SpearHead { Javelin, Leaf, Winged, Hewing, Ranseur, Dragon }
     internal enum SpearCollar { Band, Langets, Rings, Feathers, Wolf, Dragon }
     internal enum SpearShaft { Straight, Wrapped, Carved, Long }
     internal enum SpearButt { Cap, Knob, Ring, Spike, Wolf, Raven }

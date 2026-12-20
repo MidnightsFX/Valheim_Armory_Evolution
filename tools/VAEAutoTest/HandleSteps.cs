@@ -75,6 +75,16 @@ namespace VAEAutoTest {
             Expect("wrapped spear shaft cost", Costs(With(WeaponType.Spear, PartMaterial.Bronze, "Wrapped", PartMaterial.TrollHide), "TrollHide", "RoundLog", "DeerHide", "Wood"), "TrollHide:2/1 RoundLog:10/5 DeerHide:none Wood:none");
             Expect("linen atgeir shaft cost", Costs(With(WeaponType.Atgeir, PartMaterial.Bronze, "Wrapped", PartMaterial.Linen), "LinenThread", "RoundLog", "LeatherScraps"), "LinenThread:6/2 RoundLog:10/0 LeatherScraps:none");
             Expect("long spear shaft cost", Costs(With(WeaponType.Spear, PartMaterial.Silver, "Long", PartMaterial.TarredWood), "Wood", "Tar", "JuteRed", "Silver"), "Wood:10/5 Tar:2/0 JuteRed:1/0 Silver:8/4");
+            WeaponBuild atgeir = WeaponBuild.Default(WeaponType.Atgeir, PartMaterial.Iron);
+            WeaponBuild Shaped(int part, string shape, params PartMaterial[] of) => atgeir.With(part, new PartChoice(atgeir.Component(part).Find(shape), of));
+            WeaponBuild antlered = Shaped(1, "Antler", PartMaterial.Iron, PartMaterial.Bone), charmed = Shaped(1, "Charms", PartMaterial.Iron, PartMaterial.DeerHide, PartMaterial.CharredBone);
+            WeaponBuild spined = Shaped(2, "Boned", PartMaterial.Ashwood, PartMaterial.WitheredBone, PartMaterial.Silver), forged = Shaped(2, "Forged", PartMaterial.BlackMetal);
+            Expect("antlers on an iron atgeir", $"{antlered.IsSound} {Drawn(antlered, 1)} {Costs(antlered, "BoneFragments")}", "True AtgeirMetal_Iron AtgeirShaft_Bone BoneFragments:3/0");
+            Expect("charred charms on an iron atgeir", $"{charmed.IsSound} {Drawn(charmed, 1)} {Costs(charmed, "DeerHide", "CharredBone")}", "True AtgeirMetal_Iron AtgeirShaft_CharredBone AtgeirShaft_DeerHide DeerHide:1/0 CharredBone:1/0");
+            Expect("the bone of an atgeir's charms", Costs(Shaped(1, "Charms", PartMaterial.Iron, PartMaterial.DeerHide, PartMaterial.Bone), "BoneFragments"), "BoneFragments:2/0");
+            Expect("a withered backbone on an ash shaft", $"{spined.IsSound} {Drawn(spined)} {Costs(spined, "WitheredBone")}", "True AtgeirMetal_Silver AtgeirShaft_Ashwood AtgeirShaft_WitheredBone WitheredBone:1/0");
+            Expect("the bone of an atgeir's backbone", Costs(Shaped(2, "Boned", PartMaterial.Ashwood, PartMaterial.Bone, PartMaterial.Silver), "BoneFragments"), "BoneFragments:6/0");
+            Expect("a shaft forged of black metal", $"{forged.IsSound} {Drawn(forged)} {Costs(forged, "BlackMetal", "Wood")}", "True AtgeirMetal_BlackMetal BlackMetal:6/3 Wood:none");
             Expect("ash shaft on a gold atgeir", Drawn(With(WeaponType.Atgeir, PartMaterial.Gold, "Banded", PartMaterial.Ashwood)), "AtgeirMetal_Gold AtgeirShaft_Ashwood AtgeirShaft_MooseSinew");
 
             Expect("troll wrap on a silver axe", Drawn(With(WeaponType.Axe, PartMaterial.Silver, "Wrapped", PartMaterial.TrollHide)).Split(' ').Last(), "AxeHaft_TrollHide");

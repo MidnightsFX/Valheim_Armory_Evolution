@@ -113,9 +113,10 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         private static Sprite Draw(GameObject item, IconView view) {
             if (lens == null) { lens = Lens(); }
             GameObject copy = Instantiate(item, studio, view.Pose);
-            foreach (BowHangings hangings in copy.GetComponentsInChildren<BowHangings>(true)) { hangings.Settle(); }
+            foreach (Hangings hangings in copy.GetComponentsInChildren<Hangings>(true)) { hangings.Settle(); }
             foreach (Transform part in copy.GetComponentsInChildren<Transform>(true)) { part.gameObject.layer = Layer; }
             (Vector3 middle, float across) = view.Frame(copy, lens.transform);
+            foreach (BowDraw bow in copy.GetComponentsInChildren<BowDraw>(true)) { bow.Thicken(across / Size); }
             lens.transform.position = middle + Vector3.forward * (across / 2f / Mathf.Tan(FieldOfView / 2f * Mathf.Deg2Rad));
 
             // The world's fog would hide the item from a camera this far back, and its sun and ambient light reach every place.

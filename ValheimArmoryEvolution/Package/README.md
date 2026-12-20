@@ -1,21 +1,23 @@
 # Valheim Armory Evolution
 
-Forge your own weapons and shields from interchangeable parts. Pick the shape and material of every part, set a gem, and wield a different weapon in each hand.
+Forge your own weapons.
 
 ![Swords, axes, maces and knives][one-handed]
 
-## Over 23 billion weapons
+## Over 51 billion weapons
 
-Every weapon and shield is built from four parts. Each part comes in 4 to 10 shapes and any of 8 metals. The face of any shield can also be one of 8 woods, that of a round, kite or tower shield can be Serpent scale, and the rim of a buckler, kite or tower shield can be bone. A grip, handle, haft or shaft is wound with one of 8 hides, cloths and sinews, wrapped in wire of any metal, or made of any wood, and a knife's antler grip is bone. A fist weapon's wraps and a bow's grip are of the same hides, cloths and sinews. A bow's laced grip is any wood under any lacing, its scaled grip is Serpent scale, the bone on its limbs and the charms that hang from them are one of 4 bones, and the plates of a Carapace longbow are chitin or carapace. Charms, ribbons and chains tied to a bow's limbs hang and swing as you move. A crossbow's stock is any wood, forged of metal on a light crossbow, or of bone on a heavy one. Such a part is made of up to three materials, each chosen on its own: the wrap, the wood under it and the metal of its fittings. Weapons take one of 12 gems or none, and shields take one of 15 paints or none.
+Craft your ideal weapon from a multitude of materials and components.
+Each weapon has 4 componets that can be crafted in a number of different styles,
+and a huge number of materials. Find your playstyle, evolve your favorite weapons.
 
 | Family | Types | Combinations |
 |---|---|---:|
-| One-handed | Swords, axes, maces, knives, fist weapons, spears | 4,059,201,536 |
-| Two-handed | Atgeirs, greatswords, battleaxes, sledges | 3,504,144,384 |
+| One-handed | Swords, axes, maces, knives, fist weapons, spears | 4,611,276,800 |
+| Two-handed | Atgeirs, greatswords, battleaxes, sledges | 25,273,737,216 |
 | Shields | Bucklers, round, kite and tower shields | 432,652,288 |
 | Bows | Shortbows, longbows, greatbows | 14,732,390,400 |
-| Crossbows | Light crossbows, crossbows, heavy crossbows | 628,752,384 |
-| **All** | **20 types from 455 part shapes** | **23,357,140,992** |
+| Crossbows | Light crossbows, crossbows, heavy crossbows | 5,971,230,720 |
+| **All** | **20 types from 491 part shapes** | **51,021,287,424** |
 
 ![Greatswords, battleaxes, sledges, atgeirs and spears][two-handed]
 
@@ -25,11 +27,11 @@ Every weapon and shield is built from four parts. Each part comes in 4 to 10 sha
 
 ## The Weapon Forge
 
-Choose a weapon type, then click a part's picture to pick its shape and material from a list, or to set a gem. Materials you have not found yet show as a question mark, and those you have too little of are dimmed. The preview zooms in on the part whose list is open and shows the whole weapon again when you close it, can be paused, and turns as you drag it; the stats show what your parts change and compare it with the weapon you have. Weapons you own can have their parts changed later.
+Choose a weapon type, then click a part's picture to select its shape and material from a list.
 
 ![The Weapon Forge][forge]
 
-Build it near a forge. On its own it works bronze and the first woods, bones and hides. Six add-ons, built beside it, raise its level by one each, and each level opens the materials of another biome:
+The forge unlocks materials as you build add-ons for it.
 
 | Level | Opens | The add-on usually built for it |
 |---|---|---|
@@ -40,7 +42,21 @@ Build it near a forge. On its own it works bronze and the first woods, bones and
 | 6 | Ashlands | Ember Crucible |
 | 7 | Deep North | Frost Mould Table |
 
-The level counts how many different add-ons stand near the forge, so a second one of the same kind adds nothing. Any Weapon Forge repairs your weapons, with or without add-ons. What the forge and each add-on cost to build can be changed in the mod's settings, and the level each material needs in `Materials.yaml`.
+All custom weapons are repairable at the weapon forge.
+
+## Configuration
+
+All materials and modules are configurable and can be adjusted. Check out details in:
+- Gems.yaml
+- Materials.yaml
+- Movesets.yaml
+- Parts.yaml
+
+## Compatibility
+
+Compatible with: Path of Valheim! Epicloot! and many more!
+
+If you run into issues please report them in discord or github issues.
 
 ## Future plans
 
@@ -52,13 +68,11 @@ The level counts how many different add-ons stand near the forge, so a second on
 
 ## Requirements
 
-Needs [Valheim Armory](https://github.com/MidnightsFX/Valheim_Armory). Install both on the server and on every player's game.
-
-This mod is being built and has not been released yet.
+Needs [Valheim Armory](https://github.com/MidnightsFX/Valheim_Armory).
 
 ## Credits
 
-Dual wielding is reworked from RustyMods' DualWielder.
+Dual wielding is based on DualWielder from RustyMods'.
 
 [one-handed]: https://github.com/MidnightsFX/Valheim_Armory_Evolution/blob/master/ReadmeImages/one_handed.png?raw=true
 [two-handed]: https://github.com/MidnightsFX/Valheim_Armory_Evolution/blob/master/ReadmeImages/two_handed.png?raw=true

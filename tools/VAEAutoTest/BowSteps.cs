@@ -540,14 +540,16 @@ namespace VAEAutoTest {
         private static Transform[] Hung(GameObject bow) => bow.GetComponentsInChildren<Transform>().Where(piece => piece.name == "hanging").ToArray();
 
         // How many things hang from the bow, and whether each lies within a few degrees of straight down from where it hangs.
-        private static string Hangs(GameObject bow) {
+        internal static string Hangs(GameObject bow) {
             Transform[] pieces = Hung(bow);
             int down = pieces.Count(piece => {
                 Bounds box = piece.GetComponent<MeshRenderer>().bounds;
                 Vector3 off = box.center - piece.position;
                 return off.y < -0.01f && Vector3.Angle(off, Vector3.down) < 20f;
             });
-            return down == pieces.Length ? $"{pieces.Length} hang down" : $"{down} of {pieces.Length} hang down";
+            if (down == pieces.Length) { return $"{pieces.Length} hang down"; }
+            string where = string.Join(" ", pieces.Select(piece => (piece.GetComponent<MeshRenderer>().bounds.center - piece.position).ToString("F3")));
+            return $"{down} of {pieces.Length} hang down, each's middle from its tie at {where}";
         }
 
         // A picture of the bow alone, from this far to the player's right and ahead of it, sized to the whole bow.

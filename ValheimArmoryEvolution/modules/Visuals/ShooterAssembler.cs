@@ -20,7 +20,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             FindUpgradeGlow();
             if (bow) {
                 gameObject.AddComponent<BowDraw>().Set(parts);
-                gameObject.AddComponent<BowHangings>().Set(parts[((BowWeapon)weapon).Wrap.Part].transform);
+                gameObject.AddComponent<Hangings>().Set(parts[((BowWeapon)weapon).Wrap.Part].transform);
             }
             else { gameObject.AddComponent<CrossbowLoad>().Set(parts); }
         }
@@ -51,7 +51,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             Material grip = PartModels.Grip(weapon);
             if (weapon is BowWeapon bow) {
                 GetComponent<BowDraw>().Show(weapon.StringWidth, models[2], grip, shells);
-                GetComponent<BowHangings>().Show(models[bow.Wrap.Part], Part(bow.Wrap.Part).sharedMaterials);
+                GetComponent<Hangings>().Show(models[bow.Wrap.Part], Part(bow.Wrap.Part).sharedMaterials[0]);
             }
             else { GetComponent<CrossbowLoad>().Show(weapon.StringWidth, models[0], models[1], models[3], grip, shells); }
         }

@@ -21,7 +21,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         // The slots the handles and stocks are made of. Their names are keys in Materials.yaml and the ends of their texts' names.
         internal static readonly MaterialSlot Wrap = new MaterialSlot("Wrap", MaterialKind.Leather), Binding = new MaterialSlot("Binding", MaterialKind.Leather),
             Timber = new MaterialSlot("Wood", MaterialKind.Wood), Fittings = new MaterialSlot("Fittings", MaterialKind.Metal),
-            Metal = new MaterialSlot(Whole, MaterialKind.Metal), Bone = new MaterialSlot(Whole, MaterialKind.Bone), Bones = new MaterialSlot("Bone", MaterialKind.Bone | MaterialKind.RareBone), Shell = new MaterialSlot("Shell", MaterialKind.Shell),
+            Metal = new MaterialSlot(Whole, MaterialKind.Metal), Bone = new MaterialSlot(Whole, MaterialKind.Bone), Bones = new MaterialSlot("Bone", MaterialKind.Bone | MaterialKind.RareBone), PlainBone = new MaterialSlot("Bone", MaterialKind.Bone), Shell = new MaterialSlot("Shell", MaterialKind.Shell),
             Scale = new MaterialSlot("Scale", MaterialKind.Scale);
 
         internal string NameToken => $"$vae_slot_{Name}".ToLowerInvariant();

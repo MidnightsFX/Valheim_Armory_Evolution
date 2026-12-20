@@ -46,10 +46,12 @@ namespace VAEAutoTest {
 
         internal static IEnumerator Spears() => Run(
             ("vanillaSpear", "SpearElderbark", "ShieldBanded"), ("leaf", "spearhead1", "ShieldBanded"), ("javelin", "spearhead0", "ShieldBanded"), ("winged", "spearhead2", "ShieldBanded"), ("hewing", "spearhead3", "ShieldBanded"),
+            ("ranseur", "spearhead4", "ShieldBanded"), ("dragon", "spearhead5", "ShieldBanded"),
             ("leafFree", "spearhead1", null), ("wingedTorch", "spearhead2", "Torch"));
 
         internal static IEnumerator Atgeirs() => Run(
-            ("vanillaAtgeir", "AtgeirIron", null), ("atgeir", "atgeirhead1", null), ("lucerne", "atgeirhead0", null), ("glaive", "atgeirhead2", null), ("halberd", "atgeirhead3", null));
+            ("vanillaAtgeir", "AtgeirIron", null), ("atgeir", "atgeirhead1", null), ("trident", "atgeirhead0", null), ("glaive", "atgeirhead2", null), ("abyssal", "atgeirhead3", null),
+            ("bardiche", "atgeirhead4", null), ("curled", "atgeirhead5", null));
 
         // Black metal, the first a plain one matches the game's own in.
         internal static IEnumerator Greatswords() => Run(

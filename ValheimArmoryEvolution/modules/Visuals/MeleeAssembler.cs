@@ -1,4 +1,5 @@
 using Jotunn.Managers;
+using System.Linq;
 using UnityEngine;
 using ValheimArmoryEvolution.modules.Gems;
 using ValheimArmoryEvolution.modules.Weapons;
@@ -45,6 +46,12 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             guard.localPosition = models[2].Mark("top");
             end.localPosition = models[2].Mark("bottom");
             lead.localPosition = guard.localPosition + models[1].Mark(joints.Lead);
+
+            if (GetComponent<ShieldLunge>() == null) { gameObject.AddComponent<ShieldLunge>(); }
+            // Charms on a collar are of its bone, the material after its metal.
+            Hangings hangings = GetComponent<Hangings>();
+            if (hangings == null && models[1].Hangs.Length > 0) { (hangings = gameObject.AddComponent<Hangings>()).Set(guard); }
+            if (hangings != null) { hangings.Show(models[1], Part(1).sharedMaterials.Skip(1).FirstOrDefault()); }
 
             Vector3 gemAt = (joints.GemBand ? PartModels.GemBand : models[joints.GemPart]).Mark("gem");
             Fit(band, PartModels.GemBand, joints.GemBand && build.Gem != Gem.None ? PartModels.Band(build[joints.GemPart].Material) : null);

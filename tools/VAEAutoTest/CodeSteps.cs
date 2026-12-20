@@ -32,6 +32,14 @@ namespace VAEAutoTest {
                     + string.Join(", ", recipe.m_resources.Select(r => $"{r.m_resItem.name} {r.m_amount}/{r.m_amountPerLevel}")));
             }
             AutoTest.Log($"codes: {lines.Length} saved weapons read, {wrong} wrong");
+            // The README's table of how many weapons there are.
+            foreach (WeaponDefinition weapon in WeaponCatalog.All) {
+                long made = weapon.TakesGem ? ((Gem[])Enum.GetValues(typeof(Gem))).Count(WeaponCatalog.Has) : 1;
+                foreach (WeaponComponent component in weapon.Components) {
+                    made *= Enumerable.Range(0, component.Shapes.Count).Sum(shape => component.SlotsOf(shape).Aggregate(1L, (ways, slot) => ways * WeaponCatalog.Materials.Count(slot.Takes)));
+                }
+                AutoTest.Log($"codes: {weapon.Type} has {weapon.Components.Sum(component => component.Shapes.Count)} shapes and makes {made} weapons");
+            }
             if (wrong > 0) {
                 AutoTest.Fail($"{wrong} saved weapons changed");
                 Renew(lines, stale);
@@ -39,13 +47,17 @@ namespace VAEAutoTest {
             yield break;
         }
 
-        // When the bows' shapes or materials change on purpose, their saved weapons no longer read: this writes the file anew
-        // beside the pictures, with other bows in their places, to copy over saved_weapons.txt.
+        // When shapes or materials change on purpose, saved weapons of them no longer read: this writes the file anew beside the
+        // pictures, with other weapons of their types in their places, to copy over saved_weapons.txt.
         private static void Renew(string[] lines, List<int> stale) {
             System.Random random = new System.Random(7);
             Gem[] gems = ((Gem[])Enum.GetValues(typeof(Gem))).Where(WeaponCatalog.Has).ToArray();
             for (int n = 0; n < stale.Count; n++) {
-                WeaponBuild build = WeaponBuild.Default(Families.Bows[n * Families.Bows.Length / stale.Count], PartMaterial.Iron).With(gems[random.Next(gems.Length)]);
+                string code = lines[stale[n]].Substring(0, lines[stale[n]].IndexOf(' '));
+                WeaponType type = WeaponBuild.TryParse(code, out WeaponBuild old) ? old.Type : Families.Bows[n * Families.Bows.Length / stale.Count];
+                WeaponBuild build = WeaponBuild.Default(type, PartMaterial.Iron);
+                Gem[] fit = gems.Where(gem => build.Definition.TakesGem || gem == Gem.None).ToArray();
+                build = build.With(fit[random.Next(fit.Length)]);
                 foreach (int part in WeaponBuild.Parts) {
                     WeaponComponent component = build.Component(part);
                     int shape = random.Next(component.Shapes.Count);
