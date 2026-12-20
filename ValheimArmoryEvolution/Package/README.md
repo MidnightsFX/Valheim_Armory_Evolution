@@ -44,6 +44,30 @@ The forge unlocks materials as you build add-ons for it.
 
 All custom weapons are repairable at the weapon forge.
 
+## Dual wielding
+
+This works with vanilla, forged and other mod weapons. 
+Spears, pickaxes, torches and the butcher knife are not able to be dual wielded.
+
+- **Adding a second weapon:** hold the Off Hand Key (Left Alt, or the alternate button on a gamepad) and use a
+  weapon to put it in your off hand, beside the one you already hold.
+- **Swapping hands:** hold the key and use the weapon in your main hand.
+- **Fist weapons** are one item per hand. A second one goes to the free hand without the key.
+- If your main weapon is put away or lost, the off hand weapon becomes your main weapon.
+
+Different weapon types will dynamically change your moveset. Heavier weapons result in slower styles.
+Faster weapons result in quicker styles, and the type of weapon changes the moves in the combo.
+
+- The heavier of the two decides the moveset: Quick, Light, Balanced or Heavy. Two fist weapons use the moveset of their shape.
+- Each swing of a combo is landed by the main hand, the off hand or both, and each hand hits with its own
+  weapon's damage and effects.
+- You block with whichever of the two weapons blocks better.
+
+The pair movesets are `Pairs` and `FistPairs` in `Movesets.yaml`, where each forged weapon shape has a `Weight`
+and `Weights` sets it for every other weapon.
+`Enable Dual Wielding` turns it off for a whole server. It is also off while another dual wielding mod is
+installed, which then handles it.
+
 ## Configuration
 
 All materials and modules are configurable and can be adjusted. Check out details in:
@@ -63,8 +87,10 @@ If you run into issues please report them in discord or github issues.
 - Forge parts ahead of time, then build weapons from the parts you carry.
 - Many new and unique weapon parts and materials.
 - A progression system that gradually unlocks modes and parts.
-- Craftable arrows and bolts.
+- Craftable custom arrows and bolts.
 - Hybrid and mage weapons, made at a new table.
+- Deep North orb expansion and support for all existing weapons.
+- Deeper integration with Valheim Armory, including forging many of the existing styles.
 
 ## Requirements
 

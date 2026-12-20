@@ -124,9 +124,10 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
         // Says by name what a new weapon type, shape or material still lacks.
         private static void CheckBuiltIn(Dictionary<string, MaterialTier> materials, PartStyles styles) {
+            if (WeaponCatalog.Materials.Length > WeaponBuild.MostMaterials) { Logger.LogError($"A weapon's build has room for {WeaponBuild.MostMaterials} materials, and there are {WeaponCatalog.Materials.Length}: the last ones are not saved."); }
             foreach (WeaponComponent component in Components()) {
                 foreach (string shape in component.Shapes.Where(shape => Find(styles, component, shape) == null)) { Logger.LogError($"Assets/Config/Parts.yml has no {component.Weapon} {component.Name} {shape}."); }
-                foreach (PartMaterial material in WeaponCatalog.Materials.Where(material => component.Takes(material) && materials[material.ToString()].Of(component) == null)) {
+                foreach (PartMaterial material in WeaponCatalog.Materials.Where(material => component.Takes(material) && (materials.TryGetValue(material.ToString(), out MaterialTier tier) == false || tier.Of(component) == null))) {
                     Logger.LogError($"Assets/Config/Materials.yml has no {material} {component.Weapon} {component.Name}.");
                 }
             }

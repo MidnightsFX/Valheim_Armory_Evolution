@@ -62,7 +62,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         // After the assembler has put a build's meshes in place.
         internal void Show(float width, PartModel tips, Material grip, MeshFilter[] glow) {
             gauge = width;
-            Release();
+            Release(ref bent, ref shellsBent);
             shown = new Mesh[parts.Length];
             for (int i = 0; i < parts.Length; i++) { shown[i] = parts[i].sharedMesh; }
             shells = glow ?? new MeshFilter[0];
@@ -188,17 +188,19 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             Chain(middle, 1f, chain);
             Chain(middle, -1f, other);
             int count = chain.Count - 1 + other.Count - 1;
-            while (strands.Count < count) {
-                GameObject piece = new GameObject("string", typeof(MeshFilter), typeof(MeshRenderer)) { layer = frame.gameObject.layer };
-                piece.transform.SetParent(frame, false);
-                piece.GetComponent<MeshFilter>().sharedMesh = Strand(BowSinew);
-                piece.GetComponent<MeshRenderer>().sharedMaterial = material;
-                strands.Add(piece.transform);
-            }
+            while (strands.Count < count) { strands.Add(NewStrand(frame, BowSinew, material)); }
             int used = 0;
             for (int i = 1; i < chain.Count; i++) { Lay(strands[used++], Place(chain[i - 1], 1f) + (i == 1 ? aside : Vector3.zero), Place(chain[i], 1f), gauge); }
             for (int i = 1; i < other.Count; i++) { Lay(strands[used++], Place(other[i - 1], -1f) + (i == 1 ? aside : Vector3.zero), Place(other[i], -1f), gauge); }
             for (int i = 0; i < strands.Count; i++) { strands[i].gameObject.SetActive(i < used); }
+        }
+
+        internal static Transform NewStrand(Transform frame, Vector2 sinew, Material material) {
+            GameObject piece = new GameObject("string", typeof(MeshFilter), typeof(MeshRenderer)) { layer = frame.gameObject.layer };
+            piece.transform.SetParent(frame, false);
+            piece.GetComponent<MeshFilter>().sharedMesh = Strand(sinew);
+            piece.GetComponent<MeshRenderer>().sharedMaterial = material;
+            return piece.transform;
         }
 
         internal static void Lay(Transform piece, Vector3 from, Vector3 to, float gauge) {
@@ -265,7 +267,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         }
 
         // A thin round rod one long, from the origin along Z, all of it coloured by one spot of the texture.
-        internal static Mesh Strand(Vector2 sinew) {
+        private static Mesh Strand(Vector2 sinew) {
             if (rods.TryGetValue(sinew, out Mesh strand)) { return strand; }
             const int Sides = 6;
             Vector3[] points = new Vector3[Sides * 2];
@@ -289,13 +291,14 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             return strand;
         }
 
-        private void Release() {
+        // The copies made to bend are this weapon's own, and the game does not free them with it.
+        internal static void Release(ref Mesh[] bent, ref Mesh[] shellsBent) {
             foreach (Mesh mesh in (bent ?? new Mesh[0]).Concat(shellsBent ?? new Mesh[0])) {
                 if (mesh != null) { Destroy(mesh); }
             }
             bent = shellsBent = null;
         }
 
-        private void OnDestroy() => Release();
+        private void OnDestroy() => Release(ref bent, ref shellsBent);
     }
 }

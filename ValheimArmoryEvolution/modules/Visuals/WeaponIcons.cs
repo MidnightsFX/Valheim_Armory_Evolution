@@ -139,7 +139,9 @@ namespace ValheimArmoryEvolution.modules.Visuals {
                 raw.ReadPixels(new Rect(0f, 0f, Size, Size), 0, 0);
                 // Inventory slots show icons at a fraction of this size, where a thin blade breaks up without mipmaps.
                 Texture2D icon = new Texture2D(Size, Size, TextureFormat.RGBA32, mipChain: true) { filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp };
-                icon.SetPixels(raw.GetPixels().Select(seen => Developed(seen, view.Exposure)).ToArray());
+                Color[] pixels = raw.GetPixels();
+                for (int i = 0; i < pixels.Length; i++) { pixels[i] = Developed(pixels[i], view.Exposure); }
+                icon.SetPixels(pixels);
                 icon.Apply(updateMipmaps: true, makeNoLongerReadable: true);
                 return Sprite.Create(icon, new Rect(0f, 0f, Size, Size), Vector2.one / 2f);
             } finally {

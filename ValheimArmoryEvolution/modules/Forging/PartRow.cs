@@ -5,9 +5,7 @@ using UnityEngine.UI;
 
 namespace ValheimArmoryEvolution.modules.Forging {
 
-    // One part of the weapon in the forge window: a picture of it, which opens the list of its shapes and materials, its name,
-    // its shape, what its shape does and what its material gives. The gem's and the paint's rows show the gem or paint. Laid
-    // out in VAEUnity (VAE_ForgeWindow).
+    // Laid out in VAEUnity (VAE_ForgeWindow).
     internal class PartRow : MonoBehaviour {
         [SerializeField] private Button open;
         [SerializeField] private RawImage render;

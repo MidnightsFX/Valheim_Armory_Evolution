@@ -56,6 +56,7 @@ namespace VAEAutoTest {
             Step("forgeworld", ForgeSteps.World);
             Step("forgeturn", ForgeSteps.Turning);
             Step("gems", GemSteps.Run);
+            Step("gemmounts", GemSteps.Mounts);
             Step("marks", MarkSteps.Run);
             Step("moves", MoveSteps.Swords);
             Step("axemoves", MoveSteps.Axes);

@@ -6,10 +6,8 @@ using ValheimArmoryEvolution.modules.Weapons;
 
 namespace ValheimArmoryEvolution.modules.Forging {
 
-    // The turning weapon in the forge window, drawn far below the world by a camera of its own. It shows the whole weapon,
-    // and draws close to a part while that part is being chosen, turning round that part so it stays in the middle. It
-    // stops turning while paused or held, and a drag turns and tilts it. A second camera draws each part alone, in the pose
-    // of the weapon's icon, for the window's part rows and for its list of a part's shapes.
+    // The turning weapon in the forge window, drawn far below the world by a camera of its own. A second camera draws each
+    // part alone, in the pose of the weapon's icon.
     internal class WeaponPreview : MonoBehaviour {
         // The layer Jotunn draws item icons on; nothing in the world uses it.
         private const int Layer = 31;

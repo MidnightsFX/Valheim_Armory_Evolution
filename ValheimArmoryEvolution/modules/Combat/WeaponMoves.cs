@@ -109,8 +109,8 @@ namespace ValheimArmoryEvolution.modules.Combat {
         private static void SetLevels(Attack attack, Strike strike) {
             if (strike.At < 0) { return; }
             attack.m_attackChainLevels = strike.Moveset.Combo.Count;
-            // The game doubles the damage of a combo's last swing by itself.
-            if (strike.Moveset.Combo.Count > 1 && strike.At == strike.Moveset.Combo.Count - 1) { attack.m_damageMultiplier /= 2f; }
+            // The game multiplies the damage of a combo's last swing by itself.
+            if (strike.Moveset.Combo.Count > 1 && strike.At == strike.Moveset.Combo.Count - 1 && attack.m_lastChainDamageMultiplier > 1f) { attack.m_damageMultiplier /= attack.m_lastChainDamageMultiplier; }
         }
 
         private static Attack OffHandAttack(Attack main, Strike strike) {

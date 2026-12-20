@@ -12,13 +12,7 @@ using ValheimArmoryEvolution.modules.Weapons;
 
 namespace ValheimArmoryEvolution.modules.Forging {
 
-    // The forge's window: at the far left the types of weapon under the name of the one being worked on, then the weapon as
-    // chosen with the player's weapons of that type below it, and at the right a row for each part, its stats and its price.
-    // Shields share one place in the column, with a tab for each shape above the picture, and so do bows and crossbows. A
-    // part's picture opens, in place of the rows, a list of the part's shapes and of the materials it comes in, which stays
-    // open until the player goes back. The one main button forges a new weapon, puts changed parts on the picked one, or
-    // upgrades it when nothing is changed. Dragging on the picture of the weapon turns it, and a button in its corner stops
-    // it turning by itself. Laid out in VAEUnity (VAE_ForgeWindow), but for that button.
+    // Laid out in VAEUnity (VAE_ForgeWindow), but for the button that stops the weapon turning.
     internal class ForgeWindow : MonoBehaviour {
         [SerializeField] private RectTransform panel;
         [SerializeField] private Button backdrop;
@@ -116,6 +110,8 @@ namespace ValheimArmoryEvolution.modules.Forging {
         private ILookup<WeaponType, ItemDrop.ItemData> carried;
         private ForgeWork current;
         private bool stale;
+        // Counted once for each time the window is drawn: the game looks through every add-on in the world for it.
+        private int forgeLevel;
         // The part last chosen, which the preview draws close to; none shows the whole weapon.
         private int? focus;
         // The row whose list shows, or none while the rows show.
@@ -242,14 +238,17 @@ namespace ValheimArmoryEvolution.modules.Forging {
             if (ZInput.IsGamepadActive()) { EventSystem.current.SetSelectedGameObject(newWeapon.Button.gameObject); }
         }
 
+        // The player may be gone before the window is, when a world is left with it open.
         private void OnDisable() {
-            if (player == null) { return; }
+            if (stage == null) { return; }
             GUIManager.BlockInput(false);
-            player.m_zanim.SetInt("crafting", 0);
-            player.GetInventory().m_onChanged -= Changed;
             WeaponIcons.Drawn -= Changed;
             Destroy(stage.gameObject);
+            stage = null;
             UITooltip.HideTooltip();
+            if (player == null) { return; }
+            player.m_zanim.SetInt("crafting", 0);
+            player.GetInventory().m_onChanged -= Changed;
         }
 
         private void OnDestroy() {
@@ -353,6 +352,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
 
         private void Refresh() {
             stale = false;
+            forgeLevel = ForgeAddon.LevelOf(forge);
             carried = player.GetInventory().GetAllItems()
                 .Select(item => (Item: item, Ours: WeaponItems.TryGetBuild(item, out WeaponBuild build), build.Type))
                 .Where(entry => entry.Ours).ToLookup(entry => entry.Type, entry => entry.Item);
@@ -537,7 +537,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
             hover.Changed = over => Hovered(over ? index : hovered == index ? null : hovered);
         }
 
-        private bool Locked(PartMaterial material) => ForgeWork.IsFree(player) == false && ForgeAddon.LevelOf(forge) < ForgeWork.LevelFor(material);
+        private bool Locked(PartMaterial material) => ForgeWork.IsFree(player) == false && forgeLevel < ForgeWork.LevelFor(material);
 
         // Whether the player carries less of any of these items than the work would cost with the build chosen.
         private bool Short(WeaponBuild build, ICollection<string> items) {

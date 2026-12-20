@@ -12,6 +12,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
     // A text named Title gets the game's heading font, bold ones its label font and the rest its body font.
     internal static class UiStyle {
         private static readonly Dictionary<string, TMP_FontAsset> fonts = new Dictionary<string, TMP_FontAsset>();
+        private static readonly Dictionary<string, Material> outlines = new Dictionary<string, Material>();
 
         internal static void Apply(GameObject root) {
             foreach (TMP_Text text in root.GetComponentsInChildren<TMP_Text>(true)) {
@@ -48,11 +49,14 @@ namespace ValheimArmoryEvolution.modules.Forging {
         private static void SetFont(TMP_Text text, string name) {
             if (fonts.TryGetValue(name, out TMP_FontAsset font) == false || font == null) {
                 font = fonts[name] = Resources.FindObjectsOfTypeAll<TMP_FontAsset>().FirstOrDefault(candidate => candidate.name == name && candidate.material != null);
+                outlines.Remove(name);
             }
             if (font == null) { return; }
             text.font = font;
-            Material outlined = Resources.FindObjectsOfTypeAll<Material>()
-                .FirstOrDefault(material => material.name == name + " - Outline" && material.HasProperty(ShaderUtilities.ID_MainTex) && material.GetTexture(ShaderUtilities.ID_MainTex) == font.atlasTexture);
+            if (outlines.TryGetValue(name, out Material outlined) == false || outlined == null) {
+                outlined = outlines[name] = Resources.FindObjectsOfTypeAll<Material>()
+                    .FirstOrDefault(material => material.name == name + " - Outline" && material.HasProperty(ShaderUtilities.ID_MainTex) && material.GetTexture(ShaderUtilities.ID_MainTex) == font.atlasTexture);
+            }
             if (outlined != null) { text.fontSharedMaterial = outlined; }
         }
 

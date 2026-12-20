@@ -67,6 +67,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
     internal readonly struct WeaponBuild : IEquatable<WeaponBuild> {
         internal const string DataKey = "VAE_build";
         private const string Format = "3:";
+        // The highest number a material can have and still be saved.
+        internal const int MostMaterials = (1 << MaterialBits) - 1;
         private const int StyleBits = 6, MaterialBits = 5, PartBits = StyleBits + PartChoice.Slots * MaterialBits;
         // The first three parts fill one number. The last starts the other, before the gem, the type and the paint.
         private const int Packed = 3, GemShift = PartBits, TypeShift = GemShift + 6, PaintShift = TypeShift + 5, End = PaintShift + 6;

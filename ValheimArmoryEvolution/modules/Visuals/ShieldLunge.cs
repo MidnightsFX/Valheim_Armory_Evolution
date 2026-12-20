@@ -15,6 +15,8 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         private static readonly Quaternion carried = Quaternion.Inverse(Quaternion.LookRotation(new Vector3(0.73f, -0.39f, 0.56f), new Vector3(-0.64f, -0.66f, 0.38f)));
         private static readonly List<AnimatorClipInfo> clips = new List<AnimatorClipInfo>();
         private static readonly Dictionary<int, bool> shields = new Dictionary<int, bool>();
+        // Reading a clip's name copies it, and this is asked every frame.
+        private static readonly Dictionary<AnimationClip, bool> leaps = new Dictionary<AnimationClip, bool>();
 
         private VisEquipment equipment;
         private Animator animator;
@@ -50,7 +52,8 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         private static float Leaping() {
             float weight = 0f;
             foreach (AnimatorClipInfo clip in clips) {
-                if (clip.clip.name == Leap) { weight += clip.weight; }
+                if (leaps.TryGetValue(clip.clip, out bool leap) == false) { leaps[clip.clip] = leap = clip.clip.name == Leap; }
+                if (leap) { weight += clip.weight; }
             }
             return weight;
         }

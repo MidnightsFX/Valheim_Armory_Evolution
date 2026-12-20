@@ -12,7 +12,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
     // from the build in the item's custom data.
     internal static class WeaponItems {
         private static readonly Dictionary<(WeaponType, PartMaterial), GameObject> prefabs = new Dictionary<(WeaponType, PartMaterial), GameObject>();
-        private static readonly Dictionary<string, WeaponBuild> plain = new Dictionary<string, WeaponBuild>();
+        // By the prefab itself: reading a prefab's name copies it, and this is asked every frame for whatever a player holds.
+        private static readonly Dictionary<GameObject, WeaponBuild> plain = new Dictionary<GameObject, WeaponBuild>();
 
         internal static bool Ready => prefabs.Count > 0;
 
@@ -53,7 +54,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                     // So that it lies on the ground as the game's own does.
                     if (weapon.Hold != null) { attach.localRotation *= weapon.Hold.AtRest; }
                     prefabs[(weapon.Type, material)] = prefab;
-                    plain[prefab.name] = build;
+                    plain[prefab] = build;
                 }
             }
             // After every prefab exists: compiling a weapon needs the prefab of its tier.
@@ -66,7 +67,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             }
         }
 
-        internal static bool IsOurs(GameObject prefab) => prefab != null && plain.ContainsKey(prefab.name);
+        internal static bool IsOurs(GameObject prefab) => prefab != null && plain.ContainsKey(prefab);
 
         internal static bool TryGetBuild(ItemDrop.ItemData item, out WeaponBuild build) {
             build = default;
@@ -74,7 +75,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             if (item.m_customData != null && item.m_customData.TryGetValue(WeaponBuild.DataKey, out string text) && WeaponBuild.TryParse(text, out build)) {
                 return true;
             }
-            return item.m_dropPrefab != null && plain.TryGetValue(item.m_dropPrefab.name, out build);
+            return item.m_dropPrefab != null && plain.TryGetValue(item.m_dropPrefab, out build);
         }
 
         // Gives an item the stats, name and icon of its build. Loading an item makes it from its prefab, so this runs

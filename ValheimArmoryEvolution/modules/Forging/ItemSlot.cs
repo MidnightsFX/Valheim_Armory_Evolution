@@ -4,9 +4,6 @@ using UnityEngine.UI;
 
 namespace ValheimArmoryEvolution.modules.Forging {
 
-    // An item picture with a text: a weapon, a type of weapon or a material in the forge window's lists, or a material in its
-    // price. A shape in its list of materials has a drawn picture in place of the item's, and a material the player has yet
-    // to find shows only a question mark.
     internal class ItemSlot : MonoBehaviour {
         private static readonly Color dimmed = new Color(0f, 0f, 0f, 0.7f);
 

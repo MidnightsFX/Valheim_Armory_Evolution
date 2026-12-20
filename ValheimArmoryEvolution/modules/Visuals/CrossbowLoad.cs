@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using Jotunn.Managers;
 using UnityEngine;
 using ValheimArmoryEvolution.modules.Weapons;
@@ -53,7 +52,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
 
         // After the assembler has put a build's meshes in place.
         internal void Show(float width, PartModel prod, PartModel stock, PartModel winder, Material grip, MeshFilter[] glow) {
-            Release();
+            BowDraw.Release(ref bent, ref shellsBent);
             shells = glow ?? new MeshFilter[0];
             shellsShown = new Mesh[shells.Length];
             for (int i = 0; i < shells.Length; i++) { shellsShown[i] = shells[i].sharedMesh; }
@@ -158,13 +157,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             Vector3 middle = Vector3.Lerp(rest, nut, amount);
             Vector3 across = new Vector3(bar, 0f, 0f);
             int count = nocks.Length + (yokes.Length > 0 ? 3 : 0);
-            while (strands.Count < count) {
-                GameObject piece = new GameObject("string", typeof(MeshFilter), typeof(MeshRenderer)) { layer = frame.gameObject.layer };
-                piece.transform.SetParent(frame, false);
-                piece.GetComponent<MeshFilter>().sharedMesh = BowDraw.Strand(BowDraw.CrossbowSinew);
-                piece.GetComponent<MeshRenderer>().sharedMaterial = material;
-                strands.Add(piece.transform);
-            }
+            while (strands.Count < count) { strands.Add(BowDraw.NewStrand(frame, BowDraw.CrossbowSinew, material)); }
             int used = 0;
             Vector3 Yoke(int side) => Vector3.Lerp(yokes[side], yokesDrawn[side], amount);
             for (int i = 0; i < nocks.Length; i++) {
@@ -195,13 +188,6 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             }
         }
 
-        private void Release() {
-            foreach (Mesh mesh in (bent ?? new Mesh[0]).Concat(shellsBent ?? new Mesh[0])) {
-                if (mesh != null) { Destroy(mesh); }
-            }
-            bent = shellsBent = null;
-        }
-
-        private void OnDestroy() => Release();
+        private void OnDestroy() => BowDraw.Release(ref bent, ref shellsBent);
     }
 }

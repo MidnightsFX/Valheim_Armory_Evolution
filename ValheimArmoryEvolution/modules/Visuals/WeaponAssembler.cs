@@ -106,8 +106,16 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             mount.SetLocalPositionAndRotation(at, turn);
             mount.localScale = Vector3.one * size;
             bool set = build.Gem != Gem.None;
-            Fit(mounts[side], PartModels.GemMount, set ? PartModels.Mount(build[build.Definition.GemPart].Material) : null);
+            Fit(mounts[side], PartModels.GemMount, set ? PartModels.Mount(MountMetal(build[build.Definition.GemPart])) : null);
             Fit(stones[side], PartModels.GemStone, set ? PartModels.Of(build.Gem) : null);
+        }
+
+        // A gem is set in metal: that of the part's fittings where the part itself is of leather, wood or scale.
+        private static PartMaterial MountMetal(PartChoice bearer) {
+            foreach (PartMaterial material in bearer.Materials) {
+                if (WeaponCatalog.KindOf(material) == MaterialKind.Metal) { return material; }
+            }
+            return WeaponCatalog.Beside(bearer.Material, MaterialKind.Metal);
         }
 
         protected void HideBackGem(bool hidden) => mounts[1].gameObject.SetActive(hidden == false);

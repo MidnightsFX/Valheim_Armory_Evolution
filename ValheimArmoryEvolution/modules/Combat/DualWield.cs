@@ -128,7 +128,9 @@ namespace ValheimArmoryEvolution.modules.Combat {
         [HarmonyPatch(typeof(Humanoid), nameof(Humanoid.UpdateEquipment))]
         private static class Humanoid_UpdateEquipment {
             private static void Postfix(Humanoid __instance) {
-                if (__instance.m_rightItem != null || __instance.m_leftItem == null || __instance.m_hiddenRightItem != null || __instance.InAttack() || Fits(__instance.m_leftItem) == false) { return; }
+                // Not while another mod does the dual wielding: a weapon it leaves alone in the left hand is its to move.
+                if (__instance.m_rightItem != null || __instance.m_leftItem == null || __instance.IsPlayer() == false || __instance.m_hiddenRightItem != null || __instance.InAttack()
+                    || Fits(__instance.m_leftItem) == false || Alone == false) { return; }
                 Mark(__instance.m_leftItem, offHand: false);
                 __instance.m_rightItem = __instance.m_leftItem;
                 __instance.m_leftItem = null;

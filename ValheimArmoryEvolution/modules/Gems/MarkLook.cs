@@ -26,7 +26,8 @@ namespace ValheimArmoryEvolution.modules.Gems {
         private readonly List<Material> shells = new List<Material>();
         private readonly Dictionary<ParticleSystem, float> rates = new Dictionary<ParticleSystem, float>();
         private ZNetView view;
-        private Character wearer;
+        private Character wearer, marker;
+        private ZDOID markerId;
         private float strength = 1f;
 
         private ZDO Data => view.GetZDO();
@@ -45,22 +46,30 @@ namespace ValheimArmoryEvolution.modules.Gems {
         private void LateUpdate() {
             if (view.IsValid() == false) { return; }
             if (wearer == null) {
-                wearer = Find(WearerKey);
+                wearer = Find(Data.GetZDOID(WearerKey));
                 if (wearer == null) { return; }
                 PutOn();
             }
             transform.position = wearer.GetCenterPoint();
-            if (Stream != null && Find(MarkerKey) is Character marker && marker != null) {
-                Vector3 way = marker.GetCenterPoint() - transform.position;
-                if (way != Vector3.zero) { Stream.rotation = Quaternion.LookRotation(way); }
-                Stream.localScale = new Vector3(1f, 1f, Mathf.Clamp(way.magnitude / Body.localScale.z / StrandLength, 0.2f, 2f));
-            }
+            if (Stream != null) { Aim(); }
             float now = Data.GetFloat(StrengthKey, 1f);
             if (now != strength) { Show(now); }
         }
 
-        private Character Find(string key) {
-            GameObject found = ZNetScene.instance.FindInstance(Data.GetZDOID(key));
+        private void Aim() {
+            ZDOID id = Data.GetZDOID(MarkerKey);
+            if (id != markerId || marker == null) {
+                markerId = id;
+                marker = Find(id);
+                if (marker == null) { return; }
+            }
+            Vector3 way = marker.GetCenterPoint() - transform.position;
+            if (way != Vector3.zero) { Stream.rotation = Quaternion.LookRotation(way); }
+            Stream.localScale = new Vector3(1f, 1f, Mathf.Clamp(way.magnitude / Body.localScale.z / StrandLength, 0.2f, 2f));
+        }
+
+        private static Character Find(ZDOID id) {
+            GameObject found = ZNetScene.instance.FindInstance(id);
             return found == null ? null : found.GetComponent<Character>();
         }
 

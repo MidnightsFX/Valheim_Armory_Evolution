@@ -21,6 +21,19 @@ namespace VAEAutoTest {
             if (ok == false) { AutoTest.Fail($"gems {what}: got {got:0.##}, want {want:0.##}"); }
         }
 
+        // A gem's setting shows on every type that takes one, whatever its gem-bearing part is made of.
+        internal static IEnumerator Mounts() {
+            foreach (WeaponDefinition weapon in WeaponCatalog.All.Where(weapon => weapon.TakesGem)) {
+                GameObject made = LookSteps.Ours(WeaponBuild.Default(weapon.Type, PartMaterial.Iron).With(Gem.Ruby), 1);
+                MeshRenderer mount = made.GetComponentsInChildren<MeshRenderer>(true).FirstOrDefault(part => part.name == "mount");
+                bool shown = mount != null && mount.enabled && mount.sharedMaterial != null;
+                AutoTest.Log($"gems mount of {weapon.Type}: {(shown ? "ok, " + mount.sharedMaterial.name : "FAILED")}");
+                if (shown == false) { AutoTest.Fail($"gems mount of {weapon.Type} is not shown"); }
+                Object.Destroy(made);
+            }
+            yield break;
+        }
+
         private static Character Spawn(string prefab, Vector3 offset, float health = 100000f, bool tame = false) {
             return Arena.Spawn(prefab, new Vector3(0f, 0f, -8f) + offset, health, tame);
         }
