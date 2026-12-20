@@ -53,6 +53,7 @@ namespace VAEAutoTest {
         // The row of the off hand key in the game's key hints, in the hand and in the inventory.
         internal static IEnumerator Hints() {
             KeyHints hints = KeyHints.instance;
+            Harmony harmony = HoldKey();
             Me.SetGodMode(true);
             yield return Arena.Enter();
             Me.UnequipAllItems();
@@ -85,14 +86,20 @@ namespace VAEAutoTest {
             yield return null;
             Hinted("two held", hints.m_combatHints, $"Swap hands {key} + 1");
             AutoTest.Shot("hint_swap");
+            harmony.UnpatchSelf();
             Me.UnequipAllItems();
             Me.GetInventory().RemoveAll();
             Arena.Leave();
         }
 
-        internal static IEnumerator Run() {
+        private static Harmony HoldKey() {
             Harmony harmony = new Harmony("vae.autotest.dual");
             harmony.Patch(AccessTools.PropertyGetter(typeof(DualWield), "KeyHeld"), postfix: new HarmonyMethod(typeof(DualSteps), nameof(KeyHeld)));
+            return harmony;
+        }
+
+        internal static IEnumerator Run() {
+            Harmony harmony = HoldKey();
             Me.SetGodMode(true);
             AutoTest.RunCommand("env Clear");
             AutoTest.RunCommand("tod 0.45");
