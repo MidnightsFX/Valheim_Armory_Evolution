@@ -4,9 +4,6 @@
 
 ## Don't find your weapon. Forge it.
 
-Pick the blade. Pick the guard, the grip and the pommel. Choose the metal, wood or hide for each. Set a gem in it.
-Then take one in each hand and go wake something up.
-
 **20 weapon types. 495 part shapes. 51,027,595,264 weapons.** Odds are, nobody else has yours.
 
 - **Everything from knives to sledges.** Swords, axes, maces, knives, fist weapons, spears, atgeirs, greatswords, battleaxes and sledges, four kinds of shield, and three sizes of bow and crossbow.
@@ -17,12 +14,11 @@ Then take one in each hand and go wake something up.
 
 ## The Weapon Forge
 
-Build it, choose a weapon, and click a part to change it. The stats show you what every choice does.
+Build it, choose a weapon, and click a part to change it. Discover materials as you adventure.
 
 ![The Weapon Forge][forge]
 
-Six add-ons, one from each biome from the Swamp to the Deep North, teach the forge new materials.
-Found a better metal? Bring your weapon back and swap just that part. Repairs are done here too.
+Found a better metal? Bring your weapon back and change it up. Repairs are done here too.
 
 ## Dual wielding
 
@@ -37,15 +33,14 @@ The key and the button can be changed in the settings.
 
 ## Good to know
 
-- Needs [Valheim Armory](https://github.com/MidnightsFX/Valheim_Armory). Its crafted weapon pairs are switched off, because you can now hold any two weapons yourself.
+- Needs [Valheim Armory](https://github.com/MidnightsFX/Valheim_Armory)
 - Install it on the server and on every client. The server's settings apply to everyone.
 - Every material, part, gem and moveset can be tuned in `Materials.yaml`, `Parts.yaml`, `Gems.yaml` and `Movesets.yaml`.
-- `Enable Dual Wielding` turns that part off. It also steps aside for another dual wielding mod.
 - This is an early release. Balance will shift, so tell us what feels too strong or too weak on [Discord](https://discord.gg/Dmr9PQTy9m).
 
 ## Coming up
 
-More parts and materials, arrows and bolts of your own, hybrid and mage weapons, parts forged ahead of time, and an API for other mods.
+More parts and materials, bolts and arrows, hybrid and mage weapons, an API..
 
 ## Thanks
 
