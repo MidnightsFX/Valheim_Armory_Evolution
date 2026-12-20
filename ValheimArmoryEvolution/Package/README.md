@@ -1,16 +1,16 @@
 # Valheim Armory Evolution
 
-![Weapons changing part by part, then swung in battle][clip]
+![Weapons changing part by part, then a greatbow being shot][clip]
 
 ## Don't find your weapon. Forge it.
 
 **20 weapon types. 495 part shapes. 51,027,595,264 weapons.** Odds are, nobody else has yours.
 
-- **Everything from knives to sledges.** Swords, axes, maces, knives, fist weapons, spears, atgeirs, greatswords, battleaxes and sledges, four kinds of shield, and three sizes of bow and crossbow.
-- **Parts that matter.** A longer blade reaches further, a heavy head hits harder, a light grip saves your breath. The shape decides how you swing.
-- **Gems with teeth.** Burn, freeze and shock, or set an ancient gem: drag a whole crowd together, wear down their defenses, drain their life, or smother them in dark mist.
-- **A weapon in each hand.** Any two one-handed weapons, vanilla, forged or from other mods, with combos that change with what you hold.
-- **Bows that bend, crossbows that wind.** Sprint with a shortbow, or plant your feet and loose a greatbow.
+- **Everything from knives to sledges** Swords, axes, maces, knives, fist weapons, spears, atgeirs, greatswords, battleaxes and sledges, four kinds of shield, and three sizes of bow and crossbow.
+- **Piece by piece** A longer blade reaches further, a heavy head hits harder, a light grip saves your breath. The shape decides how you swing.
+- **Custom Effects** Many ways to enhance your weapon, whatever your playstyle.
+- **Dynamic dualwielding** Any two one-handed weapons, vanilla, forged or from other mods, combos change depending on the weapons.
+- **Bowstrings draw** Sprint with a shortbow, plant your feet and loose a greatbow and crossbows wind up.
 
 ## The Weapon Forge
 
