@@ -144,11 +144,11 @@ namespace VAEAutoTest {
             yield return new WaitForSeconds(0.3f);
             Expect("kite kept", $"{Shown(window, "WeaponName")}, {Shown(window, "Part0/Style")}, {Shown(window, "Part2/Style")}", kite);
 
-            // A buckler's face comes in metals and woods and its rim in metals and bone, each kind a group of the list. Its chained
+            // A buckler's face comes in metals, woods and serpent scale and its rim in metals and bone, each kind a group of the list. Its chained
             // rim comes in metal only and its rim of bones in bone only, so stepping to one changes the material too.
             Tabs()[0].Button.onClick.Invoke();
             yield return new WaitForSeconds(0.3f);
-            Expect("buckler lists", string.Join(", ", Enumerable.Range(0, 4).Select(part => Kinds(window, $"Part{part}"))), "Metals 8 Non-metals 8, Metals 8, Metals 8 Non-metals 1, Metals 8");
+            Expect("buckler lists", string.Join(", ", Enumerable.Range(0, 4).Select(part => Kinds(window, $"Part{part}"))), "Metals 8 Non-metals 9, Metals 8, Metals 8 Non-metals 1, Metals 8");
             Press(window, "Part0/Open");
             yield return new WaitForSeconds(0.7f);
             AutoTest.Shot("window_buckler_face_list");

@@ -70,11 +70,35 @@ namespace ValheimArmoryEvolution.modules.Combat {
                     __result = true;
                     return false;
                 }
-                bool fillsFreeHand = __instance.m_leftItem == null && (ValConfig.FillOffHand.Value || (IsFist(item) && IsFist(__instance.m_rightItem)));
-                Mark(item, offHand: Fits(__instance.m_rightItem) && KeyHeld != fillsFreeHand);
+                Mark(item, offHand: Fits(__instance.m_rightItem) && KeyHeld != FillsFreeHand(__instance, item));
                 return true;
             }
         }
+
+        // Whether a weapon goes to the free hand without the key: by the setting, and always the second of two fist weapons.
+        private static bool FillsFreeHand(Player player, ItemDrop.ItemData item) {
+            return player.m_leftItem == null && (ValConfig.FillOffHand.Value || (IsFist(item) && IsFist(player.m_rightItem)));
+        }
+
+        internal enum KeyUse { None, OffHand, MainHand, Swap }
+
+        // What using a weapon with the key held would do, and the first weapon it would do it to.
+        internal static KeyUse UseWithKey(Player player, bool onBar, out ItemDrop.ItemData weapon) {
+            weapon = null;
+            if (player == null || Enabled == false || Fits(player.m_rightItem) == false) { return KeyUse.None; }
+            if (Fits(player.m_leftItem)) {
+                weapon = player.m_rightItem;
+                return onBar && OnBar(weapon) == false ? KeyUse.None : KeyUse.Swap;
+            }
+            foreach (ItemDrop.ItemData item in player.GetInventory().GetAllItems()) {
+                if (item.m_equipped || Fits(item) == false || (onBar && OnBar(item) == false)) { continue; }
+                weapon = item;
+                return FillsFreeHand(player, item) ? KeyUse.MainHand : KeyUse.OffHand;
+            }
+            return KeyUse.None;
+        }
+
+        private static bool OnBar(ItemDrop.ItemData item) => item.m_gridPos.y == 0 && item.m_gridPos.x < 8;
 
         private static void SwapHands(Player player) {
             (player.m_rightItem, player.m_leftItem) = (player.m_leftItem, player.m_rightItem);

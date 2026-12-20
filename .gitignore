@@ -373,3 +373,12 @@ Environment.props
 
 # not the generated dll for thunderstore
 */Package/plugins/*
+
+# the asset bundle, built from VAEUnity by ArtSource/build_bundle.ps1
+/ValheimArmoryEvolution/Assets/vae
+
+# pictures of the parts to look at, which nothing reads
+/ArtSource/Sheets/
+
+# sculpting alphas from asset packs, which may not be shared
+/ArtSource/Ornaments/

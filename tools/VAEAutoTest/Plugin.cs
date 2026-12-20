@@ -74,6 +74,7 @@ namespace VAEAutoTest {
             Step("throwgems", SpearSteps.Gems);
             Step("throwends", SpearSteps.Ends);
             Step("trees", TreeSteps.Run);
+            Step("hints", DualSteps.Hints);
             Step("dual", DualSteps.Run);
             Step("death", DualSteps.Death);
             Step("hands", HandSteps.Run);
@@ -142,6 +143,9 @@ namespace VAEAutoTest {
                 while (me.IsTeleporting()) { yield return null; }
                 yield return new WaitForSeconds(2f);
             }
+            // A run that was stopped leaves its trolls in the world, where they fall from the arena onto the start stones, kill
+            // the player and smash what the next steps build.
+            Arena.Clear();
             yield return run();
         }
     }

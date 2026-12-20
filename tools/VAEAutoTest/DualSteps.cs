@@ -1,4 +1,4 @@
-using HarmonyLib;
+﻿using HarmonyLib;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -37,6 +37,58 @@ namespace VAEAutoTest {
         }
 
         private static void KeyHeld(ref bool __result) => __result = keyHeld;
+
+        private static string Hint(GameObject hints) {
+            Transform row = hints.transform.Find("Keyboard/" + OffHandHint.RowName);
+            if (row == null || row.gameObject.activeInHierarchy == false) { return "none"; }
+            return string.Join(" ", row.GetComponentsInChildren<TMPro.TMP_Text>().Select(text => text.text));
+        }
+
+        private static void Hinted(string what, GameObject hints, string want) {
+            string got = Hint(hints);
+            AutoTest.Log($"hint {what}: {(got == want ? "ok" : "FAILED")}, {got}");
+            if (got != want) { AutoTest.Fail($"hint {what}: got '{got}', want '{want}'"); }
+        }
+
+        // The row of the off hand key in the game's key hints, in the hand and in the inventory.
+        internal static IEnumerator Hints() {
+            KeyHints hints = KeyHints.instance;
+            Me.SetGodMode(true);
+            yield return Arena.Enter();
+            Me.UnequipAllItems();
+            Me.GetInventory().RemoveAll();
+            string key = ZInput.KeyCodeToDisplayName(ValConfig.OffHandKey.Value);
+            ItemDrop.ItemData sword = Arena.Give("blade1");
+            yield return UseAndWait(sword);
+            Hinted("one weapon and no other", hints.m_combatHints, "none");
+            ItemDrop.ItemData axe = Arena.Give("AxeIron");
+            yield return null;
+            Hinted("a second on the bar", hints.m_combatHints, $"Off hand {key} + 2");
+            AutoTest.Shot("hint_offhand");
+            ValConfig.FillOffHand.Value = true;
+            yield return null;
+            Hinted("off hand filled first", hints.m_combatHints, $"Main hand {key} + 2");
+            ValConfig.FillOffHand.Value = false;
+            ValConfig.DualWielding.Value = false;
+            yield return null;
+            Hinted("dual wielding off", hints.m_combatHints, "none");
+            ValConfig.DualWielding.Value = true;
+            Me.GetInventory().MoveItemToThis(Me.GetInventory(), axe, 1, 3, 2);
+            yield return null;
+            Hinted("second not on the bar", hints.m_combatHints, "none");
+            InventoryGui.instance.Show(null);
+            yield return new WaitForSeconds(0.5f);
+            Hinted("in the inventory", hints.m_inventoryHints, $"Off hand {key} + Mouse-2");
+            AutoTest.Shot("hint_inventory");
+            InventoryGui.instance.Hide();
+            yield return UseAndWait(axe, key: true);
+            yield return null;
+            Hinted("two held", hints.m_combatHints, $"Swap hands {key} + 1");
+            AutoTest.Shot("hint_swap");
+            Me.UnequipAllItems();
+            Me.GetInventory().RemoveAll();
+            Arena.Leave();
+        }
 
         internal static IEnumerator Run() {
             Harmony harmony = new Harmony("vae.autotest.dual");

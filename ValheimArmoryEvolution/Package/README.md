@@ -54,6 +54,8 @@ Spears, pickaxes, torches and the butcher knife are not able to be dual wielded.
 - **Swapping hands:** hold the key and use the weapon in your main hand.
 - **Fist weapons** are one item per hand. A second one goes to the free hand without the key.
 - If your main weapon is put away or lost, the off hand weapon becomes your main weapon.
+- **Key hint:** with a keyboard, the game's key hints show the key whenever it would do something: beside the
+  combat hints when a second weapon is on your hotbar, and in the inventory when one is in your bags.
 
 Different weapon types will dynamically change your moveset. Heavier weapons result in slower styles.
 Faster weapons result in quicker styles, and the type of weapon changes the moves in the combo.
@@ -91,6 +93,7 @@ If you run into issues please report them in discord or github issues.
 - Hybrid and mage weapons, made at a new table.
 - Deep North orb expansion and support for all existing weapons.
 - Deeper integration with Valheim Armory, including forging many of the existing styles.
+- API for adding new weapon types, parts, materials etc
 
 ## Requirements
 

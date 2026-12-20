@@ -889,5 +889,8 @@
   "vae_effect_reload": "reload time",
   "vae_effect_boltspeed": "bolt speed",
   "vae_forge_level": "Needs the forge at level $1. Build a $2 near it.",
-  "vae_forge_finished": "This weapon cannot be upgraded further."
+  "vae_forge_finished": "This weapon cannot be upgraded further.",
+  "vae_hint_offhand": "Off hand",
+  "vae_hint_mainhand": "Main hand",
+  "vae_hint_swaphands": "Swap hands"
 }
