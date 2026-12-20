@@ -24,6 +24,12 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             return PrefabManager.Instance.GetPrefab(prefab).GetComponent<ItemDrop>().m_itemData.m_shared;
         }
 
+        // Null when Gems.yaml names an item that does not exist, or that its mod has yet to add.
+        internal static Sprite IconOf(Gem gem) {
+            ItemDrop item = PrefabManager.Instance.GetPrefab(WeaponSettings.Stats(gem).Item)?.GetComponent<ItemDrop>();
+            return item == null ? null : item.m_itemData.m_shared.m_icons.FirstOrDefault();
+        }
+
         internal static void Register() {
             PrefabManager.OnVanillaPrefabsAvailable += Create;
         }

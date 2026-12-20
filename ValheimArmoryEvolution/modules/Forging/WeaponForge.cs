@@ -98,7 +98,6 @@ namespace ValheimArmoryEvolution.modules.Forging {
             ItemDrop.ItemData.SharedData shared = prefab.GetComponent<ItemDrop>().m_itemData.m_shared;
             shared.m_name = "$" + name.ToLowerInvariant();
             shared.m_description = shared.m_name + "_description";
-            // One that comes back from a changed weapon falls to the ground when the inventory is full, but only if it stacks.
             shared.m_maxStackSize = 10;
             ItemManager.Instance.AddItem(new CustomItem(prefab, fixReference: false));
         }
@@ -118,10 +117,13 @@ namespace ValheimArmoryEvolution.modules.Forging {
         }
 
         private static Piece.Requirement[] Resolved(string text) {
-            return Requirements(text)
-                .Select(config => new Piece.Requirement { m_resItem = PrefabManager.Instance.GetPrefab(config.Item)?.GetComponent<ItemDrop>(), m_amount = config.Amount })
-                .Where(requirement => requirement.m_resItem != null)
-                .ToArray();
+            List<Piece.Requirement> resolved = new List<Piece.Requirement>();
+            foreach (RequirementConfig config in Requirements(text)) {
+                ItemDrop item = PrefabManager.Instance.GetPrefab(config.Item)?.GetComponent<ItemDrop>();
+                if (item == null) { Logger.LogWarning($"There is no item '{config.Item}', so '{text}' leaves it out."); }
+                else { resolved.Add(new Piece.Requirement { m_resItem = item, m_amount = config.Amount }); }
+            }
+            return resolved.ToArray();
         }
 
         [HarmonyPatch(typeof(CraftingStation), nameof(CraftingStation.Interact))]

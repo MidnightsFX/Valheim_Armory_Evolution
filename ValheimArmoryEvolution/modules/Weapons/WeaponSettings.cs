@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using UnityEngine;
 using PartStyles = System.Collections.Generic.Dictionary<string, System.Collections.Generic.Dictionary<string, System.Collections.Generic.Dictionary<string, ValheimArmoryEvolution.modules.Weapons.PartStyle>>>;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
@@ -27,13 +28,19 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             return stats.SlotCost != null && stats.SlotCost.TryGetValue(slot.Name, out Dictionary<string, PartCost> cost) ? cost ?? free : stats.Cost ?? free;
         }
 
-        // What each of a part's materials costs, before what its shape does to that.
-        internal static IEnumerable<Dictionary<string, PartCost>> Costs(WeaponBuild build, int part) {
+        // What a part costs: each of its materials, as often as its shape takes them.
+        internal static IEnumerable<(string Item, int Amount, int PerLevel)> Costs(WeaponBuild build, int part) {
             WeaponComponent component = build.Component(part);
             PartChoice choice = build[part];
+            float times = Style(build, part).Cost;
             IReadOnlyList<MaterialSlot> slots = component.SlotsOf(choice.Style);
-            for (int slot = 0; slot < slots.Count; slot++) { yield return Cost(component, slots[slot], choice[slot]); }
+            for (int slot = 0; slot < slots.Count; slot++) {
+                foreach (KeyValuePair<string, PartCost> cost in Cost(component, slots[slot], choice[slot])) {
+                    yield return (cost.Key, Mathf.RoundToInt(cost.Value.Amount * times), Mathf.RoundToInt(cost.Value.PerLevel * times));
+                }
+            }
         }
+
         internal static PartStyle Style(WeaponBuild build, int part) => styles[(int)build.Type][part][build[part].Style];
         // Null for no gem.
         internal static GemStats Stats(Gem gem) => gem == Gem.None ? null : gems[gem.ToString()];

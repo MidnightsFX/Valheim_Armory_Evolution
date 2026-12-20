@@ -25,10 +25,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
             Dictionary<string, PartCost> total = new Dictionary<string, PartCost>();
             foreach (int part in WeaponBuild.Parts) {
-                float times = WeaponSettings.Style(build, part).Cost;
-                foreach (KeyValuePair<string, PartCost> cost in WeaponSettings.Costs(build, part).SelectMany(costs => costs)) {
-                    Add(total, cost.Key, Mathf.RoundToInt(cost.Value.Amount * times), Mathf.RoundToInt(cost.Value.PerLevel * times));
-                }
+                foreach ((string item, int amount, int perLevel) in WeaponSettings.Costs(build, part)) { Add(total, item, amount, perLevel); }
             }
             if (WeaponSettings.Stats(build.Gem) is GemStats gem) { Add(total, gem.Item, 1, 0); }
             recipe.m_resources = total

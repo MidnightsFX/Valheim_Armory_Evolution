@@ -5,63 +5,99 @@ using UnityEngine;
 
 namespace ValheimArmoryEvolution.modules.Combat {
 
-    // A row in the game's key hints for the off hand key, shown while using a weapon with it held would do something.
-    // Keyboard only: with a controller the game gives the same two buttons to moving an item between inventories.
+    // A row in the game's key hints for the off hand key or button, shown while using a weapon with it held would do something.
     [HarmonyPatch(typeof(KeyHints), nameof(KeyHints.UpdateHints))]
     internal static class OffHandHint {
         internal const string RowName = "VAE_OffHand";
 
         private sealed class Row {
-            internal GameObject Shown;
-            internal TMP_Text Label, Key, Use;
+            internal GameObject Keys, Pad;
+            internal TMP_Text Label, Key, Use, PadText;
             internal string UseKey;
-            internal (DualWield.KeyUse use, int slot, KeyCode key) Showing;
+            internal (DualWield.KeyUse use, int slot, KeyCode key, ValConfig.PadButton button, bool pad) Showing;
         }
 
         private static readonly Dictionary<GameObject, Row> rows = new Dictionary<GameObject, Row>();
+        private static HotkeyBar bar;
 
         private static void Postfix(KeyHints __instance) {
-            // In the hand, a weapon is used with the key of its place on the bar; in the inventory, with the mouse.
-            Set(__instance.m_combatHints, "Dodge", hotbar: true);
-            Set(__instance.m_inventoryHints, "Split", hotbar: false);
-            Set(__instance.m_inventoryWithContainerHints, "Split", hotbar: false);
+            Set(__instance.m_combatHints, "Dodge", "Text - Block", inventory: false);
+            Set(__instance.m_inventoryHints, "Split", "Text - Use", inventory: true);
+            Set(__instance.m_inventoryWithContainerHints, "Split", "Text - Split", inventory: true);
         }
 
-        private static void Set(GameObject hints, string like, bool hotbar) {
+        private static void Set(GameObject hints, string like, string padLike, bool inventory) {
             if (hints == null || hints.activeSelf == false) { return; }
-            Row row = Of(hints, like);
+            Row row = Of(hints, like, padLike);
             if (row == null) { return; }
-            DualWield.KeyUse use = DualWield.UseWithKey(Player.m_localPlayer, hotbar, out ItemDrop.ItemData weapon);
-            row.Shown.SetActive(use != DualWield.KeyUse.None);
-            (DualWield.KeyUse, int, KeyCode) showing = (use, hotbar && weapon != null ? weapon.m_gridPos.x : -1, ValConfig.OffHandKey.Value);
+            Player player = Player.m_localPlayer;
+            bool pad = ZInput.IsGamepadActive();
+            ValConfig.PadButton button = ValConfig.OffHandButton.Value;
+            DualWield.KeyUse use = DualWield.KeyUse.None;
+            ItemDrop.ItemData weapon = null;
+            if (player == null || (pad && button == ValConfig.PadButton.None)) {
+                // No hint.
+            } else if (pad) {
+                // A controller uses the one item it has chosen, in the bags or on the bar.
+                weapon = inventory ? InventoryGui.instance.m_playerGrid.GetGamepadSelectedItem() : player.GetInventory().GetItemAt(Bar().m_selected, 0);
+                use = DualWield.UseWithKey(player, weapon);
+            } else {
+                // The keyboard uses any on the bar by its number, and any in the bags with the mouse.
+                foreach (ItemDrop.ItemData item in player.GetInventory().GetAllItems()) {
+                    if (inventory == false && (item.m_gridPos.y != 0 || item.m_gridPos.x >= 8)) { continue; }
+                    use = DualWield.UseWithKey(player, item);
+                    if (use != DualWield.KeyUse.None) {
+                        weapon = item;
+                        break;
+                    }
+                }
+            }
+            row.Keys.SetActive(use != DualWield.KeyUse.None && pad == false);
+            row.Pad.SetActive(use != DualWield.KeyUse.None && pad);
+            var showing = (use, inventory || pad ? -1 : weapon?.m_gridPos.x ?? -1, ValConfig.OffHandKey.Value, button, pad);
             if (use == DualWield.KeyUse.None || showing == row.Showing) { return; }
             row.Showing = showing;
-            row.Label.text = Localization.instance.Localize(use switch {
+            string label = use switch {
                 DualWield.KeyUse.Swap => "$vae_hint_swaphands",
                 DualWield.KeyUse.MainHand => "$vae_hint_mainhand",
                 _ => "$vae_hint_offhand",
-            });
+            };
+            if (pad) {
+                // The game writes a controller's hint as one text, its buttons as pictures in it.
+                string held = ZInput.instance.GetBoundKeyString(ValConfig.PadButtonName(button));
+                string used = ZInput.instance.GetBoundKeyString(inventory ? "JoyButtonX" : "JoyHotbarUse");
+                row.PadText.text = Localization.instance.Localize($"{label} <mspace=0.6em> {held} + {used}</mspace>");
+                return;
+            }
+            row.Label.text = Localization.instance.Localize(label);
             row.Key.text = ZInput.KeyCodeToDisplayName(showing.Item3);
-            row.Use.text = hotbar ? ZInput.instance.GetBoundKeyString($"Hotbar{showing.Item2 + 1}") : row.UseKey;
+            row.Use.text = inventory ? row.UseKey : ZInput.instance.GetBoundKeyString($"Hotbar{showing.Item2 + 1}");
         }
 
-        // A copy of one of the game's own rows of two keys, so that it looks as they do under any mod that restyles them.
-        private static Row Of(GameObject hints, string like) {
-            if (rows.TryGetValue(hints, out Row row) && row.Shown != null) { return row; }
-            Transform keyboard = hints.transform.Find("Keyboard");
-            Transform original = keyboard == null ? null : keyboard.Find(like);
-            if (original == null) { return null; }
-            GameObject shown = Object.Instantiate(original.gameObject, keyboard);
-            shown.name = RowName;
+        private static HotkeyBar Bar() => bar != null ? bar : bar = Hud.instance.GetComponentInChildren<HotkeyBar>(true);
+
+        // Copies of the game's own rows, so that they look as those do under any mod that restyles them.
+        private static Row Of(GameObject hints, string like, string padLike) {
+            // Null for hints another mod has changed too much to copy from.
+            if (rows.TryGetValue(hints, out Row row) && (row == null || (row.Keys != null && row.Pad != null))) { return row; }
+            rows[hints] = null;
+            Transform keyboard = hints.transform.Find("Keyboard"), gamepad = hints.transform.Find("Gamepad");
+            Transform original = keyboard == null ? null : keyboard.Find(like), padOriginal = gamepad == null ? null : gamepad.Find(padLike);
+            if (original == null || padOriginal == null) { return null; }
+            GameObject keys = Object.Instantiate(original.gameObject, keyboard), pad = Object.Instantiate(padOriginal.gameObject, gamepad);
+            keys.name = pad.name = RowName;
             row = new Row {
-                Shown = shown,
-                Label = shown.transform.Find("Text")?.GetComponent<TMP_Text>(),
-                Key = shown.transform.Find("key_bkg/Key")?.GetComponent<TMP_Text>(),
-                Use = shown.transform.Find("key_bkg (2)/Key")?.GetComponent<TMP_Text>(),
+                Keys = keys,
+                Pad = pad,
+                Label = keys.transform.Find("Text")?.GetComponent<TMP_Text>(),
+                Key = keys.transform.Find("key_bkg/Key")?.GetComponent<TMP_Text>(),
+                Use = keys.transform.Find("key_bkg (2)/Key")?.GetComponent<TMP_Text>(),
                 UseKey = keyboard.Find("Use/key_bkg/Key")?.GetComponent<TMP_Text>()?.text,
+                PadText = pad.GetComponent<TMP_Text>(),
             };
-            if (row.Label == null || row.Key == null || row.Use == null) {
-                Object.Destroy(shown);
+            if (row.Label == null || row.Key == null || row.Use == null || row.PadText == null) {
+                Object.Destroy(keys);
+                Object.Destroy(pad);
                 return null;
             }
             rows[hints] = row;

@@ -3,8 +3,8 @@
 #
 # What the shape of each part does, on top of the stats its material gives (see Materials.yaml): by weapon type, kind of part and shape.
 #   Damage, Chop, Stamina, Block, Deflection, Parry, Knockback, Backstab, Durability
-#              Multipliers; 1 changes nothing and can be left out. Below 1 is better for Stamina only. Chop is the damage to
-#              trees, which Damage leaves alone. Deflection is block force.
+#              Multipliers; 1 changes nothing and can be left out. Below 1 is better for Stamina, DrawTime,
+#              ReloadTime and Cost. Chop is the damage to trees, which Damage leaves alone. Deflection is block force.
 #   Throw, ThrowSpeed
 #              The same for the damage and the speed of a thrown spear.
 #   Slash, Pierce, Blunt

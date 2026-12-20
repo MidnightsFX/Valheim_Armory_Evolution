@@ -20,7 +20,7 @@ namespace ValheimArmoryEvolution.modules.Gems {
         // That model's blade points along Y, ours along Z.
         private static readonly Quaternion turned = Quaternion.Euler(90f, 0f, 0f);
 
-        private const string Glow = "attach/default/glow";
+        private const string OnBlade = "attach/default/glow";
         private static readonly int colorId = Shader.PropertyToID("_Color");
 
         private static readonly Dictionary<Gem, GameObject> patterns = new Dictionary<Gem, GameObject>();
@@ -29,9 +29,8 @@ namespace ValheimArmoryEvolution.modules.Gems {
         // along the weapon gathers round, as it does on the game's own axes with these gems.
         internal static GameObject AddTo(Transform lead, Gem gem, Mesh shell, float from, float to, Bounds? around = null) {
             if (gem < Gem.Bloodstone) { return null; }
-            if (patterns.TryGetValue(gem, out GameObject pattern) == false) { patterns[gem] = pattern = Pattern(gem); }
 
-            GameObject aura = Object.Instantiate(pattern, lead, false);
+            GameObject aura = Object.Instantiate(PatternOf(gem), lead, false);
             aura.GetComponent<MeshFilter>().sharedMesh = shell;
             float scale = (to - from) / NiedhoggLength;
             foreach (Transform piece in aura.transform) {
@@ -39,8 +38,8 @@ namespace ValheimArmoryEvolution.modules.Gems {
                 piece.localScale *= scale;
                 if (around is Bounds head) { Gather(piece, head, scale); }
             }
-            foreach (Transform piece in aura.GetComponentsInChildren<Transform>(true)) { piece.gameObject.layer = lead.gameObject.layer; }
-            return aura;
+            aura.layer = lead.gameObject.layer;
+            return OnLayer(aura);
         }
 
         // The game's glows die away towards one end of their texture: bloodstone's where it starts, the others' where it ends. A
@@ -63,11 +62,9 @@ namespace ValheimArmoryEvolution.modules.Gems {
         // turned half round about the way it faces, so both take the upper one's shell. shells: what the bow bends as it is drawn.
         internal static GameObject AddToBow(Transform frame, Gem gem, Mesh shell, float from, Vector3 top, out MeshFilter[] shells) {
             shells = null;
-            if (patterns.TryGetValue(gem, out GameObject pattern) == false) { patterns[gem] = pattern = Pattern(gem); }
 
             GameObject aura = new GameObject("aura") { layer = frame.gameObject.layer };
             aura.transform.SetParent(frame, false);
-            float scale = (top.magnitude - from) / NiedhoggLength;
             shells = new MeshFilter[2];
             for (int side = 0; side < 2; side++) {
                 GameObject limb = new GameObject(side == 0 ? "upper" : "lower", typeof(MeshFilter), typeof(MeshRenderer)) { layer = aura.layer };
@@ -75,48 +72,45 @@ namespace ValheimArmoryEvolution.modules.Gems {
                 limb.transform.localRotation = side == 0 ? Quaternion.identity : Quaternion.AngleAxis(180f, Vector3.up);
                 shells[side] = limb.GetComponent<MeshFilter>();
                 shells[side].sharedMesh = shell;
-                MeshRenderer glow = limb.GetComponent<MeshRenderer>();
-                glow.sharedMaterial = pattern.GetComponent<MeshRenderer>().sharedMaterial;
-
-                Transform line = new GameObject("line").transform;
-                line.SetParent(limb.transform, false);
-                line.localRotation = Quaternion.LookRotation(top, Vector3.up);
-                foreach (Transform original in pattern.transform) {
-                    Transform piece = Object.Instantiate(original, line, false);
-                    piece.name = original.name;
-                    piece.localPosition = piece.localPosition * scale + Vector3.forward * from;
-                    piece.localScale *= scale;
-                    if (piece.TryGetComponent(out ParticleSystem particles)) { OnShell(particles, glow); }
-                }
-                foreach (Transform piece in limb.GetComponentsInChildren<Transform>(true)) { piece.gameObject.layer = aura.layer; }
+                limb.GetComponent<MeshRenderer>().sharedMaterial = PatternOf(gem).GetComponent<MeshRenderer>().sharedMaterial;
+                Line(limb, gem, top.normalized * from, top);
             }
-            return aura;
+            return OnLayer(aura);
         }
 
         // A crossbow's shell covers every limb of its prod, and each limb has lines of its own from its root to its tip. Each
         // line's sparks spread over the whole shell, so a prod of four limbs is as thick with them as one of two.
         internal static GameObject AddToCrossbow(Transform frame, Gem gem, PartModel shell, out MeshFilter[] shells) {
-            if (patterns.TryGetValue(gem, out GameObject pattern) == false) { patterns[gem] = pattern = Pattern(gem); }
             GameObject aura = new GameObject("aura", typeof(MeshFilter), typeof(MeshRenderer)) { layer = frame.gameObject.layer };
             aura.transform.SetParent(frame, false);
             shells = new[] { aura.GetComponent<MeshFilter>() };
             shells[0].sharedMesh = shell.Mesh;
-            MeshRenderer glow = aura.GetComponent<MeshRenderer>();
-            glow.sharedMaterial = pattern.GetComponent<MeshRenderer>().sharedMaterial;
-            for (int i = 0; shell.HasMark($"root_{i}"); i++) {
-                Vector3 root = shell.Mark($"root_{i}"), tip = shell.Mark($"tip_{i}");
-                float scale = (tip - root).magnitude / NiedhoggLength;
-                Transform line = new GameObject("line").transform;
-                line.SetParent(aura.transform, false);
-                line.SetLocalPositionAndRotation(root, Quaternion.LookRotation(tip - root, Vector3.up));
-                foreach (Transform original in pattern.transform) {
-                    Transform piece = Object.Instantiate(original, line, false);
-                    piece.name = original.name;
-                    piece.localPosition *= scale;
-                    piece.localScale *= scale;
-                    if (piece.TryGetComponent(out ParticleSystem particles)) { OnShell(particles, glow); }
-                }
+            aura.GetComponent<MeshRenderer>().sharedMaterial = PatternOf(gem).GetComponent<MeshRenderer>().sharedMaterial;
+            for (int i = 0; shell.HasMark($"root_{i}"); i++) { Line(aura, gem, shell.Mark($"root_{i}"), shell.Mark($"tip_{i}")); }
+            return OnLayer(aura);
+        }
+
+        private static GameObject PatternOf(Gem gem) {
+            if (patterns.TryGetValue(gem, out GameObject pattern) == false) { patterns[gem] = pattern = Pattern(gem); }
+            return pattern;
+        }
+
+        // What an aura has beside its shell, along one limb from its root to its tip.
+        private static void Line(GameObject limb, Gem gem, Vector3 root, Vector3 tip) {
+            float scale = (tip - root).magnitude / NiedhoggLength;
+            Transform line = new GameObject("line").transform;
+            line.SetParent(limb.transform, false);
+            line.SetLocalPositionAndRotation(root, Quaternion.LookRotation(tip - root, Vector3.up));
+            foreach (Transform original in PatternOf(gem).transform) {
+                Transform piece = Object.Instantiate(original, line, false);
+                piece.name = original.name;
+                piece.localPosition *= scale;
+                piece.localScale *= scale;
+                if (piece.TryGetComponent(out ParticleSystem particles)) { OnShell(particles, limb.GetComponent<MeshRenderer>()); }
             }
+        }
+
+        private static GameObject OnLayer(GameObject aura) {
             foreach (Transform piece in aura.GetComponentsInChildren<Transform>(true)) { piece.gameObject.layer = aura.layer; }
             return aura;
         }
@@ -168,7 +162,7 @@ namespace ValheimArmoryEvolution.modules.Gems {
                 case Gem.AncientOrange: Sunder(aura.transform); break;
                 case Gem.AncientPurple: Gravity(aura.transform); break;
                 default:
-                    Transform glow = PrefabManager.Instance.GetPrefab(Wearer(gem)).transform.Find(Glow);
+                    Transform glow = PrefabManager.Instance.GetPrefab(Wearer(gem)).transform.Find(OnBlade);
                     aura.GetComponent<MeshRenderer>().sharedMaterial = glow.GetComponent<MeshRenderer>().sharedMaterial;
                     foreach (Transform piece in glow) { Take(aura.transform, gem, piece.name); }
                     break;
@@ -250,9 +244,7 @@ namespace ValheimArmoryEvolution.modules.Gems {
             main.startColor = hot;
             Rate(cracks, 9f);
             Around(cracks, 0.04f);
-            ParticleSystemRenderer renderer = cracks.GetComponent<ParticleSystemRenderer>();
-            renderer.sharedMaterial = new Material(renderer.sharedMaterial);
-            renderer.sharedMaterial.SetColor("_EmissionColor", new Color(3.2f, 0.9f, 0.05f));
+            Glow(cracks, new Color(3.2f, 0.9f, 0.05f));
 
             ParticleSystem splinters = Take(aura, Gem.Jade, "Spores_World");
             main = splinters.main;
@@ -311,7 +303,7 @@ namespace ValheimArmoryEvolution.modules.Gems {
         // The game's weapon that wears this gem's effects.
         private static string Wearer(Gem gem) => Sword.Definition.Game.WithGems[gem];
 
-        private static ParticleSystem Take(Transform aura, Gem gem, string piece) => Take(aura, Wearer(gem), $"{Glow}/{piece}");
+        private static ParticleSystem Take(Transform aura, Gem gem, string piece) => Take(aura, Wearer(gem), $"{OnBlade}/{piece}");
 
         private static ParticleSystem Take(Transform aura, string weapon, string path) {
             Transform piece = Copy(aura, weapon, path);
@@ -321,7 +313,7 @@ namespace ValheimArmoryEvolution.modules.Gems {
         }
 
         private static Material Shell(Transform aura, Gem like, Color color) {
-            Transform glow = PrefabManager.Instance.GetPrefab(Wearer(like)).transform.Find(Glow);
+            Transform glow = PrefabManager.Instance.GetPrefab(Wearer(like)).transform.Find(OnBlade);
             Material material = new Material(glow.GetComponent<MeshRenderer>().sharedMaterial);
             material.SetColor(colorId, color);
             aura.GetComponent<MeshRenderer>().sharedMaterial = material;

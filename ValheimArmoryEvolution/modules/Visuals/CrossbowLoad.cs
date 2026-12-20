@@ -5,20 +5,16 @@ using ValheimArmoryEvolution.modules.Weapons;
 
 namespace ValheimArmoryEvolution.modules.Visuals {
 
-    // Pulls a held crossbow's string back as it reloads and bends its prod, lays a bolt in it while it is loaded, and lets
-    // the string go when it shoots. Only the holder's game knows how far a reload has got: others see the reload animation
-    // start and, once it is done, that the crossbow is loaded. So the holder stores on the player how long its reload takes,
-    // and other games pull the string at that pace from when the animation starts. On backs and stands a crossbow is empty.
-    // The string runs from each nock of the prod to its middle; an X-bow's four nocks are strung in pairs to a yoke on
-    // either side, from which cords run to a crossbar at its middle. A spanner works through each reload and ends it as it
-    // was drawn, at rest, so it rests again as soon as the crossbow is loaded.
-    internal class CrossbowLoad : MonoBehaviour {
+    // Pulls a held crossbow's string back as it reloads, with a bolt in it while it is loaded. Only the holder's game knows
+    // how far a reload has got: others see the reload animation start and, once it is done, that the crossbow is loaded. So
+    // the holder stores on the player how long its reload takes, and other games pull the string at that pace.
+    internal class CrossbowLoad : StringedWeapon {
         internal static readonly int ReloadTime = "vae_reload_time".GetStableHashCode();
         // Every crossbow of the game's and Valheim Armory's reloads with this.
         private static readonly int reloading = Animator.StringToHash("reload_crossbow");
         // How quickly the string goes back when shot, in whole draws a second.
         private const float Snap = 14f;
-        // The spanner among the parts, which pulls the string back and then lets go of it.
+        // The part that pulls the string back. It ends a reload as it was drawn, at rest, so it rests again once loaded.
         private const int Spanner = 3;
         // The game's Arbalest's bolt, placed in its attach as (tail, tip, height), which ours is fitted from.
         private static Mesh boltMesh;
@@ -26,39 +22,18 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         private static Matrix4x4 boltPlace;
         private static Vector3 boltSpan;
 
-        // Kept when the game copies the held crossbow from the item's.
-        [SerializeField] private MeshFilter[] parts;
-        [SerializeField] private Transform frame;
-        [SerializeField] private List<Transform> strands = new List<Transform>();
-        [SerializeField] private Mesh[] shown;
+        // An X-bow's four nocks are strung in pairs to a yoke on either side, from which cords run to a bar at the middle.
         [SerializeField] private Vector3[] nocks, nocksDrawn, yokes, yokesDrawn;
         [SerializeField] private Vector3 rest, nut;
-        [SerializeField] private float bar, gauge, caught;
-        [SerializeField] private Material material;
+        [SerializeField] private float bar, caught;
         [SerializeField] private Transform bolt;
-        // A gem's glow over the prod, which bends with it.
-        [SerializeField] private MeshFilter[] shells = new MeshFilter[0];
-        [SerializeField] private Mesh[] shellsShown = new Mesh[0];
-        private Mesh[] bent, shellsBent;
-        private Humanoid holder;
-        private Animator animator;
-        private bool looked;
-        private float load, spanner, applied = -1f, appliedSpanner = -1f, started = -1f;
+        private Humanoid shooter;
+        private float load, started = -1f;
 
-        internal void Set(MeshFilter[] crossbowParts) {
-            parts = crossbowParts;
-            frame = parts[0].transform.parent;
-        }
+        protected override Vector2 Sinew => new Vector2(0.848f, 0.875f);
 
-        // After the assembler has put a build's meshes in place.
         internal void Show(float width, PartModel prod, PartModel stock, PartModel winder, Material grip, MeshFilter[] glow) {
-            BowDraw.Release(ref bent, ref shellsBent);
-            shells = glow ?? new MeshFilter[0];
-            shellsShown = new Mesh[shells.Length];
-            for (int i = 0; i < shells.Length; i++) { shellsShown[i] = shells[i].sharedMesh; }
-            gauge = width;
-            shown = new Mesh[parts.Length];
-            for (int i = 0; i < parts.Length; i++) { shown[i] = parts[i].sharedMesh; }
+            Show(width, grip, glow);
             List<Vector3> at = new List<Vector3>(), atDrawn = new List<Vector3>();
             for (int i = 0; prod.HasMark($"nock_{i}"); i++) {
                 at.Add(prod.Mark($"nock_{i}"));
@@ -75,12 +50,9 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             // starts, reaches the string only part way through the reload; the string waits for it.
             float reach = winder.HasMark("reach") ? winder.Mark("reach").z : rest.z;
             caught = reach > rest.z ? (reach - rest.z) / (reach - nut.z) : 0f;
-            material = grip;
-            foreach (Transform piece in strands) { piece.GetComponent<MeshRenderer>().sharedMaterial = grip; }
             FitBolt(stock.Mark("bolt_tip"));
-            load = spanner = 0f;
-            applied = appliedSpanner = -1f;
-            Pull(0f);
+            load = 0f;
+            Pull(0f, 0f);
         }
 
         private void FitBolt(Vector3 tip) {
@@ -116,78 +88,51 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         }
 
         private void LateUpdate() {
-            if (parts == null || shown == null || shown.Length == 0) { return; }
-            if (looked == false) {
-                looked = true;
-                VisEquipment equipment = GetComponentInParent<VisEquipment>();
-                if (equipment != null && equipment.m_leftHand != null && transform.parent == equipment.m_leftHand) {
-                    holder = equipment.GetComponent<Humanoid>();
-                    animator = equipment.m_visual.GetComponentInChildren<Animator>();
-                }
-            }
-            if (holder == null) { return; }
-            bool loaded = holder.IsWeaponLoaded();
+            if (IsHeld == false) { return; }
+            if (shooter == null) { shooter = Holder.GetComponent<Humanoid>(); }
+            if (shooter == null) { return; }
+            bool loaded = shooter.IsWeaponLoaded();
             float target = loaded ? 1f : Progress();
-            // A reload pulls the string back as it goes; a shot lets it fly forward within a few frames.
             bool pulling = loaded == false && target >= load;
             load = target >= load ? target : Mathf.MoveTowards(load, target, Snap * Time.deltaTime);
-            spanner = pulling ? load : 0f;
             bolt.gameObject.SetActive(loaded);
-            Pull(load);
+            Pull(load, pulling ? load : 0f);
         }
 
         private float Progress() {
-            if (holder is Player player && player == Player.m_localPlayer) {
+            if (shooter is Player player && player == Player.m_localPlayer) {
                 if (player.m_actionQueue.Count == 0) { return 0f; }
                 Player.MinorActionData first = player.m_actionQueue[0];
                 return first.m_type == Player.MinorActionData.ActionType.Reload && first.m_duration > 0f ? Mathf.Clamp01(first.m_time / first.m_duration) : 0f;
             }
-            if (animator == null || animator.GetBool(reloading) == false) {
+            if (HolderAnimator.GetBool(reloading) == false) {
                 started = -1f;
                 return 0f;
             }
             if (started < 0f) { started = Time.time; }
-            ZDO zdo = holder.m_nview != null && holder.m_nview.IsValid() ? holder.m_nview.GetZDO() : null;
+            ZDO zdo = shooter.m_nview != null && shooter.m_nview.IsValid() ? shooter.m_nview.GetZDO() : null;
             float duration = zdo?.GetFloat(ReloadTime, 3.5f) ?? 3.5f;
             return duration > 0f ? Mathf.Clamp01((Time.time - started) / duration) : 1f;
         }
 
-        private void Pull(float amount) {
+        private void Pull(float amount, float spanner) {
             amount = Mathf.Clamp01((amount - caught) / (1f - caught));
             Vector3 middle = Vector3.Lerp(rest, nut, amount);
             Vector3 across = new Vector3(bar, 0f, 0f);
-            int count = nocks.Length + (yokes.Length > 0 ? 3 : 0);
-            while (strands.Count < count) { strands.Add(BowDraw.NewStrand(frame, BowDraw.CrossbowSinew, material)); }
-            int used = 0;
             Vector3 Yoke(int side) => Vector3.Lerp(yokes[side], yokesDrawn[side], amount);
+            int used = 0;
             for (int i = 0; i < nocks.Length; i++) {
-                Vector3 nock = Vector3.Lerp(nocks[i], nocksDrawn[i], amount);
-                Vector3 to = yokes.Length == 0 ? middle : Yoke(Side(nocks[i]));
-                BowDraw.Lay(strands[used++], nock, to, gauge);
+                Lay(ref used, Vector3.Lerp(nocks[i], nocksDrawn[i], amount), yokes.Length == 0 ? middle : Yoke(Side(nocks[i])));
             }
             if (yokes.Length > 0) {
-                BowDraw.Lay(strands[used++], Yoke(0), middle + across * Mathf.Sign(yokes[0].x - rest.x), gauge);
-                BowDraw.Lay(strands[used++], Yoke(1), middle + across * Mathf.Sign(yokes[1].x - rest.x), gauge);
-                BowDraw.Lay(strands[used++], middle - across, middle + across, gauge * 2f);
+                for (int side = 0; side < 2; side++) { Lay(ref used, Yoke(side), middle + across * Mathf.Sign(yokes[side].x - rest.x)); }
+                Lay(ref used, middle - across, middle + across, thickness: 2f);
             }
-            for (int i = 0; i < strands.Count; i++) { strands[i].gameObject.SetActive(i < used); }
-            Bend(amount);
+            HideFrom(used);
+            Bend(amount, Spanner, spanner);
         }
 
         // Which yoke a point on one side of the crossbow is strung to.
         private int Side(Vector3 point) => (point.x - rest.x < 0f) == (yokes[0].x - rest.x < 0f) ? 0 : 1;
-
-        private void Bend(float amount) {
-            if (Mathf.Abs(amount - applied) < 0.002f && Mathf.Abs(spanner - appliedSpanner) < 0.002f) { return; }
-            (applied, appliedSpanner) = (amount, spanner);
-            bent ??= new Mesh[parts.Length];
-            for (int i = 0; i < parts.Length; i++) { BowDraw.Bend(parts[i], shown[i], ref bent[i], i == Spanner ? spanner : amount); }
-            shellsBent ??= new Mesh[shells.Length];
-            for (int i = 0; i < shells.Length; i++) {
-                if (shells[i] != null) { BowDraw.Bend(shells[i], shellsShown[i], ref shellsBent[i], amount); }
-            }
-        }
-
-        private void OnDestroy() => BowDraw.Release(ref bent, ref shellsBent);
     }
 }

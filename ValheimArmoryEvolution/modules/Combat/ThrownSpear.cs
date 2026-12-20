@@ -30,7 +30,8 @@ namespace ValheimArmoryEvolution.modules.Combat {
         }
 
         private void Start() {
-            if (WeaponBuild.TryParse(GetComponent<ZNetView>().GetZDO().GetString(key), out WeaponBuild build) == false) { return; }
+            ZNetView view = GetComponent<ZNetView>();
+            if (view.IsValid() == false || WeaponBuild.TryParse(view.GetZDO().GetString(key), out WeaponBuild build) == false) { return; }
             MeleeAssembler spear = GetComponentInChildren<MeleeAssembler>();
             spear.Show(build);
             spear.transform.SetLocalPositionAndRotation(Vector3.forward * (Depth - spear.Tip), Quaternion.identity);

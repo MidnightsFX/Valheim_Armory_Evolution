@@ -57,9 +57,7 @@ namespace ValheimArmoryEvolution.modules.Gems {
 
         private static void AddLooks() {
             PrefabManager.OnVanillaPrefabsAvailable -= AddLooks;
-            foreach (KeyValuePair<Gem, GemMark> entry in marks) {
-                entry.Value.m_icon = WeaponItems.SharedOf(WeaponSettings.Stats(entry.Key).Item).m_icons[0];
-            }
+            foreach (KeyValuePair<Gem, GemMark> entry in marks) { entry.Value.m_icon = WeaponItems.IconOf(entry.Key); }
             MarkLooks.Add();
         }
     }

@@ -13,7 +13,8 @@ namespace ValheimArmoryEvolution.modules.Gems {
         // How far its strands get in their lifetime.
         private const float StrandLength = 3f;
 
-        private const string WearerKey = "vae_wearer", MarkerKey = "vae_marker", StrengthKey = "vae_strength";
+        private static readonly KeyValuePair<int, int> wearerKey = ZDO.GetHashZDOID("vae_wearer"), markerKey = ZDO.GetHashZDOID("vae_marker");
+        private static readonly int strengthKey = "vae_strength".GetStableHashCode();
         private static readonly int colorId = Shader.PropertyToID("_Color"), pushId = Shader.PropertyToID("_VertPush");
 
         // Set on the prefab.
@@ -32,11 +33,11 @@ namespace ValheimArmoryEvolution.modules.Gems {
 
         private ZDO Data => view.GetZDO();
 
-        internal void Wear(Character creature) => Data.Set(WearerKey, creature.GetZDOID());
+        internal void Wear(Character creature) => Data.Set(wearerKey, creature.GetZDOID());
 
-        internal void Follow(Character marker) => Data.Set(MarkerKey, marker.GetZDOID());
+        internal void Follow(Character marker) => Data.Set(markerKey, marker.GetZDOID());
 
-        internal void Strengthen(float share) => Data.Set(StrengthKey, share);
+        internal void Strengthen(float share) => Data.Set(strengthKey, share);
 
         private void Awake() {
             view = GetComponent<ZNetView>();
@@ -46,18 +47,18 @@ namespace ValheimArmoryEvolution.modules.Gems {
         private void LateUpdate() {
             if (view.IsValid() == false) { return; }
             if (wearer == null) {
-                wearer = Find(Data.GetZDOID(WearerKey));
+                wearer = Find(Data.GetZDOID(wearerKey));
                 if (wearer == null) { return; }
                 PutOn();
             }
             transform.position = wearer.GetCenterPoint();
             if (Stream != null) { Aim(); }
-            float now = Data.GetFloat(StrengthKey, 1f);
+            float now = Data.GetFloat(strengthKey, 1f);
             if (now != strength) { Show(now); }
         }
 
         private void Aim() {
-            ZDOID id = Data.GetZDOID(MarkerKey);
+            ZDOID id = Data.GetZDOID(markerKey);
             if (id != markerId || marker == null) {
                 markerId = id;
                 marker = Find(id);
@@ -88,7 +89,7 @@ namespace ValheimArmoryEvolution.modules.Gems {
                 // Some are empty, and some may be the skins of other marks.
                 if (mesh.sharedMesh != null && mesh.sharedMaterial != null && mesh.sharedMaterial.shader != Shell.shader) { Cover(mesh, size); }
             }
-            Show(Data.GetFloat(StrengthKey, 1f));
+            Show(Data.GetFloat(strengthKey, 1f));
             Body.gameObject.SetActive(true);
         }
 

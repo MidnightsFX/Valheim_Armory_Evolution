@@ -1,4 +1,4 @@
-using BepInEx.Bootstrap;
+﻿using BepInEx.Bootstrap;
 using HarmonyLib;
 using System.Linq;
 using UnityEngine;
@@ -57,7 +57,13 @@ namespace ValheimArmoryEvolution.modules.Combat {
             if (offHand) { item.m_customData[OffHandMark] = "1"; } else { item.m_customData.Remove(OffHandMark); }
         }
 
-        private static bool KeyHeld => ZInput.GetKey(ValConfig.OffHandKey.Value, logWarning: false) || ZInput.GetButton("JoyAltKeys");
+        private static bool KeyHeld {
+            get {
+                if (ZInput.GetKey(ValConfig.OffHandKey.Value, logWarning: false)) { return true; }
+                string button = ValConfig.PadButtonName(ValConfig.OffHandButton.Value);
+                return button != null && ZInput.GetButton(button);
+            }
+        }
 
         // Equipping takes a moment, so the hand is settled here, when the player asks for it, and not when it happens.
         [HarmonyPatch(typeof(Player), nameof(Player.ToggleEquipped))]
@@ -82,23 +88,12 @@ namespace ValheimArmoryEvolution.modules.Combat {
 
         internal enum KeyUse { None, OffHand, MainHand, Swap }
 
-        // What using a weapon with the key held would do, and the first weapon it would do it to.
-        internal static KeyUse UseWithKey(Player player, bool onBar, out ItemDrop.ItemData weapon) {
-            weapon = null;
-            if (player == null || Enabled == false || Fits(player.m_rightItem) == false) { return KeyUse.None; }
-            if (Fits(player.m_leftItem)) {
-                weapon = player.m_rightItem;
-                return onBar && OnBar(weapon) == false ? KeyUse.None : KeyUse.Swap;
-            }
-            foreach (ItemDrop.ItemData item in player.GetInventory().GetAllItems()) {
-                if (item.m_equipped || Fits(item) == false || (onBar && OnBar(item) == false)) { continue; }
-                weapon = item;
-                return FillsFreeHand(player, item) ? KeyUse.MainHand : KeyUse.OffHand;
-            }
-            return KeyUse.None;
+        // What using this weapon with the key held would do.
+        internal static KeyUse UseWithKey(Player player, ItemDrop.ItemData weapon) {
+            if (Enabled == false || Fits(player.m_rightItem) == false || Fits(weapon) == false || weapon == player.m_leftItem) { return KeyUse.None; }
+            if (weapon == player.m_rightItem) { return Fits(player.m_leftItem) ? KeyUse.Swap : KeyUse.None; }
+            return FillsFreeHand(player, weapon) ? KeyUse.MainHand : KeyUse.OffHand;
         }
-
-        private static bool OnBar(ItemDrop.ItemData item) => item.m_gridPos.y == 0 && item.m_gridPos.x < 8;
 
         private static void SwapHands(Player player) {
             (player.m_rightItem, player.m_leftItem) = (player.m_leftItem, player.m_rightItem);
@@ -120,6 +115,9 @@ namespace ValheimArmoryEvolution.modules.Combat {
             private static void Prefix(Humanoid __instance, ItemDrop.ItemData item, out Aside __state) {
                 __state = default;
                 if (__instance.IsPlayer() == false || item == null || __instance.IsItemEquiped(item) || Enabled == false) { return; }
+                // Marked while the right hand held a weapon that it has since put down for a bow or a shield. With both hands
+                // empty a world is loading or hands are drawn, and the main weapon may be yet to come.
+                if (__instance.m_rightItem == null && __instance.m_leftItem != null && IsMarked(item)) { Mark(item, offHand: false); }
                 if (Fits(item) && IsMarked(item)) {
                     __state = new Aside { Any = true, ToOffHand = true, Weapon = __instance.m_rightItem };
                     __instance.m_rightItem = null;
@@ -137,6 +135,8 @@ namespace ValheimArmoryEvolution.modules.Combat {
                         __instance.m_leftItem = item;
                     }
                     __instance.m_rightItem = __state.Weapon;
+                    // Nothing else leaves a hand free for this one.
+                    if (__result && Fits(__state.Weapon) == false) { __instance.UnequipItem(__state.Weapon); }
                 } else if (__instance.m_leftItem == null) {
                     __instance.m_leftItem = __state.Weapon;
                 } else {
@@ -165,10 +165,25 @@ namespace ValheimArmoryEvolution.modules.Combat {
         // The game blocks with whatever the left hand holds.
         [HarmonyPatch(typeof(Humanoid), nameof(Humanoid.GetCurrentBlocker))]
         private static class Humanoid_GetCurrentBlocker {
+            private static ItemDrop.ItemData weighed;
+
             private static void Postfix(Humanoid __instance, ref ItemDrop.ItemData __result) {
+                // Epic Loot asks for the blocker while it works out a weapon's block power, which would go round without end.
+                if (weighed != null) {
+                    if (weighed == __instance.m_rightItem) { __result = weighed; }
+                    return;
+                }
                 if (Holds(__instance) == false) { return; }
-                float skill = __instance.GetSkillFactor(Skills.SkillType.Blocking);
-                if (__instance.m_rightItem.GetBlockPower(skill) > __instance.m_leftItem.GetBlockPower(skill)) { __result = __instance.m_rightItem; }
+                try {
+                    if (BlockPower(__instance, __instance.m_rightItem) > BlockPower(__instance, __instance.m_leftItem)) { __result = __instance.m_rightItem; }
+                } finally {
+                    weighed = null;
+                }
+            }
+
+            private static float BlockPower(Humanoid character, ItemDrop.ItemData weapon) {
+                weighed = weapon;
+                return weapon.GetBlockPower(character.GetSkillFactor(Skills.SkillType.Blocking));
             }
         }
 
@@ -188,7 +203,7 @@ namespace ValheimArmoryEvolution.modules.Combat {
         [HarmonyPatch(typeof(VisEquipment), nameof(VisEquipment.SetWeaponTrails))]
         private static class VisEquipment_SetWeaponTrails {
             private static void Postfix(VisEquipment __instance, bool enabled) {
-                if (__instance.m_isPlayer == false || __instance.m_useAllTrails || __instance.m_leftItemInstance == null || Fits(__instance.m_currentLeftItemHash) == false) { return; }
+                if (__instance.m_isPlayer == false || __instance.m_useAllTrails || __instance.m_leftItemInstance == null || Alone == false || Fits(__instance.m_currentLeftItemHash) == false) { return; }
                 foreach (MeleeWeaponTrail trail in __instance.m_leftItemInstance.GetComponentsInChildren<MeleeWeaponTrail>()) { trail.Emit = enabled; }
             }
         }
@@ -198,7 +213,7 @@ namespace ValheimArmoryEvolution.modules.Combat {
         [HarmonyPatch(typeof(VisEquipment), nameof(VisEquipment.AttachBackItem))]
         private static class VisEquipment_AttachBackItem {
             private static void Postfix(VisEquipment __instance, GameObject __result, int hash, bool rightHand) {
-                if (rightHand || __result == null || Fits(hash) == false) { return; }
+                if (rightHand || __result == null || Alone == false || Fits(hash) == false) { return; }
                 Transform taken = __result.transform.parent;
                 if (taken == __instance.m_backMelee) {
                     __result.transform.SetParent(Beside(taken, "VAE_backMeleeLeft", new Vector3(-0.00207f, 0.00451f, -0.00187f), Quaternion.Euler(123.57f, -82.526f, 86.67f)), false);

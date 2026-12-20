@@ -56,7 +56,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
         internal static ForgeWork Upgrade(ItemDrop.ItemData item, WeaponBuild build) {
             Dictionary<string, int> balance = new Dictionary<string, int>();
             foreach (int part in WeaponBuild.Parts) {
-                foreach (KeyValuePair<string, PartCost> cost in WeaponSettings.Costs(build, part).SelectMany(costs => costs)) { Add(balance, cost.Key, cost.Value.PerLevel * item.m_quality); }
+                foreach ((string material, _, int perLevel) in WeaponSettings.Costs(build, part)) { Add(balance, material, perLevel * item.m_quality); }
             }
             return new ForgeWork(item, build, item.m_quality + 1, balance, WeaponBuild.Parts.SelectMany(part => build[part].Materials));
         }
@@ -64,9 +64,9 @@ namespace ValheimArmoryEvolution.modules.Forging {
         // The game's price of a quality above 1 is its per-level amount times the quality before it, so reaching
         // quality q takes the per-level amount 1 + 2 + ... + (q - 1) times on top of the first price.
         private static void Add(Dictionary<string, int> balance, WeaponBuild build, int part, int quality, float factor) {
-            foreach (KeyValuePair<string, PartCost> cost in WeaponSettings.Costs(build, part).SelectMany(costs => costs)) {
-                int full = cost.Value.Amount + cost.Value.PerLevel * quality * (quality - 1) / 2;
-                Add(balance, cost.Key, factor >= 0f ? full : -Mathf.FloorToInt(full * -factor));
+            foreach ((string material, int amount, int perLevel) in WeaponSettings.Costs(build, part)) {
+                int full = amount + perLevel * quality * (quality - 1) / 2;
+                Add(balance, material, factor >= 0f ? full : -Mathf.FloorToInt(full * -factor));
             }
         }
 
@@ -142,16 +142,32 @@ namespace ValheimArmoryEvolution.modules.Forging {
 
             if (free == false) {
                 player.ConsumeResources(Price, 1);
-                foreach (KeyValuePair<ItemDrop, int> back in Returned) { player.GetInventory().AddItem(back.Key.name, back.Value, 1, 0, 0L, "", cheated); }
+                foreach (KeyValuePair<ItemDrop, int> back in Returned) { GiveBack(player, back.Key, back.Value, cheated); }
             }
             player.GetInventory().Changed();
 
-            player.RaiseSkill(Skills.SkillType.Crafting);
-            PlayerProfile profile = Game.instance.GetPlayerProfile();
-            profile.IncrementStat(PlayerStatType.CraftsOrUpgrades, 1f, cheated);
-            profile.IncrementStat(Item == null ? PlayerStatType.Crafts : PlayerStatType.Upgrades, 1f, cheated);
+            // Paint and taking a gem out cost nothing, so they teach nothing either.
+            if (Price.Length > 0) {
+                player.RaiseSkill(Skills.SkillType.Crafting);
+                PlayerProfile profile = Game.instance.GetPlayerProfile();
+                profile.IncrementStat(PlayerStatType.CraftsOrUpgrades, 1f, cheated);
+                profile.IncrementStat(Item == null ? PlayerStatType.Crafts : PlayerStatType.Upgrades, 1f, cheated);
+            }
             forge.m_craftItemDoneEffects.Create(player.transform.position, Quaternion.identity);
             return item;
+        }
+
+        // Asked to add what does not fit, the game drops one and loses the rest, so what is left over is dropped here.
+        private static void GiveBack(Player player, ItemDrop material, int amount, bool cheated) {
+            while (amount > 0) {
+                ItemDrop.ItemData stack = material.m_itemData.Clone();
+                stack.m_dropPrefab = material.gameObject;
+                stack.m_stack = Mathf.Min(amount, stack.m_shared.m_maxStackSize);
+                stack.m_worldLevel = (byte)Game.m_worldLevel;
+                stack.m_cheated = cheated;
+                amount -= stack.m_stack;
+                if (player.GetInventory().AddItem(stack) == false) { ItemDrop.DropItem(stack, stack.m_stack, player.transform.position + Vector3.up, Quaternion.identity); }
+            }
         }
 
         internal static bool CanRepair(ItemDrop.ItemData item) => item != null && item.m_durability < item.GetMaxDurability();

@@ -230,6 +230,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
             player.m_zanim.SetInt("crafting", forge.m_useAnimation);
             player.GetInventory().m_onChanged += Changed;
             WeaponIcons.Drawn += Changed;
+            WeaponSettings.Changed += Changed;
             stage = WeaponPreview.Create(stageTexture, partTextures);
             shapesDrawn = null;
             stage.Paused = paused;
@@ -243,6 +244,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
             if (stage == null) { return; }
             GUIManager.BlockInput(false);
             WeaponIcons.Drawn -= Changed;
+            WeaponSettings.Changed -= Changed;
             Destroy(stage.gameObject);
             stage = null;
             UITooltip.HideTooltip();
@@ -419,7 +421,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
             if (chosen.Definition.TakesGem) {
                 restingStats[Extra] = GemText(chosen.Gem);
                 gem.SetText("$vae_gem", WeaponCatalog.NameToken(chosen.Gem), "", restingStats[Extra]);
-                gem.Show(GemIcon(chosen.Gem));
+                gem.Show(chosen.Gem == Gem.None ? null : WeaponItems.IconOf(chosen.Gem));
             } else {
                 restingStats[Extra] = "";
                 paint.SetText("$vae_paint", ShieldPaints.Name(chosen.Paint), "", "");
@@ -437,8 +439,6 @@ namespace ValheimArmoryEvolution.modules.Forging {
             string name = WeaponCatalog.NameToken(gem);
             return gem == Gem.None ? "" : $"<color=orange>{name}</color>   {name}_effect";
         }
-
-        private static Sprite GemIcon(Gem gem) => gem == Gem.None ? null : WeaponItems.SharedOf(WeaponSettings.Stats(gem).Item).m_icons[0];
 
         // Every row but the one whose list is open hides while it is, and that one moves to the top.
         private void ShowPicker() {
@@ -493,7 +493,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
                     }
                     WeaponBuild build = chosen.With(option);
                     string item = WeaponSettings.Stats(option)?.Item;
-                    options.Add(new Option("$vae_gem", GemIcon(option), WeaponCatalog.NameToken(option), option == chosen.Gem, GemText(option), () => Choose(build, chosen.Definition.GemPart),
+                    options.Add(new Option("$vae_gem", option == Gem.None ? null : WeaponItems.IconOf(option), WeaponCatalog.NameToken(option), option == chosen.Gem, GemText(option), () => Choose(build, chosen.Definition.GemPart),
                         GemMarks.Of(option) is GemMark mark ? mark.GetTooltipString() : "", isShort: item != null && Short(build, new[] { item })));
                 }
             } else {

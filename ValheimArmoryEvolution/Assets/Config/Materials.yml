@@ -39,6 +39,8 @@
 # one the other way round.
 #
 #   Cost          What the part takes to forge: item prefab name, Amount, and PerLevel for each quality above 1.
+#   SlotCost      What the material costs instead where it is only one of a part's materials, such as the Fittings of a grip
+#                 wound with hide. The first material of such a part gives the stats, and the others are only paid for.
 #   ForgeLevel    Level the Weapon Forge needs for this material: 1, and one more for each add-on that stands near it, up to 7.
 #
 # Damage types: Slash, Pierce, Blunt, Chop (on trees), Fire, Frost, Lightning, Poison, Spirit.
@@ -46,7 +48,8 @@
 # the metal found beside it and weighs less. Then the bones, which a shield's rim, a knife's antler handle and the bone on a bow come
 # in (the others than plain bone only on bows), the shells of a Carapace longbow, Serpent scale, and last the leathers, which a grip
 # or haft is wound with: a wound haft also costs the wood under the wrap.
-# A material, weapon or part missing from this file keeps its built-in values, and an unknown one is ignored.
+# A material, weapon or part missing from this file keeps its built-in values, and an unknown one is ignored. A part that is here
+# is used as it stands, so keep all of its stats: one left out counts as 0.
 #################################################
 Bronze:
   ForgeLevel: 1

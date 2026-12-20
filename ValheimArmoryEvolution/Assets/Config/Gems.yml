@@ -1,7 +1,7 @@
 #################################################
 # Valheim Armory Evolution - gems
 #
-# One gem fits in the guard of a sword or the head of an axe.
+# One gem fits in any weapon, but not in a shield.
 #   Item      Prefab name of the item that is set in the weapon. Taking the gem out gives it back.
 #   Damage    Damage added to every hit: Slash, Pierce, Blunt, Fire, Frost, Lightning, Poison, Spirit.
 #   Stamina   Multiplies the stamina attacks cost; 1 changes nothing.

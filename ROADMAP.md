@@ -4,8 +4,7 @@
 
 - New attack animations in place of the game's own, such as real punches for fist weapons.
 - A balance pass over all weapon types, shields, bows and crossbows.
-- Play beside Epic Loot, Jewelcrafting, AlmanacClasses and another dual wielding mod, and with a controller.
-- A note in the README that Valheim Armory's crafted pairs are switched off.
+- Play beside Jewelcrafting, AlmanacClasses and another dual wielding mod, and with a controller.
 
 ## Later
 
@@ -23,5 +22,5 @@
 ## Not planned
 
 - Throwing knives, two-handed fist weapons, a flint tier, and upgrades past quality 4.
-- Gems in shields, a wooden shield tier, and shield bashes of their own.
+- Gems in shields, and shield bashes of their own.
 - Repeating crossbows, and bows that cost health to shoot.

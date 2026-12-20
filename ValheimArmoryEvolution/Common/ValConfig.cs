@@ -23,7 +23,23 @@ namespace ValheimArmoryEvolution {
 
         public static ConfigEntry<bool> DualWielding;
         public static ConfigEntry<KeyCode> OffHandKey;
+        public static ConfigEntry<PadButton> OffHandButton;
         public static ConfigEntry<bool> FillOffHand;
+
+        public enum PadButton { None, LeftStick, RightStick, LeftBumper, RightBumper, LeftTrigger, RightTrigger }
+
+        // The game's name for a controller button, whatever the layout gives that button to do.
+        public static string PadButtonName(PadButton button) {
+            return button switch {
+                PadButton.LeftStick => "JoyLStick",
+                PadButton.RightStick => "JoyRStick",
+                PadButton.LeftBumper => "JoyLBumper",
+                PadButton.RightBumper => "JoyRBumper",
+                PadButton.LeftTrigger => "JoyLTrigger",
+                PadButton.RightTrigger => "JoyRTrigger",
+                _ => null,
+            };
+        }
 
         public static readonly string cfgFolder = ValheimArmoryEvolution.PluginName;
 
@@ -100,7 +116,8 @@ namespace ValheimArmoryEvolution {
             PartRefund = BindServerConfig("Weapon Forge", "Part Refund", 0.5f, "Share of an old part's materials that comes back when it is replaced, rounded down. Gems always come back.", new AcceptableValueRange<float>(0f, 1f));
 
             DualWielding = BindServerConfig("Dual Wielding", "Enable Dual Wielding", true, "Lets players hold a one-handed sword, axe, mace, knife or fist weapon in each hand. Off while another dual wielding mod is installed.");
-            OffHandKey = Config.Bind("Client config", "Off Hand Key", KeyCode.LeftAlt, "Held while using a one-handed weapon, puts it in the off hand beside the one already held. On the weapon in the main hand, swaps the two. On a gamepad this is the game's own alternate button.");
+            OffHandKey = Config.Bind("Client config", "Off Hand Key", KeyCode.LeftAlt, "Held while using a one-handed weapon, puts it in the off hand beside the one already held. On the weapon in the main hand, swaps the two.");
+            OffHandButton = Config.Bind("Client config", "Off Hand Button", PadButton.LeftStick, "The Off Hand Key on a controller: held while using a weapon from the inventory or the hotbar. The left stick button is free in both. A button the game holds for its own shortcuts, such as the left trigger, may not work in both. None turns it off.");
             FillOffHand = Config.Bind("Client config", "Fill Off Hand", false, "Using a second one-handed weapon puts it in the off hand when that is free, as a second fist weapon always does. The Off Hand Key then replaces the main weapon instead.");
 
             ConfigApplyDelay = BindServerConfig("Config", "Config Apply Delay", 1f, "Delay in seconds before a changed config entry is applied in-game. Coalesces a burst of rapid edits (typing, file reloads, server sync) into a single apply. Set to 0 to apply instantly.", new AcceptableValueRange<float>(0f, 10f), advanced: true);

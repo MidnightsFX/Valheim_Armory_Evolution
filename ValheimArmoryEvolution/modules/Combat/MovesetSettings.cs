@@ -40,7 +40,6 @@ namespace ValheimArmoryEvolution.modules.Combat {
         public Dictionary<string, PairWeight> Weights;
     }
 
-    // Movesets.yaml
     internal static class MovesetSettings {
         private static MovesetFile settings;
 
