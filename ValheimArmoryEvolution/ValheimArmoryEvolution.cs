@@ -6,7 +6,6 @@ using Jotunn.Managers;
 using Jotunn.Utils;
 using System.Reflection;
 using UnityEngine;
-using ValheimArmoryEvolution.Api;
 using ValheimArmoryEvolution.Common;
 using ValheimArmoryEvolution.modules.Combat;
 using ValheimArmoryEvolution.modules.Forging;
@@ -23,7 +22,7 @@ namespace ValheimArmoryEvolution {
     // players on different versions would disagree about the same weapon.
     [NetworkCompatibility(CompatibilityLevel.EveryoneMustHaveMod, VersionStrictness.Minor)]
     internal class ValheimArmoryEvolution : BaseUnityPlugin {
-        public const string PluginGUID = "MidnightsFX.ValheimArmoryEvolution";
+        public const string PluginGUID = API.PluginGUID;
         public const string PluginName = "ValheimArmoryEvolution";
         public const string PluginVersion = "1.0.0";
 
@@ -53,7 +52,7 @@ namespace ValheimArmoryEvolution {
             WeaponSettings.Load();
             MovesetSettings.Load();
             // The first to hear that the game's items are there: the rest make weapons of what has been added by then.
-            ArmoryParts.Register();
+            PartRegistry.Register();
             GemMarks.Register();
             WeaponCompiler.Register();
             WeaponItems.Register();

@@ -9,7 +9,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
     // What one material gives every component that comes in it. It reads and writes its own part of Materials.yaml, where
     // the stats below a component's name are of the class that component takes.
-    public class MaterialTier : IYamlConvertible {
+    internal class MaterialTier : IYamlConvertible {
         private readonly PartStats[,] parts = new PartStats[WeaponCatalog.All.Count, WeaponBuild.Parts.Length];
         private int? level;
 

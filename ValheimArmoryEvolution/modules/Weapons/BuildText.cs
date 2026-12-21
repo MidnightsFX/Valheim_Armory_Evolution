@@ -24,10 +24,13 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             for (int part = 0; part < parts.Length; part++) {
                 string[] halves = sections[part + 1].Split(':');
                 if (halves.Length != 2) { return false; }
-                int style = WeaponCatalog.Of(type).Components[part].Find(halves[0]);
+                WeaponComponent component = WeaponCatalog.Of(type).Components[part];
+                int style = component.Find(halves[0]);
                 PartMaterial[] materials = halves[1].Split('+').Select(PartMaterial.Find).ToArray();
-                if (style < 0 || materials.Length > PartChoice.Slots || materials.Contains(null)) { return false; }
-                parts[part] = new PartChoice(style, materials);
+                if (materials.Length > PartChoice.Slots || materials.Contains(null)) { return false; }
+                PartChoice? choice = style < 0 ? component.Replacing(halves[0], materials) : new PartChoice(style, materials);
+                if (choice == null) { return false; }
+                parts[part] = choice.Value;
             }
             return true;
         }

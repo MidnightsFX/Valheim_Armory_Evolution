@@ -32,23 +32,23 @@
 #   Stirrup       Knockback, Backstab.
 #   Spanner       Only Cost.
 # A plain weapon whose parts are all one metal has the damage, block and stamina use of the game's own of that tier. The game's
-# fist weapons are a pair, so a fist costs about half as much, and two plain ones together fight like one of the game's. A plain
-# shield blocks like the game's of its shape and tier; a kite shield blocks halfway between a round and a tower shield. A plain
-# longbow shoots like the game's bow of its tier; a shortbow draws faster and hits softer, and a greatbow the other way round. A
-# plain crossbow shoots like the game's or Valheim Armory's of its tier; a light one reloads faster and hits softer, and a heavy
-# one the other way round.
+# fist weapons are a pair, and two plain ones together fight like one of those. A plain shield blocks like the game's of its shape
+# and tier; a kite shield blocks halfway between a round and a tower shield. A plain longbow shoots like the game's bow of its
+# tier; a shortbow draws faster and hits softer, and a greatbow the other way round. A plain crossbow shoots like the game's or
+# Valheim Armory's of its tier; a light one reloads faster and hits softer, and a heavy one the other way round.
 #
 #   Cost          What the part takes to forge: item prefab name, Amount, and PerLevel for each quality above 1.
 #   SlotCost      What the material costs instead where it is only one of a part's materials, such as the Fittings of a grip
-#                 wound with hide. The first material of such a part gives the stats, and the others are only paid for.
+#                 wound with hide or the Mechanism of a fist weapon. The first material of such a part gives the stats, and the
+#                 others are only paid for.
 #   ForgeLevel    Level the Weapon Forge needs for this material: 1, and one more for each add-on that stands near it, up to 7.
 #
 # Damage types: Slash, Pierce, Blunt, Chop (on trees), Fire, Frost, Lightning, Poison, Spirit.
 # The metals come first. After them are the woods, which a shield's face, a carved grip, a haft and the roots on a mace or sledge
 # come in: each blocks less than the metal found beside it and weighs less. Then the bones, which a shield's rim, a knife's antler
 # handle and the bone on a bow, an atgeir, a mace or a sledge come in (the others than plain bone only on those four), the shells
-# of a Carapace longbow, Serpent scale, and last the leathers, which a grip or haft is wound with: a wound haft also costs the
-# wood under the wrap.
+# of a Carapace longbow, Serpent scale, and last the leathers, which a grip or haft is wound with and a fist weapon's glove and
+# Furred cuff are made of: a wound haft also costs the wood under the wrap.
 # A material, weapon or part missing from this file keeps its built-in values, and an unknown one is ignored. A part that is here
 # is used as it stands, so keep all of its stats: one left out counts as 0.
 #################################################
@@ -171,6 +171,7 @@ Bronze:
       Cost:
         Bronze: { Amount: 1, PerLevel: 1 }
         BjornPaw: { Amount: 1 }
+      SlotCost: { Mechanism: { Bronze: { Amount: 1 } } }
     Plate:
       Block: 5
       BlockPerLevel: 1
@@ -179,18 +180,15 @@ Bronze:
       Parry: 6
       Cost:
         Bronze: { Amount: 1 }
+      SlotCost: { Mechanism: { Bronze: { Amount: 1 } }, Gears: { Bronze: { Amount: 2 } } }
     Grip:
-      StaminaFactor: 1
-      Durability: 300
-      DurabilityPerLevel: 50
-      Cost:
-        BjornHide: { Amount: 1, PerLevel: 1 }
-        LeatherScraps: { Amount: 3, PerLevel: 1 }
+      SlotCost: { Fittings: { Bronze: { Amount: 1 } }, Lames: { Bronze: { Amount: 2 } }, Chain: { Bronze: { Amount: 2 } } }
     Cuff:
       Knockback: 20
       Backstab: 6
       Cost:
         Bronze: { Amount: 1, PerLevel: 1 }
+      SlotCost: { Fittings: { Bronze: { Amount: 1 } }, Mechanism: { Bronze: { Amount: 1 } }, Gears: { Bronze: { Amount: 2 } } }
   Spear:
     Head:
       Damage: { Pierce: 35 }
@@ -670,6 +668,7 @@ Iron:
       ToolTier: 3
       Cost:
         Iron: { Amount: 8, PerLevel: 4 }
+      SlotCost: { Mechanism: { Iron: { Amount: 1 } } }
     Plate:
       Block: 5
       BlockPerLevel: 1
@@ -678,17 +677,15 @@ Iron:
       Parry: 6
       Cost:
         Iron: { Amount: 2 }
+      SlotCost: { Mechanism: { Iron: { Amount: 1 } }, Gears: { Iron: { Amount: 2 } } }
     Grip:
-      StaminaFactor: 0.97
-      Durability: 300
-      DurabilityPerLevel: 50
-      Cost:
-        LeatherScraps: { Amount: 6, PerLevel: 6 }
+      SlotCost: { Fittings: { Iron: { Amount: 1 } }, Lames: { Iron: { Amount: 2 } }, Chain: { Iron: { Amount: 2 } } }
     Cuff:
       Knockback: 20
       Backstab: 6
       Cost:
         Iron: { Amount: 2, PerLevel: 2 }
+      SlotCost: { Fittings: { Iron: { Amount: 1 } }, Mechanism: { Iron: { Amount: 1 } }, Gears: { Iron: { Amount: 2 } } }
   Spear:
     Head:
       Damage: { Pierce: 55 }
@@ -1172,6 +1169,7 @@ Silver:
       Cost:
         Silver: { Amount: 6, PerLevel: 1 }
         WolfClaw: { Amount: 6 }
+      SlotCost: { Mechanism: { Silver: { Amount: 1 } } }
     Plate:
       Block: 5
       BlockPerLevel: 1
@@ -1180,17 +1178,15 @@ Silver:
       Parry: 6
       Cost:
         Silver: { Amount: 2 }
+      SlotCost: { Mechanism: { Silver: { Amount: 1 } }, Gears: { Silver: { Amount: 2 } } }
     Grip:
-      StaminaFactor: 0.94
-      Durability: 300
-      DurabilityPerLevel: 50
-      Cost:
-        WolfHairBundle: { Amount: 10, PerLevel: 1 }
+      SlotCost: { Fittings: { Silver: { Amount: 1 } }, Lames: { Silver: { Amount: 2 } }, Chain: { Silver: { Amount: 2 } } }
     Cuff:
       Knockback: 20
       Backstab: 6
       Cost:
         Silver: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Fittings: { Silver: { Amount: 1 } }, Mechanism: { Silver: { Amount: 1 } }, Gears: { Silver: { Amount: 2 } } }
   Spear:
     Head:
       Damage: { Pierce: 75 }
@@ -1679,6 +1675,7 @@ BlackMetal:
       Cost:
         BlackMetal: { Amount: 2, PerLevel: 1 }
         UndeadBjornRibcage: { Amount: 1 }
+      SlotCost: { Mechanism: { BlackMetal: { Amount: 1 } } }
     Plate:
       Block: 5
       BlockPerLevel: 1
@@ -1687,18 +1684,15 @@ BlackMetal:
       Parry: 6
       Cost:
         BlackMetal: { Amount: 1 }
+      SlotCost: { Mechanism: { BlackMetal: { Amount: 1 } }, Gears: { BlackMetal: { Amount: 2 } } }
     Grip:
-      StaminaFactor: 0.91
-      Durability: 300
-      DurabilityPerLevel: 50
-      Cost:
-        BjornHide: { Amount: 2, PerLevel: 1 }
-        LinenThread: { Amount: 4, PerLevel: 2 }
+      SlotCost: { Fittings: { BlackMetal: { Amount: 1 } }, Lames: { BlackMetal: { Amount: 2 } }, Chain: { BlackMetal: { Amount: 2 } } }
     Cuff:
       Knockback: 20
       Backstab: 6
       Cost:
         BlackMetal: { Amount: 1, PerLevel: 1 }
+      SlotCost: { Fittings: { BlackMetal: { Amount: 1 } }, Mechanism: { BlackMetal: { Amount: 1 } }, Gears: { BlackMetal: { Amount: 2 } } }
   Spear:
     Head:
       Damage: { Pierce: 95 }
@@ -2204,6 +2198,7 @@ Mistlands:
       Cost:
         BlackMetal: { Amount: 3, PerLevel: 1 }
         Eitr: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Mechanism: { Iron: { Amount: 1 }, Eitr: { Amount: 1 } } }
     Plate:
       Block: 5
       BlockPerLevel: 1
@@ -2213,18 +2208,16 @@ Mistlands:
       Cost:
         BlackMetal: { Amount: 1 }
         Iron: { Amount: 1 }
+      SlotCost: { Mechanism: { Iron: { Amount: 1 }, Eitr: { Amount: 1 } }, Gears: { Iron: { Amount: 2 }, Eitr: { Amount: 1 } } }
     Grip:
-      StaminaFactor: 0.88
-      Durability: 300
-      DurabilityPerLevel: 50
-      Cost:
-        ScaleHide: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Fittings: { Iron: { Amount: 1 }, Eitr: { Amount: 1 } }, Lames: { Iron: { Amount: 2 }, Eitr: { Amount: 1 } }, Chain: { Iron: { Amount: 2 }, Eitr: { Amount: 1 } } }
     Cuff:
       Knockback: 20
       Backstab: 6
       Cost:
         BlackMetal: { Amount: 1, PerLevel: 1 }
         Iron: { Amount: 1 }
+      SlotCost: { Fittings: { Iron: { Amount: 1 }, Eitr: { Amount: 1 } }, Mechanism: { Iron: { Amount: 1 }, Eitr: { Amount: 1 } }, Gears: { Iron: { Amount: 2 }, Eitr: { Amount: 1 } } }
   Spear:
     Head:
       Damage: { Pierce: 115 }
@@ -2724,6 +2717,7 @@ Flametal:
       ToolTier: 3
       Cost:
         FlametalNew: { Amount: 5, PerLevel: 1 }
+      SlotCost: { Mechanism: { FlametalNew: { Amount: 1 } } }
     Plate:
       Block: 5
       BlockPerLevel: 1
@@ -2732,18 +2726,15 @@ Flametal:
       Parry: 6
       Cost:
         FlametalNew: { Amount: 1, PerLevel: 1 }
+      SlotCost: { Mechanism: { FlametalNew: { Amount: 1 } }, Gears: { FlametalNew: { Amount: 2 } } }
     Grip:
-      StaminaFactor: 0.85
-      Durability: 300
-      DurabilityPerLevel: 50
-      Cost:
-        AskHide: { Amount: 2, PerLevel: 1 }
-        MorgenSinew: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Fittings: { FlametalNew: { Amount: 1 } }, Lames: { FlametalNew: { Amount: 2 } }, Chain: { FlametalNew: { Amount: 2 } } }
     Cuff:
       Knockback: 20
       Backstab: 6
       Cost:
         FlametalNew: { Amount: 1, PerLevel: 1 }
+      SlotCost: { Fittings: { FlametalNew: { Amount: 1 } }, Mechanism: { FlametalNew: { Amount: 1 } }, Gears: { FlametalNew: { Amount: 2 } } }
   # Flametal's second style, with the same numbers. Its bars are made at the black forge from flametal and frozen fuel.
   Spear:
     Head:
@@ -3239,6 +3230,7 @@ Embersteel:
       ToolTier: 3
       Cost:
         VAE_Embersteel: { Amount: 5, PerLevel: 1 }
+      SlotCost: { Mechanism: { VAE_Embersteel: { Amount: 1 } } }
     Plate:
       Block: 5
       BlockPerLevel: 1
@@ -3247,18 +3239,15 @@ Embersteel:
       Parry: 6
       Cost:
         VAE_Embersteel: { Amount: 1, PerLevel: 1 }
+      SlotCost: { Mechanism: { VAE_Embersteel: { Amount: 1 } }, Gears: { VAE_Embersteel: { Amount: 2 } } }
     Grip:
-      StaminaFactor: 0.85
-      Durability: 300
-      DurabilityPerLevel: 50
-      Cost:
-        AskHide: { Amount: 2, PerLevel: 1 }
-        MorgenSinew: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Fittings: { VAE_Embersteel: { Amount: 1 } }, Lames: { VAE_Embersteel: { Amount: 2 } }, Chain: { VAE_Embersteel: { Amount: 2 } } }
     Cuff:
       Knockback: 20
       Backstab: 6
       Cost:
         VAE_Embersteel: { Amount: 1, PerLevel: 1 }
+      SlotCost: { Fittings: { VAE_Embersteel: { Amount: 1 } }, Mechanism: { VAE_Embersteel: { Amount: 1 } }, Gears: { VAE_Embersteel: { Amount: 2 } } }
   Spear:
     Head:
       Damage: { Pierce: 135 }
@@ -3757,6 +3746,7 @@ Gold:
       Cost:
         VAE_GoldFistHead: { Amount: 1 }
         Gold: { PerLevel: 3 }
+      SlotCost: { Mechanism: { Gold: { Amount: 1 } } }
     Plate:
       Block: 5
       BlockPerLevel: 1
@@ -3765,17 +3755,15 @@ Gold:
       Parry: 6
       Cost:
         Gold: { Amount: 4, PerLevel: 1 }
+      SlotCost: { Mechanism: { Gold: { Amount: 1 } }, Gears: { Gold: { Amount: 2 } } }
     Grip:
-      StaminaFactor: 0.82
-      Durability: 400
-      DurabilityPerLevel: 50
-      Cost:
-        Frostwood: { Amount: 5, PerLevel: 3 }
+      SlotCost: { Fittings: { Gold: { Amount: 1 } }, Lames: { Gold: { Amount: 2 } }, Chain: { Gold: { Amount: 2 } } }
     Cuff:
       Knockback: 20
       Backstab: 6
       Cost:
         Gold: { Amount: 4, PerLevel: 1 }
+      SlotCost: { Fittings: { Gold: { Amount: 1 } }, Mechanism: { Gold: { Amount: 1 } }, Gears: { Gold: { Amount: 2 } } }
   Spear:
     Head:
       Damage: { Pierce: 170 }
@@ -5831,6 +5819,10 @@ DeerHide:
         DeerHide: { Amount: 3, PerLevel: 1 }
       SlotCost: { Binding: { DeerHide: { Amount: 1 } } }
     Cuff:
+      Knockback: 20
+      Backstab: 6
+      Cost:
+        DeerHide: { Amount: 3, PerLevel: 1 }
       SlotCost: { Binding: { DeerHide: { Amount: 1 } } }
   Shortbow:
     Grip:
@@ -5947,6 +5939,10 @@ BearHide:
         BjornHide: { Amount: 4, PerLevel: 2 }
       SlotCost: { Binding: { BjornHide: { Amount: 1 } } }
     Cuff:
+      Knockback: 20
+      Backstab: 6
+      Cost:
+        BjornHide: { Amount: 3, PerLevel: 1 }
       SlotCost: { Binding: { BjornHide: { Amount: 1 } } }
   Shortbow:
     Grip:
@@ -6063,6 +6059,10 @@ TrollHide:
         TrollHide: { Amount: 6, PerLevel: 6 }
       SlotCost: { Binding: { TrollHide: { Amount: 1 } } }
     Cuff:
+      Knockback: 20
+      Backstab: 6
+      Cost:
+        TrollHide: { Amount: 3, PerLevel: 1 }
       SlotCost: { Binding: { TrollHide: { Amount: 1 } } }
   Shortbow:
     Grip:
@@ -6177,6 +6177,10 @@ RedJute:
         JuteRed: { Amount: 10, PerLevel: 1 }
       SlotCost: { Binding: { JuteRed: { Amount: 1 } } }
     Cuff:
+      Knockback: 20
+      Backstab: 6
+      Cost:
+        JuteRed: { Amount: 3, PerLevel: 1 }
       SlotCost: { Binding: { JuteRed: { Amount: 1 } } }
   Shortbow:
     Grip:
@@ -6291,6 +6295,10 @@ Linen:
         LinenThread: { Amount: 6, PerLevel: 3 }
       SlotCost: { Binding: { LinenThread: { Amount: 2 } } }
     Cuff:
+      Knockback: 20
+      Backstab: 6
+      Cost:
+        LinenThread: { Amount: 6, PerLevel: 2 }
       SlotCost: { Binding: { LinenThread: { Amount: 2 } } }
   Shortbow:
     Grip:
@@ -6405,6 +6413,10 @@ BlueJute:
         JuteBlue: { Amount: 2, PerLevel: 1 }
       SlotCost: { Binding: { JuteBlue: { Amount: 1 } } }
     Cuff:
+      Knockback: 20
+      Backstab: 6
+      Cost:
+        JuteBlue: { Amount: 3, PerLevel: 1 }
       SlotCost: { Binding: { JuteBlue: { Amount: 1 } } }
   Shortbow:
     Grip:
@@ -6519,6 +6531,10 @@ MorgenSinew:
         MorgenSinew: { Amount: 4, PerLevel: 2 }
       SlotCost: { Binding: { MorgenSinew: { Amount: 1 } } }
     Cuff:
+      Knockback: 20
+      Backstab: 6
+      Cost:
+        MorgenSinew: { Amount: 3, PerLevel: 1 }
       SlotCost: { Binding: { MorgenSinew: { Amount: 1 } } }
   Shortbow:
     Grip:
@@ -6633,6 +6649,10 @@ MooseSinew:
         MooseSinew: { Amount: 5, PerLevel: 3 }
       SlotCost: { Binding: { MooseSinew: { Amount: 1 } } }
     Cuff:
+      Knockback: 20
+      Backstab: 6
+      Cost:
+        MooseSinew: { Amount: 3, PerLevel: 1 }
       SlotCost: { Binding: { MooseSinew: { Amount: 1 } } }
   Shortbow:
     Grip:

@@ -12,12 +12,15 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
         internal readonly string Name;
         internal readonly MaterialKind Kinds;
+        // As a PartMaterial's.
+        internal readonly string NameToken;
         // Null where only the mod's own materials of those kinds go in it. Set once another mod has added to the component.
         private readonly PartMaterial[] taken;
 
-        internal MaterialSlot(string name, MaterialKind kinds, PartMaterial[] taken = null) {
+        internal MaterialSlot(string name, MaterialKind kinds, string text = null, PartMaterial[] taken = null) {
             Name = name;
             Kinds = kinds;
+            NameToken = text ?? $"$vae_slot_{name}".ToLowerInvariant();
             this.taken = taken;
         }
 
@@ -25,9 +28,11 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         internal static readonly MaterialSlot Wrap = new MaterialSlot("Wrap", MaterialKind.Leather), Binding = new MaterialSlot("Binding", MaterialKind.Leather),
             Timber = new MaterialSlot("Wood", MaterialKind.Wood), Fittings = new MaterialSlot("Fittings", MaterialKind.Metal),
             Metal = new MaterialSlot(Whole, MaterialKind.Metal), Bone = new MaterialSlot(Whole, MaterialKind.Bone), Bones = new MaterialSlot("Bone", MaterialKind.Bone | MaterialKind.RareBone), PlainBone = new MaterialSlot("Bone", MaterialKind.Bone), Shell = new MaterialSlot("Shell", MaterialKind.Shell),
-            Scale = new MaterialSlot("Scale", MaterialKind.Scale);
+            Scale = new MaterialSlot("Scale", MaterialKind.Scale),
+            // The works of a fist weapon: what drives them, and where more of it goes in.
+            Mechanism = new MaterialSlot("Mechanism", MaterialKind.Metal), Gears = new MaterialSlot("Gears", MaterialKind.Metal),
+            Lames = new MaterialSlot("Lames", MaterialKind.Metal), Chain = new MaterialSlot("Chain", MaterialKind.Metal);
 
-        internal string NameToken => $"$vae_slot_{Name}".ToLowerInvariant();
         internal bool Takes(PartMaterial material) => taken == null ? IsFor(material) : taken.Contains(material);
         // Whether the mod itself makes it of that.
         internal bool IsFor(PartMaterial material) => material.IsOwn && (Kinds & material.Kind) != 0;
@@ -66,6 +71,10 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         private readonly HashSet<(int Shape, int Slot, PartMaterial Material)> named = new HashSet<(int, int, PartMaterial)>();
         // The shape another mod's is outlined like, whose fitted parts sit on it.
         private readonly Dictionary<int, string> fits = new Dictionary<int, string>();
+        // What another mod's is called.
+        private readonly Dictionary<int, string> texts = new Dictionary<int, string>();
+        // The shapes that took the place of ones the mod no longer has, by the name of those.
+        protected readonly Dictionary<string, int> Replaced = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         // Whether any of the mod's own shapes is of more than one material. Such a component has its metal on the metal layout and everything
         // else on the grip layout, painted in each material.
         internal bool Mixes { get; private set; }
@@ -97,7 +106,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         }
 
         internal string NameToken => $"$vae_{Key}".ToLowerInvariant();
-        internal string ShapeToken(int shape) => $"$vae_{Key}_{Shapes[shape]}".ToLowerInvariant();
+        internal string ShapeToken(int shape) => texts.TryGetValue(shape, out string text) ? text : $"$vae_{Key}_{Shapes[shape]}".ToLowerInvariant();
 
         // At most PartChoice.Slots of them. The first gives the part its numbers.
         internal IReadOnlyList<MaterialSlot> SlotsOf(int shape) => made.TryGetValue(shape, out MaterialSlot[] slots) ? slots : whole;
@@ -122,6 +131,13 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             return new PartChoice(shape, SlotsOf(shape).Select(slot => slot.Beside(material)).ToArray());
         }
 
+        // What a part saved with a shape the mod no longer has is now: each slot of the first of its materials that goes in it. Null
+        // for a shape there never was.
+        internal PartChoice? Replacing(string shape, PartMaterial[] materials) {
+            if (Replaced.TryGetValue(shape, out int now) == false) { return null; }
+            return new PartChoice(now, SlotsOf(now).Select(slot => materials.FirstOrDefault(slot.Takes) ?? slot.Beside(materials[0])).ToArray());
+        }
+
         // The shape a plain weapon of a material has. What leads it has to come in the material, and another mod's may come in no
         // shapes but that mod's.
         internal int PlainIn(PartMaterial material) {
@@ -130,16 +146,16 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         }
 
         // Another mod's shape, with the materials it names for each slot.
-        internal int Add(string shape, MaterialSlot[] slots, IReadOnlyList<PartMaterial>[] materials, string outline) {
+        internal void Add(string shape, string text, MaterialSlot[] slots, IReadOnlyList<PartMaterial>[] materials, string outline) {
             int number = shapes.Count;
             shapes.Add(shape);
+            texts[number] = text;
             made[number] = slots;
             if (outline != null) { fits[number] = OutlineOf(Find(outline)); }
             for (int slot = 0; slot < slots.Length; slot++) {
                 foreach (PartMaterial material in materials[slot]) { named.Add((number, slot, material)); }
             }
             Settle();
-            return number;
         }
 
         internal void AlsoOf(int shape, PartMaterial material) => named.Add((shape, 0, material));
@@ -147,7 +163,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         // Works out anew what goes in each slot: what is of its kinds or named for it, and has numbers for this component.
         internal void Settle() {
             for (int shape = 0; shape < Shapes.Count; shape++) {
-                made[shape] = SlotsOf(shape).Select((slot, i) => new MaterialSlot(slot.Name, slot.Kinds, WeaponCatalog.Materials
+                made[shape] = SlotsOf(shape).Select((slot, i) => new MaterialSlot(slot.Name, slot.Kinds, slot.NameToken, WeaponCatalog.Materials
                     .Where(material => ((slot.Kinds & material.Kind) != 0 || named.Contains((shape, i, material))) && WeaponSettings.HasStats(material, this)).ToArray())).ToArray();
             }
         }
@@ -170,7 +186,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         internal TStats StatsOf(WeaponBuild build) => (TStats)WeaponSettings.Stats(build, Part);
     }
 
-    // The name of a shape is saved in items, so never change it. It is also its key in Parts.yaml, the end of its model's and
+    // The name of a shape is saved in items, so one that goes needs a Was. It is also its key in Parts.yaml, the end of its model's and
     // its text's name, and what the console command takes.
     internal sealed class WeaponComponent<TShape, TStats> : WeaponComponent<TStats> where TShape : struct, Enum where TStats : PartStats {
         internal WeaponComponent(string name, TShape plain = default, MaterialKind kinds = MaterialKind.Metal) : base(name, typeof(TShape), Convert.ToInt32(plain), kinds) { }
@@ -179,6 +195,17 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
         internal WeaponComponent<TShape, TStats> Of(TShape shape, params MaterialSlot[] slots) {
             Make(Convert.ToInt32(shape), slots);
+            return this;
+        }
+
+        // Every shape of the same.
+        internal WeaponComponent<TShape, TStats> All(params MaterialSlot[] slots) {
+            for (int shape = 0; shape < Shapes.Count; shape++) { Make(shape, slots); }
+            return this;
+        }
+
+        internal WeaponComponent<TShape, TStats> Was(string name, TShape now) {
+            Replaced.Add(name, Convert.ToInt32(now));
             return this;
         }
 

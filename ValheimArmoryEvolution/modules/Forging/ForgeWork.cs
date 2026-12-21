@@ -93,8 +93,10 @@ namespace ValheimArmoryEvolution.modules.Forging {
             return item == null || player.IsKnownMaterial(item.m_itemData.m_shared.m_name);
         }
 
+        internal static int LastLevel => ForgeAddon.All.Length + 1;
+
         // The level a forge works a material at: that of Materials.yaml, or the highest it can have.
-        internal static int LevelFor(PartMaterial material) => Mathf.Min(WeaponSettings.Tier(material).ForgeLevel, ForgeAddon.All.Length + 1);
+        internal static int LevelFor(PartMaterial material) => Mathf.Min(WeaponSettings.Tier(material).ForgeLevel, LastLevel);
 
         // Why the work cannot be done now, ready to show, or null when it can.
         internal string Problem(Player player, CraftingStation forge) {

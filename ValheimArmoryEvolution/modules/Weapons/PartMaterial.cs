@@ -4,9 +4,6 @@ using System.Linq;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    // A component says which of these its parts come in. The rare bones are those only a bow is made of.
-    [Flags] public enum MaterialKind { Metal = 1, Wood = 2, Bone = 4, Scale = 8, Leather = 16, Shell = 32, RareBone = 64 }
-
     // What a part is made of. Its name is saved in items, so never change it. Its number holds only until the game closes.
     internal sealed class PartMaterial {
         private static readonly List<PartMaterial> numbered = new List<PartMaterial> { null };
@@ -35,6 +32,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         internal readonly MaterialKind Kind;
         // The item whose picture stands for it at the forge.
         internal readonly string Item;
+        // What it is called, for the game to translate. Another mod's may be no token but the words themselves.
+        internal readonly string NameToken;
         // One of the mod's own, which lends another mod's what that does not have: itself for the mod's own.
         internal readonly PartMaterial Like;
         // The metal found beside it, which a metal is itself, and what a weapon of that metal is wound with and has its haft of.
@@ -54,22 +53,21 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
         private PartMaterial(string name, MaterialKind kind, string item, PartMaterial metal = null) {
             Number = numbered.Count;
-            (Name, Kind, Item) = (name, kind, item);
+            (Name, Kind, Item, NameToken) = (name, kind, item, $"$vae_material_{name}".ToLowerInvariant());
             Like = this;
             this.metal = metal ?? this;
             numbered.Add(this);
         }
 
         // Another mod's.
-        internal PartMaterial(PartMaterial like, string name, MaterialKind kind, string item) {
+        internal PartMaterial(PartMaterial like, string name, MaterialKind kind, string item, string text) {
             Number = numbered.Count;
-            (Name, Kind, Item, Like) = (name, kind, item, like);
+            (Name, Kind, Item, NameToken, Like) = (name, kind, item, text, like);
             metal = kind == MaterialKind.Metal ? this : like.metal;
             (leather, wood) = (like.metal.leather, like.metal.wood);
             numbered.Add(this);
         }
 
-        internal string NameToken => $"$vae_material_{Name}".ToLowerInvariant();
         // False for another mod's.
         internal bool IsOwn => Like == this;
 

@@ -2,7 +2,7 @@ using System.ComponentModel;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    public class GemStats {
+    internal class GemStats {
         public string Item;
         public Damages Damage;
         public Damages DamagePerLevel;
@@ -17,18 +17,18 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         public GravityMarkStats GravityMark;
     }
 
-    public class GlowStats {
+    internal class GlowStats {
         public float MistRange;
         public float LightRange;
     }
 
-    public class DarkMistStats {
+    internal class DarkMistStats {
         public float Duration;
         public float Weakens;
         public float OnBosses;
     }
 
-    public class SiphonStats {
+    internal class SiphonStats {
         public float Duration;
         public float Interval;
         public float Health;
@@ -37,13 +37,13 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         public float KillStamina;
     }
 
-    public class SunderStats {
+    internal class SunderStats {
         public float Duration;
         public float PerStack;
         public int MostStacks;
     }
 
-    public class GravityMarkStats {
+    internal class GravityMarkStats {
         public float Duration;
         public float Interval;
         public float PullRange;

@@ -154,28 +154,43 @@ Weapons:
       - { Animation: sword_secondary, Speed: 1.7, Damage: 2.2, Angle: 40 }
       Secondary: { Animation: knife_secondary }
   Fist:
-    Knuckles:
-      Combo:
-      - { Animation: unarmed_attack0, Speed: 1.25, Damage: 0.8 }
-      - { Animation: unarmed_attack0, Speed: 1.25, Damage: 0.8 }
-      - { Animation: unarmed_attack0, Speed: 1.1, Damage: 1.6 }
-      Secondary: { Animation: unarmed_kick }
-    Claws:
+    Talons:
       Combo:
       - { Animation: unarmed_attack0, Damage: 0.8 }
       - { Animation: unarmed_attack0, Damage: 1.6 }
       Secondary: { Animation: unarmed_kick }
-    PunchBlade:
+    Spikes:
+      Combo:
+      - { Animation: unarmed_attack0, Speed: 1.25, Damage: 0.85 }
+      - { Animation: unarmed_attack0, Speed: 1.25, Damage: 0.85 }
+      - { Animation: unarmed_attack0, Speed: 1.1, Damage: 1.7 }
+      Secondary: { Animation: unarmed_kick }
+    Rams:
       Combo:
       - { Animation: unarmed_attack0, Damage: 0.8 }
-      - { Animation: unarmed_attack0, Damage: 1.6 }
-      Secondary: { Animation: unarmed_kick }
-    Gauntlet:
+      - { Animation: unarmed_attack0, Damage: 1.6, Stagger: 1.5, Knockback: 1.5 }
+      Secondary: { Animation: unarmed_attack0, Speed: 0.7, Damage: 2.5, Stagger: 0.5, Knockback: 1.5 }
+    Colossus:
       Weight: Heavy
       Combo:
       - { Animation: unarmed_attack0, Speed: 0.85, Damage: 0.8, Stagger: 1.5 }
       - { Animation: unarmed_attack0, Speed: 0.85, Damage: 1.6, Stagger: 2 }
-      Secondary: { Animation: unarmed_kick }
+      Secondary: { Animation: mace_secondary, Damage: 2.5, Stagger: 0.4, Knockback: 0.75, Radius: 2.5 }
+    Stake:
+      Combo:
+      - { Animation: unarmed_attack0, Speed: 0.9, Damage: 0.8 }
+      - { Animation: unarmed_attack0, Speed: 0.9, Damage: 1.6 }
+      Secondary: { Animation: sword_secondary, Damage: 2.5, Stagger: 0.2, Knockback: 0.25 }
+    Jaws:
+      Combo:
+      - { Animation: unarmed_attack0, Damage: 0.8 }
+      - { Animation: unarmed_attack0, Damage: 1.6 }
+      Secondary: { Animation: knife_secondary, Damage: 2.5, Stagger: 0.25, Knockback: 0.5 }
+    Hooks:
+      Combo:
+      - { Animation: swing_longsword1, Speed: 1.1, Damage: 0.7, Angle: 110 }
+      - { Animation: unarmed_attack0, Damage: 1.5 }
+      Secondary: { Animation: swing_longsword1, Speed: 0.8, Damage: 2, Angle: 120, Stagger: 0.3, Knockback: -0.75 }
   Spear:
     Javelin:
       Combo:
@@ -343,30 +358,48 @@ Weapons:
       - { Animation: atgeir_secondary, Angle: 360, Damage: 1.6, Knockback: 1.5 }
       Secondary: { Animation: swing_sledge, Damage: 1.5, Knockback: 2, Radius: 5 }
 FistPairs:
-  Knuckles:
+  Talons:
+    Combo:
+    - { Animation: unarmed_attack0, Hands: Main }
+    - { Animation: unarmed_attack1, Hands: Off, Damage: 2 }
+    Secondary: { Animation: unarmed_kick }
+  Spikes:
     Combo:
     - { Animation: unarmed_attack0, Hands: Main, Speed: 1.25 }
     - { Animation: unarmed_attack1, Hands: Off, Speed: 1.25 }
     - { Animation: unarmed_attack0, Hands: Main, Speed: 1.25 }
     - { Animation: unarmed_attack1, Hands: Off, Speed: 1.25, Damage: 2 }
     Secondary: { Animation: unarmed_kick }
-  Claws:
+  Rams:
     Combo:
-    - { Animation: unarmed_attack0, Hands: Main }
-    - { Animation: unarmed_attack1, Hands: Off, Damage: 2 }
-    Secondary: { Animation: unarmed_kick }
-  PunchBlade:
-    Combo:
-    - { Animation: dual_knives0, Hands: Main }
-    - { Animation: dual_knives1, Hands: Off }
-    - { Animation: dual_knives2, Hands: Both }
-    Secondary: { Animation: dual_knives_secondary, Hands: Both }
-  Gauntlet:
+    - { Animation: unarmed_attack0, Hands: Main, Speed: 1.15 }
+    - { Animation: unarmed_attack1, Hands: Off, Speed: 1.15 }
+    - { Animation: dual_knives2, Hands: Both, Stagger: 1.5, Knockback: 2 }
+    Secondary: { Animation: dual_knives2, Hands: Both, Speed: 0.7, Damage: 1.25, Stagger: 0.5 }
+  Colossus:
     Combo:
     - { Animation: dualaxes0, Hands: Main, Stagger: 2 }
     - { Animation: dualaxes1, Hands: Off, Stagger: 2 }
     - { Animation: dualaxes2, Hands: MainThenOff, Stagger: 2 }
-    Secondary: { Animation: dualaxes_secondary, Hands: Both, Overhead: true, Stagger: 2 }
+    Secondary: { Animation: dualaxes_secondary, Hands: Both, Overhead: true, Damage: 1.25, Stagger: 0.4, Knockback: 0.75 }
+  Stake:
+    Combo:
+    - { Animation: dual_knives0, Hands: Main, Speed: 0.8 }
+    - { Animation: dual_knives1, Hands: Off, Speed: 0.8 }
+    - { Animation: dual_knives2, Hands: Both, Speed: 0.8 }
+    Secondary: { Animation: dual_knives_secondary, Hands: Both, Damage: 1.4, Stagger: 0.2, Knockback: 0.25 }
+  Jaws:
+    Combo:
+    - { Animation: dualaxes0, Hands: Main, Speed: 0.9 }
+    - { Animation: dualaxes1, Hands: Off, Speed: 0.9 }
+    - { Animation: dual_knives2, Hands: Both, Speed: 0.9, Damage: 1.1 }
+    Secondary: { Animation: dual_knives_secondary, Hands: Both, Damage: 1.3, Stagger: 0.25, Knockback: 0.5 }
+  Hooks:
+    Combo:
+    - { Animation: dualaxes0, Hands: Main, Speed: 1.1 }
+    - { Animation: dualaxes1, Hands: Off, Speed: 1.1 }
+    - { Animation: dualaxes2, Hands: OffThenMain, Speed: 1.1 }
+    Secondary: { Animation: dualaxes_secondary, Hands: Both, Overhead: false, Angle: 120, Damage: 1.2, Stagger: 0.3, Knockback: -0.75 }
 Pairs:
   Quick:
     Combo:

@@ -4,7 +4,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
     // What a part's shape does, on top of what its material gives. Everything multiplies except Slash, Pierce and Blunt, which
     // part of those three damages together is of that kind, and those from Range to Spread, which are added up.
-    public class PartStyle {
+    // API.StyleStat has the name of each field.
+    internal class PartStyle {
         [DefaultValue(1f)] public float Damage = 1f;
         [DefaultValue(1f)] public float Chop = 1f;
         [DefaultValue(1f)] public float Stamina = 1f;

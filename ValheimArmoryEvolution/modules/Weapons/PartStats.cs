@@ -3,7 +3,7 @@ using System.ComponentModel;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    public class Damages {
+    internal class Damages {
         public float Slash, Pierce, Blunt, Chop, Fire, Frost, Lightning, Poison, Spirit;
 
         internal HitData.DamageTypes ToGame(float factor = 1f) => new HitData.DamageTypes {
@@ -13,19 +13,19 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         };
     }
 
-    public class PartCost {
+    internal class PartCost {
         public int Amount;
         public int PerLevel;
     }
 
     // What a part gets from its material, by the job it does in the weapon.
-    public abstract class PartStats {
+    internal abstract class PartStats {
         public Dictionary<string, PartCost> Cost;
         // What the material costs as one of a shape's other materials, by the name of its slot, where that is not Cost.
         public Dictionary<string, Dictionary<string, PartCost>> SlotCost;
     }
 
-    public class LeadStats : PartStats {
+    internal class LeadStats : PartStats {
         public Damages Damage;
         public Damages DamagePerLevel;
         public float Stamina;
@@ -33,7 +33,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         public int ToolTier;
     }
 
-    public class GuardStats : PartStats {
+    internal class GuardStats : PartStats {
         public float Block;
         public float BlockPerLevel;
         public float Deflection;
@@ -41,19 +41,19 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         public float Parry;
     }
 
-    public class GripStats : PartStats {
+    internal class GripStats : PartStats {
         public float StaminaFactor;
         public float Durability;
         public float DurabilityPerLevel;
     }
 
-    public class EndStats : PartStats {
+    internal class EndStats : PartStats {
         public float Knockback;
         public float Backstab;
     }
 
     // A shield's face sets how it blocks and how heavy it is, and its rim how long it lasts. Its boss and emblem only cost.
-    public class FaceStats : PartStats {
+    internal class FaceStats : PartStats {
         public float Block;
         public float BlockPerLevel;
         public float Deflection;
@@ -62,16 +62,16 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         public float Weight;
     }
 
-    public class RimStats : PartStats {
+    internal class RimStats : PartStats {
         public float Durability;
         public float DurabilityPerLevel;
     }
 
-    public class FittingStats : PartStats { }
+    internal class FittingStats : PartStats { }
 
     // A bow's limbs set how it shoots and how its holder moves while drawing it: DrawnWalk and DrawnRun are parts of walking
     // and running speed, and a DrawnRun of 0 cannot run while drawing, as with the game's bows.
-    public class LimbStats : PartStats {
+    internal class LimbStats : PartStats {
         public Damages Damage;
         public Damages DamagePerLevel;
         public float DrawTime;
@@ -83,7 +83,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
     }
 
     // Spread: how far an arrow may stray, in degrees, when fully drawn.
-    public class BowGripStats : PartStats {
+    internal class BowGripStats : PartStats {
         [DefaultValue(1f)] public float StaminaFactor = 1f;
         public float Spread;
     }
@@ -91,7 +91,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
     // A crossbow's prod sets how it shoots and how its holder moves while loading it: ReloadWalk and ReloadRun are parts of
     // walking and running speed, and a ReloadRun of 0 cannot run while loading, as with the game's crossbows. SkilledReload is
     // the share of the reload time left at full skill.
-    public class ProdStats : PartStats {
+    internal class ProdStats : PartStats {
         public Damages Damage;
         public Damages DamagePerLevel;
         public float ReloadTime;

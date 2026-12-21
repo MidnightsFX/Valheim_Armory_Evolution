@@ -4,10 +4,7 @@ using System.Linq;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    // The names in the enums here are saved in items: never change one.
-    public enum WeaponType { Sword, Axe, Mace, Knife, Fist, Spear, Atgeir, Greatsword, Battleaxe, Sledge, Buckler, RoundShield, KiteShield, TowerShield, Shortbow, Longbow, Greatbow,
-        LightCrossbow, Crossbow, HeavyCrossbow }
-
+    // The names are saved in items: never change one.
     internal enum Gem {
         None = 0, Ruby, Amber, Silver, DragonTear, Wisp, Bloodstone, Iolite, Jade,
         AncientBlack, AncientGreen, AncientOrange, AncientPurple, Thunderstone, Frostfire, Thunderblood, Earthspirit,

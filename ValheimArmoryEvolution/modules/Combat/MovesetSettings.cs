@@ -5,12 +5,7 @@ using ValheimArmoryEvolution.modules.Weapons;
 
 namespace ValheimArmoryEvolution.modules.Combat {
 
-    // Which weapon lands a swing made with one in each hand. The last two are for animations that hit twice.
-    public enum Hands { Main, Off, Both, MainThenOff, OffThenMain }
-
-    public enum PairWeight { Quick, Light, Balanced, Heavy }
-
-    public class Swing {
+    internal class Swing {
         public string Animation;
         public Hands Hands;
         [DefaultValue(1f)] public float Speed = 1f;
@@ -25,14 +20,14 @@ namespace ValheimArmoryEvolution.modules.Combat {
         public float NextAfter;
     }
 
-    public class Moveset {
+    internal class Moveset {
         // For a weapon's own moveset: how heavy it counts beside one in the other hand.
         public PairWeight? Weight;
         public List<Swing> Combo;
         public Swing Secondary;
     }
 
-    public class MovesetFile {
+    internal class MovesetFile {
         // By weapon type and the shape of its leading part.
         public Dictionary<string, Dictionary<string, Moveset>> Weapons;
         public Dictionary<string, Moveset> FistPairs;
@@ -82,9 +77,8 @@ namespace ValheimArmoryEvolution.modules.Combat {
             if (lead.Weapon == WeaponType.Fist) { builtIn.FistPairs.Add(shape, Whole(pair, builtIn.FistPairs[plain])); }
         }
 
-        internal static Moveset BuiltIn(WeaponType weapon, string shape) {
-            return builtIn.Weapons.TryGetValue(weapon.ToString(), out Dictionary<string, Moveset> shapes) && shapes.TryGetValue(shape, out Moveset moves) ? moves : null;
-        }
+        // pair: a fist weapon on each hand.
+        internal static Moveset BuiltIn(WeaponComponent lead, int shape, bool pair) => (pair ? builtIn.FistPairs : builtIn.Weapons[lead.Weapon.ToString()])[lead.Shapes[shape]];
 
         internal static void Register() {
             YamlConfigManager.Register(new YamlConfigFile<MovesetFile>("Movesets.yaml") {
@@ -126,14 +120,15 @@ namespace ValheimArmoryEvolution.modules.Combat {
             };
         }
 
-        private static bool IsUsable(Swing swing) => string.IsNullOrEmpty(swing?.Animation) == false && swing.Speed >= 0.1f;
+        internal const float MinSpeed = 0.1f;
+        internal static bool IsUsable(Swing swing) => string.IsNullOrEmpty(swing?.Animation) == false && swing.Speed >= MinSpeed;
 
         private static ValidationReport Check(Dictionary<string, Moveset> movesets, Dictionary<string, Moveset> builtIn) {
             ValidationReport report = WeaponSettings.Names(movesets, builtIn.Keys, "a moveset");
             foreach (KeyValuePair<string, Moveset> entry in movesets ?? new Dictionary<string, Moveset>()) {
                 if (entry.Value == null) { continue; }
                 if (entry.Value.Combo?.All(IsUsable) == false || (entry.Value.Secondary != null && IsUsable(entry.Value.Secondary) == false)) {
-                    report.Warn($"A swing of {entry.Key} has no animation, or a speed below 0.1, and is left out.");
+                    report.Warn($"A swing of {entry.Key} has no animation, or a speed below {MinSpeed}, and is left out.");
                 }
             }
             return report;

@@ -57,8 +57,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             CheckBuiltIn();
         }
 
-        // Another mod's material has the forge level of the one it is like unless it names its own.
-        internal static void Add(PartMaterial material, int? forgeLevel) => builtInMaterials.Add(material.Name, new MaterialTier(forgeLevel ?? builtInMaterials[material.Like.Name].ForgeLevel));
+        // Another mod's material has the forge level of the one it is like where it names none.
+        internal static void Add(PartMaterial material, int forgeLevel) => builtInMaterials.Add(material.Name, new MaterialTier(forgeLevel > 0 ? forgeLevel : builtInMaterials[material.Like.Name].ForgeLevel));
         internal static void Add(PartMaterial material, WeaponComponent component, PartStats stats) => builtInMaterials[material.Name].Set(component, stats);
         internal static void Add(WeaponComponent component, string shape, PartStyle style) => builtInStyles[component.Weapon.ToString()][component.Name].Add(shape, style);
 

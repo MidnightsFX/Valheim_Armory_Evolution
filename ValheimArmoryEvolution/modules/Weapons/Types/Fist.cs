@@ -4,18 +4,29 @@ using ValheimArmoryEvolution.modules.Visuals;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    internal enum FistHead { Knuckles, Claws, PunchBlade, Gauntlet }
-    internal enum FistPlate { Band, Scales, Studded, Knotwork, Wolf, Dragon }
-    internal enum FistGrip { Leather, Linen, Fur, Mail }
-    internal enum FistCuff { Strap, Plated, Fur, Spiked, Wolf, Raven }
+    internal enum FistHead { Rams, Spikes, Talons, Colossus, Stake, Jaws, Hooks }
+    internal enum FistPlate { Keeled, Actuators, Dial, Hackles, Winch }
+    internal enum FistGrip { Capped, Lamed, Chained }
+    internal enum FistCuff { Barrel, Gothic, Cogged, Ruff, Furred }
 
     internal static class Fist {
         internal static readonly MeleeWeapon Definition = new MeleeWeapon(WeaponType.Fist,
-            lead: new WeaponComponent<FistHead, LeadStats>("Head", plain: FistHead.Claws),
-            guard: new WeaponComponent<FistPlate, GuardStats>("Plate"),
+            lead: new WeaponComponent<FistHead, LeadStats>("Head", plain: FistHead.Talons) { Sheet = "FistHeadMetal" }
+                .All(MaterialSlot.Metal, MaterialSlot.Mechanism)
+                .Was("Knuckles", FistHead.Rams).Was("Claws", FistHead.Talons).Was("PunchBlade", FistHead.Stake).Was("Gauntlet", FistHead.Colossus),
+            guard: new WeaponComponent<FistPlate, GuardStats>("Plate")
+                .Of(FistPlate.Keeled, MaterialSlot.Metal, MaterialSlot.Mechanism).Of(FistPlate.Actuators, MaterialSlot.Metal, MaterialSlot.Mechanism)
+                .Of(FistPlate.Dial, MaterialSlot.Metal, MaterialSlot.Gears).Of(FistPlate.Winch, MaterialSlot.Metal, MaterialSlot.Gears)
+                .Was("Band", FistPlate.Keeled).Was("Scales", FistPlate.Dial).Was("Studded", FistPlate.Actuators).Was("Knotwork", FistPlate.Winch)
+                .Was("Wolf", FistPlate.Hackles).Was("Dragon", FistPlate.Hackles),
             grip: new WeaponComponent<FistGrip, GripStats>("Grip")
-                .Only(FistGrip.Leather, MaterialKind.Leather).Only(FistGrip.Linen, MaterialKind.Leather).Of(FistGrip.Mail, MaterialSlot.Metal, MaterialSlot.Binding),
-            end: new WeaponComponent<FistCuff, EndStats>("Cuff").Of(FistCuff.Strap, MaterialSlot.Fittings, MaterialSlot.Binding)) {
+                .Of(FistGrip.Capped, MaterialSlot.Wrap, MaterialSlot.Fittings).Of(FistGrip.Lamed, MaterialSlot.Wrap, MaterialSlot.Lames).Of(FistGrip.Chained, MaterialSlot.Wrap, MaterialSlot.Chain)
+                .Was("Leather", FistGrip.Capped).Was("Linen", FistGrip.Capped).Was("Mail", FistGrip.Lamed).Was("Fur", FistGrip.Chained),
+            end: new WeaponComponent<FistCuff, EndStats>("Cuff")
+                .Of(FistCuff.Barrel, MaterialSlot.Metal, MaterialSlot.Binding, MaterialSlot.Mechanism).Of(FistCuff.Gothic, MaterialSlot.Metal, MaterialSlot.Binding, MaterialSlot.Mechanism)
+                .Of(FistCuff.Cogged, MaterialSlot.Metal, MaterialSlot.Gears).Of(FistCuff.Furred, new MaterialSlot(MaterialSlot.Whole, MaterialKind.Leather), MaterialSlot.Fittings)
+                .Was("Strap", FistCuff.Barrel).Was("Plated", FistCuff.Gothic).Was("Fur", FistCuff.Furred).Was("Spiked", FistCuff.Cogged)
+                .Was("Wolf", FistCuff.Ruff).Was("Raven", FistCuff.Ruff)) {
             // The game's fist weapons are a pair in one item, worn as part of the body. Ours are one a hand, made like a knife.
             Game = new GameWeapons {
                 Base = "KnifeCopper",
