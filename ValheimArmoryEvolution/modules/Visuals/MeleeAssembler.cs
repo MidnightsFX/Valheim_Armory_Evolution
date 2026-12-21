@@ -8,7 +8,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
 
     internal class MeleeAssembler : GemmedAssembler {
         // Along the hand, as the shells of fist weapons are drawn.
-        private static readonly Quaternion forward = Quaternion.LookRotation(Vector3.right, Vector3.up);
+        internal static readonly Quaternion Forward = Quaternion.LookRotation(Vector3.right, Vector3.up);
         // Where a haft comes out of the hand that holds it.
         private const float HandTop = 0.08f;
 
@@ -48,13 +48,15 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             lead.localPosition = guard.localPosition + models[1].Mark(joints.Lead);
 
             if (GetComponent<ShieldLunge>() == null) { gameObject.AddComponent<ShieldLunge>(); }
-            // Charms on a collar are of its bone, the material after its metal.
+            // Charms on a collar are of its bone, the material after its metal, and the chains on one of metal alone are of that.
             Hangings hangings = GetComponent<Hangings>();
             if (hangings == null && models[1].Hangs.Length > 0) { (hangings = gameObject.AddComponent<Hangings>()).Set(guard); }
-            if (hangings != null) { hangings.Show(models[1], Part(1).sharedMaterials.Skip(1).FirstOrDefault()); }
+            if (hangings != null) { hangings.Show(models[1], Part(1).sharedMaterials.Take(2).LastOrDefault()); }
 
-            Vector3 gemAt = (joints.GemBand ? PartModels.GemBand : models[joints.GemPart]).Mark("gem");
-            Fit(band, PartModels.GemBand, joints.GemBand && build.Gem != Gem.None ? PartModels.Band(build[joints.GemPart].Material) : null);
+            int bearer = build.Definition.GemPartOf(build);
+            bool banded = joints.GemBand && bearer == joints.GemPart;
+            Vector3 gemAt = (banded ? PartModels.GemBand : models[bearer]).Mark("gem");
+            Fit(band, PartModels.GemBand, banded && build.Gem != Gem.None ? PartModels.Band(build[bearer].Material) : null);
             HideBackGem(joints.Worn);
             PlaceGem(0, gemAt, Quaternion.identity, joints.GemSize, build);
             PlaceGem(1, new Vector3(gemAt.x, -gemAt.y, gemAt.z), Quaternion.Euler(0f, 0f, 180f), joints.GemSize, build);
@@ -68,14 +70,14 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             if (joints.Round == false) { leading.size = new Vector3(leading.size.x, 0f, leading.size.z); }
             if (aura != null) { Destroy(aura); }
             if (bare == false && build.Gem == Gem.Wisp) {
-                aura = WispGlow.AddTo(parts[joints.GemPart].transform, joints.Worn ? gemAt : new Vector3(gemAt.x, 0f, gemAt.z), clearsMist: carried);
+                aura = WispGlow.AddTo(parts[bearer].transform, joints.Worn ? gemAt : new Vector3(gemAt.x, 0f, gemAt.z), clearsMist: carried);
             } else if (bare == false) {
                 Mesh shell = GemAura.Shell(PartModels.Aura(build), build.Gem);
                 float from = joints.Neck ?? (joints.Headed ? HandTop - lead.localPosition.z : 0f);
                 aura = joints.Worn
                     ? GemAura.AddTo(lead, build.Gem, shell, from, shell.bounds.max.z, shell.bounds)
                     : GemAura.AddTo(lead, build.Gem, shell, from, leading.max.z, joints.Headed ? leading : null);
-                if (aura != null && joints.Worn) { aura.transform.SetLocalPositionAndRotation(models[0].Mark("base"), forward); }
+                if (aura != null && joints.Worn) { aura.transform.SetLocalPositionAndRotation(models[0].Mark("base"), Forward); }
             }
 
             leading.center += lead.localPosition;

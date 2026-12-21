@@ -4,7 +4,9 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
     internal class CompiledWeapon {
         internal WeaponBuild Build;
+        internal PartStyle Style;
         internal ItemDrop.ItemData.SharedData Shared;
+        internal Attack Secondary;
         internal Recipe Recipe;
         internal bool HasIcon;
         internal float DrawnWalk = 1f, DrawnRun, SkilledDraw = 0.2f;
@@ -30,6 +32,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             Fill(weapon);
             return weapon;
         }
+
+        internal static bool IsForged(ItemDrop.ItemData item, Attack secondary) => WeaponItems.TryGetBuild(item, out WeaponBuild build) && Get(build).Secondary == secondary;
 
         // The build without its gem and with shapes that change nothing, which the forge window measures what the shapes and
         // the gem do against. Never an item: it has no recipe or icon.

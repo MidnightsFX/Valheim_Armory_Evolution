@@ -24,9 +24,12 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             return PrefabManager.Instance.GetPrefab(prefab).GetComponent<ItemDrop>().m_itemData.m_shared;
         }
 
-        // Null when Gems.yaml names an item that does not exist, or that its mod has yet to add.
-        internal static Sprite IconOf(Gem gem) {
-            ItemDrop item = PrefabManager.Instance.GetPrefab(WeaponSettings.Stats(gem).Item)?.GetComponent<ItemDrop>();
+        // Null when Gems.yaml, or another mod's material, names an item that does not exist, or that its mod has yet to add.
+        internal static Sprite IconOf(Gem gem) => IconOf(WeaponSettings.Stats(gem).Item);
+        internal static Sprite IconOf(PartMaterial material) => IconOf(material.Item) ?? IconOf(material.Like.Item);
+
+        private static Sprite IconOf(string prefab) {
+            ItemDrop item = PrefabManager.Instance.GetPrefab(prefab)?.GetComponent<ItemDrop>();
             return item == null ? null : item.m_itemData.m_shared.m_icons.FirstOrDefault();
         }
 
@@ -39,7 +42,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             if (PartModels.Load() == false) { return; }
 
             foreach (WeaponDefinition weapon in WeaponCatalog.All) {
-                foreach (PartMaterial material in WeaponCatalog.Materials.Where(weapon.Components[0].Takes)) {
+                foreach (PartMaterial material in WeaponCatalog.Materials.Where(weapon.Components[0].ComesIn)) {
                     WeaponBuild build = WeaponBuild.Default(weapon.Type, material);
                     GameObject prefab = PrefabManager.Instance.CreateClonedPrefab($"VAE_{weapon.Type}{material}", weapon.Game.Base);
                     Transform attach = prefab.transform.Find("attach");
@@ -55,7 +58,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                     if (weapon is MeleeWeapon { Thrown: true }) {
                         // The game's point out of the lower side of the fist and are turned round for the ground. Ours point forward.
                         attach.localRotation = Quaternion.identity;
-                        ThrownSpear.Create(material, SharedOf(weapon.Game.Tiers[material]).m_secondaryAttack.m_attackProjectile, attach);
+                        ThrownSpear.Create(material, SharedOf(weapon.Game.Tier(material)).m_secondaryAttack.m_attackProjectile, attach);
                     }
                     // So that it lies on the ground as the game's own does.
                     if (weapon.Hold != null) { attach.localRotation *= weapon.Hold.AtRest; }
@@ -94,7 +97,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
         private static void Dress(ItemDrop.ItemData item, WeaponBuild build) {
             CompiledWeapon weapon = WeaponCompiler.Get(build);
-            item.m_shared = weapon.Shared;
+            // Epic Loot gives an indestructible weapon a copy of these, and would write in ours if it found them here instead.
+            if (item.m_shared?.m_icons != weapon.Shared.m_icons) { item.m_shared = weapon.Shared; }
             WeaponIcons.Request(weapon);
         }
 

@@ -1,25 +1,16 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    // The enums here are saved in items: add at the end, never renumber.
-    internal enum WeaponType { Sword, Axe, Mace, Knife, Fist, Spear, Atgeir, Greatsword, Battleaxe, Sledge, Buckler, RoundShield, KiteShield, TowerShield, Shortbow, Longbow, Greatbow,
+    // The names in the enums here are saved in items: never change one.
+    public enum WeaponType { Sword, Axe, Mace, Knife, Fist, Spear, Atgeir, Greatsword, Battleaxe, Sledge, Buckler, RoundShield, KiteShield, TowerShield, Shortbow, Longbow, Greatbow,
         LightCrossbow, Crossbow, HeavyCrossbow }
-
-    internal enum PartMaterial { Bronze = 1, Iron, Silver, BlackMetal, Mistlands, Flametal, Gold, Embersteel,
-        Wood, Bone, Corewood, Finewood, AncientBark, TarredWood, YggdrasilWood, Ashwood, Timberwood, SerpentScale,
-        DeerHide, BearHide, TrollHide, RedJute, Linen, BlueJute, MorgenSinew, MooseSinew,
-        WitheredBone, UndeadBjornRibcage, CharredBone, Chitin, Carapace }
-
-    // A component says which of these its parts come in. The rare bones are those only a bow is made of.
-    [Flags] internal enum MaterialKind { Metal = 1, Wood = 2, Bone = 4, Scale = 8, Leather = 16, Shell = 32, RareBone = 64 }
 
     internal enum Gem {
         None = 0, Ruby, Amber, Silver, DragonTear, Wisp, Bloodstone, Iolite, Jade,
-        AncientBlack, AncientGreen, AncientOrange, AncientPurple,
+        AncientBlack, AncientGreen, AncientOrange, AncientPurple, Thunderstone, Frostfire, Thunderblood, Earthspirit,
     }
 
     // One part as chosen at the forge: its style (the number of one of its component's shapes) and a material for each of
@@ -32,14 +23,14 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         internal readonly PartMaterial Material;
         private readonly PartMaterial second, third;
 
-        internal PartChoice(int style, PartMaterial material, PartMaterial second = default, PartMaterial third = default) {
+        internal PartChoice(int style, PartMaterial material, PartMaterial second = null, PartMaterial third = null) {
             Style = style;
             Material = material;
             this.second = second;
             this.third = third;
         }
 
-        internal PartChoice(int style, IReadOnlyList<PartMaterial> materials) : this(style, materials[0], materials.Count > 1 ? materials[1] : default, materials.Count > 2 ? materials[2] : default) { }
+        internal PartChoice(int style, IReadOnlyList<PartMaterial> materials) : this(style, materials[0], materials.Count > 1 ? materials[1] : null, materials.Count > 2 ? materials[2] : null) { }
 
         internal PartMaterial this[int slot] => slot == 0 ? Material : slot == 1 ? second : third;
 
@@ -50,51 +41,48 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         // Those of the slots it has, in their order.
         internal IEnumerable<PartMaterial> Materials {
             get {
-                for (int slot = 0; slot < Slots && this[slot] != default; slot++) { yield return this[slot]; }
+                for (int slot = 0; slot < Slots && this[slot] != null; slot++) { yield return this[slot]; }
             }
         }
 
         public bool Equals(PartChoice other) => Style == other.Style && Material == other.Material && second == other.second && third == other.third;
         public override bool Equals(object other) => other is PartChoice choice && Equals(choice);
-        public override int GetHashCode() => Style | ((int)Material << 6) | ((int)second << 11) | ((int)third << 16);
+        public override int GetHashCode() => Style | ((Material?.Number ?? 0) << 6) | ((second?.Number ?? 0) << 14) | ((third?.Number ?? 0) << 22);
         public static bool operator ==(PartChoice a, PartChoice b) => a.Equals(b);
         public static bool operator !=(PartChoice a, PartChoice b) => a.Equals(b) == false;
     }
 
-    // Everything that makes one weapon different from another, packed into two numbers that are saved in the item as a text
-    // and synced to other players: 21 bits per part (six for its style plus one, five for each of its three materials), then
-    // six for the gem, five for the weapon type and six for a shield's paint.
+    // Everything that makes one weapon different from another, packed into a few numbers: this is a key many times a second.
+    // Saved in the item as a text and synced to other players.
     internal readonly struct WeaponBuild : IEquatable<WeaponBuild> {
         internal const string DataKey = "VAE_build";
-        private const string Format = "3:";
-        // The highest number a material can have and still be saved.
-        internal const int MostMaterials = (1 << MaterialBits) - 1;
-        private const int StyleBits = 6, MaterialBits = 5, PartBits = StyleBits + PartChoice.Slots * MaterialBits;
-        // The first three parts fill one number. The last starts the other, before the gem, the type and the paint.
-        private const int Packed = 3, GemShift = PartBits, TypeShift = GemShift + 6, PaintShift = TypeShift + 5, End = PaintShift + 6;
-        private const int PartsDigits = 16;
-
         internal static readonly int[] Parts = { 0, 1, 2, 3 };
 
-        private readonly ulong parts, rest;
+        // 16 bits each for a part's style plus one and for its three materials.
+        private const int Bits = 16;
+        private readonly ulong lead, guard, grip, end;
+        private readonly byte type, gem, paint;
 
-        private WeaponBuild(ulong parts, ulong rest) {
-            this.parts = parts;
-            this.rest = rest;
+        private WeaponBuild(ulong lead, ulong guard, ulong grip, ulong end, byte type, byte gem, byte paint) {
+            (this.lead, this.guard, this.grip, this.end) = (lead, guard, grip, end);
+            (this.type, this.gem, this.paint) = (type, gem, paint);
         }
 
         // The parts in the order of the weapon's components.
         internal WeaponBuild(WeaponType type, PartChoice lead, PartChoice guard, PartChoice grip, PartChoice end, Gem gem) {
             IReadOnlyList<WeaponComponent> components = WeaponCatalog.Of(type).Components;
-            parts = Pack(Whole(components[0], lead, lead.Material)) | (Pack(Whole(components[1], guard, lead.Material)) << PartBits) | (Pack(Whole(components[2], grip, lead.Material)) << (2 * PartBits));
-            rest = Pack(Whole(components[3], end, lead.Material)) | ((ulong)gem << GemShift) | ((ulong)type << TypeShift);
+            this.lead = Pack(Whole(components[0], lead, lead.Material));
+            this.guard = Pack(Whole(components[1], guard, lead.Material));
+            this.grip = Pack(Whole(components[2], grip, lead.Material));
+            this.end = Pack(Whole(components[3], end, lead.Material));
+            (this.type, this.gem, paint) = ((byte)type, (byte)gem, 0);
         }
 
         // A part given with fewer materials than its shape is made of has the others of what is found beside the leading part's.
         private static PartChoice Whole(WeaponComponent component, PartChoice choice, PartMaterial lead) {
             IReadOnlyList<MaterialSlot> slots = component.SlotsOf(choice.Style);
             for (int slot = 1; slot < slots.Count; slot++) {
-                if (choice[slot] == default) { choice = choice.With(slot, WeaponCatalog.Beside(lead, slots[slot].Kinds)); }
+                if (choice[slot] == null) { choice = choice.With(slot, slots[slot].Beside(lead)); }
             }
             return choice;
         }
@@ -102,52 +90,42 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         // The plain weapon of a tier: what one without a readable build is. What cannot be of the material is of what is
         // found beside it.
         internal static WeaponBuild Default(WeaponType type, PartMaterial material) {
-            PartChoice[] plain = WeaponCatalog.Of(type).Components.Select(component => component.Beside(component.Plain, material)).ToArray();
+            PartChoice[] plain = WeaponCatalog.Of(type).Components.Select(component => component.Beside(component.PlainIn(material), material)).ToArray();
             return new WeaponBuild(type, plain[0], plain[1], plain[2], plain[3], Gem.None);
         }
 
-        internal WeaponType Type => (WeaponType)((rest >> TypeShift) & 31);
-        internal Gem Gem => (Gem)((rest >> GemShift) & 63);
+        internal WeaponType Type => (WeaponType)type;
+        internal Gem Gem => (Gem)gem;
         // 0 for bare, else the number of one of ShieldPaints.
-        internal int Paint => (int)((rest >> PaintShift) & 63);
+        internal int Paint => paint;
 
         // The part that names the weapon and sets its tier and how it is swung.
-        internal PartChoice Lead => this[0];
+        internal PartChoice Lead => Unpack(lead);
 
-        internal PartChoice this[int part] {
-            get {
-                int bits = (int)((part < Packed ? parts >> (part * PartBits) : rest) & ((1ul << PartBits) - 1));
-                return new PartChoice((bits & ((1 << StyleBits) - 1)) - 1, Material(bits, 0), Material(bits, 1), Material(bits, 2));
-            }
-        }
-
-        private static PartMaterial Material(int bits, int slot) => (PartMaterial)((bits >> (StyleBits + slot * MaterialBits)) & ((1 << MaterialBits) - 1));
+        internal PartChoice this[int part] => Unpack(part == 0 ? lead : part == 1 ? guard : part == 2 ? grip : end);
 
         internal WeaponDefinition Definition => WeaponCatalog.Of(Type);
         internal WeaponComponent Component(int part) => Definition.Components[part];
 
         internal WeaponBuild With(int part, PartChoice choice) {
-            choice = Whole(Component(part), choice, part == 0 ? choice.Material : Lead.Material);
-            ulong mask = (1ul << PartBits) - 1;
-            if (part >= Packed) { return new WeaponBuild(parts, (rest & ~mask) | Pack(choice)); }
-            return new WeaponBuild((parts & ~(mask << (part * PartBits))) | (Pack(choice) << (part * PartBits)), rest);
+            ulong packed = Pack(Whole(Component(part), choice, part == 0 ? choice.Material : Lead.Material));
+            return new WeaponBuild(part == 0 ? packed : lead, part == 1 ? packed : guard, part == 2 ? packed : grip, part == 3 ? packed : end, type, gem, paint);
         }
 
-        internal WeaponBuild With(Gem gem) {
-            return new WeaponBuild(parts, (rest & ~(63ul << GemShift)) | ((ulong)gem << GemShift));
-        }
-
-        internal WeaponBuild Painted(int paint) {
-            return new WeaponBuild(parts, (rest & ~(63ul << PaintShift)) | ((ulong)paint << PaintShift));
-        }
+        internal WeaponBuild With(Gem gem) => new WeaponBuild(lead, guard, grip, end, type, (byte)gem, paint);
+        internal WeaponBuild Painted(int paint) => new WeaponBuild(lead, guard, grip, end, type, gem, (byte)paint);
 
         private static ulong Pack(PartChoice choice) {
             ulong bits = (ulong)(choice.Style + 1);
-            for (int slot = 0; slot < PartChoice.Slots; slot++) { bits |= (ulong)choice[slot] << (StyleBits + slot * MaterialBits); }
+            for (int slot = 0; slot < PartChoice.Slots; slot++) { bits |= (ulong)(choice[slot]?.Number ?? 0) << ((slot + 1) * Bits); }
             return bits;
         }
 
-        internal string ToText() => Format + rest.ToString("x", CultureInfo.InvariantCulture) + parts.ToString("x" + PartsDigits, CultureInfo.InvariantCulture);
+        private static PartChoice Unpack(ulong bits) {
+            return new PartChoice((ushort)bits - 1, PartMaterial.Numbered((ushort)(bits >> Bits)), PartMaterial.Numbered((ushort)(bits >> (2 * Bits))), PartMaterial.Numbered((ushort)(bits >> (3 * Bits))));
+        }
+
+        internal string ToText() => BuildText.Write(this);
 
         // Items are asked for their build many times a second while a bow is drawn. Null for a text that is none.
         private static readonly Dictionary<string, WeaponBuild?> parsed = new Dictionary<string, WeaponBuild?>();
@@ -162,13 +140,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
         private static bool Parse(string text, out WeaponBuild build) {
             build = default;
-            int split = text.Length - PartsDigits;
-            if (text.StartsWith(Format, StringComparison.Ordinal) == false || split <= Format.Length
-                || ulong.TryParse(text.Substring(Format.Length, split - Format.Length), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out ulong rest) == false
-                || ulong.TryParse(text.Substring(split), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out ulong parts) == false) {
-                return false;
-            }
-            build = new WeaponBuild(parts, rest);
+            if (BuildText.TryRead(text, out WeaponType type, out Gem gem, out byte paint, out PartChoice[] parts) == false) { return false; }
+            build = new WeaponBuild(Pack(parts[0]), Pack(parts[1]), Pack(parts[2]), Pack(parts[3]), (byte)type, (byte)gem, paint);
             return build.IsSound;
         }
 
@@ -176,24 +149,25 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         // shape has no slot for or does not come in, or a painted weapon.
         internal bool IsSound {
             get {
-                if (rest >> End != 0 || parts >> (Packed * PartBits) != 0 || WeaponCatalog.Has(Type) == false || WeaponCatalog.Has(Gem) == false) { return false; }
-                if (Paint != 0 && Definition.TakesGem) { return false; }
+                if (WeaponCatalog.Has(Type) == false || WeaponCatalog.Has(Gem) == false || (Paint != 0 && Definition.TakesGem)) { return false; }
                 foreach (int part in Parts) {
                     PartChoice choice = this[part];
                     WeaponComponent component = Component(part);
                     if (choice.Style < 0 || choice.Style >= component.Shapes.Count) { return false; }
                     IReadOnlyList<MaterialSlot> slots = component.SlotsOf(choice.Style);
                     for (int slot = 0; slot < PartChoice.Slots; slot++) {
-                        if (slot >= slots.Count ? choice[slot] != default : WeaponCatalog.Has(choice[slot]) == false || slots[slot].Takes(choice[slot]) == false) { return false; }
+                        if (slot >= slots.Count ? choice[slot] != null : choice[slot] == null || slots[slot].Takes(choice[slot]) == false) { return false; }
                     }
                 }
                 return true;
             }
         }
 
-        public bool Equals(WeaponBuild other) => parts == other.parts && rest == other.rest;
+        public bool Equals(WeaponBuild other) {
+            return lead == other.lead && guard == other.guard && grip == other.grip && end == other.end && type == other.type && gem == other.gem && paint == other.paint;
+        }
         public override bool Equals(object other) => other is WeaponBuild build && Equals(build);
-        public override int GetHashCode() => parts.GetHashCode() ^ (rest.GetHashCode() * 397);
+        public override int GetHashCode() => ((((lead.GetHashCode() * 397) ^ guard.GetHashCode()) * 397 ^ grip.GetHashCode()) * 397 ^ end.GetHashCode()) * 397 ^ (type | gem << 8 | paint << 16);
         public static bool operator ==(WeaponBuild a, WeaponBuild b) => a.Equals(b);
         public static bool operator !=(WeaponBuild a, WeaponBuild b) => a.Equals(b) == false;
 

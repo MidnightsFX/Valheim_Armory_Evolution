@@ -42,6 +42,9 @@ namespace ValheimArmoryEvolution.modules.Combat {
 
     internal static class MovesetSettings {
         private static MovesetFile settings;
+        // What the mod comes with, and what other mods added to it.
+        private static MovesetFile builtIn;
+        private static string header;
 
         // Null where the character keeps the game's own attacks.
         internal static Moveset Of(Humanoid character) {
@@ -50,6 +53,8 @@ namespace ValheimArmoryEvolution.modules.Combat {
                 PairWeight right = Weight(character.m_rightItem), left = Weight(character.m_leftItem);
                 return settings.Pairs[(right > left ? right : left).ToString()];
             }
+            // Two weapons that only another mod puts in the hands are swung its way.
+            if (character.m_leftItem?.m_shared.m_itemType is ItemDrop.ItemData.ItemType.OneHandedWeapon or ItemDrop.ItemData.ItemType.TwoHandedWeapon) { return null; }
             return WeaponItems.TryGetBuild(character.m_rightItem, out WeaponBuild build) ? Of(build) : null;
         }
 
@@ -61,12 +66,27 @@ namespace ValheimArmoryEvolution.modules.Combat {
             return settings.Weights.TryGetValue(weapon.m_shared.m_skillType.ToString(), out PairWeight kind) ? kind : PairWeight.Balanced;
         }
 
-        internal static void Register() {
-            MovesetFile builtIn = WeaponSettings.BuiltIn<MovesetFile>("Movesets", out string header);
+        internal static void Load() {
+            builtIn = WeaponSettings.BuiltIn<MovesetFile>("Movesets", out header);
             foreach (WeaponComponent lead in WeaponCatalog.All.Where(weapon => weapon is MeleeWeapon).Select(weapon => weapon.Components[0])) {
                 builtIn.Weapons.TryGetValue(lead.Weapon.ToString(), out Dictionary<string, Moveset> shapes);
                 foreach (string shape in lead.Shapes.Where(shape => shapes?.ContainsKey(shape) != true)) { Logger.LogError($"Assets/Config/Movesets.yml has no {lead.Weapon} {shape}."); }
             }
+        }
+
+        // Of another mod's shape, as a weapon and, for a fist weapon, as a pair: what they leave out is as the plain shape has it.
+        internal static void Add(WeaponComponent lead, string shape, Moveset moves, Moveset pair) {
+            Dictionary<string, Moveset> shapes = builtIn.Weapons[lead.Weapon.ToString()];
+            string plain = lead.Shapes[lead.Plain];
+            shapes.Add(shape, Whole(moves, shapes[plain]));
+            if (lead.Weapon == WeaponType.Fist) { builtIn.FistPairs.Add(shape, Whole(pair, builtIn.FistPairs[plain])); }
+        }
+
+        internal static Moveset BuiltIn(WeaponType weapon, string shape) {
+            return builtIn.Weapons.TryGetValue(weapon.ToString(), out Dictionary<string, Moveset> shapes) && shapes.TryGetValue(shape, out Moveset moves) ? moves : null;
+        }
+
+        internal static void Register() {
             YamlConfigManager.Register(new YamlConfigFile<MovesetFile>("Movesets.yaml") {
                 Header = header,
                 Defaults = () => builtIn,
@@ -92,14 +112,18 @@ namespace ValheimArmoryEvolution.modules.Combat {
         private static Dictionary<string, Moveset> Complete(Dictionary<string, Moveset> movesets, Dictionary<string, Moveset> builtIn) {
             Dictionary<string, Moveset> complete = WeaponSettings.Merged(movesets, builtIn);
             foreach (string name in builtIn.Keys) {
-                List<Swing> combo = complete[name].Combo?.Where(IsUsable).ToList();
-                complete[name] = new Moveset {
-                    Weight = complete[name].Weight ?? builtIn[name].Weight,
-                    Combo = combo?.Count > 0 ? combo : builtIn[name].Combo,
-                    Secondary = IsUsable(complete[name].Secondary) ? complete[name].Secondary : builtIn[name].Secondary,
-                };
+                complete[name] = Whole(complete[name], builtIn[name]);
             }
             return complete;
+        }
+
+        private static Moveset Whole(Moveset moves, Moveset from) {
+            List<Swing> combo = moves?.Combo?.Where(IsUsable).ToList();
+            return new Moveset {
+                Weight = moves?.Weight ?? from.Weight,
+                Combo = combo?.Count > 0 ? combo : from.Combo,
+                Secondary = IsUsable(moves?.Secondary) ? moves.Secondary : from.Secondary,
+            };
         }
 
         private static bool IsUsable(Swing swing) => string.IsNullOrEmpty(swing?.Animation) == false && swing.Speed >= 0.1f;

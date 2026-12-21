@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace ValheimArmoryEvolution.modules.Visuals {
 
-    // Swings what hangs from a bow's wrap or an atgeir's collar: charms, ribbons and chains. Each is a mesh of its own about the
+    // Swings what hangs from a bow's wrap or a collar: charms, ribbons and chains. Each is a mesh of its own about the
     // point it hangs from, which on a bow goes with the limb as it is drawn, and it trails behind that point as a weight on a
     // cord would.
     internal class Hangings : MonoBehaviour {

@@ -37,7 +37,8 @@ namespace ValheimArmoryEvolution {
                 args.Output.Error("You must be in a world to make a weapon.");
                 return;
             }
-            if (Enum.TryParse(args.Args.GetString(0, ""), true, out PartMaterial material) == false || Taken(weapon).Contains(material) == false) {
+            PartMaterial material = PartMaterial.Find(args.Args.GetString(0, ""));
+            if (material == null || Taken(weapon).Contains(material) == false) {
                 args.Output.Error($"Start with a material: {string.Join(", ", Taken(weapon))}.");
                 return;
             }
@@ -48,10 +49,10 @@ namespace ValheimArmoryEvolution {
                 if (int.TryParse(word, out int level)) { quality = level; continue; }
                 WeaponComponent component = next < weapon.Components.Count ? weapon.Components[next] : null;
                 string[] halves = word.Split(':');
-                PartMaterial partMaterial = component != null ? build[next].Material : material;
-                if (component != null && component.Find(halves[0]) >= 0 && (halves.Length == 1 || Enum.TryParse(halves[1], true, out partMaterial))) {
+                PartMaterial partMaterial = halves.Length > 1 ? PartMaterial.Find(halves[1]) : component != null ? build[next].Material : material;
+                if (component != null && component.Find(halves[0]) >= 0 && partMaterial != null) {
                     int shape = component.Find(halves[0]);
-                    if (WeaponCatalog.Has(partMaterial) == false || component.Takes(shape, partMaterial) == false) {
+                    if (component.Takes(shape, partMaterial) == false) {
                         args.Output.Error($"{component.Shapes[shape]} does not come in {partMaterial}, only in {string.Join(", ", WeaponCatalog.Materials.Where(one => component.Takes(shape, one)))}.");
                         return;
                     }

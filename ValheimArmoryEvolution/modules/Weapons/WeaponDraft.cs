@@ -27,19 +27,24 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             game = Build.Definition.Game;
             Style = Combined(Build);
             if (plain) { Style = new PartStyle { Weight = Style.Weight }; }
-            Vanilla = WeaponItems.SharedOf(game.Tiers[Build.Lead.Material]);
+            Weapon.Style = Style;
+            Vanilla = WeaponItems.SharedOf(game.Tier(Build.Lead.Material));
             Shared = weapon.Shared ??= Copy(Vanilla);
             Gem = WeaponSettings.Stats(Build.Gem);
             Mark = GemMarks.Of(Build.Gem);
             if (Build.Definition.TakesGem) {
-                WithGem = game.WithGems.TryGetValue(Build.Gem, out string name) ? WeaponItems.SharedOf(name) : null;
+                // The game has no weapon with earthspirit, so that sounds like jade.
+                WithGem = game.WithGems.TryGetValue(Build.Gem == Weapons.Gem.Earthspirit ? Weapons.Gem.Jade : Build.Gem, out string name) ? WeaponItems.SharedOf(name) : null;
                 Plain = WeaponItems.SharedOf(game.WithoutGem);
             }
 
-            Shared.m_name = $"{WeaponCatalog.NameToken(Build.Lead.Material)} {Build.Component(0).ShapeToken(Build.Lead.Style)}";
+            Shared.m_name = $"{Build.Lead.Material.NameToken} {Build.Component(0).ShapeToken(Build.Lead.Style)}";
             Shared.m_description = Build.Definition.DescriptionToken;
             Shared.m_weight = Style.Weight;
             Shared.m_movementModifier = Style.MoveSpeed;
+            Shared.m_blockStaminaModifier = Style.BlockStamina;
+            Shared.m_dodgeStaminaModifier = Style.DodgeStamina;
+            Shared.m_runStaminaModifier = Style.RunStamina;
         }
 
         internal void SetDamage(Damages damage, Damages perLevel, EndStats end) {
@@ -47,6 +52,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             // The game's battleaxes gain half a point of chop a level.
             Shared.m_damagesPerLevel = Rounded(perLevel, chopStep: 0.5f);
             if (Gem?.Damage != null) { Shared.m_damages.Add(Gem.Damage.ToGame()); }
+            if (Gem?.DamagePerLevel != null) { Shared.m_damagesPerLevel.Add(Gem.DamagePerLevel.ToGame()); }
             Shared.m_attackForce = Mathf.Round(end.Knockback * Style.Knockback);
             Shared.m_backstabBonus = Tenths(end.Backstab * Style.Backstab);
         }
@@ -68,7 +74,9 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         internal void AddGemTo(Attack attack) {
             attack.m_damageMultiplierPerMissingHP = Gem?.DamagePerMissingHealth ?? 0f;
             if (Gem?.SparkChance > 0f) {
-                attack.m_spawnOnHit = WeaponItems.SharedOf(game.WithGems[Weapons.Gem.Iolite]).m_attack.m_spawnOnHit;
+                // Thunderblood's is red, and only the game's gold weapons have it.
+                string like = Build.Gem == Weapons.Gem.Thunderblood ? game.Tiers[PartMaterial.Gold] + "_BloodLightning" : game.WithGems[Weapons.Gem.Iolite];
+                attack.m_spawnOnHit = WeaponItems.SharedOf(like).m_attack.m_spawnOnHit;
                 attack.m_spawnOnHitChance = Gem.SparkChance;
             }
         }
@@ -77,11 +85,22 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         internal void AddGemEffects() {
             Shared.m_equipEffect = With(Vanilla.m_equipEffect, WithGem?.m_equipEffect ?? Mark?.DrawEffect, Plain.m_equipEffect);
             Shared.m_attack.m_hitEffect = With(Shared.m_attack.m_hitEffect, WithGem?.m_attack.m_hitEffect ?? Mark?.HitEffect, Plain.m_attack.m_hitEffect);
+            Shared.m_hitVariant = HitVariant(Build.Gem);
             Shared.m_attackStatusEffect = Mark;
             Shared.m_attackStatusEffectChance = 1f;
             if (Gem?.NatureChance > 0f) {
                 Shared.m_attackStatusEffect = WeaponItems.SharedOf(game.WithGems[Weapons.Gem.Jade]).m_attackStatusEffect;
                 Shared.m_attackStatusEffectChance = Gem.NatureChance;
+            }
+        }
+
+        // The color a target burns or is shocked in: orange and blue, blue and red, or green. A creature hit by a weapon that
+        // names none burns in all three at once.
+        private static short HitVariant(Gem gem) {
+            switch (gem) {
+                case Weapons.Gem.Frostfire: case Weapons.Gem.Thunderblood: return 1;
+                case Weapons.Gem.Earthspirit: return 2;
+                default: return 0;
             }
         }
 
@@ -108,6 +127,10 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                 total.Knockback *= part.Knockback;
                 total.Backstab *= part.Backstab;
                 total.Durability *= part.Durability;
+                total.Stagger *= part.Stagger;
+                total.Sweep *= part.Sweep;
+                total.SwingMove *= part.SwingMove;
+                total.Adrenaline *= part.Adrenaline;
                 total.Throw *= part.Throw;
                 total.ThrowSpeed *= part.ThrowSpeed;
                 total.DrawTime *= part.DrawTime;
@@ -119,6 +142,11 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                 total.Blunt += part.Blunt;
                 total.Range += part.Range;
                 total.MoveSpeed += part.MoveSpeed;
+                total.BlockStamina += part.BlockStamina;
+                total.DodgeStamina += part.DodgeStamina;
+                total.RunStamina += part.RunStamina;
+                total.ParryStamina += part.ParryStamina;
+                total.HurtStamina += part.HurtStamina;
                 total.Weight += part.Weight;
                 total.Spread += part.Spread;
             }

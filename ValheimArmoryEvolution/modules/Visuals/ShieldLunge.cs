@@ -28,7 +28,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
                 looked = true;
                 equipment = GetComponentInParent<VisEquipment>();
                 if (equipment == null || equipment.m_rightHand == null || transform.parent != equipment.m_rightHand) { return; }
-                animator = equipment.m_visual.GetComponentInChildren<Animator>();
+                animator = equipment.m_visual.GetComponentInChildren<Animator>(includeInactive: true);
                 if (animator == null || animator.isHuman == false) { return; }
                 upper = animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
                 fore = animator.GetBoneTransform(HumanBodyBones.LeftLowerArm);

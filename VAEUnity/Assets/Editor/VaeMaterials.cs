@@ -15,15 +15,15 @@ public static class VaeMaterials {
         { "Mistlands", 1.2f }, { "Embersteel", 1.6f },
         { "Gem_Ruby", 0.30f }, { "Gem_Amber", 0.30f }, { "Gem_Silver", 0.10f }, { "Gem_DragonTear", 0.5f }, { "Gem_Wisp", 1.6f }, { "Gem_Bloodstone", 2.5f },
         { "Gem_Iolite", 2.5f }, { "Gem_Jade", 2.5f }, { "Gem_AncientBlack", 2.0f }, { "Gem_AncientGreen", 3.0f }, { "Gem_AncientOrange", 3.0f },
-        { "Gem_AncientPurple", 3.0f },
+        { "Gem_AncientPurple", 3.0f }, { "Gem_Thunderstone", 1.0f }, { "Gem_Frostfire", 2.5f }, { "Gem_Thunderblood", 2.5f }, { "Gem_Earthspirit", 2.5f },
     };
 
     [MenuItem("VAE/Create Missing Materials")]
     public static void CreateMissing() {
         Directory.CreateDirectory(Folder);
         foreach (string name in Directory.GetFiles(Textures, "*.png").Select(Path.GetFileNameWithoutExtension)) {
-            // Maps that go with a set, and the shields' paints.
-            if (name.EndsWith("_m") || name.EndsWith("_n") || name.EndsWith("_e") || name.Contains("_Paint")) { continue; }
+            // Maps that go with a set, the shields' paints, and the orb, which has a material of the game's.
+            if (name.StartsWith("Orb_") || name.EndsWith("_m") || name.EndsWith("_n") || name.EndsWith("_e") || name.Contains("_Paint")) { continue; }
             bool glows = name.StartsWith("Gem_") || File.Exists($"{Textures}/{name}_e.png");
             Create(name, glows ? Glows[name.StartsWith("Gem_") ? name : name.Split('_').Last()] : 0f);
         }

@@ -105,6 +105,8 @@ public static class VaeForgeUi {
         Shrink(statNames);
         TMP_Text statValues = Text(p, "StatValues", "", 14, Color.white, TextAlignmentOptions.TopLeft, Right + 204f, 456f, 150f, 300f);
         TMP_Text statChanges = Text(p, "StatChanges", "", 14, Color.white, TextAlignmentOptions.TopLeft, Right + 358f, 456f, 84f, 300f);
+        // A name on two lines would push everything below it out of line with the other columns.
+        foreach (TMP_Text column in new[] { statNames, statValues, statChanges }) { column.textWrappingMode = TextWrappingModes.NoWrap; }
         const float cost = Right + 458f, costWidth = RightWidth - 458f;
         TMP_Text priceTitle = Text(p, "PriceTitle", "$vae_forge_price", 18, Caption, TextAlignmentOptions.Left, cost, 454f, costWidth, 24f, bold: true);
         GameObject price = Box(p, "Price", cost, 482f, costWidth, 141f);
@@ -150,9 +152,9 @@ public static class VaeForgeUi {
         TMP_Text label = Text(r, "Label", "", 17, Caption, TextAlignmentOptions.Left, 84f, 4f, 214f, 26f, bold: true);
         TMP_Text title = Text(r, "Style", "", 17, Color.white, TextAlignmentOptions.Left, 84f, 36f, 214f, 30f, bold: true);
         Shrink(title);
-        TMP_Text effect = Text(r, "Effect", "", 14, Faint, TextAlignmentOptions.Left, 310f, 4f, RightWidth - 310f, 26f);
+        TMP_Text effect = Text(r, "Effect", "", 14, Faint, TextAlignmentOptions.Left, 310f, 2f, RightWidth - 310f, 36f);
         Shrink(effect);
-        TMP_Text stats = Text(r, "Stats", "", 14, Color.white, TextAlignmentOptions.TopLeft, 310f, 32f, RightWidth - 310f, 40f);
+        TMP_Text stats = Text(r, "Stats", "", 14, Color.white, TextAlignmentOptions.TopLeft, 310f, 40f, RightWidth - 310f, 32f);
         stats.overflowMode = TextOverflowModes.Ellipsis;
         Shrink(stats);
 

@@ -5,6 +5,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
     public class GemStats {
         public string Item;
         public Damages Damage;
+        public Damages DamagePerLevel;
         [DefaultValue(1f)] public float Stamina = 1f;
         public float DamagePerMissingHealth;
         public float SparkChance;

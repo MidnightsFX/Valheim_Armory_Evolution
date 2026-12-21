@@ -11,9 +11,8 @@ namespace ValheimArmoryEvolution {
     //
     // Owns the parts that are identical for every file -- resolving the path, generating a default file,
     // keeping the documented header in front of the content on every write, watching for edits, wiring
-    // the sync RPC -- so a config file is a declaration rather than a implementation. Add yours in
-    // RegisterConfigFiles(); see YamlConfigRegistrations.cs.
-    internal static partial class YamlConfigManager {
+    // the sync RPC -- so a config file is a declaration rather than a implementation. Hand yours to Register().
+    internal static class YamlConfigManager {
         private static bool initialized;
         private static readonly List<YamlConfigFile> Files = new List<YamlConfigFile>();
         private static readonly Dictionary<string, YamlConfigFile> ByPath =
@@ -39,10 +38,7 @@ namespace ValheimArmoryEvolution {
             // through YamlFormat.AddTypeConverter before calling Init.
             YamlFormat.AddTypeConverter(new TolerantEnumConverter());
 
-            RegisterConfigFiles();
             ConfigFileWatcher.Initialize();
-
-            Logger.LogDebug($"Registered {Files.Count} yaml config files.");
         }
 
         // The only way to add a file. Registering after Init has run is supported and is how a config

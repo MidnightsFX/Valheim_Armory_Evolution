@@ -3,8 +3,8 @@
 #
 # How players fight: the swings of a combo in order, and the secondary attack.
 #   Weapons    One forged weapon in hand, by its type and the shape of its blade or head. A spear's secondary is the throw.
-#              Sledges fight as Valheim Armory's do: the combo swings the battleaxe's attack and the secondary is the
-#              sledge's slam.
+#              Sledges fight as Valheim Armory's do: the combo swings as a battleaxe or greatsword does and the
+#              secondary is the sledge's slam.
 #     Weight   How heavy a one-handed weapon counts in a pair: Quick, Light, Balanced or Heavy. Left out, that of its skill
 #              in Weights.
 #   FistPairs  A fist weapon on each hand, by the shape of the main hand's.
@@ -114,6 +114,18 @@ Weapons:
       - { Animation: battleaxe_attack1, Damage: 1.2, Stamina: 1.1, Angle: 100, Stagger: 1.5, Knockback: 1.5 }
       - { Animation: battleaxe_attack2, Damage: 2.5, Stamina: 1.1, Stagger: 2, Knockback: 2 }
       Secondary: { Animation: mace_secondary, Speed: 0.85, Damage: 1.1, Stagger: 1.5, Knockback: 1.5 }
+    Rooted:
+      Combo:
+      - { Animation: swing_axe0, Speed: 0.9, Stagger: 1.5 }
+      - { Animation: swing_axe1, Speed: 0.9, Stagger: 1.5 }
+      - { Animation: swing_axe2, Speed: 0.9, Range: -0.8, Radius: 2, Damage: 1.8, Stagger: 2 }
+      Secondary: { Animation: mace_secondary, Speed: 0.9, Stagger: 1.5, Knockback: 2 }
+    Grinder:
+      Combo:
+      - { Animation: swing_longsword0, Angle: 110 }
+      - { Animation: swing_longsword1, Angle: 110 }
+      - { Animation: swing_axe2, Damage: 2, Stagger: 1.3 }
+      Secondary: { Animation: mace_secondary, Speed: 1.1 }
   Knife:
     Hooked:
       Combo:
@@ -312,6 +324,24 @@ Weapons:
       - { Animation: battleaxe_attack1, Stagger: 1.2 }
       - { Animation: battleaxe_attack2, Damage: 2, Stagger: 1.2 }
       Secondary: { Animation: swing_sledge, Speed: 0.9, Damage: 1.6, Knockback: 2, Radius: 6 }
+    Rooted:
+      Combo:
+      - { Animation: greatsword0, Speed: 1.1, Angle: 120 }
+      - { Animation: greatsword1, Speed: 1.1, Angle: 120 }
+      - { Animation: battleaxe_attack2, Speed: 1.1, Damage: 2 }
+      Secondary: { Animation: swing_sledge, Speed: 1.2, Damage: 1.4, Knockback: 2, Radius: 4 }
+    Pierced:
+      Combo:
+      - { Animation: battleaxe_attack0, Speed: 0.9, Stagger: 1.5 }
+      - { Animation: battleaxe_attack1, Speed: 0.9, Stagger: 1.5 }
+      - { Animation: battleaxe_attack2, Speed: 0.9, Damage: 2, Stagger: 2 }
+      Secondary: { Animation: swing_sledge, Speed: 0.85, Damage: 1.5, Knockback: 2.5, Radius: 7 }
+    Bound:
+      Combo:
+      - { Animation: battleaxe_attack0 }
+      - { Animation: battleaxe_attack1 }
+      - { Animation: atgeir_secondary, Angle: 360, Damage: 1.6, Knockback: 1.5 }
+      Secondary: { Animation: swing_sledge, Damage: 1.5, Knockback: 2, Radius: 5 }
 FistPairs:
   Knuckles:
     Combo:

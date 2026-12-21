@@ -59,7 +59,10 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             }
             if (weapons[i] == null) { return; }
             WeaponBuild? build = zdo != null ? Synced(zdo, i) : builds[i];
-            if (build is WeaponBuild shown && shown != weapons[i].Shown) { weapons[i].Show(shown, carried: zdo != null, leftHand: slot == Slot.Left); }
+            if (build is not WeaponBuild shown || shown == weapons[i].Shown) { return; }
+            weapons[i].Show(shown, carried: zdo != null, leftHand: slot == Slot.Left);
+            // Path of Valheiman mirrors what is in the left hand, and a fist weapon already is.
+            if (slot == Slot.Left && weapons[i].Definition is MeleeWeapon { Joints: { Worn: true } }) { instance.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity); }
         }
 
         private WeaponBuild? Synced(ZDO zdo, int i) {
@@ -83,7 +86,9 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             if (hold == null) { return; }
             float goal = hold.Rest;
             if (equipment.m_isArmorStand == false) {
-                if (animator == null) { animator = equipment.m_visual.GetComponentInChildren<Animator>(); }
+                if (animator == null) { animator = equipment.m_visual.GetComponentInChildren<Animator>(includeInactive: true); }
+                // Epic Loot hides the player's own body while it shows another in its place.
+                if (animator.isActiveAndEnabled == false) { return; }
                 AnimatorStateInfo playing = animator.IsInTransition(0) ? animator.GetNextAnimatorStateInfo(0) : animator.GetCurrentAnimatorStateInfo(0);
                 goal = hold.For(playing.shortNameHash);
             }

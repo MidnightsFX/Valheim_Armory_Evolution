@@ -22,7 +22,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
 
     // The numbers and short texts the forge window shows.
     internal static class WeaponStats {
-        private const string Better = "#7fd35f", Worse = "#ff6a4d", Plain = "#b8b8b8";
+        private const string Better = "#7fd35f", Worse = "#ff6a4d", Plain = "#b8b8b8", SignedShare = "+0.#\\%;-0.#\\%;0\\%";
 
         // The only trees of the game that not every metal here can cut.
         private const string FellsToughest = "$vae_stat_fells", YesOrNo = "'$menu_yes';;'$menu_no'";
@@ -43,7 +43,24 @@ namespace ValheimArmoryEvolution.modules.Forging {
             yield return new StatLine("$item_blockforce", shared.m_deflectionForce + shared.m_deflectionForcePerLevel * (quality - 1));
             yield return new StatLine("$item_knockback", shared.m_attackForce);
             yield return new StatLine("$item_backstab", shared.m_backstabBonus, "0.#x");
+            foreach (StatLine line in Striking(weapon.Style)) { yield return line; }
             foreach (StatLine line in Wear(shared, quality)) { yield return line; }
+        }
+
+        // What shapes do to a weapon one strikes with that the game's own tooltip says nothing of, as far as they do it. Each is
+        // how far it is from that of a weapon without them.
+        internal static IEnumerable<StatLine> Striking(PartStyle style) {
+            StatLine[] lines = {
+                new StatLine("$vae_stat_stagger", (style.Stagger - 1f) * 100f, SignedShare), new StatLine("$vae_stat_sweep", (style.Sweep - 1f) * 100f, SignedShare),
+                new StatLine("$vae_stat_swingmove", (style.SwingMove - 1f) * 100f, SignedShare), new StatLine("$vae_stat_adrenaline", (style.Adrenaline - 1f) * 100f, SignedShare),
+                new StatLine("$vae_stat_parrystamina", style.ParryStamina, "+0.#;-0.#;0"), new StatLine("$vae_stat_hurtstamina", style.HurtStamina * -100f, "+0.#;-0.#;0", lowerIsBetter: true),
+            };
+            return lines.Where(line => Math.Abs(line.Value) > 0.001f);
+        }
+
+        internal static string InTooltip(CompiledWeapon weapon) {
+            if (weapon.Build.Definition is not MeleeWeapon) { return ""; }
+            return string.Concat(Striking(weapon.Style).Select(line => $"\n{line.Name}: <color=orange>{Text(line.Value, line.Format)}</color>"));
         }
 
         // A tower shield cannot parry at all, which the game shows by leaving the line out.
@@ -85,7 +102,13 @@ namespace ValheimArmoryEvolution.modules.Forging {
 
         private static IEnumerable<StatLine> Wear(ItemDrop.ItemData.SharedData shared, int quality) {
             yield return new StatLine("$item_durability", shared.m_maxDurability + shared.m_durabilityPerLevel * (quality - 1));
-            yield return new StatLine("$vae_stat_speed", shared.m_movementModifier * 100f, "+0.#\\%;-0.#\\%;0\\%");
+            yield return new StatLine("$vae_stat_speed", shared.m_movementModifier * 100f, SignedShare);
+            StatLine[] uses = {
+                new StatLine("$se_blockstamina", shared.m_blockStaminaModifier * 100f, SignedShare, lowerIsBetter: true),
+                new StatLine("$se_dodgestamina", shared.m_dodgeStaminaModifier * 100f, SignedShare, lowerIsBetter: true),
+                new StatLine("$se_runstamina", shared.m_runStaminaModifier * 100f, SignedShare, lowerIsBetter: true),
+            };
+            foreach (StatLine line in uses.Where(line => line.Value != 0f)) { yield return line; }
             yield return new StatLine("$item_weight", shared.m_weight, "0.##", lowerIsBetter: true);
         }
 
@@ -169,6 +192,15 @@ namespace ValheimArmoryEvolution.modules.Forging {
             Factor(style.Knockback, "$vae_effect_knockback");
             Factor(style.Backstab, "$vae_effect_backstab");
             Factor(style.Durability, "$vae_effect_durability");
+            Factor(style.Stagger, "$vae_effect_stagger");
+            Factor(style.Sweep, "$vae_effect_sweep");
+            Factor(style.SwingMove, "$vae_effect_swingmove");
+            Factor(style.Adrenaline, "$vae_effect_adrenaline");
+            Factor(1f + style.BlockStamina, "$vae_effect_blockstamina", lowerIsBetter: true);
+            Factor(1f + style.DodgeStamina, "$vae_effect_dodgestamina", lowerIsBetter: true);
+            Factor(1f + style.RunStamina, "$vae_effect_runstamina", lowerIsBetter: true);
+            if (style.ParryStamina != 0f) { Add(style.ParryStamina > 0f, Text(style.ParryStamina, "+0.#;-0.#"), "$vae_effect_parrystamina"); }
+            if (style.HurtStamina != 0f) { Add(style.HurtStamina > 0f, Text(style.HurtStamina * -100f, "+0.#;-0.#"), "$vae_effect_hurtstamina"); }
             if (style.Range != 0f) { Add(style.Range > 0f, Text(style.Range, "+0.# m;-0.# m"), "$vae_effect_reach"); }
             if (style.MoveSpeed != 0f) { Add(style.MoveSpeed > 0f, Text(style.MoveSpeed * 100f, "+0.#\\%;-0.#\\%"), "$vae_effect_speed"); }
             return effects.Count == 0 ? "$vae_effect_none" : string.Join(", ", effects);

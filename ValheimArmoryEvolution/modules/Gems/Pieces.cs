@@ -5,6 +5,8 @@ namespace ValheimArmoryEvolution.modules.Gems {
 
     // What the gems' effects are put together with: pieces of the game's own, and the turns that make each fit its gem.
     internal static class Pieces {
+        internal static readonly Color GreenLight = new Color(0.15f, 0.9f, 0.3f);
+
         private const string LightningTrails = "attach/default/glow/Lightning";
 
         private static Transform holder;
@@ -68,6 +70,9 @@ namespace ValheimArmoryEvolution.modules.Gems {
             data.SetColor(ParticleSystemCustomData.Custom1, Turning(from, to));
             data.SetColor(ParticleSystemCustomData.Custom2, Turning(from, to * 0.3f));
         }
+
+        // The game's blue fire in earthspirit's green.
+        internal static void GreenFire(ParticleSystem flames) => Shine(flames, new Color(0.4f, 2.4f, 0.35f), new Color(0.03f, 0.55f, 0.12f));
 
         private static Gradient Turning(Color from, Color to) {
             Gradient gradient = new Gradient();

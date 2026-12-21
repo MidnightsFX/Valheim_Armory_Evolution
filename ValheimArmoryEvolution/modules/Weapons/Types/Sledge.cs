@@ -3,19 +3,25 @@ using ValheimArmoryEvolution.modules.Visuals;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    internal enum SledgeHead { Rune, Maul, Beaked, Spiked }
-    internal enum SledgeCollar { Band, Langets, Straps, Studs, Wolf, Dragon }
-    internal enum SledgeHaft { Straight, Wrapped, Banded, Carved }
-    internal enum SledgeCap { Knob, Ring, Spike, Stone, Wolf, Raven }
+    internal enum SledgeHead { Rune, Maul, Beaked, Spiked, Rooted, Pierced, Bound }
+    internal enum SledgeCollar { Band, Langets, Straps, Studs, Wolf, Dragon, Rooted, Chained, Skulls, Diamond }
+    internal enum SledgeHaft { Straight, Wrapped, Banded, Carved, Rooted, Braided, Boned, Caged }
+    internal enum SledgeCap { Knob, Ring, Spike, Stone, Wolf, Raven, Diamond, Peaked, Skull, Rooted }
 
     internal static class Sledge {
         internal static readonly MeleeWeapon Definition = new MeleeWeapon(WeaponType.Sledge,
-            lead: new WeaponComponent<SledgeHead, LeadStats>("Head", plain: SledgeHead.Maul) { Sheet = "SledgeHeadMetal" },
-            guard: new WeaponComponent<SledgeCollar, GuardStats>("Collar"),
+            lead: new WeaponComponent<SledgeHead, LeadStats>("Head", plain: SledgeHead.Maul) { Sheet = "SledgeHeadMetal" }
+                .Of(SledgeHead.Rooted, MaterialSlot.Metal, MaterialSlot.Timber).Of(SledgeHead.Bound, MaterialSlot.Metal, MaterialSlot.Binding)
+                .On("SledgeArmoryMetal", SledgeHead.Rooted, SledgeHead.Pierced, SledgeHead.Bound),
+            guard: new WeaponComponent<SledgeCollar, GuardStats>("Collar")
+                .Of(SledgeCollar.Rooted, MaterialSlot.Metal, MaterialSlot.Timber).Of(SledgeCollar.Skulls, MaterialSlot.Metal, MaterialSlot.Bones),
             grip: new WeaponComponent<SledgeHaft, GripStats>("Haft")
                 .Of(SledgeHaft.Straight, MaterialSlot.Timber, MaterialSlot.Fittings).Of(SledgeHaft.Wrapped, MaterialSlot.Wrap, MaterialSlot.Timber, MaterialSlot.Fittings)
-                .Of(SledgeHaft.Banded, MaterialSlot.Timber, MaterialSlot.Binding, MaterialSlot.Fittings).Of(SledgeHaft.Carved, MaterialSlot.Timber, MaterialSlot.Fittings),
-            end: new WeaponComponent<SledgeCap, EndStats>("Cap")) {
+                .Of(SledgeHaft.Banded, MaterialSlot.Timber, MaterialSlot.Binding, MaterialSlot.Fittings).Of(SledgeHaft.Carved, MaterialSlot.Timber, MaterialSlot.Fittings)
+                .Of(SledgeHaft.Rooted, MaterialSlot.Timber).Of(SledgeHaft.Braided, MaterialSlot.Wrap, MaterialSlot.Timber, MaterialSlot.Fittings)
+                .Of(SledgeHaft.Boned, MaterialSlot.Wrap, MaterialSlot.Bones, MaterialSlot.Fittings).Of(SledgeHaft.Caged, MaterialSlot.Metal, MaterialSlot.Binding),
+            end: new WeaponComponent<SledgeCap, EndStats>("Cap")
+                .Of(SledgeCap.Skull, MaterialSlot.Metal, MaterialSlot.Bones).Of(SledgeCap.Rooted, MaterialSlot.Metal, MaterialSlot.Timber)) {
             // The game has no sledge of bronze, silver, black metal or flametal.
             Game = new GameWeapons {
                 Base = "SledgeIron",

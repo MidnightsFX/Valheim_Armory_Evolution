@@ -1,6 +1,7 @@
 using HarmonyLib;
 using System.Linq;
 using System.Text;
+using ValheimArmoryEvolution.modules.Forging;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
@@ -22,13 +23,13 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         private static class ItemData_GetTooltip {
             private static void Postfix(ItemDrop.ItemData item, ref string __result) {
                 if (WeaponItems.Ready == false || WeaponItems.TryGetBuild(item, out WeaponBuild build) == false) { return; }
-                StringBuilder text = new StringBuilder(__result).Append('\n');
+                StringBuilder text = new StringBuilder(__result).Append(WeaponStats.InTooltip(WeaponCompiler.Get(build))).Append('\n');
                 foreach (int i in WeaponBuild.Parts) {
                     WeaponComponent component = build.Component(i);
                     PartChoice part = build[i];
-                    text.Append($"\n{component.NameToken}: <color=orange>{WeaponCatalog.NameToken(part.Material)} {component.ShapeToken(part.Style)}</color>");
+                    text.Append($"\n{component.NameToken}: <color=orange>{part.Material.NameToken} {component.ShapeToken(part.Style)}</color>");
                     // What else it is made of, after the material that names it.
-                    if (part[1] != default) { text.Append($" ({string.Join(", ", part.Materials.Skip(1).Select(WeaponCatalog.NameToken))})"); }
+                    if (part[1] != null) { text.Append($" ({string.Join(", ", part.Materials.Skip(1).Select(material => material.NameToken))})"); }
                 }
                 if (build.Gem != Gem.None) {
                     text.Append($"\n$vae_gem: <color=orange>{WeaponCatalog.NameToken(build.Gem)}</color> {WeaponCatalog.NameToken(build.Gem)}_effect");

@@ -13,6 +13,9 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         private readonly PartStats[,] parts = new PartStats[WeaponCatalog.All.Count, WeaponBuild.Parts.Length];
         private int? level;
 
+        public MaterialTier() { }
+        internal MaterialTier(int forgeLevel) => level = forgeLevel;
+
         // The level the Weapon Forge needs to work it.
         internal int ForgeLevel => level ?? 1;
         // The weapons and components read that this version does not have.
@@ -20,6 +23,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
         // Null when the file this was read from has none, as for a component that does not come in this material.
         internal PartStats Of(WeaponComponent component) => parts[(int)component.Weapon, component.Part];
+
+        internal void Set(WeaponComponent component, PartStats stats) => parts[(int)component.Weapon, component.Part] = stats;
 
         internal void FillFrom(MaterialTier builtIn) {
             level ??= builtIn.level;

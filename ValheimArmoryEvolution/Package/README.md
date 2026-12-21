@@ -4,7 +4,7 @@
 
 ## Don't find your weapon. Forge it.
 
-**20 weapon types. 495 part shapes. 51,027,595,264 weapons.** Make something fun.
+**20 weapon types. 521 part shapes. 259,087,650,816 weapons.** Make something fun.
 
 - **Everything from knives to sledges** Swords, axes, maces, knives, fist weapons, spears, atgeirs, greatswords, battleaxes and sledges, four kinds of shield, and three sizes of bow and crossbow.
 - **Piece by piece** A longer blade reaches further, a heavy head hits harder, a light grip saves your breath. The shape decides how you swing.
@@ -38,9 +38,13 @@ The key and the button can be changed in the settings.
 - Every material, part, gem and moveset can be tuned in `Materials.yaml`, `Parts.yaml`, `Gems.yaml` and `Movesets.yaml`.
 - This is an early release. Balance will shift, so tell us what feels too strong or too weak on [Discord](https://discord.gg/Dmr9PQTy9m).
 
+## For mod authors
+
+Another mod can add its own materials, part shapes, models and textures to the forge. See [API.md](https://github.com/MidnightsFX/Valheim_Armory_Evolution/blob/master/API.md).
+
 ## Coming up
 
-More parts and materials, bolts and arrows, hybrid and mage weapons, an API..
+More parts and materials, bolts and arrows, hybrid and mage weapons..
 
 ## Thanks
 

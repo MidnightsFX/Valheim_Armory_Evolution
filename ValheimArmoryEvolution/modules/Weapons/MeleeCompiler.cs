@@ -18,10 +18,13 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             draft.SetDamage(lead.Damage, lead.DamagePerLevel, weapon.End.StatsOf(build));
             draft.SetBlock(guard.Block, guard.BlockPerLevel, guard.Deflection, guard.DeflectionPerLevel, guard.Parry);
             draft.SetDurability(grip.Durability, grip.DurabilityPerLevel);
+            shared.m_perfectBlockStaminaRegen = draft.Style.ParryStamina;
+            shared.m_blockAdrenaline = WeaponDraft.Tenths(vanilla.m_blockAdrenaline * draft.Style.Adrenaline);
+            shared.m_perfectBlockAdrenaline = WeaponDraft.Tenths(vanilla.m_perfectBlockAdrenaline * draft.Style.Adrenaline);
 
             float staminaFactor = grip.StaminaFactor * draft.Style.Stamina * (draft.Gem?.Stamina ?? 1f);
             shared.m_attack = Attack(draft, combo.m_attack, lead.Stamina * staminaFactor);
-            shared.m_secondaryAttack = Attack(draft, weapon.Game.Combo == null ? vanilla.m_secondaryAttack : WeaponMoves.Slam(vanilla), lead.SecondaryStamina * staminaFactor);
+            shared.m_secondaryAttack = draft.Weapon.Secondary = Attack(draft, weapon.Game.Combo == null ? vanilla.m_secondaryAttack : WeaponMoves.Slam(vanilla), lead.SecondaryStamina * staminaFactor);
             EffectList hits = vanilla.m_hitEffect;
             if (weapon.Game.Combo != null) {
                 // The weapon's own effects would play with both attacks, so each carries those of the weapon it comes from, as
@@ -40,6 +43,10 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             attack.m_attackStamina = WeaponDraft.Tenths(stamina);
             // For a throw this is how far in front of the hand it starts.
             if (attack.m_attackProjectile == null) { attack.m_attackRange += draft.Style.Range; }
+            attack.m_staggerMultiplier *= draft.Style.Stagger;
+            attack.m_speedFactor *= draft.Style.SwingMove;
+            attack.m_attackAdrenaline *= draft.Style.Adrenaline;
+            attack.m_staminaReturnPerMissingHP += draft.Style.HurtStamina;
             draft.AddGemTo(attack);
             return attack;
         }

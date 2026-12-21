@@ -4,9 +4,10 @@
 # One gem fits in any weapon, but not in a shield.
 #   Item      Prefab name of the item that is set in the weapon. Taking the gem out gives it back.
 #   Damage    Damage added to every hit: Slash, Pierce, Blunt, Fire, Frost, Lightning, Poison, Spirit.
+#   DamagePerLevel  Added to Damage for each quality level above the first.
 #   Stamina   Multiplies the stamina attacks cost; 1 changes nothing.
 #   DamagePerMissingHealth  Extra damage for each point of health you are missing; 0.002 is 0.2%.
-#   SparkChance             Chance that a hit releases the lightning of the Thundering Nidhogg, 0 - 1.
+#   SparkChance             Chance that a hit releases the lightning of the Thundering Nidhogg (red for Thunderblood), 0 - 1.
 #   NatureChance            Chance that a hit gives the target the Primal Nidhogg's effect, 0 - 1.
 #
 # These only work on the gem that has them below:
@@ -31,6 +32,9 @@ Amber:
 Silver:
   Item: Silver
   Damage: { Spirit: 15 }
+Thunderstone:
+  Item: Thunderstone
+  Damage: { Lightning: 8 }
 DragonTear:
   Item: DragonTear
   Damage: { Frost: 12 }
@@ -60,3 +64,18 @@ AncientOrange:
 AncientPurple:
   Item: AncientGemstonePurple
   GravityMark: { Duration: 8, Interval: 2, PullRange: 6, PullStrength: 100, MostPulled: 8, PullsBosses: false, BlastRange: 3.5, BlastDamage: 30, BlastDamagePerLevel: 5, AffectsTamed: false }
+Frostfire:
+  Item: OrbFrostFire
+  Damage: { Fire: 12, Frost: 56 }
+  DamagePerLevel: { Fire: 3, Frost: 3 }
+Thunderblood:
+  Item: OrbThunderBlood
+  Damage: { Lightning: 55 }
+  DamagePerLevel: { Lightning: 5 }
+  DamagePerMissingHealth: 0.002
+  SparkChance: 0.25
+Earthspirit:
+  Item: VAE_OrbEarthspirit
+  Damage: { Fire: 12, Poison: 56 }
+  DamagePerLevel: { Fire: 3, Poison: 3 }
+  NatureChance: 0.25

@@ -42,7 +42,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             MeshFilter[] shells = null;
             if (bare == false && build.Gem == Gem.Wisp) {
                 aura = WispGlow.AddTo(parts[weapon.GemPart].transform, new Vector3(0f, gemAt.y, gemAt.z), clearsMist: carried);
-            } else if (bare == false && build.Gem >= Gem.Bloodstone) {
+            } else if (bare == false && GemAura.Has(build.Gem)) {
                 PartModel shell = PartModels.Aura(build);
                 aura = weapon is BowWeapon
                     ? GemAura.AddToBow(frame, build.Gem, shell.Mesh, shell.Mark("root").magnitude, models[2].Mark("nock_top"), out shells)

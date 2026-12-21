@@ -1,6 +1,7 @@
 ﻿using BepInEx.Bootstrap;
 using HarmonyLib;
 using System.Linq;
+using System.Reflection;
 using UnityEngine;
 
 namespace ValheimArmoryEvolution.modules.Combat {
@@ -10,6 +11,7 @@ namespace ValheimArmoryEvolution.modules.Combat {
     // The second weapon sits in the game's left hand slot, as a shield does, so saving, sheathing and syncing it are the
     // game's own. A mark on the item says it belongs there, as the game puts every weapon in the right hand.
     internal static class DualWield {
+        internal const string PathOfValheiman = "treextr.pathofvalheiman";
         private const string OffHandMark = "VAE_offhand";
 
         private static readonly string[] otherMods = { "org.bepinex.plugins.dualwield", "RustyMods.DualWielder" };
@@ -112,6 +114,9 @@ namespace ValheimArmoryEvolution.modules.Combat {
                 internal ItemDrop.ItemData Weapon;
             }
 
+            // First, so that the marked weapon goes where the player asked for: with one of its perks, Path of Valheiman too
+            // puts a weapon aside here to pair it.
+            [HarmonyPriority(Priority.First)]
             private static void Prefix(Humanoid __instance, ItemDrop.ItemData item, out Aside __state) {
                 __state = default;
                 if (__instance.IsPlayer() == false || item == null || __instance.IsItemEquiped(item) || Enabled == false) { return; }
@@ -187,10 +192,21 @@ namespace ValheimArmoryEvolution.modules.Combat {
             }
         }
 
+        // Path of Valheiman takes the second weapon from anyone without its perk for two, on entering a world and whenever
+        // such a perk changes.
+        [HarmonyPatch]
+        private static class Grips_Refresh {
+            private static bool Prepare() => Chainloader.PluginInfos.ContainsKey(PathOfValheiman) && TargetMethod() != null;
+            private static MethodBase TargetMethod() => AccessTools.Method("PassiveTree.Grips:Refresh");
+            private static bool Prefix() => Player.m_localPlayer == null || Holds(Player.m_localPlayer) == false;
+        }
+
+        // Last, as Path of Valheiman holds fist weapons like axes, and knives as the game does.
         [HarmonyPatch(typeof(Humanoid), nameof(Humanoid.SetupAnimationState))]
         private static class Humanoid_SetupAnimationState {
+            [HarmonyPriority(Priority.Last)]
             private static void Postfix(Humanoid __instance) {
-                if (Holds(__instance) && HoldsFists(__instance) == false) { __instance.SetAnimationState(ItemDrop.ItemData.AnimationState.DualAxes); }
+                if (Holds(__instance)) { __instance.SetAnimationState(HoldsFists(__instance) ? __instance.m_rightItem.m_shared.m_animationState : ItemDrop.ItemData.AnimationState.DualAxes); }
             }
         }
 

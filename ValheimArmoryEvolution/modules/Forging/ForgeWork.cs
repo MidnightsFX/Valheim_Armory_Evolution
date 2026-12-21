@@ -120,8 +120,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
 
         private static Recipe priceRecipe;
 
-        // The item is changed before anything is paid, and in place, so its quality, maker and whatever other mods keep
-        // in it stay as they are.
+        // The item is changed before anything is paid. It keeps its quality, maker and whatever other mods keep in it.
         internal ItemDrop.ItemData Do(Player player, CraftingStation forge) {
             if (Problem(player, forge) != null) { return null; }
             bool free = IsFree(player);
@@ -132,7 +131,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
                 if (player.GetInventory().AddItem(item) == false) { return null; }
             } else {
                 float worn = item.m_durability / item.GetMaxDurability();
-                WeaponItems.SetBuild(item, Build);
+                item = Rebuilt(player, item, Build);
                 bool upgraded = item.m_quality != Quality;
                 item.m_quality = Quality;
                 item.m_durability = upgraded ? item.GetMaxDurability() : worn * item.GetMaxDurability();
@@ -154,6 +153,20 @@ namespace ValheimArmoryEvolution.modules.Forging {
                 profile.IncrementStat(Item == null ? PlayerStatType.Crafts : PlayerStatType.Upgrades, 1f, cheated);
             }
             forge.m_craftItemDoneEffects.Create(player.transform.position, Quaternion.identity);
+            return item;
+        }
+
+        // The game too makes a new item of one it upgrades. Epic Loot keeps the stats an indestructible one had when it first
+        // asked for them, so the new one gets its build before anything asks.
+        private static ItemDrop.ItemData Rebuilt(Player player, ItemDrop.ItemData old, WeaponBuild build) {
+            ItemDrop.ItemData item = old.Clone();
+            WeaponItems.SetBuild(item, build);
+            List<ItemDrop.ItemData> bag = player.GetInventory().m_inventory;
+            bag[bag.IndexOf(old)] = item;
+            if (player.m_rightItem == old) { player.m_rightItem = item; }
+            if (player.m_leftItem == old) { player.m_leftItem = item; }
+            if (player.m_hiddenRightItem == old) { player.m_hiddenRightItem = item; }
+            if (player.m_hiddenLeftItem == old) { player.m_hiddenLeftItem = item; }
             return item;
         }
 

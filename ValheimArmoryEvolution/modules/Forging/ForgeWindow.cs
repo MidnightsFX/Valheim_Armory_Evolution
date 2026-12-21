@@ -54,18 +54,6 @@ namespace ValheimArmoryEvolution.modules.Forging {
         private const int Extra = 4;
 
         private static readonly Color missing = new Color(1f, 0.42f, 0.3f), returned = new Color(0.5f, 0.83f, 0.37f), faint = new Color(0.6f, 0.6f, 0.6f);
-        // The items whose pictures stand for the materials.
-        private static readonly Dictionary<PartMaterial, string> swatchItems = new Dictionary<PartMaterial, string> {
-            { PartMaterial.Bronze, "Bronze" }, { PartMaterial.Iron, "Iron" }, { PartMaterial.Silver, "Silver" }, { PartMaterial.BlackMetal, "BlackMetal" },
-            { PartMaterial.Mistlands, "Eitr" }, { PartMaterial.Flametal, "FlametalNew" }, { PartMaterial.Embersteel, "VAE_Embersteel" }, { PartMaterial.Gold, "Gold" },
-            { PartMaterial.Wood, "Wood" }, { PartMaterial.Corewood, "RoundLog" }, { PartMaterial.Finewood, "FineWood" }, { PartMaterial.AncientBark, "ElderBark" },
-            { PartMaterial.TarredWood, "Tar" }, { PartMaterial.YggdrasilWood, "YggdrasilWood" }, { PartMaterial.Ashwood, "Blackwood" }, { PartMaterial.Timberwood, "Frostwood" },
-            { PartMaterial.Bone, "BoneFragments" }, { PartMaterial.WitheredBone, "WitheredBone" }, { PartMaterial.UndeadBjornRibcage, "UndeadBjornRibcage" }, { PartMaterial.CharredBone, "CharredBone" },
-            { PartMaterial.Chitin, "Chitin" }, { PartMaterial.Carapace, "Carapace" }, { PartMaterial.SerpentScale, "SerpentScale" },
-            { PartMaterial.DeerHide, "DeerHide" }, { PartMaterial.BearHide, "BjornHide" }, { PartMaterial.TrollHide, "TrollHide" }, { PartMaterial.RedJute, "JuteRed" },
-            { PartMaterial.Linen, "LinenThread" }, { PartMaterial.BlueJute, "JuteBlue" }, { PartMaterial.MorgenSinew, "MorgenSinew" }, { PartMaterial.MooseSinew, "MooseSinew" },
-        };
-
         // One entry of the list a part's picture opens. A shape has a picture of the part in place of an icon, and changes
         // what the part's shape does as well as what its material gives.
         private readonly struct Option {
@@ -218,7 +206,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
                     continue;
                 }
                 PartMaterial[] taken = WeaponCatalog.Materials.Where(wanted.Takes).ToArray();
-                of[slot] = taken.Prepend(WeaponCatalog.Beside(now.Material, wanted.Kinds)).Where(material => ForgeWork.Knows(player, component, wanted, material)).DefaultIfEmpty(taken[0]).First();
+                of[slot] = taken.Prepend(wanted.Beside(now.Material)).Where(material => ForgeWork.Knows(player, component, wanted, material)).DefaultIfEmpty(taken[0]).First();
             }
             return new PartChoice(shape, of);
         }
@@ -331,7 +319,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
             choosing = row;
             slotOpen = 0;
             hovered = null;
-            focus = row is int one ? one == Extra ? chosen.Definition.TakesGem ? chosen.Definition.GemPart : (int?)null : one : null;
+            focus = row is int one ? one == Extra ? chosen.Definition.TakesGem ? chosen.Definition.GemPartOf(chosen) : (int?)null : one : null;
             Refresh();
             if (row != null) { materials.verticalNormalizedPosition = 1f; }
             if (ZInput.IsGamepadActive()) {
@@ -432,7 +420,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
         // Everything a part is made of, and what its first material gives it, with how far each number is from the material
         // the part has.
         private static string MaterialText(WeaponComponent component, PartChoice choice, PartMaterial against) =>
-            $"<color=orange>{string.Join(", ", choice.Materials.Select(WeaponCatalog.NameToken))}</color>   " +
+            $"<color=orange>{string.Join(", ", choice.Materials.Select(material => material.NameToken))}</color>   " +
             WeaponStats.Line(WeaponStats.Of(component, choice.Material), choice.Material == against ? null : WeaponStats.Of(component, against));
 
         private static string GemText(Gem gem) {
@@ -471,18 +459,18 @@ namespace ValheimArmoryEvolution.modules.Forging {
                 slotOpen = Mathf.Min(slotOpen, slots.Count - 1);
                 for (int i = 0; i < slots.Count && slots.Count > 1; i++) {
                     int slot = i;
-                    options.Add(new Option("$vae_forge_materials", WeaponItems.SharedOf(swatchItems[now[slot]]).m_icons[0], slots[slot].NameToken, slot == slotOpen,
-                        $"{slots[slot].NameToken}: <color=orange>{WeaponCatalog.NameToken(now[slot])}</color>", () => OpenSlot(slot)));
+                    options.Add(new Option("$vae_forge_materials", WeaponItems.IconOf(now[slot]), slots[slot].NameToken, slot == slotOpen,
+                        $"{slots[slot].NameToken}: <color=orange>{now[slot].NameToken}</color>", () => OpenSlot(slot)));
                 }
                 MaterialSlot filling = slots[slotOpen];
                 foreach (PartMaterial material in WeaponCatalog.Materials.Where(filling.Takes)) {
-                    string kind = WeaponCatalog.KindOf(material) == MaterialKind.Metal ? "$vae_forge_metals" : "$vae_forge_others";
+                    string kind = material.Kind == MaterialKind.Metal ? "$vae_forge_metals" : "$vae_forge_others";
                     if (ForgeWork.Knows(player, component, filling, material) == false) {
                         options.Add(Option.Unknown(kind));
                         continue;
                     }
                     WeaponBuild build = chosen.With(open, now.With(slotOpen, material));
-                    options.Add(new Option(kind, WeaponItems.SharedOf(swatchItems[material]).m_icons[0], WeaponCatalog.NameToken(material), material == now[slotOpen],
+                    options.Add(new Option(kind, WeaponItems.IconOf(material), material.NameToken, material == now[slotOpen],
                         MaterialText(component, build[open], now.Material), () => Choose(build, open), isShort: Locked(material) || Short(build, WeaponSettings.Cost(component, filling, material).Keys)));
                 }
             } else if (chosen.Definition.TakesGem) {
@@ -493,7 +481,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
                     }
                     WeaponBuild build = chosen.With(option);
                     string item = WeaponSettings.Stats(option)?.Item;
-                    options.Add(new Option("$vae_gem", option == Gem.None ? null : WeaponItems.IconOf(option), WeaponCatalog.NameToken(option), option == chosen.Gem, GemText(option), () => Choose(build, chosen.Definition.GemPart),
+                    options.Add(new Option("$vae_gem", option == Gem.None ? null : WeaponItems.IconOf(option), WeaponCatalog.NameToken(option), option == chosen.Gem, GemText(option), () => Choose(build, build.Definition.GemPartOf(build)),
                         GemMarks.Of(option) is GemMark mark ? mark.GetTooltipString() : "", isShort: item != null && Short(build, new[] { item })));
                 }
             } else {

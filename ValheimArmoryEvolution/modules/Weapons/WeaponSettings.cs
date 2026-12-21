@@ -15,10 +15,15 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         // By weapon type, component and shape.
         private static PartStyle[][][] styles;
         private static Dictionary<string, GemStats> gems;
+        // What the mod comes with, and what other mods added to it.
+        private static Dictionary<string, MaterialTier> builtInMaterials;
+        private static PartStyles builtInStyles;
+        private static Dictionary<string, GemStats> builtInGems;
+        private static string materialsHeader, partsHeader, gemsHeader;
 
         internal static event Action Changed;
 
-        internal static MaterialTier Tier(PartMaterial material) => materials[material.ToString()];
+        internal static MaterialTier Tier(PartMaterial material) => materials[material.Name];
         internal static PartStats Stats(WeaponBuild build, int part) => Tier(build[part].Material).Of(build.Component(part));
 
         private static readonly Dictionary<string, PartCost> free = new Dictionary<string, PartCost>();
@@ -45,12 +50,25 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         // Null for no gem.
         internal static GemStats Stats(Gem gem) => gem == Gem.None ? null : gems[gem.ToString()];
 
-        internal static void Register() {
-            Dictionary<string, MaterialTier> builtInMaterials = BuiltIn<Dictionary<string, MaterialTier>>("Materials", out string materialsHeader);
-            PartStyles builtInStyles = BuiltIn<PartStyles>("Parts", out string partsHeader);
-            Dictionary<string, GemStats> builtInGems = BuiltIn<Dictionary<string, GemStats>>("Gems", out string gemsHeader);
-            CheckBuiltIn(builtInMaterials, builtInStyles);
+        internal static void Load() {
+            builtInMaterials = BuiltIn<Dictionary<string, MaterialTier>>("Materials", out materialsHeader);
+            builtInStyles = BuiltIn<PartStyles>("Parts", out partsHeader);
+            builtInGems = BuiltIn<Dictionary<string, GemStats>>("Gems", out gemsHeader);
+            CheckBuiltIn();
+        }
 
+        // Another mod's material has the forge level of the one it is like unless it names its own.
+        internal static void Add(PartMaterial material, int? forgeLevel) => builtInMaterials.Add(material.Name, new MaterialTier(forgeLevel ?? builtInMaterials[material.Like.Name].ForgeLevel));
+        internal static void Add(PartMaterial material, WeaponComponent component, PartStats stats) => builtInMaterials[material.Name].Set(component, stats);
+        internal static void Add(WeaponComponent component, string shape, PartStyle style) => builtInStyles[component.Weapon.ToString()][component.Name].Add(shape, style);
+
+        // Null for a component that does not come in the material.
+        internal static PartStats BuiltInStats(PartMaterial material, WeaponComponent component) => builtInMaterials[material.Name].Of(component);
+        internal static bool HasStats(PartMaterial material, WeaponComponent component) => BuiltInStats(material, component) != null;
+        internal static PartStyle BuiltInStyle(WeaponComponent component, int shape) => Find(builtInStyles, component, component.Shapes[shape]);
+
+        // Once every mod has added what it has: the files are written with all of it, and what they say of it is read.
+        internal static void Register() {
             YamlConfigManager.Register(new YamlConfigFile<Dictionary<string, MaterialTier>>("Materials.yaml") {
                 Header = materialsHeader,
                 Defaults = () => builtInMaterials,
@@ -130,11 +148,10 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         }
 
         // Says by name what a new weapon type, shape or material still lacks.
-        private static void CheckBuiltIn(Dictionary<string, MaterialTier> materials, PartStyles styles) {
-            if (WeaponCatalog.Materials.Length > WeaponBuild.MostMaterials) { Logger.LogError($"A weapon's build has room for {WeaponBuild.MostMaterials} materials, and there are {WeaponCatalog.Materials.Length}: the last ones are not saved."); }
+        private static void CheckBuiltIn() {
             foreach (WeaponComponent component in Components()) {
-                foreach (string shape in component.Shapes.Where(shape => Find(styles, component, shape) == null)) { Logger.LogError($"Assets/Config/Parts.yml has no {component.Weapon} {component.Name} {shape}."); }
-                foreach (PartMaterial material in WeaponCatalog.Materials.Where(material => component.Takes(material) && (materials.TryGetValue(material.ToString(), out MaterialTier tier) == false || tier.Of(component) == null))) {
+                foreach (string shape in component.Shapes.Where(shape => Find(builtInStyles, component, shape) == null)) { Logger.LogError($"Assets/Config/Parts.yml has no {component.Weapon} {component.Name} {shape}."); }
+                foreach (PartMaterial material in WeaponCatalog.Materials.Where(material => component.Takes(material) && (builtInMaterials.TryGetValue(material.Name, out MaterialTier tier) == false || tier.Of(component) == null))) {
                     Logger.LogError($"Assets/Config/Materials.yml has no {material} {component.Weapon} {component.Name}.");
                 }
             }

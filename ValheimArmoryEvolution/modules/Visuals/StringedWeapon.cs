@@ -45,7 +45,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
                     looked = true;
                     Holder = GetComponentInParent<VisEquipment>();
                     bool inHand = Holder != null && Holder.m_leftHand != null && transform.parent == Holder.m_leftHand;
-                    HolderAnimator = inHand ? Holder.m_visual.GetComponentInChildren<Animator>() : null;
+                    HolderAnimator = inHand ? Holder.m_visual.GetComponentInChildren<Animator>(includeInactive: true) : null;
                 }
                 return HolderAnimator != null;
             }

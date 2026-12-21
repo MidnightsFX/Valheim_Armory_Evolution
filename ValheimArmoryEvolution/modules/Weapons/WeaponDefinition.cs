@@ -1,4 +1,5 @@
 using BepInEx.Configuration;
+using Jotunn.Managers;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -13,6 +14,12 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         internal string Base;
         // One a tier: sounds, hit effects and trail. For a shield, its bash, block sounds and adrenaline.
         internal Dictionary<PartMaterial, string> Tiers;
+        // That of a material none is made of, as another mod may bring, is the one of what it is like, or of the metal beside that.
+        // Valheim Armory's are only there along with it.
+        internal string Tier(PartMaterial material) {
+            string prefab = Tiers.TryGetValue(material, out string own) || Tiers.TryGetValue(material.Like, out own) ? own : Tiers[material.Like.Beside(MaterialKind.Metal)];
+            return PrefabManager.Instance.GetPrefab(prefab) == null ? Base : prefab;
+        }
         // Those with an Ashlands gem: what that gem does and how it looks. And the same weapon without one.
         internal Dictionary<Gem, string> WithGems;
         internal string WithoutGem;
@@ -76,6 +83,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         internal virtual bool TakesGem => true;
         // The part the gem sits on.
         internal virtual int GemPart => 1;
+        internal virtual int GemPartOf(WeaponBuild build) => GemPart;
 
         internal abstract void Compile(WeaponDraft draft);
         internal abstract WeaponAssembler AddAssembler(GameObject attach);

@@ -1,5 +1,6 @@
 using Jotunn.Managers;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using ValheimArmoryEvolution.modules.Visuals;
 using ValheimArmoryEvolution.modules.Weapons;
@@ -10,9 +11,9 @@ namespace ValheimArmoryEvolution.modules.Gems {
     // What a gem from the Ashlands or the Deep North puts round a blade or a head: a glowing shell, particles and for
     // most a light.
     //
-    // Bloodstone, iolite and jade wear what the game puts on its own Nidhogg with that stone. It has no weapons with the
-    // ancient gems, so theirs are made up of the same pieces, each after what its gem does. All are laid out along a blade
-    // and fitted to a head afterwards.
+    // Bloodstone, iolite and jade wear what the game puts on its own Nidhogg with that stone, and the orbs the fire and
+    // lightning of its gold swords. It has no weapons with the ancient gems, so theirs are made up of the same pieces, each
+    // after what its gem does. All are laid out along a blade and fitted to a head afterwards.
     internal static class GemAura {
         // The game's effects are made for the Nidhogg's blade: where that starts on its model, and how long it is.
         private static readonly Vector3 niedhoggShoulder = new Vector3(0f, 0.33f, 0f);
@@ -23,12 +24,16 @@ namespace ValheimArmoryEvolution.modules.Gems {
         private const string OnBlade = "attach/default/glow";
         private static readonly int colorId = Shader.PropertyToID("_Color");
 
+        private static readonly string[] fire = { "fx_Torch_Basic", "flames" };
+
         private static readonly Dictionary<Gem, GameObject> patterns = new Dictionary<Gem, GameObject>();
+
+        internal static bool Has(Gem gem) => gem >= Gem.Bloodstone && gem != Gem.Thunderstone;
 
         // Between two heights on a blade or head; null for a gem without one. around: a head on a haft, which what does not wind
         // along the weapon gathers round, as it does on the game's own axes with these gems.
         internal static GameObject AddTo(Transform lead, Gem gem, Mesh shell, float from, float to, Bounds? around = null) {
-            if (gem < Gem.Bloodstone) { return null; }
+            if (Has(gem) == false) { return null; }
 
             GameObject aura = Object.Instantiate(PatternOf(gem), lead, false);
             aura.GetComponent<MeshFilter>().sharedMesh = shell;
@@ -36,7 +41,12 @@ namespace ValheimArmoryEvolution.modules.Gems {
             foreach (Transform piece in aura.transform) {
                 piece.localPosition = piece.localPosition * scale + Vector3.forward * from;
                 piece.localScale *= scale;
-                if (around is Bounds head) { Gather(piece, head, scale); }
+                if (around is Bounds head) { Gather(piece, head, scale, gem == Gem.Thunderblood ? 0.3f : 0.6f); }
+                // The game's fire has flames of one size on a sword and on a greatsword; grown, they burn white.
+                if (scale > 1f && fire.Contains(piece.name)) {
+                    ParticleSystem.MainModule main = piece.GetComponent<ParticleSystem>().main;
+                    main.scalingMode = ParticleSystemScalingMode.Shape;
+                }
             }
             aura.layer = lead.gameObject.layer;
             return OnLayer(aura);
@@ -130,7 +140,7 @@ namespace ValheimArmoryEvolution.modules.Gems {
             shape.scale = Vector3.one;
         }
 
-        private static void Gather(Transform piece, Bounds head, float scale) {
+        private static void Gather(Transform piece, Bounds head, float scale, float crowd) {
             if (piece.TryGetComponent(out ParticleSystem particles) == false) {
                 piece.localPosition = head.center;
                 return;
@@ -145,7 +155,7 @@ namespace ValheimArmoryEvolution.modules.Gems {
             shape.scale = new Vector3(1f + head.extents.x / scale / shape.radius, 1f + head.extents.y / scale / shape.radius, 1f);
             // With so little room they crowd, and what runs up a blade would shoot out over the head.
             ParticleSystem.EmissionModule emission = particles.emission;
-            emission.rateOverTimeMultiplier *= 0.6f;
+            emission.rateOverTimeMultiplier *= crowd;
             float share = head.size.z / scale / NiedhoggLength;
             ParticleSystem.MainModule main = particles.main;
             main.startSpeedMultiplier *= share;
@@ -161,10 +171,18 @@ namespace ValheimArmoryEvolution.modules.Gems {
                 case Gem.AncientGreen: Siphon(aura.transform); break;
                 case Gem.AncientOrange: Sunder(aura.transform); break;
                 case Gem.AncientPurple: Gravity(aura.transform); break;
+                case Gem.Frostfire: Frostfire(aura.transform); break;
+                case Gem.Thunderblood: Thunderblood(aura.transform); break;
+                case Gem.Earthspirit: Earthspirit(aura.transform); break;
                 default:
                     Transform glow = PrefabManager.Instance.GetPrefab(Wearer(gem)).transform.Find(OnBlade);
                     aura.GetComponent<MeshRenderer>().sharedMaterial = glow.GetComponent<MeshRenderer>().sharedMaterial;
                     foreach (Transform piece in glow) { Take(aura.transform, gem, piece.name); }
+                    if (gem == Gem.Iolite) {
+                        // The game's clouds move with its sword.
+                        ParticleSystem.MainModule clouds = aura.transform.Find("Clouds").GetComponent<ParticleSystem>().main;
+                        clouds.simulationSpace = ParticleSystemSimulationSpace.World;
+                    }
                     break;
             }
             return aura;
@@ -235,9 +253,7 @@ namespace ValheimArmoryEvolution.modules.Gems {
             shell.SetFloat("_TexScale", 2.5f);
             shell.SetFloat("_ScrollSpeed", 0.3f);
 
-            ParticleSystem cracks = Take(aura, "SwordGold_BloodLightning", "attach/default/VFX/Sparcs");
-            cracks.transform.localPosition = Vector3.zero;
-            cracks.transform.localRotation = Quaternion.identity;
+            ParticleSystem cracks = OfGold(aura, "BloodLightning/VFX/Sparcs");
             ParticleSystem.MainModule main = cracks.main;
             main.startLifetime = new ParticleSystem.MinMaxCurve(0.15f, 0.45f);
             main.startSize = new ParticleSystem.MinMaxCurve(0.07f, 0.16f);
@@ -300,6 +316,35 @@ namespace ValheimArmoryEvolution.modules.Gems {
             Light(aura, Gem.Jade, new Color(0.6f, 0.2f, 1f), 0.6f);
         }
 
+        // Cold blue fire that turns violet as it dies.
+        private static void Frostfire(Transform aura) {
+            Shell(aura, Gem.Jade, new Color(0.08f, 0.5f, 1f));
+            Flames(aura);
+            Light(aura, Gem.Jade, new Color(0.09f, 0.66f, 0.86f), 0.8f);
+        }
+
+        // The same fire in green, with jade's spores in it.
+        private static void Earthspirit(Transform aura) {
+            Shell(aura, Gem.Jade, new Color(0.1f, 0.75f, 0.15f));
+            foreach (ParticleSystem flames in Flames(aura)) { GreenFire(flames); }
+            foreach (string spores in new[] { "Spores", "Spores_World" }) { Take(aura, Gem.Jade, spores); }
+            Light(aura, Gem.Jade, GreenLight, 0.8f);
+        }
+
+        // Red lightning in a cloud of blood.
+        private static void Thunderblood(Transform aura) {
+            Shell(aura, Gem.Iolite, new Color(1f, 0.08f, 0.03f));
+            foreach (string bolts in new[] { "Lightning (3)", "Lightning (1)" }) { OfGold(aura, "BloodLightning/VFX/" + bolts); }
+            foreach (string cloud in new[] { "Clouds", "Sparcs" }) { Around(OfGold(aura, "BloodLightning/VFX/" + cloud), 0.04f); }
+            Light(aura, Gem.Iolite, new Color(0.86f, 0.19f, 0.09f), 1f);
+        }
+
+        private static ParticleSystem[] Flames(Transform aura) {
+            ParticleSystem[] flames = fire.Select(one => OfGold(aura, "FrostFire/Burny vfx/" + one)).ToArray();
+            foreach (ParticleSystem one in flames) { Around(one, 0.02f); }
+            return flames;
+        }
+
         // The game's weapon that wears this gem's effects.
         private static string Wearer(Gem gem) => Sword.Definition.Game.WithGems[gem];
 
@@ -309,6 +354,15 @@ namespace ValheimArmoryEvolution.modules.Gems {
             Transform piece = Copy(aura, weapon, path);
             piece.localPosition = turned * (piece.localPosition - niedhoggShoulder);
             piece.localRotation = turned * piece.localRotation;
+            return piece.GetComponent<ParticleSystem>();
+        }
+
+        // The effects of the gold swords are laid out for another blade, so each starts where ours does.
+        private static ParticleSystem OfGold(Transform aura, string path) {
+            int split = path.IndexOf('/');
+            Transform piece = Copy(aura, "SwordGold_" + path.Substring(0, split), "attach/default" + path.Substring(split));
+            piece.localPosition = Vector3.zero;
+            piece.localRotation = Quaternion.identity;
             return piece.GetComponent<ParticleSystem>();
         }
 

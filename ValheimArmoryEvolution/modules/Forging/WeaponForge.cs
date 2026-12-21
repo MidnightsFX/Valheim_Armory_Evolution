@@ -77,7 +77,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
             ItemDrop.ItemData.SharedData shared = prefab.GetComponent<ItemDrop>().m_itemData.m_shared;
             shared.m_name = "$" + Embersteel.ToLowerInvariant();
             shared.m_description = shared.m_name + "_description";
-            WeaponIcons.RequestBar(shared, bar.gameObject);
+            WeaponIcons.RequestItem(shared, bar.gameObject);
             ItemManager.Instance.AddItem(new CustomItem(prefab, fixReference: false));
         }
 

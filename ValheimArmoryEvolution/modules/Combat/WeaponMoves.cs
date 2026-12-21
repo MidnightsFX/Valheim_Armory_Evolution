@@ -18,8 +18,11 @@ namespace ValheimArmoryEvolution.modules.Combat {
             // Place in the combo, or -1 for the secondary.
             internal int At;
             internal ItemDrop.ItemData Right, Left;
+            // The one of the two that the game attacks with: its damage, stamina, skill and wear.
+            internal ItemDrop.ItemData Weapon;
             // The second weapon's own attack, where a swing also lands with that.
             internal Attack Attack, OffHand;
+            internal Attack Own => At < 0 ? Weapon.m_shared.m_secondaryAttack : Weapon.m_shared.m_attack;
             internal bool Playing;
             internal int Hits;
             internal float HitAt;
@@ -32,14 +35,16 @@ namespace ValheimArmoryEvolution.modules.Combat {
         private static class Humanoid_StartAttack {
             private static void Prefix(Humanoid __instance, bool secondaryAttack) {
                 if (__instance != Player.m_localPlayer || MovesetSettings.Of(__instance) is not Moveset moveset) { return; }
-                // A secondary that throws or shoots something stays what it is, unless it is the throw of a forged spear.
-                Attack own = secondaryAttack ? __instance.m_rightItem.m_shared.m_secondaryAttack : __instance.m_rightItem.m_shared.m_attack;
-                if (DualWield.IsMelee(own) == false && WeaponItems.IsOurs(__instance.m_rightItem.m_dropPrefab) == false) { return; }
                 int at = secondaryAttack ? -1 : NextInCombo(__instance, moveset);
-                starting = new Strike {
+                Strike strike = new Strike {
                     Moveset = moveset, At = at, Swing = secondaryAttack ? moveset.Secondary : moveset.Combo[at],
                     Right = __instance.m_rightItem, Left = __instance.m_leftItem,
                 };
+                strike.Weapon = strike.Swing.Hands == Hands.Off && DualWield.Fits(strike.Left) ? strike.Left : strike.Right;
+                // One that throws, shoots or slams stays what it is, unless it is what the weapon was forged with: Path of
+                // Valheiman gives weapons secondaries of its own.
+                if (DualWield.IsMelee(strike.Own) == false && WeaponCompiler.IsForged(strike.Weapon, strike.Own) == false) { return; }
+                starting = strike;
             }
 
             private static void Finalizer() => starting = null;
@@ -52,43 +57,50 @@ namespace ValheimArmoryEvolution.modules.Combat {
             return follows ? current.Attack.m_nextAttackChainLevel % moveset.Combo.Count : 0;
         }
 
-        // The game attacks with this weapon: its damage, stamina, skill and wear.
         [HarmonyPatch(typeof(Humanoid), nameof(Humanoid.GetCurrentWeapon))]
         private static class Humanoid_GetCurrentWeapon {
             private static void Postfix(Humanoid __instance, ref ItemDrop.ItemData __result) {
-                if (starting != null && starting.Swing.Hands == Hands.Off && __instance == Player.m_localPlayer && DualWield.Fits(starting.Left)) { __result = starting.Left; }
+                if (starting != null && __result == starting.Right && __instance == Player.m_localPlayer) { __result = starting.Weapon; }
             }
         }
 
         [HarmonyPatch(typeof(Attack), nameof(Attack.Start))]
         private static class Attack_Start {
-            private static void Prefix(Attack __instance, Humanoid character) {
-                if (starting == null || character != Player.m_localPlayer) { return; }
-                Apply(__instance, starting);
+            // Last, as Path of Valheiman swings every pair like two axes.
+            [HarmonyPriority(Priority.Last)]
+            private static void Prefix(Attack __instance, Humanoid character, ItemDrop.ItemData weapon) {
+                if (starting == null || character != Player.m_localPlayer || IsOwn(__instance, weapon) == false) { return; }
+                starting.Attack = __instance;
+                Apply(__instance, weapon, starting);
                 // Without chain levels the game uses the trigger as it is, without a number behind it.
                 __instance.m_attackChainLevels = 0;
             }
 
-            private static void Postfix(Attack __instance, Humanoid character, bool __result) {
-                if (starting == null || __result == false || character != Player.m_localPlayer) { return; }
+            // Epic Loot starts attacks of its own here: the spells of its Hexen form, and the throw of a weapon that has none.
+            private static bool IsOwn(Attack attack, ItemDrop.ItemData weapon) {
+                return weapon == starting.Weapon && attack.m_attackType == starting.Own.m_attackType && attack.m_attackProjectile == starting.Own.m_attackProjectile;
+            }
+
+            private static void Postfix(Attack __instance, bool __result) {
+                if (__result == false || starting == null || starting.Attack != __instance) { return; }
                 SetLevels(__instance, starting);
-                starting.Attack = __instance;
                 if (starting.Swing.Hands is not (Hands.Main or Hands.Off) && DualWield.Fits(starting.Left)) { starting.OffHand = OffHandAttack(__instance, starting); }
                 current = starting;
             }
         }
 
-        private static void Apply(Attack attack, Strike strike) {
+        private static void Apply(Attack attack, ItemDrop.ItemData weapon, Strike strike) {
             Swing swing = strike.Swing;
+            float sweep = WeaponItems.TryGetBuild(weapon, out WeaponBuild build) ? WeaponCompiler.Get(build).Style.Sweep : 1f;
             attack.m_attackAnimation = swing.Animation;
             attack.m_damageMultiplier *= swing.Damage;
             attack.m_attackStamina *= swing.Stamina;
             attack.m_staggerMultiplier *= swing.Stagger;
             attack.m_forceMultiplier *= swing.Knockback;
             attack.m_attackRange += swing.Range;
-            if (swing.Angle > 0f) { attack.m_attackAngle = swing.Angle; }
+            attack.m_attackAngle = Mathf.Min(360f, (swing.Angle > 0f ? swing.Angle : attack.m_attackAngle) * sweep);
             if (swing.Overhead != null) { attack.m_attackType = swing.Overhead.Value ? Attack.AttackType.Vertical : Attack.AttackType.Horizontal; }
-            if (swing.Radius > 0f) { Smash(attack, swing.Radius); }
+            if (swing.Radius > 0f) { Smash(attack, swing.Radius * sweep); }
             attack.m_currentAttackCainLevel = Mathf.Max(0, strike.At);
         }
 
@@ -116,7 +128,7 @@ namespace ValheimArmoryEvolution.modules.Combat {
         private static Attack OffHandAttack(Attack main, Strike strike) {
             ItemDrop.ItemData.SharedData weapon = strike.Left.m_shared;
             Attack attack = (strike.At < 0 && strike.Left.HaveSecondaryAttack() && DualWield.IsMelee(weapon.m_secondaryAttack) ? weapon.m_secondaryAttack : weapon.m_attack).Clone();
-            Apply(attack, strike);
+            Apply(attack, strike.Left, strike);
             SetLevels(attack, strike);
             attack.m_character = main.m_character;
             attack.m_baseAI = main.m_baseAI;

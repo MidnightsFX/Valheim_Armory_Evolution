@@ -44,10 +44,11 @@
 #   ForgeLevel    Level the Weapon Forge needs for this material: 1, and one more for each add-on that stands near it, up to 7.
 #
 # Damage types: Slash, Pierce, Blunt, Chop (on trees), Fire, Frost, Lightning, Poison, Spirit.
-# The metals come first. After them are the woods, which a shield's face, a carved grip and a haft come in: each blocks less than
-# the metal found beside it and weighs less. Then the bones, which a shield's rim, a knife's antler handle and the bone on a bow come
-# in (the others than plain bone only on bows), the shells of a Carapace longbow, Serpent scale, and last the leathers, which a grip
-# or haft is wound with: a wound haft also costs the wood under the wrap.
+# The metals come first. After them are the woods, which a shield's face, a carved grip, a haft and the roots on a mace or sledge
+# come in: each blocks less than the metal found beside it and weighs less. Then the bones, which a shield's rim, a knife's antler
+# handle and the bone on a bow, an atgeir, a mace or a sledge come in (the others than plain bone only on those four), the shells
+# of a Carapace longbow, Serpent scale, and last the leathers, which a grip or haft is wound with: a wound haft also costs the
+# wood under the wrap.
 # A material, weapon or part missing from this file keeps its built-in values, and an unknown one is ignored. A part that is here
 # is used as it stands, so keep all of its stats: one left out counts as 0.
 #################################################
@@ -310,6 +311,11 @@ Bronze:
       Cost:
         Bronze: { Amount: 2, PerLevel: 1 }
     Haft:
+      StaminaFactor: 1
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Bronze: { Amount: 6, PerLevel: 3 }
       SlotCost: { Fittings: { Bronze: { Amount: 2 } } }
     Cap:
       Knockback: 80
@@ -803,6 +809,11 @@ Iron:
       Cost:
         Iron: { Amount: 6, PerLevel: 3 }
     Haft:
+      StaminaFactor: 0.97
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        Iron: { Amount: 6, PerLevel: 3 }
       SlotCost: { Fittings: { Iron: { Amount: 2 } } }
     Cap:
       Knockback: 90
@@ -1304,6 +1315,11 @@ Silver:
       Cost:
         Silver: { Amount: 6, PerLevel: 3 }
     Haft:
+      StaminaFactor: 0.94
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Silver: { Amount: 6, PerLevel: 3 }
       SlotCost: { Fittings: { Silver: { Amount: 2 } } }
     Cap:
       Knockback: 100
@@ -1803,6 +1819,11 @@ BlackMetal:
       Cost:
         BlackMetal: { Amount: 6, PerLevel: 2 }
     Haft:
+      StaminaFactor: 0.91
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        BlackMetal: { Amount: 6, PerLevel: 3 }
       SlotCost: { Fittings: { BlackMetal: { Amount: 2 } } }
     Cap:
       Knockback: 100
@@ -2335,6 +2356,12 @@ Mistlands:
       Cost:
         Iron: { Amount: 4, PerLevel: 3 }
     Haft:
+      StaminaFactor: 0.88
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        Iron: { Amount: 6, PerLevel: 3 }
+        Eitr: { Amount: 3, PerLevel: 2 }
       SlotCost: { Fittings: { Iron: { Amount: 2 }, Eitr: { Amount: 1 } } }
     Cap:
       Knockback: 100
@@ -2842,6 +2869,11 @@ Flametal:
       Cost:
         FlametalNew: { Amount: 6, PerLevel: 3 }
     Haft:
+      StaminaFactor: 0.85
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        FlametalNew: { Amount: 6, PerLevel: 3 }
       SlotCost: { Fittings: { FlametalNew: { Amount: 2 } } }
     Cap:
       Knockback: 100
@@ -3351,6 +3383,11 @@ Embersteel:
       Cost:
         VAE_Embersteel: { Amount: 6, PerLevel: 3 }
     Haft:
+      StaminaFactor: 0.85
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        VAE_Embersteel: { Amount: 6, PerLevel: 3 }
       SlotCost: { Fittings: { VAE_Embersteel: { Amount: 2 } } }
     Cap:
       Knockback: 100
@@ -3863,6 +3900,11 @@ Gold:
       Cost:
         Gold: { Amount: 4, PerLevel: 2 }
     Haft:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        Gold: { Amount: 6, PerLevel: 3 }
       SlotCost: { Fittings: { Gold: { Amount: 2 } } }
     Cap:
       Knockback: 100
@@ -4123,6 +4165,12 @@ Wood:
       Cost:
         Wood: { Amount: 6, PerLevel: 2 }
   Mace:
+    Head:
+      Cost:
+        Wood: { Amount: 2 }
+    Collar:
+      Cost:
+        Wood: { Amount: 1 }
     Haft:
       StaminaFactor: 1.03
       Durability: 175
@@ -4151,12 +4199,21 @@ Wood:
       Cost:
         Wood: { Amount: 20, PerLevel: 5 }
   Sledge:
+    Head:
+      Cost:
+        Wood: { Amount: 4 }
+    Collar:
+      Cost:
+        Wood: { Amount: 2 }
     Haft:
       StaminaFactor: 1.03
       Durability: 175
       DurabilityPerLevel: 50
       Cost:
         Wood: { Amount: 10, PerLevel: 5 }
+    Cap:
+      Cost:
+        Wood: { Amount: 2 }
   Buckler:
     Face:
       Block: 8
@@ -4266,6 +4323,12 @@ Corewood:
       Cost:
         RoundLog: { Amount: 6, PerLevel: 2 }
   Mace:
+    Head:
+      Cost:
+        RoundLog: { Amount: 2 }
+    Collar:
+      Cost:
+        RoundLog: { Amount: 1 }
     Haft:
       StaminaFactor: 1
       Durability: 200
@@ -4294,12 +4357,21 @@ Corewood:
       Cost:
         RoundLog: { Amount: 20, PerLevel: 5 }
   Sledge:
+    Head:
+      Cost:
+        RoundLog: { Amount: 4 }
+    Collar:
+      Cost:
+        RoundLog: { Amount: 2 }
     Haft:
       StaminaFactor: 1
       Durability: 200
       DurabilityPerLevel: 50
       Cost:
         RoundLog: { Amount: 10, PerLevel: 5 }
+    Cap:
+      Cost:
+        RoundLog: { Amount: 2 }
   Buckler:
     Face:
       Block: 12
@@ -4409,6 +4481,12 @@ Finewood:
       Cost:
         FineWood: { Amount: 6, PerLevel: 2 }
   Mace:
+    Head:
+      Cost:
+        FineWood: { Amount: 2 }
+    Collar:
+      Cost:
+        FineWood: { Amount: 1 }
     Haft:
       StaminaFactor: 0.985
       Durability: 200
@@ -4437,12 +4515,21 @@ Finewood:
       Cost:
         FineWood: { Amount: 20, PerLevel: 5 }
   Sledge:
+    Head:
+      Cost:
+        FineWood: { Amount: 4 }
+    Collar:
+      Cost:
+        FineWood: { Amount: 2 }
     Haft:
       StaminaFactor: 0.985
       Durability: 200
       DurabilityPerLevel: 50
       Cost:
         FineWood: { Amount: 10, PerLevel: 5 }
+    Cap:
+      Cost:
+        FineWood: { Amount: 2 }
   Buckler:
     Face:
       Block: 14
@@ -4550,6 +4637,12 @@ AncientBark:
       Cost:
         ElderBark: { Amount: 6, PerLevel: 2 }
   Mace:
+    Head:
+      Cost:
+        ElderBark: { Amount: 2 }
+    Collar:
+      Cost:
+        ElderBark: { Amount: 1 }
     Haft:
       StaminaFactor: 0.97
       Durability: 200
@@ -4578,12 +4671,21 @@ AncientBark:
       Cost:
         ElderBark: { Amount: 20, PerLevel: 5 }
   Sledge:
+    Head:
+      Cost:
+        ElderBark: { Amount: 4 }
+    Collar:
+      Cost:
+        ElderBark: { Amount: 2 }
     Haft:
       StaminaFactor: 0.97
       Durability: 100
       DurabilityPerLevel: 50
       Cost:
         ElderBark: { Amount: 10, PerLevel: 5 }
+    Cap:
+      Cost:
+        ElderBark: { Amount: 2 }
   Buckler:
     Face:
       Block: 22
@@ -4693,6 +4795,14 @@ TarredWood:
         Wood: { Amount: 6, PerLevel: 2 }
         Tar: { Amount: 2 }
   Mace:
+    Head:
+      Cost:
+        Wood: { Amount: 2 }
+        Tar: { Amount: 1 }
+    Collar:
+      Cost:
+        Wood: { Amount: 1 }
+        Tar: { Amount: 1 }
     Haft:
       StaminaFactor: 0.91
       Durability: 150
@@ -4725,6 +4835,14 @@ TarredWood:
         Wood: { Amount: 20, PerLevel: 5 }
         Tar: { Amount: 2 }
   Sledge:
+    Head:
+      Cost:
+        Wood: { Amount: 4 }
+        Tar: { Amount: 1 }
+    Collar:
+      Cost:
+        Wood: { Amount: 2 }
+        Tar: { Amount: 1 }
     Haft:
       StaminaFactor: 0.91
       Durability: 200
@@ -4732,6 +4850,10 @@ TarredWood:
       Cost:
         Wood: { Amount: 10, PerLevel: 5 }
         Tar: { Amount: 2 }
+    Cap:
+      Cost:
+        Wood: { Amount: 2 }
+        Tar: { Amount: 1 }
   Buckler:
     Face:
       Block: 50
@@ -4853,6 +4975,12 @@ YggdrasilWood:
       Cost:
         YggdrasilWood: { Amount: 6, PerLevel: 2 }
   Mace:
+    Head:
+      Cost:
+        YggdrasilWood: { Amount: 2 }
+    Collar:
+      Cost:
+        YggdrasilWood: { Amount: 1 }
     Haft:
       StaminaFactor: 0.88
       Durability: 250
@@ -4881,12 +5009,21 @@ YggdrasilWood:
       Cost:
         YggdrasilWood: { Amount: 20, PerLevel: 5 }
   Sledge:
+    Head:
+      Cost:
+        YggdrasilWood: { Amount: 4 }
+    Collar:
+      Cost:
+        YggdrasilWood: { Amount: 2 }
     Haft:
       StaminaFactor: 0.88
       Durability: 250
       DurabilityPerLevel: 50
       Cost:
         YggdrasilWood: { Amount: 10, PerLevel: 5 }
+    Cap:
+      Cost:
+        YggdrasilWood: { Amount: 2 }
   Buckler:
     Face:
       Block: 66
@@ -4994,6 +5131,12 @@ Ashwood:
       Cost:
         Blackwood: { Amount: 6, PerLevel: 2 }
   Mace:
+    Head:
+      Cost:
+        Blackwood: { Amount: 2 }
+    Collar:
+      Cost:
+        Blackwood: { Amount: 1 }
     Haft:
       StaminaFactor: 0.85
       Durability: 300
@@ -5022,12 +5165,21 @@ Ashwood:
       Cost:
         Blackwood: { Amount: 20, PerLevel: 5 }
   Sledge:
+    Head:
+      Cost:
+        Blackwood: { Amount: 4 }
+    Collar:
+      Cost:
+        Blackwood: { Amount: 2 }
     Haft:
       StaminaFactor: 0.85
       Durability: 100
       DurabilityPerLevel: 50
       Cost:
         Blackwood: { Amount: 10, PerLevel: 5 }
+    Cap:
+      Cost:
+        Blackwood: { Amount: 2 }
   Buckler:
     Face:
       Block: 72
@@ -5135,6 +5287,12 @@ Timberwood:
       Cost:
         Frostwood: { Amount: 6, PerLevel: 2 }
   Mace:
+    Head:
+      Cost:
+        Frostwood: { Amount: 2 }
+    Collar:
+      Cost:
+        Frostwood: { Amount: 1 }
     Haft:
       StaminaFactor: 0.82
       Durability: 400
@@ -5163,12 +5321,21 @@ Timberwood:
       Cost:
         Frostwood: { Amount: 20, PerLevel: 5 }
   Sledge:
+    Head:
+      Cost:
+        Frostwood: { Amount: 4 }
+    Collar:
+      Cost:
+        Frostwood: { Amount: 2 }
     Haft:
       StaminaFactor: 0.82
       Durability: 400
       DurabilityPerLevel: 50
       Cost:
         Frostwood: { Amount: 10, PerLevel: 5 }
+    Cap:
+      Cost:
+        Frostwood: { Amount: 2 }
   Buckler:
     Face:
       Block: 78
@@ -5261,6 +5428,16 @@ Timberwood:
         Frostwood: { Amount: 4, PerLevel: 1 }
 Bone:
   ForgeLevel: 1
+  Mace:
+    Collar:
+      Cost:
+        BoneFragments: { Amount: 3 }
+    Haft:
+      Cost:
+        BoneFragments: { Amount: 6, PerLevel: 2 }
+    Cap:
+      Cost:
+        BoneFragments: { Amount: 2 }
   Knife:
     Handle:
       StaminaFactor: 1
@@ -5268,6 +5445,16 @@ Bone:
       DurabilityPerLevel: 50
       Cost:
         BoneFragments: { Amount: 4, PerLevel: 2 }
+  Sledge:
+    Collar:
+      Cost:
+        BoneFragments: { Amount: 4 }
+    Haft:
+      Cost:
+        BoneFragments: { Amount: 10, PerLevel: 5 }
+    Cap:
+      Cost:
+        BoneFragments: { Amount: 2 }
   Buckler:
     Rim:
       Durability: 150
@@ -5339,6 +5526,26 @@ Bone:
         BoneFragments: { Amount: 2, PerLevel: 1 }
 WitheredBone:
   ForgeLevel: 2
+  Mace:
+    Collar:
+      Cost:
+        WitheredBone: { Amount: 1 }
+    Haft:
+      Cost:
+        WitheredBone: { Amount: 1 }
+    Cap:
+      Cost:
+        WitheredBone: { Amount: 1 }
+  Sledge:
+    Collar:
+      Cost:
+        WitheredBone: { Amount: 1 }
+    Haft:
+      Cost:
+        WitheredBone: { Amount: 2, PerLevel: 1 }
+    Cap:
+      Cost:
+        WitheredBone: { Amount: 1 }
   Atgeir:
     Collar:
       SlotCost: { Bone: { WitheredBone: { Amount: 1 } }, Charms: { WitheredBone: { Amount: 1 } } }
@@ -5370,6 +5577,26 @@ WitheredBone:
         WitheredBone: { Amount: 1 }
 UndeadBjornRibcage:
   ForgeLevel: 4
+  Mace:
+    Collar:
+      Cost:
+        UndeadBjornRibcage: { Amount: 1 }
+    Haft:
+      Cost:
+        UndeadBjornRibcage: { Amount: 1 }
+    Cap:
+      Cost:
+        UndeadBjornRibcage: { Amount: 1 }
+  Sledge:
+    Collar:
+      Cost:
+        UndeadBjornRibcage: { Amount: 1 }
+    Haft:
+      Cost:
+        UndeadBjornRibcage: { Amount: 1 }
+    Cap:
+      Cost:
+        UndeadBjornRibcage: { Amount: 1 }
   Atgeir:
     Collar:
       SlotCost: { Bone: { UndeadBjornRibcage: { Amount: 1 } }, Charms: { UndeadBjornRibcage: { Amount: 1 } } }
@@ -5401,6 +5628,26 @@ UndeadBjornRibcage:
         UndeadBjornRibcage: { Amount: 1 }
 CharredBone:
   ForgeLevel: 6
+  Mace:
+    Collar:
+      Cost:
+        CharredBone: { Amount: 1 }
+    Haft:
+      Cost:
+        CharredBone: { Amount: 3, PerLevel: 1 }
+    Cap:
+      Cost:
+        CharredBone: { Amount: 1 }
+  Sledge:
+    Collar:
+      Cost:
+        CharredBone: { Amount: 1 }
+    Haft:
+      Cost:
+        CharredBone: { Amount: 4, PerLevel: 2 }
+    Cap:
+      Cost:
+        CharredBone: { Amount: 1 }
   Atgeir:
     Collar:
       SlotCost: { Bone: { CharredBone: { Amount: 1 } }, Charms: { CharredBone: { Amount: 1 } } }
@@ -5547,6 +5794,9 @@ DeerHide:
         DeerHide: { Amount: 4, PerLevel: 2 }
       SlotCost: { Binding: { DeerHide: { Amount: 1 } } }
   Sledge:
+    Head:
+      Cost:
+        DeerHide: { Amount: 2 }
     Haft:
       StaminaFactor: 1.03
       Durability: 175
@@ -5660,6 +5910,9 @@ BearHide:
         BjornHide: { Amount: 4, PerLevel: 2 }
       SlotCost: { Binding: { BjornHide: { Amount: 1 } } }
   Sledge:
+    Head:
+      Cost:
+        BjornHide: { Amount: 2 }
     Haft:
       StaminaFactor: 1
       Durability: 200
@@ -5773,6 +6026,9 @@ TrollHide:
         TrollHide: { Amount: 4, PerLevel: 2 }
       SlotCost: { Binding: { TrollHide: { Amount: 1 } } }
   Sledge:
+    Head:
+      Cost:
+        TrollHide: { Amount: 2 }
     Haft:
       StaminaFactor: 0.97
       Durability: 100
@@ -5884,6 +6140,9 @@ RedJute:
         JuteRed: { Amount: 4, PerLevel: 2 }
       SlotCost: { Binding: { JuteRed: { Amount: 1 } } }
   Sledge:
+    Head:
+      Cost:
+        JuteRed: { Amount: 2 }
     Haft:
       StaminaFactor: 0.94
       Durability: 200
@@ -5995,6 +6254,9 @@ Linen:
         LinenThread: { Amount: 8, PerLevel: 4 }
       SlotCost: { Binding: { LinenThread: { Amount: 2 } } }
   Sledge:
+    Head:
+      Cost:
+        LinenThread: { Amount: 4 }
     Haft:
       StaminaFactor: 0.91
       Durability: 200
@@ -6106,6 +6368,9 @@ BlueJute:
         JuteBlue: { Amount: 4, PerLevel: 2 }
       SlotCost: { Binding: { JuteBlue: { Amount: 1 } } }
   Sledge:
+    Head:
+      Cost:
+        JuteBlue: { Amount: 2 }
     Haft:
       StaminaFactor: 0.88
       Durability: 250
@@ -6217,6 +6482,9 @@ MorgenSinew:
         MorgenSinew: { Amount: 4, PerLevel: 2 }
       SlotCost: { Binding: { MorgenSinew: { Amount: 1 } } }
   Sledge:
+    Head:
+      Cost:
+        MorgenSinew: { Amount: 2 }
     Haft:
       StaminaFactor: 0.85
       Durability: 100
@@ -6328,6 +6596,9 @@ MooseSinew:
         MooseSinew: { Amount: 4, PerLevel: 2 }
       SlotCost: { Binding: { MooseSinew: { Amount: 1 } } }
   Sledge:
+    Head:
+      Cost:
+        MooseSinew: { Amount: 2 }
     Haft:
       StaminaFactor: 0.82
       Durability: 400
