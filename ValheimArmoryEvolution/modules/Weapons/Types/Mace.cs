@@ -3,7 +3,7 @@ using ValheimArmoryEvolution.modules.Visuals;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    internal enum MaceHead { Knobbed, Flanged, Spiked, WarHammer, Rooted, Grinder }
+    internal enum MaceHead { Knobbed, Flanged, Spiked, WarHammer, Rooted, Grinder, Censer, Crystal }
     internal enum MaceCollar { Band, Langets, Socket, Knotwork, Wolf, Dragon, Rooted, Chained, Skulls }
     internal enum MaceHaft { Straight, Wrapped, Iron, Long, Rooted, Braided, Boned }
     internal enum MaceCap { Flat, Knob, Ring, Spike, Wolf, Raven, Diamond, Peaked, Skull }
@@ -11,7 +11,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
     internal static class Mace {
         internal static readonly MeleeWeapon Definition = new MeleeWeapon(WeaponType.Mace,
             lead: new WeaponComponent<MaceHead, LeadStats>("Head", plain: MaceHead.Flanged)
-                .Of(MaceHead.Rooted, MaterialSlot.Metal, MaterialSlot.Timber).On("MaceArmoryMetal", MaceHead.Rooted, MaceHead.Grinder),
+                .Of(MaceHead.Rooted, MaterialSlot.Metal, MaterialSlot.Timber).On("MaceArmoryMetal", MaceHead.Rooted, MaceHead.Grinder)
+                .On("MaceBiomeMetal", MaceHead.Censer, MaceHead.Crystal).WithBody("EmberBody", MaceHead.Censer),
             guard: new WeaponComponent<MaceCollar, GuardStats>("Collar")
                 .Of(MaceCollar.Rooted, MaterialSlot.Metal, MaterialSlot.Timber).Of(MaceCollar.Skulls, MaterialSlot.Metal, MaterialSlot.Bones),
             grip: new WeaponComponent<MaceHaft, GripStats>("Haft")

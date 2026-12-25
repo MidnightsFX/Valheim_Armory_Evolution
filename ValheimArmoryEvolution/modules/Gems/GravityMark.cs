@@ -44,6 +44,8 @@ namespace ValheimArmoryEvolution.modules.Gems {
 
         // A hit without damage, because only the machine that runs a creature can push it.
         private bool Pull(Character other, Vector3 toTarget) {
+            // Any hit on a staggering creature looks and sounds like a critical one.
+            if (other.IsStaggering()) { return false; }
             toTarget.y = 0f;
             float gap = toTarget.magnitude - m_character.GetRadius() - other.GetRadius();
             if (gap <= 0.2f) { return false; }

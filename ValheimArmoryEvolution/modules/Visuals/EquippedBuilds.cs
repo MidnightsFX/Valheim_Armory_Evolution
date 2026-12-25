@@ -33,6 +33,9 @@ namespace ValheimArmoryEvolution.modules.Visuals {
 
         private static WeaponBuild? BuildOf(ItemDrop.ItemData item) => WeaponItems.TryGetBuild(item, out WeaponBuild build) ? build : (WeaponBuild?)null;
 
+        // What a player of any game holds in the left hand.
+        internal static WeaponBuild? LeftOf(ZDO player) => WeaponBuild.TryParse(player.GetString(keys[(int)Slot.Left]), out WeaponBuild build) ? build : (WeaponBuild?)null;
+
         private void Set(VisEquipment equipment, Slot slot, ItemDrop.ItemData item) {
             WeaponBuild? build = BuildOf(item);
             builds[(int)slot] = build;

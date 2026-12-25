@@ -2,14 +2,15 @@ using System.Collections.Generic;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    internal enum KnifeBlade { Hooked, Dagger, Seax, Kris }
+    internal enum KnifeBlade { Hooked, Dagger, Seax, Kris, Jagged, Stiletto, Forked }
     internal enum KnifeGuard { Band, Oval, Cross, Horned, Wolf, Dragon }
     internal enum KnifeHandle { Leather, Wood, Antler, Wire }
     internal enum KnifePommel { Flat, Knob, Ring, Beak, Wolf, Raven }
 
     internal static class Knife {
         internal static readonly MeleeWeapon Definition = new MeleeWeapon(WeaponType.Knife,
-            lead: new WeaponComponent<KnifeBlade, LeadStats>("Blade", plain: KnifeBlade.Dagger),
+            lead: new WeaponComponent<KnifeBlade, LeadStats>("Blade", plain: KnifeBlade.Dagger)
+                .On("KnifeBiomeMetal", KnifeBlade.Jagged, KnifeBlade.Stiletto, KnifeBlade.Forked),
             guard: new WeaponComponent<KnifeGuard, GuardStats>("Guard"),
             grip: new WeaponComponent<KnifeHandle, GripStats>("Handle")
                 .Of(KnifeHandle.Leather, MaterialSlot.Wrap, MaterialSlot.Fittings).Of(KnifeHandle.Wood, MaterialSlot.Timber, MaterialSlot.Fittings)

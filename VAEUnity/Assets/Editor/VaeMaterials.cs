@@ -10,9 +10,12 @@ using UnityEngine;
 public static class VaeMaterials {
     private const string Folder = "Assets/VAE/Bundle/Materials";
     private const string Textures = "Assets/VAE/Bundle/Textures";
-    // How strongly a set with a glow of its own shines, by the metal its name ends in, and a gem by its whole name.
+    // How strongly a set with a glow of its own shines, by the metal or essence its name ends in, and a gem by its whole name.
     private static readonly Dictionary<string, float> Glows = new Dictionary<string, float> {
-        { "Mistlands", 1.2f }, { "Embersteel", 1.6f },
+        { "Mistlands", 1.2f }, { "Embersteel", 1.6f }, { "Fire", 1.6f }, { "Spirit", 1.4f }, { "Lightning", 1.6f }, { "Poison", 1.4f }, { "Frost", 1.2f },
+        { "Skeleton", 1.4f }, { "Wraith", 1.4f }, { "Ulv", 1.4f }, { "Bjorn", 1.6f }, { "Seeker", 1.4f }, { "Twitcher", 1.6f }, { "Barka", 1.2f },
+        { "SummonStaffBody", 1.4f }, { "SummonStaffSecondBody", 1.4f },
+        { "Blood", 1.6f }, { "RelicFirstBody", 1.6f }, { "RelicSecondBody", 1.6f }, { "FocusFirstBody", 1.6f }, { "FocusSecondBody", 1.6f }, { "EmberBody", 1.6f },
         { "Gem_Ruby", 0.30f }, { "Gem_Amber", 0.30f }, { "Gem_Silver", 0.10f }, { "Gem_DragonTear", 0.5f }, { "Gem_Wisp", 1.6f }, { "Gem_Bloodstone", 2.5f },
         { "Gem_Iolite", 2.5f }, { "Gem_Jade", 2.5f }, { "Gem_AncientBlack", 2.0f }, { "Gem_AncientGreen", 3.0f }, { "Gem_AncientOrange", 3.0f },
         { "Gem_AncientPurple", 3.0f }, { "Gem_Thunderstone", 1.0f }, { "Gem_Frostfire", 2.5f }, { "Gem_Thunderblood", 2.5f }, { "Gem_Earthspirit", 2.5f },

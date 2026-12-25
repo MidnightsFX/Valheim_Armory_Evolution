@@ -19,11 +19,12 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         private Vector3[] weights, before;
         private float last;
         private BowDraw draw;
+        private bool looked;
 
         internal void Set(Transform wrapPart) => wrap = wrapPart;
 
         // After the assembler has put a build's meshes in place.
-        internal void Show(PartModel model, Material material) {
+        internal void Show(PartModel model, Material[][] materials) {
             int count = model.Hangs.Length;
             while (pieces.Count < count) {
                 GameObject piece = new GameObject("hanging", typeof(MeshFilter), typeof(MeshRenderer)) { layer = wrap.gameObject.layer };
@@ -35,7 +36,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
                 pieces[i].gameObject.SetActive(i < count);
                 if (i >= count) { continue; }
                 pieces[i].GetComponent<MeshFilter>().sharedMesh = model.Hangs[i];
-                pieces[i].GetComponent<MeshRenderer>().sharedMaterial = material;
+                pieces[i].GetComponent<MeshRenderer>().sharedMaterials = materials[i];
                 braced[i] = model.Mark($"hang_{i}");
                 drawn[i] = model.HasMark($"hang_{i}_drawn") ? model.Mark($"hang_{i}_drawn") : braced[i];
             }
@@ -55,7 +56,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         private void Swing(float step) {
             int count = braced.Length;
             if (count == 0 || wrap == null) { return; }
-            if (draw == null) { draw = GetComponent<BowDraw>(); }
+            if (looked == false) { (looked, draw) = (true, GetComponent<BowDraw>()); }
             float bend = draw != null ? draw.Bent : 0f;
             bool still = weights == null || weights.Length != count;
             if (still) { (weights, before) = (new Vector3[count], new Vector3[count]); }

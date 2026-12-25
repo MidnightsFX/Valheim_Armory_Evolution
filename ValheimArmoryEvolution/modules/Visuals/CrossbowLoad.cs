@@ -29,6 +29,8 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         [SerializeField] private Transform bolt;
         private Humanoid shooter;
         private float load, started = -1f;
+        // As the string was last laid.
+        private (float, float) laid;
 
         protected override Vector2 Sinew => new Vector2(0.848f, 0.875f);
 
@@ -53,6 +55,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             FitBolt(stock.Mark("bolt_tip"));
             load = 0f;
             Pull(0f, 0f);
+            laid = (0f, 0f);
         }
 
         private void FitBolt(Vector3 tip) {
@@ -88,7 +91,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         }
 
         private void LateUpdate() {
-            if (IsHeld == false) { return; }
+            if (IsHeld == false) { enabled = false; return; }
             if (shooter == null) { shooter = Holder.GetComponent<Humanoid>(); }
             if (shooter == null) { return; }
             bool loaded = shooter.IsWeaponLoaded();
@@ -96,7 +99,10 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             bool pulling = loaded == false && target >= load;
             load = target >= load ? target : Mathf.MoveTowards(load, target, Snap * Time.deltaTime);
             bolt.gameObject.SetActive(loaded);
-            Pull(load, pulling ? load : 0f);
+            (float, float) now = (load, pulling ? load : 0f);
+            if (now == laid) { return; }
+            laid = now;
+            Pull(load, now.Item2);
         }
 
         private float Progress() {

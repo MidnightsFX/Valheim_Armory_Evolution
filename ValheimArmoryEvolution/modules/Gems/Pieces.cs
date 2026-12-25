@@ -6,6 +6,8 @@ namespace ValheimArmoryEvolution.modules.Gems {
     // What the gems' effects are put together with: pieces of the game's own, and the turns that make each fit its gem.
     internal static class Pieces {
         internal static readonly Color GreenLight = new Color(0.15f, 0.9f, 0.3f);
+        // Those of the ancient gems, on a weapon and on whom it marks.
+        internal static readonly Color Pale = new Color(0.75f, 0.68f, 1.15f), Teal = new Color(0.55f, 1f, 0.8f), DeepTeal = new Color(0.02f, 0.45f, 0.35f), Hot = new Color(1f, 0.5f, 0.08f), Violet = new Color(0.75f, 0.4f, 1f), DeepViolet = new Color(0.25f, 0.03f, 0.6f);
 
         private const string LightningTrails = "attach/default/glow/Lightning";
 

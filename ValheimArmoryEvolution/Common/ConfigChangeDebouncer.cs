@@ -4,58 +4,32 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace ValheimArmoryEvolution.Common {
-    // Debounces config apply work so a burst of rapid SettingChanged events for one entry
-    // (a user typing into a field, a config file reload, or a server config sync) collapses
-    // into a single apply once the edits settle, instead of re-doing the heavy work (recipe
-    // rebuilds, world scans) on every intermediate value.
-    //
-    // Runs on BepInEx's ThreadingHelper and yields null each frame, because that runner does not reliably
-    // honour WaitForSeconds. No locking: the config handlers run on the main thread.
+    // Waits until a setting has stopped changing, as while someone types it, before the work of applying it is done.
     internal static class ConfigChangeDebouncer {
-        // Latest action to run per key (the changed ConfigEntry instance).
-        private static readonly Dictionary<object, Action> pendingActions = new Dictionary<object, Action>();
-        // Time (Time.realtimeSinceStartup) at which each key's action should fire.
-        private static readonly Dictionary<object, float> fireAt = new Dictionary<object, float>();
-        // Keys with a coroutine already waiting, so we don't start a second one.
-        private static readonly HashSet<object> running = new HashSet<object>();
+        private static readonly Dictionary<object, (Action Action, float At)> pending = new Dictionary<object, (Action, float)>();
 
-        // Schedules action to run after ValConfig.ConfigApplyDelay seconds. Re-calling with the same
-        // key before it fires replaces the action and resets the timer (true debounce + coalesce).
-        // A delay <= 0 applies immediately (lets admins disable the delay).
-        internal static void Schedule(object key, Action action) {
-            Schedule(key, action, ValConfig.ConfigApplyDelay != null ? ValConfig.ConfigApplyDelay.Value : 0f);
-        }
+        // key: a later call with the same one takes the place of the earlier.
+        internal static void Schedule(object key, Action action) => Schedule(key, action, ValConfig.ConfigApplyDelay.Value);
 
-        // Same as above with an explicit delay, for work whose timing should not follow ConfigApplyDelay
-        // (the config file write, which must stay batched even when an admin sets that delay to 0).
         internal static void Schedule(object key, Action action, float delay) {
             if (delay <= 0f) {
                 action();
                 return;
             }
-            // During game shutdown the ThreadingHelper's MonoBehaviour is destroyed while config entries can
-            // still fire SettingChanged (e.g. Jotunn reverting server-synced values on disconnect). Calling
-            // StartCoroutine on a destroyed behaviour throws ArgumentNullException, and there's nothing left
-            // to update anyway, so drop the change. The Unity '==' overload treats a destroyed object as null.
+            // Gone while the game closes, when Jotunn still puts settings back.
             BepInEx.ThreadingHelper host = BepInEx.ThreadingHelper.Instance;
             if (host == null) { return; }
-            pendingActions[key] = action;
-            fireAt[key] = Time.realtimeSinceStartup + delay;
-            if (running.Contains(key)) { return; }
-            running.Add(key);
-            host.StartCoroutine(Run(key));
+            bool waiting = pending.ContainsKey(key);
+            pending[key] = (action, Time.realtimeSinceStartup + delay);
+            if (waiting == false) { host.StartCoroutine(Run(key)); }
         }
 
         private static IEnumerator Run(object key) {
-            // Wait until the entry has been idle for the full delay; re-scheduling pushes fireAt out.
-            while (fireAt.TryGetValue(key, out float at) && Time.realtimeSinceStartup < at) {
-                yield return null;
-            }
-            pendingActions.TryGetValue(key, out Action action);
-            pendingActions.Remove(key);
-            fireAt.Remove(key);
-            running.Remove(key);
-            action?.Invoke();
+            // WaitForSeconds does not reliably work on that object.
+            while (Time.realtimeSinceStartup < pending[key].At) { yield return null; }
+            Action action = pending[key].Action;
+            pending.Remove(key);
+            action();
         }
     }
 }

@@ -19,12 +19,12 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                 recipe.name = $"Recipe_VAE_{build.ToText()}";
                 recipe.m_item = WeaponItems.Prefab(build).GetComponent<ItemDrop>();
             }
-            recipe.m_craftingStation = PrefabManager.Instance.GetPrefab(WeaponForge.PrefabName)?.GetComponent<CraftingStation>();
-            // For repairs, which a forge without add-ons can do: the game counts no station as more than level 4 for them.
+            recipe.m_craftingStation = PrefabManager.Instance.GetPrefab(build.Definition.Station.PrefabName)?.GetComponent<CraftingStation>();
+            // For repairs, which a station without add-ons can do: the game counts no station as more than level 4 for them.
             recipe.m_minStationLevel = 1;
 
             Dictionary<string, PartCost> total = new Dictionary<string, PartCost>();
-            foreach (int part in WeaponBuild.Parts) {
+            foreach (int part in build.Parts) {
                 foreach ((string item, int amount, int perLevel) in WeaponSettings.Costs(build, part)) { Add(total, item, amount, perLevel); }
             }
             if (WeaponSettings.Stats(build.Gem) is GemStats gem) { Add(total, gem.Item, 1, 0); }

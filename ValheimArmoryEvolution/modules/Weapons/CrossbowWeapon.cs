@@ -41,7 +41,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             Upright = Quaternion.AngleAxis(30f, Vector3.up) * Quaternion.Euler(-90f, 0f, 0f);
         }
 
-        internal override string GroupToken => "$vae_type_crossbows";
+        internal override Station Station => Station.BowyerBench;
         internal override void Compile(WeaponDraft draft) => ShooterCompiler.Fill(draft, this);
         internal override IEnumerable<StatLine> Stats(CompiledWeapon weapon, int quality) => WeaponStats.Crossbow(weapon, quality);
     }

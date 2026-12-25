@@ -45,6 +45,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             Icon = _ => IconView.Fist,
             // Knuckles up, the back of the hand to the viewer.
             Upright = Quaternion.LookRotation(Vector3.left, Vector3.back),
+            // All but those with claws.
+            Punches = new[] { (int)FistHead.Rams, (int)FistHead.Spikes, (int)FistHead.Colossus, (int)FistHead.Stake, (int)FistHead.Jaws },
             // From the hand. The other weapons are much longer than they are wide.
             Girth = 0.13f,
             Cast = new GoldCast { Item = "VAE_GoldFistHead", Looks = "FistGoldUncooked", Name = "Fist Heads", Weapon = "a fist weapon", Mould = "MoldFistweapon", Gold = 12, Number = "two", Made = 2 },

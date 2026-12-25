@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
-// Lays out the weapon forge's window, Bundle/UI/VAE_ForgeWindow, the first time. After that the prefab is edited by hand
+// Lays out the window of the stations, Bundle/UI/VAE_ForgeWindow, the first time. After that the prefab is edited by hand
 // and never touched here, unless "VAE/Rebuild Forge Window" throws the edits away.
 //
 // The window's components are in the mod's dll (Assets/Assemblies, copied there by the mod's build) and find their
@@ -56,10 +56,10 @@ public static class VaeForgeUi {
         Fill(wood.gameObject, -10f);
 
         Transform p = panel.transform;
-        Text(p, "Title", "$vae_weaponforge", 34, Title, TextAlignmentOptions.Center, (Width - 600f) / 2f, 6f, 600f, 40f);
+        TMP_Text title = Text(p, "Title", "$vae_weaponforge", 34, Title, TextAlignmentOptions.Center, (Width - 600f) / 2f, 6f, 600f, 40f);
         Button close = Press(p, "Close", "$vae_forge_close", Width - 114f, 8f, 90f, 32f, out _);
 
-        // The types of weapon under the name of the one open, with tabs for the shapes of shields and the sizes of bows.
+        // The types of weapon under the name of the one open, with tabs for the shapes of shields.
         TMP_Text typeTitle = Text(p, "TypeTitle", "", 20, Caption, TextAlignmentOptions.Left, 24f, 46f, 180f, 30f, bold: true);
         Shrink(typeTitle);
         Transform types = ScrollList(p, "Types", 24f, 80f, 72f, 666f, 50f, bar: false);
@@ -116,9 +116,9 @@ public static class VaeForgeUi {
         Component priceTemplate = PriceSlot(price.transform, "Material");
         TMP_Text problem = Text(p, "Problem", "", 15, new Color(1f, 0.55f, 0.4f), TextAlignmentOptions.Center, cost, 628f, costWidth, 52f);
         Button repair = Press(p, "Repair", "$vae_forge_repair", cost, 690f, 140f, 52f, out _);
-        Button work = Press(p, "Work", "$vae_forge_make", cost + 148f, 690f, costWidth - 148f, 52f, out TMP_Text workText);
+        Button work = Press(p, "Work", "$vae_weaponforge_make", cost + 148f, 690f, costWidth - 148f, 52f, out TMP_Text workText);
 
-        Wire(window, ("panel", panel.transform), ("backdrop", backdrop.GetComponent<Button>()), ("close", close), ("typeTitle", typeTitle), ("typeTemplate", typeTemplate),
+        Wire(window, ("panel", panel.transform), ("backdrop", backdrop.GetComponent<Button>()), ("close", close), ("title", title), ("typeTitle", typeTitle), ("typeTemplate", typeTemplate),
             ("shapeTemplate", shapeTemplate), ("newWeapon", newWeapon), ("weaponTemplate", weaponTemplate), ("preview", preview), ("weaponName", weaponName),
             ("weaponInfo", weaponInfo), ("parts", rows), ("gem", gem), ("paint", paint), ("picker", picker), ("materials", materials.GetComponentInParent<ScrollRect>()),
             ("kindTemplate", kindTemplate), ("materialTemplate", materialTemplate), ("back", back), ("statNames", statNames), ("statValues", statValues),
@@ -170,12 +170,12 @@ public static class VaeForgeUi {
         text.fontSizeMax = text.fontSize;
     }
 
-    // A picture, and in its corner how many of them the player carries. Low enough that all ten weapon types, the shields,
+    // A picture, and in its corner how many of them the player carries. Low enough that all eleven weapon types, the shields,
     // the bows and the crossbows fit the column.
     private static Component TypeSlot(Transform list, string name) {
-        GameObject slot = ListSlot(list, name, 64f, 46f, Chosen, out Button button, out GameObject mark, out Image icon);
+        GameObject slot = ListSlot(list, name, 64f, 43f, Chosen, out Button button, out GameObject mark, out Image icon);
         Fill(icon.gameObject, 4f);
-        TMP_Text text = Text(slot.transform, "Text", "", 13, Color.white, TextAlignmentOptions.BottomRight, 4f, 24f, 56f, 20f, bold: true);
+        TMP_Text text = Text(slot.transform, "Text", "", 13, Color.white, TextAlignmentOptions.BottomRight, 4f, 21f, 56f, 20f, bold: true);
         return ItemSlot(slot, ("button", button), ("icon", icon), ("text", text), ("mark", mark));
     }
 

@@ -33,17 +33,19 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             Upright = Quaternion.Euler(0f, 180f, 0f) * Quaternion.Inverse(strap.Facing);
         }
 
+        // A face of metal, of boards or of scales, each on a layout of its own.
+        internal static WeaponComponent<TShape, FaceStats> FaceOf<TShape>(WeaponType type, TShape plain = default) where TShape : struct, System.Enum {
+            WeaponComponent<TShape, FaceStats> face = new WeaponComponent<TShape, FaceStats>("Face", plain) {
+                Sheet = type + "FaceMetal", KindSheets = { [MaterialKind.Wood] = type + "Boards", [MaterialKind.Scale] = type + "Scales" },
+            };
+            return face.All(MaterialSlot.Face, MaterialSlot.Backing);
+        }
+
         internal override string GroupToken => "$vae_type_shields";
         internal override bool TakesGem => false;
+        internal override bool TakesPaint => true;
         internal override void Compile(WeaponDraft draft) => ShieldCompiler.Fill(draft, this);
         internal override WeaponAssembler AddAssembler(GameObject attach) => attach.AddComponent<ShieldAssembler>();
         internal override IEnumerable<StatLine> Stats(CompiledWeapon weapon, int quality) => WeaponStats.Shield(weapon, quality);
-
-        // A rim whose bones are tied on, and whose every other shape is forged.
-        internal static WeaponComponent<TRim, RimStats> RimWithBones<TRim>(TRim bones) where TRim : struct, System.Enum {
-            WeaponComponent<TRim, RimStats> rim = new WeaponComponent<TRim, RimStats>("Rim", kinds: MaterialKind.Metal | MaterialKind.Bone);
-            foreach (TRim shape in System.Enum.GetValues(typeof(TRim))) { rim.Only(shape, shape.Equals(bones) ? MaterialKind.Bone : MaterialKind.Metal); }
-            return rim;
-        }
     }
 }

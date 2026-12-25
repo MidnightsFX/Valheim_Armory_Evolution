@@ -20,33 +20,35 @@ namespace ValheimArmoryEvolution.Common {
                 string language = resource.Split('.')[2];
                 string path = Path.Combine(folder, language + ".json");
                 string texts = BuiltIn(resource);
-                if (File.Exists(path)) {
-                    try {
-                        texts = Updated(File.ReadAllText(path), texts);
-                    } catch (Exception e) {
-                        Logger.LogWarning($"The translation file {path} could not be read ({e.Message}); it is replaced with the built-in one.");
-                    }
+                try {
+                    DefaultsUpgrade.Run(path, texts, Merged);
+                    texts = DefaultsUpgrade.Read(path);
+                    // Throws now rather than in Jotunn, which would leave the game without any of them.
+                    Texts(texts);
+                } catch (Exception e) {
+                    Logger.LogWarning($"The translation file {path} could not be used ({e.Message}), so the texts are those the mod comes with.");
+                    texts = BuiltIn(resource);
                 }
-                File.WriteAllText(path, texts);
                 ValheimArmoryEvolution.Localization.AddJsonFile(language, texts);
-                Logger.LogDebug($"Added localization: '{language}'");
             }
         }
 
-        // The player's file keeps the texts they changed, takes any added since, and drops those the mod no longer has.
-        private static string Updated(string own, string builtIn) {
-            Dictionary<string, string> texts = SimpleJson.SimpleJson.DeserializeObject<Dictionary<string, string>>(builtIn);
-            foreach (KeyValuePair<string, string> text in SimpleJson.SimpleJson.DeserializeObject<Dictionary<string, string>>(own)) {
-                if (texts.ContainsKey(text.Key)) { texts[text.Key] = text.Value; }
+        // Every text of this version, in the words of whoever changed it.
+        private static string Merged(string own, string was, string now) {
+            Dictionary<string, string> mine = Texts(own), before = Texts(was), texts = Texts(now);
+            foreach (KeyValuePair<string, string> text in mine) {
+                if (texts.ContainsKey(text.Key) && (before.TryGetValue(text.Key, out string old) == false || old != text.Value)) { texts[text.Key] = text.Value; }
             }
-            return SimpleJson.SimpleJson.SerializeObject(texts);
+            return SimpleJson.SimpleJson.SerializeObject(texts).Replace("\",\"", "\",\n\"");
         }
+
+        private static Dictionary<string, string> Texts(string json) => SimpleJson.SimpleJson.DeserializeObject<Dictionary<string, string>>(json);
 
         private static string BuiltIn(string resource) {
             using Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resource);
             using StreamReader reader = new StreamReader(stream);
             // These files may have comments, which JSON does not know.
-            return Regex.Replace(reader.ReadToEnd(), @"\/\/.*", "");
+            return Regex.Replace(reader.ReadToEnd().Replace("\r\n", "\n"), @"\/\/.*", "");
         }
     }
 }

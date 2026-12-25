@@ -4,13 +4,14 @@
 
 ## Don't find your weapon. Forge it.
 
-**20 weapon types. 521 part shapes. 706,243,325,952 weapons.** Make something fun.
+**27 weapon types. 710 part shapes. 30,969,356,209,664 weapons.** Make something fun.
 
-- **Everything from knives to sledges** Swords, axes, maces, knives, fist weapons, spears, atgeirs, greatswords, battleaxes and sledges, four kinds of shield, and three sizes of bow and crossbow.
+- **Everything from knives to sledges** Swords, axes, throwing axes, maces, knives, fist weapons, spears, atgeirs, greatswords, battleaxes, sledges and pickaxes, four kinds of shield, three sizes of bow and crossbow, staffs, summoning staffs and wands, and blood relics and elemental foci for your off hand.
 - **Piece by piece** A longer blade reaches further, a heavy head hits harder, a light grip saves your breath. The shape decides how you swing.
+- **Pickaxes that mine their own way** Dig wide, strike twice with every swing, crack several rocks at once, or clear a vein without a hole in the ground.
 - **Custom Effects** Many ways to enhance your weapon, whatever your playstyle.
 - **Dynamic dualwielding** Any two one-handed weapons, vanilla, forged or from other mods, combos change depending on the weapons.
-- **Bowstrings draw** Sprint with a shortbow, plant your feet and loose a greatbow and crossbows wind up.
+- **Bowstrings draw** Sprint with a shortbow, plant your feet and loose a greatbow or wind up a crossbow.
 
 ## The Weapon Forge
 
@@ -20,6 +21,13 @@ Build it, choose a weapon, and click a part to change it. Discover materials as 
 
 Found a better metal? Bring your weapon back and change it up. Repairs are done here too.
 
+Bows, crossbows and throwing axes are made the same way at the **Bowyer's Bench**. 
+Each station starts with what the Black Forest offers. It has an add-on for every later biome, which opens that biome's materials and part shapes.
+
+Staffs, wands, foci and blood relics are made at the **Seidr Altar**.
+
+A wand's second attack is its spell charged. A focus adds its element to every hit of the weapon beside it. The power of a focus or a relic is used with **B** (controller: **block** and the button that puts weapons away).
+
 ## Dual wielding
 
 | Do this | With this |
@@ -28,14 +36,14 @@ Found a better metal? Bring your weapon back and change it up. Repairs are done 
 | Swap hands | Hold it and use the weapon in your main hand |
 | Fill both fists | Just use a second fist weapon |
 
-The heavier weapon sets the pace, from quick to heavy. Spears, pickaxes, torches and the butcher knife don't pair up.
+The heavier weapon sets the pace, from quick to heavy. Spears, throwing axes, torches and the butcher knife don't pair up.
 The key and the button can be changed in the settings.
 
 ## Good to know
 
 - Needs [Valheim Armory](https://github.com/MidnightsFX/Valheim_Armory)
 - Install it on the server and on every client. The server's settings apply to everyone.
-- Every material, part, gem and moveset can be tuned in `Materials.yaml`, `Parts.yaml`, `Gems.yaml` and `Movesets.yaml`.
+- Every material, part, gem and moveset can be tuned in `Materials.yaml`, `Parts.yaml`, `Gems.yaml` and `Movesets.yaml`. An update brings these files up to date and keeps your changes.
 - This is an early release. Balance will shift, so tell us what feels too strong or too weak on [Discord](https://discord.gg/Dmr9PQTy9m).
 
 ## For mod authors
@@ -44,7 +52,7 @@ Another mod can add its own materials, part shapes, models, textures and attack 
 
 ## Coming up
 
-More parts and materials, bolts and arrows, hybrid and mage weapons..
+More parts and materials, bolts and arrows, and hybrid weapons.
 
 ## Thanks
 

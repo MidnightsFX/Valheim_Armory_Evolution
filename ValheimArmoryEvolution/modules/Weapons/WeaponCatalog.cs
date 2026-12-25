@@ -1,18 +1,21 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ValheimArmoryEvolution.modules.Forging;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
     // Every weapon type, material and gem there is. A new weapon type is a file in Types and a line here.
     internal static class WeaponCatalog {
-        // In the order the forge shows them in.
+        // In the order their stations show them in.
         internal static readonly IReadOnlyList<WeaponDefinition> All = new WeaponDefinition[] {
             Sword.Definition, Axe.Definition, Mace.Definition, Knife.Definition, Fist.Definition, Spear.Definition,
-            Atgeir.Definition, Greatsword.Definition, Battleaxe.Definition, Sledge.Definition,
+            Atgeir.Definition, Greatsword.Definition, Battleaxe.Definition, Sledge.Definition, Pickaxe.Definition,
             Buckler.Definition, RoundShield.Definition, KiteShield.Definition, TowerShield.Definition,
             Shortbow.Definition, Longbow.Definition, Greatbow.Definition,
             LightCrossbow.Definition, Crossbow.Definition, HeavyCrossbow.Definition,
+            ThrowingAxe.Definition,
+            Staff.Definition, Wand.Definition, SummonStaff.Definition, Focus.Definition, Relic.Definition,
         };
 
         // Kind by kind, each in the order of its tiers, which the forge shows them in. Another mod's come after the rest of their kind.
@@ -21,6 +24,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             PartMaterial.Wood, PartMaterial.Corewood, PartMaterial.Finewood, PartMaterial.AncientBark, PartMaterial.TarredWood, PartMaterial.YggdrasilWood, PartMaterial.Ashwood, PartMaterial.Timberwood,
             PartMaterial.Bone, PartMaterial.WitheredBone, PartMaterial.UndeadBjornRibcage, PartMaterial.CharredBone, PartMaterial.Chitin, PartMaterial.Carapace, PartMaterial.SerpentScale,
             PartMaterial.DeerHide, PartMaterial.BearHide, PartMaterial.TrollHide, PartMaterial.RedJute, PartMaterial.Linen, PartMaterial.BlueJute, PartMaterial.MorgenSinew, PartMaterial.MooseSinew,
+            PartMaterial.Fire, PartMaterial.Spirit, PartMaterial.Lightning, PartMaterial.Poison, PartMaterial.Frost,
         };
         internal static readonly MaterialKind[] Kinds = (MaterialKind[])Enum.GetValues(typeof(MaterialKind));
         // In the order the forge lists them, by when a player comes to them.
@@ -34,8 +38,11 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             Materials.Insert(last < 0 ? Materials.Count : last + 1, material);
         }
 
-        // The types that share each place in the forge's column.
-        internal static readonly IReadOnlyList<IReadOnlyList<WeaponDefinition>> Groups = All.GroupBy(weapon => weapon.GroupToken).Select(group => group.ToArray()).ToArray();
+        // The types that share each place in a station's column.
+        internal static readonly ILookup<Station, WeaponDefinition[]> Groups = All.GroupBy(weapon => weapon.GroupToken).Select(group => group.ToArray()).ToLookup(group => group[0].Station);
+
+        // Types can share one.
+        internal static IEnumerable<GoldCast> Casts => All.Select(weapon => weapon.Cast).Where(cast => cast != null).Distinct();
 
         private static readonly WeaponDefinition[] byType = ((WeaponType[])Enum.GetValues(typeof(WeaponType)))
             .Select(type => All.FirstOrDefault(weapon => weapon.Type == type) ?? throw new InvalidOperationException($"{type} is missing from WeaponCatalog.All."))

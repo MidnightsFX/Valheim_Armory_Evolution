@@ -51,7 +51,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             Material grip = PartModels.Grip(weapon);
             if (weapon is BowWeapon bow) {
                 GetComponent<BowDraw>().Show(weapon.StringWidth, models[2], grip, shells);
-                GetComponent<Hangings>().Show(models[bow.Wrap.Part], Part(bow.Wrap.Part).sharedMaterials[0]);
+                GetComponent<Hangings>().Show(models[bow.Wrap.Part], PartModels.Hanging(build, bow.Wrap.Part, other: 0));
             }
             else { GetComponent<CrossbowLoad>().Show(weapon.StringWidth, models[0], models[1], models[3], grip, shells); }
         }

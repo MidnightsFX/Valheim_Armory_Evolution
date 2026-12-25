@@ -20,6 +20,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         // How far the drawing hand is to one side of the bow, where the string's middle goes with it.
         private Vector3 aside;
         private float bend;
+        private bool rested;
 
         protected override Vector2 Sinew => new Vector2(0.602f, 0.539f);
 
@@ -36,6 +37,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             Vector3 middle = (top + bottom) / 2f;
             back = (middle - up * Vector3.Dot(middle, up)).normalized;
             bend = 0f;
+            rested = false;
             aside = Vector3.zero;
             Vector2 rest = Rest();
             braced = Length(rest, 1f) + Length(rest, -1f);
@@ -51,17 +53,20 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         }
 
         private void LateUpdate() {
-            if (IsHeld == false) { return; }
+            if (IsHeld == false) { enabled = false; return; }
             if (HolderAnimator.GetBool(aiming)) {
+                rested = false;
                 Vector3 at = frame.InverseTransformPoint(Holder.m_rightHand.position + frame.up * Fingers);
                 Vector2 pull = new Vector2(Vector3.Dot(at, up), Vector3.Dot(at, back));
                 aside = at - Place(pull, 1f);
                 bend = Mathf.MoveTowards(bend, Stretch(pull), 6f * Time.deltaTime);
                 Pull(pull);
             } else {
+                if (rested) { return; }
                 bend = Mathf.MoveTowards(bend, 0f, 20f * Time.deltaTime);
                 aside = Vector3.MoveTowards(aside, Vector3.zero, 2f * Time.deltaTime);
                 Pull(Rest());
+                rested = bend == 0f && aside == Vector3.zero;
             }
             Bend(bend);
         }

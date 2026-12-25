@@ -31,10 +31,12 @@ namespace ValheimArmoryEvolution.modules.Combat {
             }
         }
 
-        // Spears, pickaxes, torches and tankards are one-handed too, but are not held or swung like these.
+        // Spears, torches and tankards are one-handed too, but are not held or swung like these.
         internal static bool Fits(ItemDrop.ItemData item) {
             if (item == null) { return false; }
             ItemDrop.ItemData.SharedData shared = item.m_shared;
+            // What is thrown would lose its throw to the secondary of a pair.
+            if (shared.m_secondaryAttack.m_attackProjectile != null) { return false; }
             return shared.m_itemType == ItemDrop.ItemData.ItemType.OneHandedWeapon
                 && shared.m_skillType is Skills.SkillType.Swords or Skills.SkillType.Axes or Skills.SkillType.Clubs or Skills.SkillType.Knives or Skills.SkillType.Unarmed
                 // The game's knives stand like bare hands.
@@ -215,11 +217,14 @@ namespace ValheimArmoryEvolution.modules.Combat {
             return prefab != null && Fits(prefab.GetComponent<ItemDrop>().m_itemData);
         }
 
+        // As Holds, for any player nearby, of whom only the looks are known.
+        internal static bool Shows(VisEquipment equipment) => Alone && Fits(equipment.m_currentLeftItemHash);
+
         // Runs for every player nearby, from the animation's own events. The game only does the right hand's trail.
         [HarmonyPatch(typeof(VisEquipment), nameof(VisEquipment.SetWeaponTrails))]
         private static class VisEquipment_SetWeaponTrails {
             private static void Postfix(VisEquipment __instance, bool enabled) {
-                if (__instance.m_isPlayer == false || __instance.m_useAllTrails || __instance.m_leftItemInstance == null || Alone == false || Fits(__instance.m_currentLeftItemHash) == false) { return; }
+                if (__instance.m_isPlayer == false || __instance.m_useAllTrails || __instance.m_leftItemInstance == null || Shows(__instance) == false) { return; }
                 foreach (MeleeWeaponTrail trail in __instance.m_leftItemInstance.GetComponentsInChildren<MeleeWeaponTrail>()) { trail.Emit = enabled; }
             }
         }

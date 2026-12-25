@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using ValheimArmoryEvolution.modules.Combat;
 using ValheimArmoryEvolution.modules.Weapons;
 
 namespace ValheimArmoryEvolution.modules.Forging {
 
-    // One number of a weapon, as the forge window lists it.
     internal readonly struct StatLine {
         internal readonly string Name, Format;
         internal readonly float Value;
@@ -20,22 +20,24 @@ namespace ValheimArmoryEvolution.modules.Forging {
         }
     }
 
-    // The numbers and short texts the forge window shows.
     internal static class WeaponStats {
         private const string Better = "#7fd35f", Worse = "#ff6a4d", Plain = "#b8b8b8", SignedShare = "+0.#\\%;-0.#\\%;0\\%";
 
-        // The only trees of the game that not every metal here can cut.
-        private const string FellsToughest = "$vae_stat_fells", YesOrNo = "'$menu_yes';;'$menu_no'";
-        private static int Fells(int toolTier) => toolTier >= 4 ? 1 : 0;
+        private const string YesOrNo = "'$menu_yes';;'$menu_no'";
+
+        private static IEnumerable<StatLine> Works(WeaponDefinition weapon, int toolTier) =>
+            weapon is MeleeWeapon melee ? melee.Works.Select(work => new StatLine(work.Token, toolTier >= work.Tier ? 1f : 0f, YesOrNo)) : Enumerable.Empty<StatLine>();
 
         internal static IEnumerable<StatLine> Melee(CompiledWeapon weapon, int quality) {
             ItemDrop.ItemData.SharedData shared = weapon.Shared;
             foreach ((string name, float value) in Values(shared.m_damages, shared.m_damagesPerLevel, quality)) { yield return new StatLine(name, value); }
-            if (shared.m_skillType == Skills.SkillType.Axes) { yield return new StatLine(FellsToughest, Fells(shared.m_toolTier), YesOrNo); }
+            foreach (StatLine line in Works(weapon.Build.Definition, shared.m_toolTier)) { yield return line; }
             yield return new StatLine("$item_staminause", shared.m_attack.m_attackStamina, lowerIsBetter: true);
             yield return new StatLine("$vae_stat_secondary", shared.m_secondaryAttack.m_attackStamina, lowerIsBetter: true);
             if (shared.m_secondaryAttack.m_attackType == Attack.AttackType.Projectile) {
-                yield return new StatLine("$vae_stat_throw", Values(shared.m_damages, shared.m_damagesPerLevel, quality).Sum(type => type.Item2) * shared.m_secondaryAttack.m_damageMultiplier, "0");
+                // Without what only trees take.
+                float whole = Values(shared.m_damages, shared.m_damagesPerLevel, quality).Sum(type => type.Item2) - shared.m_damages.m_chop - shared.m_damagesPerLevel.m_chop * (quality - 1);
+                yield return new StatLine("$vae_stat_throw", whole * shared.m_secondaryAttack.m_damageMultiplier, "0");
             }
             yield return new StatLine("$vae_stat_reach", shared.m_attack.m_attackRange, "0.# m");
             yield return new StatLine("$item_blockarmor", shared.m_blockPower + shared.m_blockPowerPerLevel * (quality - 1));
@@ -51,16 +53,16 @@ namespace ValheimArmoryEvolution.modules.Forging {
         // how far it is from that of a weapon without them.
         internal static IEnumerable<StatLine> Striking(PartStyle style) {
             StatLine[] lines = {
-                new StatLine("$vae_stat_stagger", (style.Stagger - 1f) * 100f, SignedShare), new StatLine("$vae_stat_sweep", (style.Sweep - 1f) * 100f, SignedShare),
+                new StatLine("$vae_stat_stagger", (style.Stagger - 1f) * 100f, SignedShare), new StatLine("$vae_stat_sweep", (style.Sweep - 1f) * 100f, SignedShare), new StatLine("$vae_stat_dig", (style.Dig - 1f) * 100f, SignedShare),
                 new StatLine("$vae_stat_swingmove", (style.SwingMove - 1f) * 100f, SignedShare), new StatLine("$vae_stat_adrenaline", (style.Adrenaline - 1f) * 100f, SignedShare),
                 new StatLine("$vae_stat_parrystamina", style.ParryStamina, "+0.#;-0.#;0"), new StatLine("$vae_stat_hurtstamina", style.HurtStamina * -100f, "+0.#;-0.#;0", lowerIsBetter: true),
             };
             return lines.Where(line => Math.Abs(line.Value) > 0.001f);
         }
 
-        internal static string InTooltip(CompiledWeapon weapon) {
-            if (weapon.Build.Definition is not MeleeWeapon) { return ""; }
-            return string.Concat(Striking(weapon.Style).Select(line => $"\n{line.Name}: <color=orange>{Text(line.Value, line.Format)}</color>"));
+        internal static string InTooltip(CompiledWeapon weapon, int quality) {
+            IEnumerable<StatLine> lines = weapon.Relic != null ? Working(weapon.Relic, quality) : weapon.Focus != null ? Working(weapon.Focus, quality) : weapon.Build.Definition is SummonWeapon ? Called(weapon, quality) : weapon.Build.Definition is WandWeapon ? Charged(weapon.Shared) : weapon.Build.Definition is MeleeWeapon ? Striking(weapon.Style) : Enumerable.Empty<StatLine>();
+            return string.Concat(lines.Select(line => $"\n{line.Name}: <color=orange>{Text(line.Value, line.Format)}</color>"));
         }
 
         // A tower shield cannot parry at all, which the game shows by leaving the line out.
@@ -73,32 +75,105 @@ namespace ValheimArmoryEvolution.modules.Forging {
         }
 
         internal static IEnumerable<StatLine> Bow(CompiledWeapon weapon, int quality) {
-            ItemDrop.ItemData.SharedData shared = weapon.Shared;
-            foreach ((string name, float value) in Values(shared.m_damages, shared.m_damagesPerLevel, quality)) { yield return new StatLine(name, value); }
-            yield return new StatLine("$vae_stat_draw", shared.m_attack.m_drawDurationMin, "0.## s", lowerIsBetter: true);
-            yield return new StatLine("$vae_stat_drawstamina", shared.m_attack.m_drawStaminaDrain, lowerIsBetter: true);
-            yield return new StatLine("$vae_stat_arrowspeed", shared.m_attack.m_projectileVel);
-            yield return new StatLine("$vae_stat_spread", shared.m_attack.m_projectileAccuracy, "0.#°", lowerIsBetter: true);
-            yield return new StatLine("$item_knockback", shared.m_attackForce);
-            yield return new StatLine("$item_backstab", shared.m_backstabBonus, "0.#x");
-            yield return new StatLine("$vae_stat_drawnwalk", weapon.DrawnWalk * 100f, "0\\%");
-            yield return new StatLine("$vae_stat_drawnrun", weapon.DrawnRun * 100f, "0\\%;;'$menu_no'");
-            foreach (StatLine line in Wear(shared, quality)) { yield return line; }
+            Attack attack = weapon.Shared.m_attack;
+            return Shooter(weapon, quality, new StatLine("$vae_stat_draw", attack.m_drawDurationMin, "0.## s", lowerIsBetter: true), new StatLine("$vae_stat_drawstamina", attack.m_drawStaminaDrain, lowerIsBetter: true),
+                "$vae_stat_arrowspeed", ("$vae_stat_drawnwalk", weapon.DrawnWalk), ("$vae_stat_drawnrun", weapon.DrawnRun));
         }
 
         internal static IEnumerable<StatLine> Crossbow(CompiledWeapon weapon, int quality) {
+            Attack attack = weapon.Shared.m_attack;
+            return Shooter(weapon, quality, new StatLine("$vae_stat_reload", attack.m_reloadTime, "0.## s", lowerIsBetter: true), new StatLine("$vae_stat_reloadstamina", attack.m_reloadStaminaDrain, lowerIsBetter: true),
+                "$vae_stat_boltspeed", ("$vae_stat_reloadwalk", weapon.ReloadWalk), ("$vae_stat_reloadrun", weapon.ReloadRun));
+        }
+
+        private static IEnumerable<StatLine> Shooter(CompiledWeapon weapon, int quality, StatLine time, StatLine stamina, string speed, (string Name, float Share) walk, (string Name, float Share) run) {
             ItemDrop.ItemData.SharedData shared = weapon.Shared;
             foreach ((string name, float value) in Values(shared.m_damages, shared.m_damagesPerLevel, quality)) { yield return new StatLine(name, value); }
-            yield return new StatLine("$vae_stat_reload", shared.m_attack.m_reloadTime, "0.## s", lowerIsBetter: true);
-            yield return new StatLine("$vae_stat_reloadstamina", shared.m_attack.m_reloadStaminaDrain, "0.#", lowerIsBetter: true);
-            yield return new StatLine("$vae_stat_boltspeed", shared.m_attack.m_projectileVel);
+            yield return time;
+            yield return stamina;
+            yield return new StatLine(speed, shared.m_attack.m_projectileVel);
             yield return new StatLine("$vae_stat_spread", shared.m_attack.m_projectileAccuracy, "0.#°", lowerIsBetter: true);
             yield return new StatLine("$item_knockback", shared.m_attackForce);
             yield return new StatLine("$item_backstab", shared.m_backstabBonus, "0.#x");
-            yield return new StatLine("$vae_stat_reloadwalk", weapon.ReloadWalk * 100f, "0\\%");
-            yield return new StatLine("$vae_stat_reloadrun", weapon.ReloadRun * 100f, "0\\%;;'$menu_no'");
+            yield return new StatLine(walk.Name, walk.Share * 100f, "0\\%");
+            yield return new StatLine(run.Name, run.Share * 100f, "0\\%;;'$menu_no'");
             foreach (StatLine line in Wear(shared, quality)) { yield return line; }
         }
+
+        internal static IEnumerable<StatLine> Staff(CompiledWeapon weapon, int quality) {
+            ItemDrop.ItemData.SharedData shared = weapon.Shared;
+            foreach ((string name, float value) in Values(shared.m_damages, shared.m_damagesPerLevel, quality)) { yield return new StatLine(name, value); }
+            foreach (StatLine line in Holding(shared, quality)) { yield return line; }
+        }
+
+        internal static IEnumerable<StatLine> Wand(CompiledWeapon weapon, int quality) {
+            bool casts = true;
+            foreach (StatLine line in Staff(weapon, quality)) {
+                yield return line;
+                if (casts && line.Name is "$item_eitruse" or "$item_staminause") {
+                    casts = false;
+                    foreach (StatLine charged in Charged(weapon.Shared)) { yield return charged; }
+                }
+            }
+        }
+
+        private static IEnumerable<StatLine> Charged(ItemDrop.ItemData.SharedData shared) {
+            Attack plain = shared.m_attack, charged = shared.m_secondaryAttack;
+            yield return new StatLine("$vae_stat_charged", charged.m_damageMultiplier / plain.m_damageMultiplier, "0.#x");
+            yield return new StatLine("$vae_stat_chargedcost", charged.m_attackEitr > 0f ? charged.m_attackEitr : charged.m_attackStamina, lowerIsBetter: true);
+        }
+
+        private static IEnumerable<StatLine> Holding(ItemDrop.ItemData.SharedData shared, int quality) {
+            yield return SpellCost(shared.m_attack.m_attackStamina, shared.m_attack.m_attackEitr);
+            yield return new StatLine("$item_eitrregen_modifier", shared.m_eitrRegenModifier * 100f, SignedShare);
+            yield return new StatLine("$item_blockarmor", shared.m_blockPower);
+            yield return new StatLine("$item_parrybonus", shared.m_timedBlockBonus, "0.#x");
+            yield return new StatLine("$item_blockforce", shared.m_deflectionForce + shared.m_deflectionForcePerLevel * (quality - 1));
+            yield return new StatLine("$item_knockback", shared.m_attackForce);
+            foreach (StatLine line in Wear(shared, quality)) { yield return line; }
+        }
+
+        // What the creatures a staff calls are like, without what its holder's skill adds.
+        private static IEnumerable<StatLine> Called(CompiledWeapon weapon, int quality) {
+            (float health, float damage) = Summons.Growth(weapon.Head, quality);
+            yield return new StatLine("$vae_stat_summonhealth", weapon.SummonHealth * health, "0");
+            yield return new StatLine("$vae_stat_summondamage", weapon.SummonDamage * damage);
+            foreach ((string name, float value) in Values(weapon.SummonGem, weapon.SummonGemPerLevel, quality)) { yield return new StatLine(name, value); }
+            yield return new StatLine("$vae_stat_summons", Summons.All[Summons.CallOf(weapon.Head)].MostAt(quality), "0");
+        }
+
+        internal static IEnumerable<StatLine> Summoning(CompiledWeapon weapon, int quality) {
+            foreach (StatLine line in Called(weapon, quality)) { yield return line; }
+            yield return new StatLine("$item_healthuse", weapon.Shared.m_attack.m_attackHealthPercentage, "0.#\\%", lowerIsBetter: true);
+            foreach (StatLine line in Holding(weapon.Shared, quality)) { yield return line; }
+        }
+
+        private static StatLine Powered(RelicRule rule, float power) => new StatLine(rule.Text, power * (rule.Format.Contains("%") ? 100f : 1f), rule.Format);
+
+        private static IEnumerable<StatLine> Working(RelicPower relic, int quality) {
+            RelicRule rule = relic.Rule;
+            if (rule.Text != null) { yield return Powered(rule, relic.At(quality)); }
+            if (relic.ReachAt(quality) > 0f) { yield return new StatLine("$vae_stat_reach", relic.ReachAt(quality), "0.# m"); }
+            yield return new StatLine(rule.Ward ? "$vae_stat_raise" : "$item_healthuse", relic.Cost * 100f, "0.#\\%", lowerIsBetter: true);
+            if (relic.Drain > 0f) { yield return new StatLine("$vae_stat_drain", relic.Drain * 100f, "0.#\\%", lowerIsBetter: true); }
+            if (relic.Cooldown > 0f) { yield return new StatLine("$vae_stat_cooldown", relic.Cooldown, "0.# s", lowerIsBetter: true); }
+        }
+
+        private static IEnumerable<StatLine> Working(FocusPower focus, int quality) {
+            yield return new StatLine("$vae_stat_infusion", focus.InfusionAt(quality) * 100f, "0.#\\%");
+            yield return new StatLine("$vae_stat_focuspower", focus.PowerAt(quality));
+            yield return new StatLine("$item_eitruse", focus.Eitr, "0.#", lowerIsBetter: true);
+            yield return new StatLine("$vae_stat_cooldown", focus.Cooldown, "0.# s", lowerIsBetter: true);
+        }
+
+        internal static IEnumerable<StatLine> Focus(CompiledWeapon weapon, int quality) => Working(weapon.Focus, quality).Concat(Wear(weapon.Shared, quality));
+
+        internal static IEnumerable<StatLine> Relic(CompiledWeapon weapon, int quality) {
+            IEnumerable<StatLine> after = weapon.Relic.Rule.Ward ? Shield(weapon, quality) : Wear(weapon.Shared, quality);
+            return Working(weapon.Relic, quality).Concat(after);
+        }
+
+        private static StatLine SpellCost(float stamina, float eitr) => eitr > 0f ? new StatLine("$item_eitruse", eitr, lowerIsBetter: true) : new StatLine("$item_staminause", stamina, lowerIsBetter: true);
 
         private static IEnumerable<StatLine> Wear(ItemDrop.ItemData.SharedData shared, int quality) {
             yield return new StatLine("$item_durability", shared.m_maxDurability + shared.m_durabilityPerLevel * (quality - 1));
@@ -118,7 +193,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
                 ("$inventory_blunt", damage.m_blunt, perLevel.m_blunt), ("$inventory_fire", damage.m_fire, perLevel.m_fire),
                 ("$inventory_frost", damage.m_frost, perLevel.m_frost), ("$inventory_lightning", damage.m_lightning, perLevel.m_lightning),
                 ("$inventory_poison", damage.m_poison, perLevel.m_poison), ("$inventory_spirit", damage.m_spirit, perLevel.m_spirit),
-                ("$vae_stat_chop", damage.m_chop, perLevel.m_chop),
+                ("$vae_stat_chop", damage.m_chop, perLevel.m_chop), ("$vae_stat_mining", damage.m_pickaxe, perLevel.m_pickaxe),
             };
             return types.Select(type => (type.Item1, type.Item2 + type.Item3 * (quality - 1))).Where(type => type.Item2 > 0f);
         }
@@ -131,16 +206,16 @@ namespace ValheimArmoryEvolution.modules.Forging {
             List<StatLine> bare = plain.Build.Definition.Stats(plain, nextQuality).ToList();
             List<string> names = new List<string>(), values = new List<string>(), changes = new List<string>();
             foreach (string name in after.Concat(before).Select(line => line.Name).Distinct()) {
-                StatLine new_ = after.FirstOrDefault(line => line.Name == name), old = before.FirstOrDefault(line => line.Name == name);
-                StatLine shown = new_.Name != null ? new_ : old;
-                string value = Text(new_.Value, shown.Format);
-                float change = new_.Value - old.Value;
+                StatLine made = after.FirstOrDefault(line => line.Name == name), old = before.FirstOrDefault(line => line.Name == name);
+                StatLine shown = made.Name != null ? made : old;
+                string value = Text(made.Value, shown.Format);
+                float change = made.Value - old.Value;
                 if (Math.Abs(change) > 0.001f) {
                     value = $"<color={Plain}>{Text(old.Value, shown.Format)}</color>  <color={(change > 0f != shown.LowerIsBetter ? Better : Worse)}>{value}</color>";
                 }
                 names.Add(name);
                 values.Add(value);
-                changes.Add(new_.Name == null ? "" : Change(new_, bare.FirstOrDefault(line => line.Name == name).Value));
+                changes.Add(made.Name == null ? "" : Change(made, bare.FirstOrDefault(line => line.Name == name).Value));
             }
             return (string.Join("\n", names), string.Join("\n", values), string.Join("\n", changes));
         }
@@ -174,11 +249,18 @@ namespace ValheimArmoryEvolution.modules.Forging {
             }
             void Add(bool good, string amount, string token) => effects.Add($"<color={(good ? Better : Worse)}>{amount}</color> {token}");
             Factor(style.Damage, "$vae_effect_damage");
+            Factor(style.Health, "$vae_effect_health");
             Factor(style.Chop, "$vae_effect_chop");
+            Factor(style.Mining, "$vae_effect_mining");
+            Factor(style.Dig, "$vae_effect_dig");
             foreach ((string type, float share) in new[] { ("slash", style.Slash), ("pierce", style.Pierce), ("blunt", style.Blunt) }) {
                 if (share > 0f) { effects.Add($"$inventory_{type} {Text(share * 100f, "0\\%")}"); }
             }
             Factor(style.Stamina, "$vae_effect_stamina", lowerIsBetter: true);
+            Factor(style.Cooldown, "$vae_effect_cooldown", lowerIsBetter: true);
+            if (style.Infusion != 0f) { Add(style.Infusion > 0f, Text(style.Infusion * 100f, "+0.#\\%;-0.#\\%"), "$vae_effect_infusion"); }
+            Factor(style.HealthUse, "$vae_effect_healthuse", lowerIsBetter: true);
+            Factor(style.BloodMagic, "$vae_effect_bloodmagic");
             Factor(style.DrawTime, "$vae_effect_draw", lowerIsBetter: true);
             Factor(style.ArrowSpeed, "$vae_effect_arrowspeed");
             Factor(style.ReloadTime, "$vae_effect_reload", lowerIsBetter: true);
@@ -202,17 +284,18 @@ namespace ValheimArmoryEvolution.modules.Forging {
             if (style.ParryStamina != 0f) { Add(style.ParryStamina > 0f, Text(style.ParryStamina, "+0.#;-0.#"), "$vae_effect_parrystamina"); }
             if (style.HurtStamina != 0f) { Add(style.HurtStamina > 0f, Text(style.HurtStamina * -100f, "+0.#;-0.#"), "$vae_effect_hurtstamina"); }
             if (style.Range != 0f) { Add(style.Range > 0f, Text(style.Range, "+0.# m;-0.# m"), "$vae_effect_reach"); }
+            if (style.EitrRegen != 0f) { Add(style.EitrRegen > 0f, Text(style.EitrRegen * 100f, "+0.#\\%;-0.#\\%"), "$vae_effect_eitrregen"); }
             if (style.MoveSpeed != 0f) { Add(style.MoveSpeed > 0f, Text(style.MoveSpeed * 100f, "+0.#\\%;-0.#\\%"), "$vae_effect_speed"); }
             return effects.Count == 0 ? "$vae_effect_none" : string.Join(", ", effects);
         }
 
-        // What a part takes from its material.
-        internal static IEnumerable<StatLine> Of(WeaponComponent component, PartMaterial material) {
+        // What a part of a shape takes from a material.
+        internal static IEnumerable<StatLine> Of(WeaponComponent component, int shape, PartMaterial material) {
             switch (WeaponSettings.Tier(material).Of(component)) {
                 case LeadStats lead:
                     foreach (StatLine line in Damage(lead.Damage)) { yield return line; }
                     yield return new StatLine("$item_staminause", lead.Stamina, lowerIsBetter: true);
-                    if (WeaponCatalog.Of(component.Weapon) is MeleeWeapon { ShowsFelling: true }) { yield return new StatLine(FellsToughest, Fells(lead.ToolTier), YesOrNo); }
+                    foreach (StatLine line in Works(WeaponCatalog.Of(component.Weapon), lead.ToolTier)) { yield return line; }
                     break;
                 case GuardStats guard:
                     yield return new StatLine("$item_blockarmor", guard.Block);
@@ -249,6 +332,41 @@ namespace ValheimArmoryEvolution.modules.Forging {
                     yield return new StatLine("$vae_stat_reload", prod.ReloadTime, "0.## s", lowerIsBetter: true);
                     yield return new StatLine("$vae_stat_reloadstamina", prod.ReloadStamina, lowerIsBetter: true);
                     yield return new StatLine("$vae_stat_boltspeed", prod.BoltSpeed);
+                    break;
+                case CoreStats core:
+                    // One core of a wand beside another does and takes a part of what a staff's does.
+                    PartStyle share = component.Weapon == WeaponType.Wand ? WeaponSettings.Style(component, shape) : new PartStyle();
+                    yield return new StatLine("$vae_stat_spell", core.Damage * share.Damage);
+                    yield return SpellCost(core.Stamina * share.Stamina, MagicWeapon.TakesEitr(core.Stamina) ? core.Eitr * share.Stamina : 0f);
+                    break;
+                case IdolStats idol:
+                    yield return new StatLine("$vae_stat_summonhealth", idol.Health);
+                    yield return new StatLine("$vae_stat_summondamage", idol.Damage);
+                    yield return SpellCost(idol.Stamina, MagicWeapon.TakesEitr(idol.Stamina) ? idol.Eitr : 0f);
+                    break;
+                case FocusStats focus:
+                    yield return new StatLine("$vae_stat_infusion", focus.Infusion * 100f, "0.#\\%");
+                    yield return new StatLine("$vae_stat_focuspower", focus.Power);
+                    break;
+                case RelicStats relic:
+                    RelicHead head = ((RelicWeapon)WeaponCatalog.Of(component.Weapon)).HeadOf(shape);
+                    RelicRule rule = Relics.All[head];
+                    float power = relic.Power?.Of(head) ?? 0f;
+                    if (rule.Ward) { yield return new StatLine("$item_blockarmor", power); }
+                    if (rule.Text != null) { yield return Powered(rule, power); }
+                    if (rule.PowerIsReach) { yield return new StatLine("$vae_stat_reach", power, "0.# m"); }
+                    if (head is RelicHead.Mantis or RelicHead.Moth) { yield return new StatLine("$vae_stat_reach", relic.EyeReach, "0.# m"); }
+                    break;
+                case SettingStats setting:
+                    yield return new StatLine("$vae_stat_cooldown", setting.Haste * -100f, SignedShare, lowerIsBetter: true);
+                    break;
+                case HolderStats holder:
+                    yield return new StatLine("$item_eitrregen_modifier", holder.EitrRegen * 100f, SignedShare);
+                    yield return new StatLine("$item_knockback", holder.Knockback);
+                    break;
+                case StaffStats staff:
+                    yield return new StatLine("$item_durability", staff.Durability);
+                    yield return new StatLine("$item_blockarmor", staff.Block);
                     break;
             }
         }

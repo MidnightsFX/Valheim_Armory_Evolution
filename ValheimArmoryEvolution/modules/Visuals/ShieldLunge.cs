@@ -5,9 +5,8 @@ namespace ValheimArmoryEvolution.modules.Visuals {
 
     // The lunge: the game's leap with a knife, made by one who also carries a shield. The game's leap brings both hands to the
     // knife, which swings a shield up flat over the head and through the weapon. Here the shield arm stays at the side with
-    // the shield upright, as it is carried, and the weapon hand makes the leap alone. It is on the held weapon and reads only
-    // the animator, which plays the same for everyone, so all players see it.
-    internal class ShieldLunge : MonoBehaviour {
+    // the shield upright, as it is carried, and the weapon hand makes the leap alone.
+    internal class ShieldLunge : LeftArm {
         private const string Leap = "Knife JumpAttack";
         // Which way the upper arm and the forearm point, by the player's right, up and forward.
         private static readonly Vector3 upperArm = new Vector3(-0.45f, -0.85f, -0.15f).normalized, foreArm = new Vector3(-0.10f, 0.15f, 1f).normalized;
@@ -18,23 +17,8 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         // Reading a clip's name copies it, and this is asked every frame.
         private static readonly Dictionary<AnimationClip, bool> leaps = new Dictionary<AnimationClip, bool>();
 
-        private VisEquipment equipment;
-        private Animator animator;
-        private Transform upper, fore, hand;
-        private bool looked;
-
-        private void LateUpdate() {
-            if (looked == false) {
-                looked = true;
-                equipment = GetComponentInParent<VisEquipment>();
-                if (equipment == null || equipment.m_rightHand == null || transform.parent != equipment.m_rightHand) { return; }
-                animator = equipment.m_visual.GetComponentInChildren<Animator>(includeInactive: true);
-                if (animator == null || animator.isHuman == false) { return; }
-                upper = animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
-                fore = animator.GetBoneTransform(HumanBodyBones.LeftLowerArm);
-                hand = animator.GetBoneTransform(HumanBodyBones.LeftHand);
-            }
-            if (hand == null || equipment.m_leftItemInstance == null || IsShield(equipment.m_currentLeftItemHash) == false) { return; }
+        protected override void Pose() {
+            if (equipment.m_leftItemInstance == null || IsShield(equipment.m_currentLeftItemHash) == false) { return; }
             animator.GetCurrentAnimatorClipInfo(0, clips);
             float weight = Leaping();
             animator.GetNextAnimatorClipInfo(0, clips);

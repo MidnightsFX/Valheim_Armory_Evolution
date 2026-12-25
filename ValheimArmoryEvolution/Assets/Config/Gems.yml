@@ -1,7 +1,7 @@
 #################################################
 # Valheim Armory Evolution - gems
 #
-# One gem fits in any weapon, but not in a shield.
+# One gem fits in any weapon, but not in a shield, a blood relic or a focus.
 #   Item      Prefab name of the item that is set in the weapon. Taking the gem out gives it back.
 #   Damage    Damage added to every hit: Slash, Pierce, Blunt, Fire, Frost, Lightning, Poison, Spirit.
 #   DamagePerLevel  Added to Damage for each quality level above the first.
@@ -22,6 +22,9 @@
 # Duration is how long a mark lasts after the last hit, in seconds.
 #
 # A gem missing from this file keeps its built-in values.
+#
+# A new version of the mod brings this file up to date by itself: what you changed stays as you have it, and the rest follows the
+# mod.
 #################################################
 Ruby:
   Item: Ruby

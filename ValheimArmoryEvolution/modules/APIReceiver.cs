@@ -6,6 +6,8 @@ namespace ValheimArmoryEvolution.modules {
 
     // Where other mods' copies of API/API.cs call in, by name: a method here never changes its name or what it takes. What a call
     // needs besides goes into the dictionaries, as another field of the classes in that file, and raises its ApiVersion.
+    // Reflection finds them by name alone, so none may have an overload, and the fields of those classes keep their names and
+    // what they are unless set.
     public static class APIReceiver {
         // 0 until the mod has started: BepInEx may load this file for whoever asks for it although the mod itself could not start.
         public static int GetApiVersion() => PartRegistry.IsStarted ? API.ApiVersion : 0;

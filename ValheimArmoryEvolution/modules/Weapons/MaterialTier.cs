@@ -10,13 +10,13 @@ namespace ValheimArmoryEvolution.modules.Weapons {
     // What one material gives every component that comes in it. It reads and writes its own part of Materials.yaml, where
     // the stats below a component's name are of the class that component takes.
     internal class MaterialTier : IYamlConvertible {
-        private readonly PartStats[,] parts = new PartStats[WeaponCatalog.All.Count, WeaponBuild.Parts.Length];
+        private readonly PartStats[,] parts = new PartStats[WeaponCatalog.All.Count, WeaponBuild.MostParts];
         private int? level;
 
         public MaterialTier() { }
         internal MaterialTier(int forgeLevel) => level = forgeLevel;
 
-        // The level the Weapon Forge needs to work it.
+        // The level a station needs to work it.
         internal int ForgeLevel => level ?? 1;
         // The weapons and components read that this version does not have.
         internal readonly List<string> Unknown = new List<string>();

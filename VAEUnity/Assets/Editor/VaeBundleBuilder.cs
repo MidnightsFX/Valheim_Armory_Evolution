@@ -47,7 +47,9 @@ public static class VaeBundleBuilder {
             folder.SaveAndReimport();
         }
 
-        AssetBundleManifest manifest = BuildPipeline.BuildAssetBundles(stage, BuildAssetBundleOptions.None, BuildTarget.StandaloneWindows);
+        // In chunks, so that the game reads only what it needs straight from the mod's file. A whole one is unpacked first, which
+        // takes seconds and keeps all of it in memory.
+        AssetBundleManifest manifest = BuildPipeline.BuildAssetBundles(stage, BuildAssetBundleOptions.ChunkBasedCompression, BuildTarget.StandaloneWindows);
         string built = Path.Combine(stage, BundleName);
         if (manifest == null || File.Exists(built) == false) {
             message = $"The asset bundle build did not write {built}; see the errors above. An empty {BundleFolder} builds nothing.";

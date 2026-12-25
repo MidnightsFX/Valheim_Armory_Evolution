@@ -37,18 +37,24 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         internal static IEnumerable<(string Item, int Amount, int PerLevel)> Costs(WeaponBuild build, int part) {
             WeaponComponent component = build.Component(part);
             PartChoice choice = build[part];
-            float times = Style(build, part).Cost;
-            IReadOnlyList<MaterialSlot> slots = component.SlotsOf(choice.Style);
+            PartStyle style = Style(build, part);
+            float times = style.Cost;
+            IReadOnlyList<MaterialSlot> slots = component.SlotsOf(choice);
             for (int slot = 0; slot < slots.Count; slot++) {
                 foreach (KeyValuePair<string, PartCost> cost in Cost(component, slots[slot], choice[slot])) {
                     yield return (cost.Key, Mathf.RoundToInt(cost.Value.Amount * times), Mathf.RoundToInt(cost.Value.PerLevel * times));
                 }
             }
+            foreach (KeyValuePair<string, PartCost> cost in style.Items ?? free) { yield return (cost.Key, cost.Value.Amount, cost.Value.PerLevel); }
         }
 
+        internal static PartStyle Style(WeaponComponent component, int shape) => styles[(int)component.Weapon][component.Part][shape];
         internal static PartStyle Style(WeaponBuild build, int part) => styles[(int)build.Type][part][build[part].Style];
         // Null for no gem.
         internal static GemStats Stats(Gem gem) => gem == Gem.None ? null : gems[gem.ToString()];
+
+        // For a setting outside these files that weapons are worked out from.
+        internal static void Reapply() => Changed?.Invoke();
 
         internal static void Load() {
             builtInMaterials = BuiltIn<Dictionary<string, MaterialTier>>("Materials", out materialsHeader);
@@ -60,7 +66,13 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         // Another mod's material has the forge level of the one it is like where it names none.
         internal static void Add(PartMaterial material, int forgeLevel) => builtInMaterials.Add(material.Name, new MaterialTier(forgeLevel > 0 ? forgeLevel : builtInMaterials[material.Like.Name].ForgeLevel));
         internal static void Add(PartMaterial material, WeaponComponent component, PartStats stats) => builtInMaterials[material.Name].Set(component, stats);
-        internal static void Add(WeaponComponent component, string shape, PartStyle style) => builtInStyles[component.Weapon.ToString()][component.Name].Add(shape, style);
+        // Another mod's shape takes the items of the one it is outlined like. One that does also has its level where it names none, as
+        // it does the same as that one.
+        internal static void Add(WeaponComponent component, string shape, PartStyle style, string fits, int forgeLevel) {
+            PartStyle like = BuiltInStyle(component, fits == null ? component.Plain : component.Find(fits));
+            (style.Items, style.ForgeLevel) = (like?.Items, forgeLevel > 0 || like?.Items == null ? forgeLevel : like.ForgeLevel);
+            builtInStyles[component.Weapon.ToString()][component.Name].Add(shape, style);
+        }
 
         // Null for a component that does not come in the material.
         internal static PartStats BuiltInStats(PartMaterial material, WeaponComponent component) => builtInMaterials[material.Name].Of(component);
@@ -77,10 +89,10 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                     foreach (KeyValuePair<string, MaterialTier> tier in materials) { tier.Value.FillFrom(builtInMaterials[tier.Key]); }
                     Changed?.Invoke();
                 },
-                Validate = (next, _) => {
-                    ValidationReport report = Names(next, builtInMaterials.Keys, "a material");
+                Validate = next => {
+                    List<string> report = Names(next, builtInMaterials.Keys, "a material");
                     foreach (KeyValuePair<string, MaterialTier> entry in next.Where(entry => entry.Value != null)) {
-                        if (entry.Value.Unknown.Count > 0) { report.Warn($"{entry.Key} has {string.Join(", ", entry.Value.Unknown)}, which no weapon has, and that is ignored."); }
+                        if (entry.Value.Unknown.Count > 0) { report.Add($"{entry.Key} has {string.Join(", ", entry.Value.Unknown)}, which no weapon has, and that is ignored."); }
                         foreach (WeaponComponent component in Components()) {
                             if (entry.Value.Of(component) is not PartStats stats) { continue; }
                             IEnumerable<Dictionary<string, PartCost>> costs = (stats.SlotCost?.Values ?? Enumerable.Empty<Dictionary<string, PartCost>>()).Append(stats.Cost);
@@ -99,17 +111,20 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                         .Select(component => component.Shapes.Select(shape => Find(parsed, component, shape) ?? Find(builtInStyles, component, shape) ?? new PartStyle()).ToArray()).ToArray()).ToArray();
                     Changed?.Invoke();
                 },
-                Validate = (next, _) => {
-                    ValidationReport report = Names(next, WeaponCatalog.All.Select(weapon => weapon.Type.ToString()), "a weapon");
+                Validate = next => {
+                    List<string> report = Names(next, WeaponCatalog.All.Select(weapon => weapon.Type.ToString()), "a weapon");
                     foreach (WeaponDefinition weapon in WeaponCatalog.All) {
                         if (next.TryGetValue(weapon.Type.ToString(), out Dictionary<string, Dictionary<string, PartStyle>> components) == false || components == null) { continue; }
-                        report.Absorb(Names(components, weapon.Components.Select(component => component.Name), $"a component of {weapon.Type}"));
+                        report.AddRange(Names(components, weapon.Components.Select(component => component.Name), $"a component of {weapon.Type}"));
                         foreach (WeaponComponent component in weapon.Components) {
-                            if (components.TryGetValue(component.Name, out Dictionary<string, PartStyle> shapes)) { report.Absorb(Names(shapes, component.Shapes, $"a shape of {weapon.Type} {component.Name}")); }
+                            if (components.TryGetValue(component.Name, out Dictionary<string, PartStyle> shapes) == false || shapes == null) { continue; }
+                            report.AddRange(Names(shapes, component.Shapes, $"a shape of {weapon.Type} {component.Name}"));
+                            foreach (KeyValuePair<string, PartStyle> shape in shapes.Where(shape => shape.Value?.Items != null)) { CheckItems(report, $"{weapon.Type} {component.Name} {shape.Key}", shape.Value.Items.Keys); }
                         }
                     }
                     return report;
                 },
+                NeedsPrefabs = true,
             });
             YamlConfigManager.Register(new YamlConfigFile<Dictionary<string, GemStats>>("Gems.yaml") {
                 Header = gemsHeader,
@@ -127,8 +142,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                     }
                     Changed?.Invoke();
                 },
-                Validate = (next, _) => {
-                    ValidationReport report = Names(next, builtInGems.Keys, "a gem");
+                Validate = next => {
+                    List<string> report = Names(next, builtInGems.Keys, "a gem");
                     foreach (KeyValuePair<string, GemStats> entry in next.Where(entry => entry.Value?.Item != null)) {
                         CheckItems(report, entry.Key, new[] { entry.Value.Item });
                     }
@@ -162,18 +177,18 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                 entry => from != null && from.TryGetValue(entry.Key, out T value) && value != null ? value : entry.Value);
         }
 
-        internal static ValidationReport Names<T>(Dictionary<string, T> entries, IEnumerable<string> known, string what) {
-            ValidationReport report = new ValidationReport();
+        internal static List<string> Names<T>(Dictionary<string, T> entries, IEnumerable<string> known, string what) {
+            List<string> report = new List<string>();
             foreach (string name in (entries?.Keys ?? Enumerable.Empty<string>()).Where(name => known.Contains(name) == false)) {
-                report.Warn($"'{name}' is not {what} and is ignored.{ConfigValidation.SuggestKey(name, known)}");
+                report.Add($"'{name}' is not {what} and is ignored.{ConfigValidation.SuggestKey(name, known)}");
             }
             return report;
         }
 
-        private static void CheckItems(ValidationReport report, string owner, IEnumerable<string> items) {
+        private static void CheckItems(List<string> report, string owner, IEnumerable<string> items) {
             if (ZNetScene.instance == null || ZNetScene.instance.m_namedPrefabs.Count == 0) { return; }
             foreach (string item in items.Where(item => ZNetScene.instance.GetPrefab(item) == null)) {
-                report.Warn($"{owner} names item '{item}', which does not exist, so it costs nothing.");
+                report.Add($"{owner} names item '{item}', which does not exist, so it costs nothing.");
             }
         }
 
@@ -183,7 +198,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             using StreamReader reader = new StreamReader(stream);
             string text = reader.ReadToEnd().Replace("\r\n", "\n");
             header = string.Join("\n", text.Split('\n').TakeWhile(line => line.StartsWith("#")));
-            return YamlFormat.Default.Deserializer.Deserialize<T>(text);
+            return YamlFormat.Deserializer.Deserialize<T>(text);
         }
     }
 }

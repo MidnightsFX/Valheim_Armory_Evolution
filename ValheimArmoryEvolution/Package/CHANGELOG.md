@@ -1,6 +1,13 @@
 **1.0.0**
-- First release: forge your own swords, axes, maces, knives, fist weapons, spears, atgeirs, greatswords, battleaxes, sledges, shields, bows and crossbows from interchangeable parts.
-- Adds the Weapon Forge, and six add-ons that let it work the materials of later biomes.
+- First release: forge your own swords, axes, throwing axes, maces, knives, fist weapons, spears, atgeirs, greatswords, battleaxes, sledges, pickaxes, shields, bows, crossbows, staffs, wands and summoning staffs from interchangeable parts.
+- Choose every metal, wood, bone and leather that shows on a part.
+- Adds the Weapon Forge, the Bowyer's Bench for bows, crossbows and throwing axes, and six add-ons for each that open the materials and part shapes of later biomes.
+- Adds the Seidr Altar and its six add-ons, where staffs are made that cast seven spells in five elements.
+- Adds summoning staffs that call a creature of each biome from the Black Forest on to fight for you.
+- Adds one-handed wands with seven spells of their own, each of which can be charged.
+- Adds elemental foci, off-hand items that add an element to your hits and hold a power of that element.
+- Adds blood relics, off-hand items paid for with your health that block, heal, push, pull, leap, regrow plants or share your wounds.
+- Adds eight foods that give eitr from the Black Forest on, which a server can turn on.
 - Gems add elemental damage and other effects to a weapon.
 - Adds Earthspirit Essence, a third orb of the Deep North that drops where the game's two do.
 - Hold a one-handed weapon in each hand, with moves that depend on the pair.

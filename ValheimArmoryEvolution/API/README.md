@@ -77,7 +77,7 @@ API.AddStats(PluginGUID, "MyMod_Antler", WeaponType.Sword, "Blade", new PartStat
 
 - **Like** lends the material what it does not have: its look, its forge level, the game's weapon of its tier, and what the rest of a plain weapon is made of.
 - A material goes into a part once `AddStats` gives it numbers for that part, and then into every shape that takes its kind. Shapes named at the end come in it whatever they take, as the metal blades above do.
-- **Values** are named as in `Materials.yaml`, with a dot for one inside another. Those you leave out are as the material yours is like has them, so the blade above is a bronze one with lightning.
+- **Values** are named as in `Materials.yaml`, with a dot for one inside another. A name the part has no number for is left out, with a warning in the log. Those you leave out are as the material yours is like has them, so the blade above is a bronze one with lightning.
 - **Cost** is as well when you leave it out. An empty one makes the part free.
 - A material that leads a weapon (a blade, a head, limbs) gets a plain weapon of its own.
 
@@ -94,10 +94,11 @@ API.AddShape(PluginGUID, new NewShape {
 });
 ```
 
-- **Slots**: up to three materials the player chooses, by kind (`MaterialKind.Metal | MaterialKind.Bone` takes both), by name or both. The first gives the part its numbers. Left out, they are those of the part's plain shape.
+- **Slots**: up to four materials the player chooses, by kind (`MaterialKind.Metal | MaterialKind.Bone` takes both), by name or both. The first gives the part its numbers. Left out, they are those of the part's plain shape.
 - **Style**: what the shape changes. `StyleStat` lists everything it can, and which of them multiply and which add.
 - **Looks**: your own for each slot, whatever material is chosen. `Look.Of(prefab)` takes those on your prefab. Left out, the part looks like the chosen material.
 - **Glow**: the shell a gem's glow is drawn on. Left out, one is made from the model.
+- **ForgeLevel**: the station add-on that opens the shape: 1 for none, 2 the Swamp's, 3 the Mountain's, 4 the Plains', 5 the Mistlands', 6 the Ashlands', 7 the Deep North's. Left out, the station makes it without add-ons. Players see a locked shape dimmed, with the add-on it waits for. A material has the same field.
 - **Fits**: the shape yours is outlined like. A bow's tips and wraps are modelled for the curve of each limb, and the rims of bucklers and tower shields for each outline. Name the one yours follows, or those parts will not sit on it.
 
 ## An attack combo
@@ -120,10 +121,11 @@ API.AddShape(PluginGUID, new NewShape {
 ```
 
 - A combo has as many swings as you like, each with one of the game's own animations, of any weapon. `Movesets.yaml` shows the names, and what each field of a swing does.
+- Each swing blends into the next. Only `swing_longsword1` right after `knife_stab1`, `swing_axe1` or `unarmed_attack1`, and `swing_axe2` right after `sword_secondary`, still jerk, as those leave the body turned.
 - An animation the game does not have does nothing when its turn comes. The log warns of it as the player enters a world.
 - What you leave out of `Moves` is as the weapon's plain shape has it.
 - **PairMoves** are for a fist weapon on each hand. There each swing says in `Hands` which one lands it. For any other pair of one-handed weapons, `Weight` picks the moves.
-- Bows, crossbows and shields have no moves.
+- Bows, crossbows, shields, staffs, wands, foci and blood relics have no moves. A new core for a staff or a wand casts the spell of the shape it is outlined like. A new idol for a summoning staff calls the creature of the one it is outlined like, takes the same items, and needs the same add-on unless you set a `ForgeLevel`. A new head for a blood relic or a focus likewise has the power of the one it is outlined like.
 
 ## Another model or look
 
@@ -181,7 +183,7 @@ A model is a prefab with one mesh and an empty child for each mark, the points w
 | | Grip | `bottom`, `top` |
 | | Pommel | |
 | Knife | Blade, Guard, Handle, Pommel | as a sword's |
-| Axe, Battleaxe | Head | `edge_high`, `edge_low`, `gem` |
+| Axe, Battleaxe, Pickaxe, ThrowingAxe | Head | `edge_high`, `edge_low`, `gem` |
 | | Collar | `head` |
 | | Haft | `bottom`, `top` |
 | | Cap | |
@@ -206,6 +208,20 @@ A model is a prefab with one mesh and an empty child for each mark, the points w
 | LightCrossbow, Crossbow, HeavyCrossbow | Prod | `nock_0`, `nock_1`, each with `_drawn`, and `string_rest` |
 | | Stock | `bolt_tip`, `gem`, `nut` |
 | | Stirrup, Spanner | |
+| Staff | Core | `middle` |
+| | Binding | `core`, `gem` |
+| | Stock | `bottom`, `top` |
+| SummonStaff | Idol | `middle` |
+| | Binding, Stock | as a staff's |
+| Relic | Head | `heart` |
+| | Setting | `relic` |
+| | Grip | |
+| Wand | Core | `middle` |
+| | Collar | `core`, `gem` |
+| | Handle | `bottom`, `top` |
+| Focus | Head | `heart` |
+| | Setting | `focus` |
+| | Grip | |
 
 `_drawn` is where a mark is when the weapon is fully drawn.
 
@@ -216,4 +232,4 @@ The first part listed leads the weapon.
 - The server and everyone on it need your mod. Jotunn's `NetworkCompatibility` can see to that.
 - What you add is saved in items by name, so never rename it.
 - Without your mod, a weapon with your parts shows and fights as a plain one until the mod is back. A weapon *led* by your material is an item of your mod's, and the game removes it as it does any missing mod's items.
-- `Materials.yaml`, `Parts.yaml` and `Movesets.yaml` can change what you add as they change the rest. New files list it. A file that is already there is left alone, and your numbers count until someone adds an entry.
+- `Materials.yaml`, `Parts.yaml` and `Movesets.yaml` can change what you add as they change the rest. New files list it, and it is added to files that are already there, where an admin's own changes stay.

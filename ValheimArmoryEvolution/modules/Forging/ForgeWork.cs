@@ -6,7 +6,7 @@ using ValheimArmoryEvolution.modules.Weapons;
 
 namespace ValheimArmoryEvolution.modules.Forging {
 
-    // One piece of work at the forge: what it makes, takes and gives back, what stands in its way, and doing it.
+    // One piece of work at a station: what it makes, takes and gives back, what stands in its way, and doing it.
     // New weapons, changed parts and upgrades all go through here, so they follow the same rules.
     internal class ForgeWork {
         internal readonly ItemDrop.ItemData Item;
@@ -14,13 +14,14 @@ namespace ValheimArmoryEvolution.modules.Forging {
         internal readonly int Quality;
         internal readonly Piece.Requirement[] Price;
         internal readonly Dictionary<ItemDrop, int> Returned = new Dictionary<ItemDrop, int>();
-        private readonly List<PartMaterial> materials;
+        // That the station needs for all that is new in it.
+        private readonly int[] levels;
 
-        private ForgeWork(ItemDrop.ItemData item, WeaponBuild build, int quality, Dictionary<string, int> balance, IEnumerable<PartMaterial> materials) {
+        private ForgeWork(ItemDrop.ItemData item, WeaponBuild build, int quality, Dictionary<string, int> balance, IEnumerable<int> parts) {
             Item = item;
             Build = build;
             Quality = quality;
-            this.materials = materials.Distinct().ToList();
+            levels = parts.SelectMany(part => build[part].Materials.Select(LevelFor).Append(LevelFor(WeaponSettings.Style(build, part)))).ToArray();
             List<Piece.Requirement> price = new List<Piece.Requirement>();
             foreach (KeyValuePair<string, int> entry in balance.Where(entry => entry.Value != 0)) {
                 ItemDrop material = PrefabManager.Instance.GetPrefab(entry.Key)?.GetComponent<ItemDrop>();
@@ -33,15 +34,15 @@ namespace ValheimArmoryEvolution.modules.Forging {
 
         internal static ForgeWork New(WeaponBuild build) {
             Dictionary<string, int> balance = new Dictionary<string, int>();
-            foreach (int part in WeaponBuild.Parts) { Add(balance, build, part, 1, 1f); }
+            foreach (int part in build.Parts) { Add(balance, build, part, 1, 1f); }
             AddGem(balance, build.Gem, 1);
-            return new ForgeWork(null, build, 1, balance, WeaponBuild.Parts.SelectMany(part => build[part].Materials));
+            return new ForgeWork(null, build, 1, balance, build.Parts);
         }
 
         // New parts cost everything the weapon has been upgraded with so far; part of that comes back for the old ones.
         internal static ForgeWork Change(ItemDrop.ItemData item, WeaponBuild from, WeaponBuild to) {
             Dictionary<string, int> balance = new Dictionary<string, int>();
-            List<int> changed = WeaponBuild.Parts.Where(part => from[part] != to[part]).ToList();
+            List<int> changed = to.Parts.Where(part => from[part] != to[part]).ToList();
             foreach (int part in changed) {
                 Add(balance, to, part, item.m_quality, 1f);
                 Add(balance, from, part, item.m_quality, -ValConfig.PartRefund.Value);
@@ -50,22 +51,24 @@ namespace ValheimArmoryEvolution.modules.Forging {
                 AddGem(balance, to.Gem, 1);
                 AddGem(balance, from.Gem, -1);
             }
-            return new ForgeWork(item, to, item.m_quality, balance, changed.SelectMany(part => to[part].Materials));
+            return new ForgeWork(item, to, item.m_quality, balance, changed);
         }
 
         internal static ForgeWork Upgrade(ItemDrop.ItemData item, WeaponBuild build) {
             Dictionary<string, int> balance = new Dictionary<string, int>();
-            foreach (int part in WeaponBuild.Parts) {
-                foreach ((string material, _, int perLevel) in WeaponSettings.Costs(build, part)) { Add(balance, material, perLevel * item.m_quality); }
+            foreach (int part in build.Parts) {
+                foreach ((string material, _, int perLevel) in WeaponSettings.Costs(build, part)) { Add(balance, material, UpgradeCost(perLevel, item.m_quality + 1)); }
             }
-            return new ForgeWork(item, build, item.m_quality + 1, balance, WeaponBuild.Parts.SelectMany(part => build[part].Materials));
+            return new ForgeWork(item, build, item.m_quality + 1, balance, build.Parts);
         }
 
-        // The game's price of a quality above 1 is its per-level amount times the quality before it, so reaching
-        // quality q takes the per-level amount 1 + 2 + ... + (q - 1) times on top of the first price.
+        // What the game asks to reach a quality above 1 from the one before it.
+        private static int UpgradeCost(int perLevel, int quality) => new Piece.Requirement { m_amountPerLevel = perLevel }.GetAmount(quality);
+
+        // Everything a part has taken by the time its weapon has a quality.
         private static void Add(Dictionary<string, int> balance, WeaponBuild build, int part, int quality, float factor) {
             foreach ((string material, int amount, int perLevel) in WeaponSettings.Costs(build, part)) {
-                int full = amount + perLevel * quality * (quality - 1) / 2;
+                int full = amount + Enumerable.Range(2, quality - 1).Sum(reached => UpgradeCost(perLevel, reached));
                 Add(balance, material, factor >= 0f ? full : -Mathf.FloorToInt(full * -factor));
             }
         }
@@ -86,6 +89,9 @@ namespace ValheimArmoryEvolution.modules.Forging {
             return player.NoCostCheat() || WeaponSettings.Cost(component, slot, material).All(cost => cost.Value.Amount <= 0 || Knows(player, cost.Key));
         }
 
+        // The same for what a shape itself takes.
+        internal static bool Knows(Player player, PartStyle shape) => shape.Items == null || player.NoCostCheat() || shape.Items.Keys.All(item => Knows(player, item));
+
         internal static bool Knows(Player player, Gem gem) => gem == Gem.None || player.NoCostCheat() || Knows(player, WeaponSettings.Stats(gem).Item);
 
         private static bool Knows(Player player, string prefab) {
@@ -93,40 +99,39 @@ namespace ValheimArmoryEvolution.modules.Forging {
             return item == null || player.IsKnownMaterial(item.m_itemData.m_shared.m_name);
         }
 
-        internal static int LastLevel => ForgeAddon.All.Length + 1;
-
-        // The level a forge works a material at: that of Materials.yaml, or the highest it can have.
-        internal static int LevelFor(PartMaterial material) => Mathf.Min(WeaponSettings.Tier(material).ForgeLevel, LastLevel);
+        // Whatever the settings files say, one that a station can have.
+        internal static int LevelFor(PartMaterial material) => Mathf.Clamp(WeaponSettings.Tier(material).ForgeLevel, 1, Station.LastLevel);
+        internal static int LevelFor(PartStyle shape) => Mathf.Clamp(shape.ForgeLevel, 1, Station.LastLevel);
 
         // Why the work cannot be done now, ready to show, or null when it can.
-        internal string Problem(Player player, CraftingStation forge) {
-            if (forge.CheckUsable(player, showMessage: false) == false) { return "$vae_forge_unusable"; }
+        internal string Problem(Player player, CraftingStation station) {
+            if (station.CheckUsable(player, showMessage: false) == false) { return "$vae_forge_unusable"; }
             if (Item != null && player.GetInventory().ContainsItem(Item) == false) { return "$vae_forge_gone"; }
+            if (WeaponItems.IsUnreadable(Item)) { return "$vae_forge_unreadable"; }
             if (IsFree(player) == false) {
-                int level = materials.Select(LevelFor).DefaultIfEmpty().Max();
-                if (ForgeAddon.LevelOf(forge) < level) {
-                    return Localization.instance.Localize("$vae_forge_level", level.ToString(), Localization.instance.Localize(ForgeAddon.Missing(forge).NameToken));
-                }
-                if (player.HaveRequirementItems(PriceRecipe(), discover: false, 1) == false) { return "$msg_missingrequirement"; }
+                if (Station.Of(station).Lacking(Station.LevelsOf(station), levels) is string lacking) { return lacking; }
+                if (Has(player, Price) == false) { return "$msg_missingrequirement"; }
             }
             if (Item == null && player.GetInventory().HaveEmptySlot() == false) { return "$inventory_full"; }
             return null;
         }
 
         // Mods that let players craft from chests hook the game's own check of what a recipe needs.
-        private Recipe PriceRecipe() {
+        internal static bool Has(Player player, params Piece.Requirement[] price) {
             if (priceRecipe == null) { priceRecipe = ScriptableObject.CreateInstance<Recipe>(); }
-            priceRecipe.m_resources = Price;
-            return priceRecipe;
+            priceRecipe.m_resources = price;
+            return player.HaveRequirementItems(priceRecipe, discover: false, 1);
         }
 
         private static Recipe priceRecipe;
 
         // The item is changed before anything is paid. It keeps its quality, maker and whatever other mods keep in it.
-        internal ItemDrop.ItemData Do(Player player, CraftingStation forge) {
-            if (Problem(player, forge) != null) { return null; }
+        internal ItemDrop.ItemData Do(Player player, CraftingStation station) {
+            if (Problem(player, station) != null) { return null; }
             bool free = IsFree(player);
             bool cheated = (player.NoCostCheat() || player.GetInventory().ItemCheated(Price)) && PlayerProfile.s_bypassCheatChecks == false;
+            // Paint and gems teach nothing: a gem comes back whole, so it could be set and taken out for ever.
+            bool teaches = Item == null || Item.m_quality != Quality || (WeaponItems.TryGetBuild(Item, out WeaponBuild was) && Build.Parts.Any(part => was[part] != Build[part]));
             ItemDrop.ItemData item = Item;
             if (item == null) {
                 item = WeaponItems.Make(Build, Quality, player.GetPlayerID(), player.GetPlayerName());
@@ -143,18 +148,17 @@ namespace ValheimArmoryEvolution.modules.Forging {
 
             if (free == false) {
                 player.ConsumeResources(Price, 1);
-                foreach (KeyValuePair<ItemDrop, int> back in Returned) { GiveBack(player, back.Key, back.Value, cheated); }
+                foreach (KeyValuePair<ItemDrop, int> back in Returned) { GiveBack(player, back.Key, back.Value, item.m_cheated); }
             }
             player.GetInventory().Changed();
 
-            // Paint and taking a gem out cost nothing, so they teach nothing either.
-            if (Price.Length > 0) {
+            if (teaches) {
                 player.RaiseSkill(Skills.SkillType.Crafting);
                 PlayerProfile profile = Game.instance.GetPlayerProfile();
                 profile.IncrementStat(PlayerStatType.CraftsOrUpgrades, 1f, cheated);
                 profile.IncrementStat(Item == null ? PlayerStatType.Crafts : PlayerStatType.Upgrades, 1f, cheated);
             }
-            forge.m_craftItemDoneEffects.Create(player.transform.position, Quaternion.identity);
+            station.m_craftItemDoneEffects.Create(player.transform.position, Quaternion.identity);
             return item;
         }
 
@@ -187,11 +191,11 @@ namespace ValheimArmoryEvolution.modules.Forging {
 
         internal static bool CanRepair(ItemDrop.ItemData item) => item != null && item.m_durability < item.GetMaxDurability();
 
-        internal static void Repair(Player player, CraftingStation forge, ItemDrop.ItemData item) {
+        internal static void Repair(Player player, CraftingStation station, ItemDrop.ItemData item) {
             player.RaiseSkill(Skills.SkillType.Crafting, 1f - item.m_durability / item.GetMaxDurability());
             item.m_durability = item.GetMaxDurability();
             player.GetInventory().Changed();
-            forge.m_repairItemDoneEffects.Create(forge.transform.position, Quaternion.identity);
+            station.m_repairItemDoneEffects.Create(station.transform.position, Quaternion.identity);
         }
     }
 }

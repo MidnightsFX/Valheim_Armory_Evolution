@@ -9,8 +9,10 @@ namespace ValheimArmoryEvolution.modules.Weapons {
     internal sealed class WeaponDraft {
         internal readonly CompiledWeapon Weapon;
         internal readonly WeaponBuild Build;
-        // What the shapes of the four parts do together.
+        // What the shapes of the parts do together.
         internal readonly PartStyle Style;
+        // What the shapes and the gem do to the cost of every attack.
+        internal float StaminaFactor => Style.Stamina * (Gem?.Stamina ?? 1f);
         // The game's weapon of the same tier, and ours, which starts as a copy of it.
         internal readonly ItemDrop.ItemData.SharedData Vanilla, Shared;
         // Null for no gem, and the mark for one that leaves none.
@@ -20,15 +22,19 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         internal readonly ItemDrop.ItemData.SharedData WithGem, Plain;
         private readonly GameWeapons game;
 
-        // A plain draft keeps only the weight of the shapes.
+        // A plain draft keeps the weight of the shapes, and what the type says.
         internal WeaponDraft(CompiledWeapon weapon, bool plain = false) {
             Weapon = weapon;
             Build = weapon.Build;
             game = Build.Definition.Game;
             Style = Combined(Build);
-            if (plain) { Style = new PartStyle { Weight = Style.Weight }; }
+            if (plain) {
+                float weight = Style.Weight;
+                Style = Build.Definition.PlainStyle(Build);
+                Style.Weight = weight;
+            }
             Weapon.Style = Style;
-            Vanilla = WeaponItems.SharedOf(game.Tier(Build.Lead.Material));
+            Vanilla = WeaponItems.SharedOf(Build.Definition.VanillaOf(Build));
             Shared = weapon.Shared ??= Copy(Vanilla);
             Gem = WeaponSettings.Stats(Build.Gem);
             Mark = GemMarks.Of(Build.Gem);
@@ -48,7 +54,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         }
 
         internal void SetDamage(Damages damage, Damages perLevel, EndStats end) {
-            Shared.m_damages = Rounded(damage, Style.Damage, Style.Chop);
+            Shared.m_damages = Rounded(damage, Style.Damage, Style.Chop, Style.Mining);
             // The game's battleaxes gain half a point of chop a level.
             Shared.m_damagesPerLevel = Rounded(perLevel, chopStep: 0.5f);
             if (Gem?.Damage != null) { Shared.m_damages.Add(Gem.Damage.ToGame()); }
@@ -75,7 +81,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             attack.m_damageMultiplierPerMissingHP = Gem?.DamagePerMissingHealth ?? 0f;
             if (Gem?.SparkChance > 0f) {
                 // Thunderblood's is red, and only the game's gold weapons have it.
-                string like = Build.Gem == Weapons.Gem.Thunderblood ? game.Tiers[PartMaterial.Gold] + "_BloodLightning" : game.WithGems[Weapons.Gem.Iolite];
+                string like = Build.Gem == Weapons.Gem.Thunderblood ? (game.Bloodlit ?? game.Tiers[PartMaterial.Gold]) + "_BloodLightning" : game.WithGems[Weapons.Gem.Iolite];
                 attack.m_spawnOnHit = WeaponItems.SharedOf(like).m_attack.m_spawnOnHit;
                 attack.m_spawnOnHitChance = Gem.SparkChance;
             }
@@ -117,7 +123,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
         private static PartStyle Combined(WeaponBuild build) {
             PartStyle total = new PartStyle();
-            foreach (PartStyle part in WeaponBuild.Parts.Select(part => WeaponSettings.Style(build, part))) {
+            foreach (PartStyle part in build.Parts.Select(part => WeaponSettings.Style(build, part))) {
                 total.Damage *= part.Damage;
                 total.Chop *= part.Chop;
                 total.Stamina *= part.Stamina;
@@ -137,6 +143,13 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                 total.ArrowSpeed *= part.ArrowSpeed;
                 total.ReloadTime *= part.ReloadTime;
                 total.BoltSpeed *= part.BoltSpeed;
+                total.Mining *= part.Mining;
+                total.Dig *= part.Dig;
+                total.GemShare *= part.GemShare;
+                total.Health *= part.Health;
+                total.Cooldown *= part.Cooldown;
+                total.HealthUse *= part.HealthUse;
+                total.BloodMagic *= part.BloodMagic;
                 total.Slash += part.Slash;
                 total.Pierce += part.Pierce;
                 total.Blunt += part.Blunt;
@@ -149,17 +162,24 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                 total.HurtStamina += part.HurtStamina;
                 total.Weight += part.Weight;
                 total.Spread += part.Spread;
+                total.EitrRegen += part.EitrRegen;
+                total.HealthCost += part.HealthCost;
+                total.HealthDrain += part.HealthDrain;
+                total.Rest += part.Rest;
+                total.EitrCost += part.EitrCost;
+                total.Infusion += part.Infusion;
             }
             return total;
         }
 
-        private HitData.DamageTypes Rounded(Damages damages, float factor = 1f, float chopFactor = 1f, float chopStep = 1f) {
+        private HitData.DamageTypes Rounded(Damages damages, float factor = 1f, float chopFactor = 1f, float miningFactor = 1f, float chopStep = 1f) {
             HitData.DamageTypes result = damages?.ToGame(factor) ?? default;
             result.m_slash = Mathf.Round(result.m_slash);
             result.m_pierce = Mathf.Round(result.m_pierce);
             result.m_blunt = Mathf.Round(result.m_blunt);
             Share(ref result);
             result.m_chop = Mathf.Round((damages?.Chop ?? 0f) * chopFactor / chopStep) * chopStep;
+            result.m_pickaxe = Mathf.Round(result.m_pickaxe * miningFactor);
             result.m_fire = Mathf.Round(result.m_fire);
             result.m_frost = Mathf.Round(result.m_frost);
             result.m_lightning = Mathf.Round(result.m_lightning);

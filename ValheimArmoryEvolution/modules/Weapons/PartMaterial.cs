@@ -24,7 +24,10 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             MorgenSinew = new PartMaterial(nameof(MorgenSinew), MaterialKind.Leather, "MorgenSinew", Flametal), MooseSinew = new PartMaterial(nameof(MooseSinew), MaterialKind.Leather, "MooseSinew", Gold),
             WitheredBone = new PartMaterial(nameof(WitheredBone), MaterialKind.RareBone, "WitheredBone", Iron), UndeadBjornRibcage = new PartMaterial(nameof(UndeadBjornRibcage), MaterialKind.RareBone, "UndeadBjornRibcage", BlackMetal),
             CharredBone = new PartMaterial(nameof(CharredBone), MaterialKind.RareBone, "CharredBone", Flametal), Chitin = new PartMaterial(nameof(Chitin), MaterialKind.Shell, "Chitin", Iron),
-            Carapace = new PartMaterial(nameof(Carapace), MaterialKind.Shell, "Carapace", Mistlands);
+            Carapace = new PartMaterial(nameof(Carapace), MaterialKind.Shell, "Carapace", Mistlands),
+            Fire = new PartMaterial(nameof(Fire), MaterialKind.Essence, "SurtlingCore", Bronze), Spirit = new PartMaterial(nameof(Spirit), MaterialKind.Essence, "Ectoplasm", Bronze),
+            Lightning = new PartMaterial(nameof(Lightning), MaterialKind.Essence, "HardAntler", Bronze), Poison = new PartMaterial(nameof(Poison), MaterialKind.Essence, "Guck", Iron),
+            Frost = new PartMaterial(nameof(Frost), MaterialKind.Essence, "FreezeGland", Silver);
 
         internal readonly int Number;
         // Its key in Materials.yaml, the end of its looks' names, and what the console commands take.

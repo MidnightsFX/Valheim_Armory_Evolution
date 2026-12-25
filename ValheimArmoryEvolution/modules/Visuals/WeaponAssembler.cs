@@ -43,8 +43,8 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             Shown = build;
             Definition = build.Definition;
 
-            PartModel[] models = WeaponBuild.Parts.Select(part => PartModels.Get(build, part)).ToArray();
-            foreach (int part in WeaponBuild.Parts) {
+            PartModel[] models = build.Parts.Select(part => PartModels.Get(build, part)).ToArray();
+            foreach (int part in build.Parts) {
                 parts[part].sharedMesh = models[part].Mesh;
                 parts[part].GetComponent<MeshRenderer>().sharedMaterials = PartModels.Materials(build, part);
             }

@@ -3,11 +3,14 @@ using System.ComponentModel;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    internal class Damages {
-        public float Slash, Pierce, Blunt, Chop, Fire, Frost, Lightning, Poison, Spirit;
+    // Numbers that stand together under one name.
+    internal abstract class NumberSet { }
+
+    internal class Damages : NumberSet {
+        public float Slash, Pierce, Blunt, Chop, Pickaxe, Fire, Frost, Lightning, Poison, Spirit;
 
         internal HitData.DamageTypes ToGame(float factor = 1f) => new HitData.DamageTypes {
-            m_slash = Slash * factor, m_pierce = Pierce * factor, m_blunt = Blunt * factor, m_chop = Chop * factor,
+            m_slash = Slash * factor, m_pierce = Pierce * factor, m_blunt = Blunt * factor, m_chop = Chop * factor, m_pickaxe = Pickaxe * factor,
             m_fire = Fire * factor, m_frost = Frost * factor, m_lightning = Lightning * factor,
             m_poison = Poison * factor, m_spirit = Spirit * factor,
         };
@@ -101,5 +104,70 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         public float Spread;
         [DefaultValue(1f)] public float ReloadWalk = 1f;
         public float ReloadRun;
+    }
+
+    // A staff's core sets what its spell does and takes. Damage is all of it together, half of which is the element's. Without
+    // Stamina it always takes eitr.
+    internal class CoreStats : PartStats {
+        public float Damage;
+        public float DamagePerLevel;
+        public float Stamina;
+        public float Eitr;
+    }
+
+    // A summoning staff's idol: the health and the damage a hit of a creature whose shape changes neither. Without Stamina a cast
+    // always takes eitr.
+    internal class IdolStats : PartStats {
+        public float Health;
+        public float Damage;
+        public float Stamina;
+        public float Eitr;
+    }
+
+    // One number for each head of a relic, a Moth's being its reach alone.
+    internal class Powers : NumberSet {
+        public float Briar, Bloodwall, Brood, Flask, Howl, Grasp, Seed, Basin, Mantis, Pyre, Viper, Fetter, Twins;
+
+        internal float Of(RelicHead head) => head switch {
+            RelicHead.Briar => Briar, RelicHead.Bloodwall => Bloodwall, RelicHead.Brood => Brood, RelicHead.Flask => Flask, RelicHead.Howl => Howl,
+            RelicHead.Grasp => Grasp, RelicHead.Seed => Seed, RelicHead.Basin => Basin, RelicHead.Mantis => Mantis, RelicHead.Pyre => Pyre,
+            RelicHead.Viper => Viper, RelicHead.Fetter => Fetter, RelicHead.Twins => Twins,
+            _ => 0f,
+        };
+    }
+
+    // EyeReach: how far away a Mantis or a Moth takes its holder.
+    internal class RelicStats : PartStats {
+        public Powers Power;
+        public Powers PowerPerLevel;
+        public float EyeReach;
+    }
+
+    // Haste: the part of the wait between two uses, or of what a raised ward takes, that is left out.
+    internal class SettingStats : PartStats {
+        public float Haste;
+    }
+
+    // A focus's head. Infusion: the part of every hit beside it that is added in its element. Power: what its shares of damage
+    // are of.
+    internal class FocusStats : PartStats {
+        public float Infusion;
+        public float InfusionPerLevel;
+        public float Power;
+        public float PowerPerLevel;
+    }
+
+    internal class HolderStats : PartStats {
+        public float EitrRegen;
+        public float Knockback;
+    }
+
+    internal class StaffStats : PartStats {
+        public float Durability;
+        public float DurabilityPerLevel;
+        public float Block;
+        public float Deflection;
+        public float DeflectionPerLevel;
+        public float Parry;
     }
 }

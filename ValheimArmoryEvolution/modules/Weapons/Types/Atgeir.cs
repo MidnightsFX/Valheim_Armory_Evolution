@@ -3,7 +3,7 @@ using ValheimArmoryEvolution.modules.Visuals;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    internal enum AtgeirHead { Trident, Atgeir, Glaive, Abyssal, Bardiche, Curled }
+    internal enum AtgeirHead { Trident, Atgeir, Glaive, Abyssal, Bardiche, Curled, Crescent }
     internal enum AtgeirCollar { Band, Langets, Rondel, Tassel, Wolf, Dragon, Raven, Antler, Charms }
     internal enum AtgeirShaft { Straight, Wrapped, Carved, Banded, Twisted, Boned, Forged }
     internal enum AtgeirButt { Cap, Spike, Knob, Ring, Wolf, Raven, Boar, Talon, Curl }
@@ -13,9 +13,9 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         private static readonly MaterialSlot charms = new MaterialSlot("Charms", MaterialKind.Bone | MaterialKind.RareBone);
 
         internal static readonly MeleeWeapon Definition = new MeleeWeapon(WeaponType.Atgeir,
-            lead: new WeaponComponent<AtgeirHead, LeadStats>("Head", plain: AtgeirHead.Atgeir),
+            lead: new WeaponComponent<AtgeirHead, LeadStats>("Head", plain: AtgeirHead.Atgeir).On("AtgeirBiomeMetal", AtgeirHead.Crescent),
             guard: new WeaponComponent<AtgeirCollar, GuardStats>("Collar")
-                .Of(AtgeirCollar.Antler, MaterialSlot.Metal, MaterialSlot.Bones).Of(AtgeirCollar.Charms, MaterialSlot.Metal, MaterialSlot.Binding, charms),
+                .Of(AtgeirCollar.Tassel, MaterialSlot.Metal, MaterialSlot.Binding).Of(AtgeirCollar.Antler, MaterialSlot.Metal, MaterialSlot.Bones).Of(AtgeirCollar.Charms, MaterialSlot.Metal, MaterialSlot.Binding, charms),
             grip: new WeaponComponent<AtgeirShaft, GripStats>("Shaft")
                 .Of(AtgeirShaft.Straight, MaterialSlot.Timber, MaterialSlot.Fittings).Of(AtgeirShaft.Wrapped, MaterialSlot.Wrap, MaterialSlot.Timber, MaterialSlot.Fittings)
                 .Of(AtgeirShaft.Carved, MaterialSlot.Timber, MaterialSlot.Fittings).Of(AtgeirShaft.Banded, MaterialSlot.Timber, MaterialSlot.Binding, MaterialSlot.Fittings)

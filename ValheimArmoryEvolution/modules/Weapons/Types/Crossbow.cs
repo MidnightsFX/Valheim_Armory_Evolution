@@ -7,16 +7,23 @@ namespace ValheimArmoryEvolution.modules.Weapons {
     internal static class Crossbow {
         internal static readonly CrossbowWeapon Definition = new CrossbowWeapon(WeaponType.Crossbow,
             prod: new WeaponComponent<CrossbowProd, ProdStats>("Prod", plain: CrossbowProd.Wooden) { Sheet = "CrossbowProdMetal" }
-                .Of(CrossbowProd.Rooted, MaterialSlot.Fittings, MaterialSlot.Timber).Of(CrossbowProd.Bladed, MaterialSlot.Fittings, MaterialSlot.Timber),
-            stock: new WeaponComponent<CrossbowStock, RimStats>("Stock")
-                .Of(CrossbowStock.Straight, MaterialSlot.Timber, MaterialSlot.Fittings).Of(CrossbowStock.Tiller, MaterialSlot.Timber, MaterialSlot.Fittings)
-                .Of(CrossbowStock.Carved, MaterialSlot.Timber, MaterialSlot.Fittings).Of(CrossbowStock.Plated, MaterialSlot.Timber, MaterialSlot.Fittings)
-                .Of(CrossbowStock.Bone, MaterialSlot.Timber, MaterialSlot.PlainBone, MaterialSlot.Fittings).Of(CrossbowStock.Wolf, MaterialSlot.Timber, MaterialSlot.Fittings),
-            spanner: new WeaponComponent<CrossbowSpanner, FittingStats>("Spanner")) {
-            // Sized to its stock, as GEM_SIZE in ArtSource/crossbow_parts.py has it.
+                .Of(CrossbowProd.Composite, MaterialSlot.Metal, MaterialSlot.Timber, MaterialSlot.Bones, MaterialSlot.Binding)
+                .Of(CrossbowProd.Wooden, MaterialSlot.Metal, MaterialSlot.Timber, MaterialSlot.Binding)
+                .Of(CrossbowProd.Recurved, MaterialSlot.Metal, MaterialSlot.Timber, MaterialSlot.Horn)
+                .Of(CrossbowProd.Rooted, MaterialSlot.Fittings, MaterialSlot.Timber)
+                .Of(CrossbowProd.Bladed, MaterialSlot.Fittings, MaterialSlot.Timber, MaterialSlot.Binding),
+            stock: new WeaponComponent<CrossbowStock, RimStats>("Stock").All(MaterialSlot.Timber, MaterialSlot.Fittings)
+                .Of(CrossbowStock.Tiller, MaterialSlot.Timber, MaterialSlot.Fittings, MaterialSlot.Bones)
+                .Of(CrossbowStock.Bone, MaterialSlot.Timber, MaterialSlot.Bones, MaterialSlot.Fittings, MaterialSlot.Wrap),
+            spanner: new WeaponComponent<CrossbowSpanner, FittingStats>("Spanner")
+                .Of(CrossbowSpanner.GoatsFoot, MaterialSlot.Metal, MaterialSlot.Cord)
+                .Of(CrossbowSpanner.BeltClaw, MaterialSlot.Metal, MaterialSlot.Cord)
+                .Of(CrossbowSpanner.Lever, MaterialSlot.Metal, MaterialSlot.Cord)
+                .Of(CrossbowSpanner.Pulley, MaterialSlot.Metal, MaterialSlot.Handle, MaterialSlot.Cord)
+                .Of(CrossbowSpanner.Windlass, MaterialSlot.Metal, MaterialSlot.Handle, MaterialSlot.Cord)
+                .Of(CrossbowSpanner.Cranequin, MaterialSlot.Metal, MaterialSlot.Handle)) {
             GemSize = 1.4f,
             StringWidth = 0.005f,
-            LeadsGroup = true,
             Cast = new GoldCast { Item = "VAE_GoldCrossbowProd", Looks = "CrossbowGoldUncooked", Name = "Crossbow Prod", Weapon = "a crossbow", Mould = "MoldCrossbow", Gold = 16 },
         };
     }

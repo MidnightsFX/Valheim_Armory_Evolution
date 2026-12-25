@@ -19,6 +19,8 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         internal static readonly IconView BluntHead = new IconView(Whole.Pose * edgeRight, (weapon, lens) => HeadOf(weapon, lens, 0.9f));
         // Spikes do not reach the corners of their box, so the box may be larger than the picture.
         internal static readonly IconView SpikedHead = new IconView(BluntHead.Pose, (weapon, lens) => HeadOf(weapon, lens, 1.35f));
+        // The core of a staff with what holds it, at the slant of the game's own.
+        internal static readonly IconView StaffHead = new IconView(Whole.Pose, (weapon, lens) => HeadOf(weapon, lens, 1.05f, parts: 2));
         // The back of the hand, knuckles up, and turned a little to show how far it stands off.
         internal static readonly IconView Fist = new IconView(Quaternion.Euler(0f, 0f, 45f) * Quaternion.LookRotation(Vector3.right, Vector3.forward) * Quaternion.Euler(35f, 0f, 0f));
         // Corner to corner like the game's bows, the upper tip to the top right and the string above, turned a little to show the
@@ -28,6 +30,9 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         internal static readonly IconView Crossbow = new IconView(Quaternion.AngleAxis(30f, new Vector3(-1f, 1f, 0f)) * Quaternion.LookRotation(new Vector3(-1f, 1f, 0f), Vector3.forward));
         // Long side to the viewer and seen a little from above, like the game's bars.
         internal static readonly IconView Bar = new IconView(Quaternion.Euler(22f, 0f, 0f) * Quaternion.Euler(0f, 90f, 0f));
+
+        // Into the bowl from the front and a little from its side, like the game's foods.
+        internal static readonly IconView Food = new IconView(Quaternion.Euler(32f, 0f, 0f) * Quaternion.Euler(0f, 22f, 0f));
 
         // A building piece from its front, seen from above and a little from its side, like those in the game's build menu, which
         // are lit more brightly than its items.
@@ -53,8 +58,10 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         }
 
         // The head a little up and to the right of the middle.
-        private static (Vector3, float) HeadOf(GameObject weapon, Transform lens, float share) {
-            Bounds bounds = weapon.GetComponent<WeaponAssembler>().Part(0).bounds;
+        private static (Vector3, float) HeadOf(GameObject weapon, Transform lens, float share, int parts = 1) {
+            WeaponAssembler assembler = weapon.GetComponent<WeaponAssembler>();
+            Bounds bounds = assembler.Part(0).bounds;
+            for (int part = 1; part < parts; part++) { bounds.Encapsulate(assembler.Part(part).bounds); }
             float across = Mathf.Max(bounds.size.x, bounds.size.y) / share;
             return (bounds.center - lens.TransformDirection(new Vector3(0.03f, 0.04f, 0f)) * across, across);
         }

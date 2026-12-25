@@ -15,11 +15,6 @@ namespace ValheimArmoryEvolution.modules.Gems {
         // The range that the gravity mark's pull and blast are laid out for.
         private const float Reach = 6f;
 
-        private static readonly Color pale = new Color(0.75f, 0.68f, 1.15f);
-        private static readonly Color teal = new Color(0.55f, 1f, 0.8f), deepTeal = new Color(0.02f, 0.45f, 0.35f);
-        private static readonly Color hot = new Color(1f, 0.5f, 0.08f);
-        private static readonly Color violet = new Color(0.75f, 0.4f, 1f), deepViolet = new Color(0.25f, 0.03f, 0.6f);
-
         private static GameObject pull, blast, shatter, drink, feast;
 
         internal static void Add() {
@@ -69,7 +64,7 @@ namespace ValheimArmoryEvolution.modules.Gems {
             Around(shreds, 0.7f, 0.8f, -0.8f);
             Move(shreds, along: 0.6f, outward: -0.05f, turnFrom: 2f, turnTo: 4f);
 
-            // A pale haze, without which nobody would see black mist at night.
+            // A Pale haze, without which nobody would see black mist at night.
             ParticleSystem haze = Take(look.Body, Nature, OnBlade + "Spores");
             main = haze.main;
             main.startLifetime = new ParticleSystem.MinMaxCurve(1.2f, 2.2f);
@@ -77,12 +72,12 @@ namespace ValheimArmoryEvolution.modules.Gems {
             main.startSize = new ParticleSystem.MinMaxCurve(1.4f, 2.4f);
             Rate(haze, 7f);
             Around(haze, 0.5f, 1.6f, -0.7f);
-            Shine(haze, pale * 0.24f, Color.black);
+            Shine(haze, Pale * 0.24f, Color.black);
 
             Sound(look.Body, "fx_GP_Player", 0.3f, 0.8f, 0.95f, clip: "DarkMagic_DeathWhisper");
 
-            GameObject hit = Hit(mark, pale * 0.6f, out ParticleSystem sparks);
-            Glow(sparks, pale * 0.8f);
+            GameObject hit = Hit(mark, Pale * 0.6f, out ParticleSystem sparks);
+            Glow(sparks, Pale * 0.8f);
             ParticleSystem puff = Take(hit.transform, Lightning, OnBlade + "Clouds");
             main = Once(puff, 5);
             main.startLifetime = new ParticleSystem.MinMaxCurve(0.5f, 1.1f);
@@ -107,7 +102,7 @@ namespace ValheimArmoryEvolution.modules.Gems {
             ParticleSystem strands = Take(look.Stream, Blood, OnBlade + "Swirls");
             ParticleSystem.MainModule main = strands.main;
             main.startLifetime = new ParticleSystem.MinMaxCurve(1f, 1.5f);
-            main.startColor = new ParticleSystem.MinMaxGradient(deepTeal * 0.75f, teal * 0.75f);
+            main.startColor = new ParticleSystem.MinMaxGradient(DeepTeal * 0.75f, Teal * 0.75f);
             main.startSize = 0.06f;
             Rate(strands, 4.5f);
             Ball(strands, 0.5f);
@@ -122,7 +117,7 @@ namespace ValheimArmoryEvolution.modules.Gems {
             Rate(motes, 16f);
             Ball(motes, 0.6f);
             Move(motes, along: 1.5f, outward: -0.3f, turnFrom: -1f, turnTo: 1f);
-            Shine(motes, deepTeal * 1.5f, teal * 3.5f);
+            Shine(motes, DeepTeal * 1.5f, Teal * 3.5f);
 
             Light(look.Body, Nature, new Color(0.25f, 0.9f, 0.65f), 0.75f);
             Sound(look.Body, "sfx_blobLava_explosion", 0.3f, 1.1f, 1.25f, clip: "DarkMagic_SoulSteal2");
@@ -147,7 +142,7 @@ namespace ValheimArmoryEvolution.modules.Gems {
             ParticleSystem.MainModule main = Once(motes, count);
             main.startSize = new ParticleSystem.MinMaxCurve(0.04f, 0.1f);
             Inward(motes, 1.1f, 2f);
-            Shine(motes, deepTeal * 2f, teal * 5f);
+            Shine(motes, DeepTeal * 2f, Teal * 5f);
             TimedDestruction end = effect.AddComponent<TimedDestruction>();
             end.m_timeout = 3f;
             end.m_triggerOnAwake = true;
@@ -192,7 +187,7 @@ namespace ValheimArmoryEvolution.modules.Gems {
             main.startSpeed = new ParticleSystem.MinMaxCurve(2f, 6f);
             main.startSize = new ParticleSystem.MinMaxCurve(0.04f, 0.12f);
             Ball(chips, 0.5f);
-            Ring(shatter.transform, 3.5f, 0.3f, hot * 2f, new Color(0.45f, 0.05f, 0f));
+            Ring(shatter.transform, 3.5f, 0.3f, Hot * 2f, new Color(0.45f, 0.05f, 0f));
             Sound(shatter.transform, "fx_StaffShield_Break", 0.8f, 1.15f, 1.3f, clip: "Weapons_Protector_Shield_Break");
 
             Draw(mark, "sfx_ui_player_firedamage_ignite", 1f, 0.9f, 1.1f);
@@ -200,11 +195,9 @@ namespace ValheimArmoryEvolution.modules.Gems {
 
         private static ParticleSystem Cracks(Transform parent) {
             ParticleSystem cracks = Take(parent, Gold, "attach/default/VFX/Sparcs");
-            cracks.transform.localPosition = Vector3.zero;
-            cracks.transform.localRotation = Quaternion.identity;
             ParticleSystem.MainModule main = cracks.main;
             main.startLifetime = new ParticleSystem.MinMaxCurve(0.15f, 0.45f);
-            main.startColor = hot;
+            main.startColor = Hot;
             Glow(cracks, new Color(3.2f, 0.9f, 0.05f));
             return cracks;
         }
@@ -216,7 +209,7 @@ namespace ValheimArmoryEvolution.modules.Gems {
             main.startSpeed = new ParticleSystem.MinMaxCurve(0.3f, 1.2f);
             main.startSize = new ParticleSystem.MinMaxCurve(0.03f, 0.09f);
             main.gravityModifier = 0.35f;
-            Shine(splinters, hot * 7f, new Color(0.9f, 0.1f, 0f));
+            Shine(splinters, Hot * 7f, new Color(0.9f, 0.1f, 0f));
             ParticleSystem.LimitVelocityOverLifetimeModule drag = splinters.limitVelocityOverLifetime;
             drag.enabled = false;
             return splinters;
@@ -229,7 +222,7 @@ namespace ValheimArmoryEvolution.modules.Gems {
             ParticleSystem rings = Take(look.Body, Blood, OnBlade + "Swirls");
             ParticleSystem.MainModule main = rings.main;
             main.startLifetime = new ParticleSystem.MinMaxCurve(1.2f, 1.8f);
-            main.startColor = new ParticleSystem.MinMaxGradient(deepViolet * 0.75f, violet * 0.75f);
+            main.startColor = new ParticleSystem.MinMaxGradient(DeepViolet * 0.75f, Violet * 0.75f);
             main.startSize = 0.06f;
             Rate(rings, 5f);
             Around(rings, 1.1f, 1.4f, -0.7f);
@@ -244,7 +237,7 @@ namespace ValheimArmoryEvolution.modules.Gems {
             Rate(motes, 20f);
             Around(motes, 1.4f, 1.8f, -0.9f);
             Move(motes, along: 0f, outward: -0.9f, turnFrom: 2f, turnTo: 1f);
-            Shine(motes, deepViolet * 0.75f, violet * 4f);
+            Shine(motes, DeepViolet * 0.75f, Violet * 4f);
 
             ParticleSystem dark = Take(look.Body, Lightning, OnBlade + "Clouds");
             main = dark.main;
@@ -260,18 +253,18 @@ namespace ValheimArmoryEvolution.modules.Gems {
 
             GameObject hit = Hit(mark, new Color(0.5f, 0.12f, 1f), out ParticleSystem sparks);
             Inward(sparks, 0.9f, 4f);
-            Closing(Ring(hit.transform, 1.8f, 0.3f, deepViolet * 1.5f, violet * 2f));
+            Closing(Ring(hit.transform, 1.8f, 0.3f, DeepViolet * 1.5f, Violet * 2f));
             Sound(hit.transform, "fx_guardstone_permitted_removed", 0.6f, 0.75f, 0.95f, clip: "Scifi_Forcefield");
 
             pull = Empty("fx_VAE_GravityMark_pull", 4f);
-            ParticleSystem wave = Ring(pull.transform, Reach * 2f, 0.55f, deepViolet, violet * 1.5f);
+            ParticleSystem wave = Ring(pull.transform, Reach * 2f, 0.55f, DeepViolet, Violet * 1.5f);
             Closing(wave);
             wave.GetComponent<ParticleSystemRenderer>().renderMode = ParticleSystemRenderMode.HorizontalBillboard;
             ParticleSystem streaks = Take(pull.transform, "fx_ShieldCharge_5", "Sparks");
             foreach (Transform child in streaks.transform.Cast<Transform>().ToList()) { Object.DestroyImmediate(child.gameObject); }
             main = Once(streaks, 24);
             main.startLifetime = new ParticleSystem.MinMaxCurve(0.45f, 0.6f);
-            main.startColor = violet;
+            main.startColor = Violet;
             Inward(streaks, Reach * 0.9f, 9f);
             ParticleSystem.ShapeModule flat = streaks.shape;
             flat.scale = new Vector3(1f, 0.15f, 1f);
@@ -284,10 +277,10 @@ namespace ValheimArmoryEvolution.modules.Gems {
                 Glow(particles, new Color(0.45f, 0.12f, 0.85f) * 0.35f);
             }
             blast.GetComponent<ZNetView>().m_syncInitialScale = true;
-            Ring(blast.transform, Reach * 2f, 0.4f, violet * 0.9f, deepViolet * 0.5f);
+            Ring(blast.transform, Reach * 2f, 0.4f, Violet * 0.9f, DeepViolet * 0.5f);
             ParticleSystem rays = Take(blast.transform, "fx_Adrenaline1", "flare/Burst Sparks");
             main = Once(rays, 20);
-            main.startColor = violet;
+            main.startColor = Violet;
             Sound(blast.transform, "fx_goblinking_nova", 0.9f, 0.85f, 0.95f, clip: "EnergySword_Shockwave3");
             Sound(blast.transform, "fx_DvergerMage_Support_hit", 0.7f, 0.8f, 0.95f, clip: "Enemy_Dverger_Ring_Impact");
             PrefabManager.Instance.AddPrefab(blast);

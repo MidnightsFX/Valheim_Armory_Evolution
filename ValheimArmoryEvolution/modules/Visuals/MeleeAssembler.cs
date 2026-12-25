@@ -47,11 +47,13 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             end.localPosition = models[2].Mark("bottom");
             lead.localPosition = guard.localPosition + models[1].Mark(joints.Lead);
 
-            if (GetComponent<ShieldLunge>() == null) { gameObject.AddComponent<ShieldLunge>(); }
-            // Charms on a collar are of its bone, the material after its metal, and the chains on one of metal alone are of that.
+            if (GetComponent<LeftArm>() == null) {
+                bool twoHanded = build.Type is WeaponType.Atgeir or WeaponType.Greatsword or WeaponType.Battleaxe or WeaponType.Sledge or WeaponType.Pickaxe;
+                gameObject.AddComponent(twoHanded ? typeof(ShaftGrip) : typeof(ShieldLunge));
+            }
             Hangings hangings = GetComponent<Hangings>();
             if (hangings == null && models[1].Hangs.Length > 0) { (hangings = gameObject.AddComponent<Hangings>()).Set(guard); }
-            if (hangings != null) { hangings.Show(models[1], Part(1).sharedMaterials.Take(2).LastOrDefault()); }
+            if (hangings != null) { hangings.Show(models[1], PartModels.Hanging(build, 1, other: 1)); }
 
             int bearer = build.Definition.GemPartOf(build);
             bool banded = joints.GemBand && bearer == joints.GemPart;
@@ -76,7 +78,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
                 float from = joints.Neck ?? (joints.Headed ? HandTop - lead.localPosition.z : 0f);
                 aura = joints.Worn
                     ? GemAura.AddTo(lead, build.Gem, shell, from, shell.bounds.max.z, shell.bounds)
-                    : GemAura.AddTo(lead, build.Gem, shell, from, leading.max.z, joints.Headed ? leading : null);
+                    : GemAura.AddTo(lead, build.Gem, shell, from, leading.max.z, joints.Headed ? leading : null, joints.Across);
                 if (aura != null && joints.Worn) { aura.transform.SetLocalPositionAndRotation(models[0].Mark("base"), Forward); }
             }
 

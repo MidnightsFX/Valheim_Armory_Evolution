@@ -14,7 +14,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
     internal sealed class Joints {
         internal string Lead, From, To;
         internal int GemPart;
-        internal bool Headed, Round, GemBand, Worn;
+        // Across: the head is long to both sides of the haft.
+        internal bool Headed, Across, Round, GemBand, Worn;
         internal float GemSize = 1f;
         internal float? Neck;
     }
@@ -28,10 +29,19 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         internal Joints Joints;
         // Its secondary throws it.
         internal bool Thrown;
+        // Whose throw it has, where the game's weapon has none.
+        internal MeleeWeapon ThrowsAs;
+        internal GameWeapons Throwing => (ThrowsAs ?? this).Game;
+        // What the damage of that throw is multiplied by.
+        internal float ThrowDamage = 1f;
+        // Where it is not the Weapon Forge.
+        internal Station MadeAt;
         // Where it is not that of the game's weapon.
         internal ItemDrop.ItemData.ItemType? ItemType;
-        // Its metals' tooltips say whether they can cut the game's toughest trees.
-        internal bool ShowsFelling;
+        // The shapes that sound like bare hands where the game's weapon sounds like a sword.
+        internal int[] Punches = new int[0];
+        // What not every metal of it can cut or mine, by the tool tier that takes, which its stats say yes or no to.
+        internal (string Token, int Tier)[] Works = new (string, int)[0];
 
         internal MeleeWeapon(WeaponType type, WeaponComponent<LeadStats> lead, WeaponComponent<GuardStats> guard, WeaponComponent<GripStats> grip, WeaponComponent<EndStats> end)
             : base(type, lead, guard, grip, end) {
@@ -39,6 +49,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             GripSheet = grip.Key;
         }
 
+        internal override Station Station => MadeAt ?? Station.WeaponForge;
         internal override int GemPart => Joints.GemPart;
         internal override int GemPartOf(WeaponBuild build) => Joints.GemBand && PartModels.Get(build, Guard.Part).HasMark("gem") ? Guard.Part : GemPart;
         internal override void Compile(WeaponDraft draft) => MeleeCompiler.Fill(draft, this);

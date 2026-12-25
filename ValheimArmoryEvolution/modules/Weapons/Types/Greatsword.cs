@@ -3,14 +3,15 @@ using ValheimArmoryEvolution.modules.Visuals;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    internal enum GreatswordBlade { Zweihander, Greatsword, Messer, Flamberge }
+    internal enum GreatswordBlade { Zweihander, Greatsword, Messer, Flamberge, Executioner, Falx, Jotun }
     internal enum GreatswordGuard { Cross, Claymore, Ring, Swept, Wolf, Dragon }
     internal enum GreatswordGrip { Leather, Wire, Wood, Cord }
     internal enum GreatswordPommel { Wheel, Pear, ScentStopper, Faceted, Wolf, Raven }
 
     internal static class Greatsword {
         internal static readonly MeleeWeapon Definition = new MeleeWeapon(WeaponType.Greatsword,
-            lead: new WeaponComponent<GreatswordBlade, LeadStats>("Blade", plain: GreatswordBlade.Greatsword),
+            lead: new WeaponComponent<GreatswordBlade, LeadStats>("Blade", plain: GreatswordBlade.Greatsword)
+                .On("GreatswordBiomeMetal", GreatswordBlade.Executioner, GreatswordBlade.Falx, GreatswordBlade.Jotun),
             guard: new WeaponComponent<GreatswordGuard, GuardStats>("Guard"),
             grip: new WeaponComponent<GreatswordGrip, GripStats>("Grip")
                 .Of(GreatswordGrip.Leather, MaterialSlot.Wrap, MaterialSlot.Fittings).Of(GreatswordGrip.Wire, MaterialSlot.Metal)

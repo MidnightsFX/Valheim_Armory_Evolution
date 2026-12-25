@@ -18,6 +18,9 @@ namespace ValheimArmoryEvolution.modules.Combat {
         public float Radius;
         public bool? Overhead;
         public float NextAfter;
+        public string Then;
+        public float Shatter;
+        [DefaultValue(1)] public int Strikes = 1;
     }
 
     internal class Moveset {
@@ -53,10 +56,10 @@ namespace ValheimArmoryEvolution.modules.Combat {
             return WeaponItems.TryGetBuild(character.m_rightItem, out WeaponBuild build) ? Of(build) : null;
         }
 
-        private static Moveset Of(WeaponBuild build) => settings.Weapons[build.Type.ToString()][build.Component(0).Shapes[build.Lead.Style]];
+        private static Moveset Of(WeaponBuild build) => build.Definition is MeleeWeapon ? settings.Weapons[build.Type.ToString()][build.Component(0).Shapes[build.Lead.Style]] : null;
 
         private static PairWeight Weight(ItemDrop.ItemData weapon) {
-            if (WeaponItems.TryGetBuild(weapon, out WeaponBuild build) && Of(build).Weight is PairWeight shape) { return shape; }
+            if (WeaponItems.TryGetBuild(weapon, out WeaponBuild build) && Of(build)?.Weight is PairWeight shape) { return shape; }
             if (weapon.m_dropPrefab != null && settings.Weights.TryGetValue(weapon.m_dropPrefab.name, out PairWeight own)) { return own; }
             return settings.Weights.TryGetValue(weapon.m_shared.m_skillType.ToString(), out PairWeight kind) ? kind : PairWeight.Balanced;
         }
@@ -90,12 +93,12 @@ namespace ValheimArmoryEvolution.modules.Combat {
                     Pairs = Complete(parsed.Pairs, builtIn.Pairs),
                     Weights = parsed.Weights ?? builtIn.Weights,
                 },
-                Validate = (next, _) => {
-                    ValidationReport report = Check(next.Pairs, builtIn.Pairs);
-                    report.Absorb(Check(next.FistPairs, builtIn.FistPairs));
-                    report.Absorb(WeaponSettings.Names(next.Weapons, builtIn.Weapons.Keys, "a weapon with movesets"));
+                Validate = next => {
+                    List<string> report = Check(next.Pairs, builtIn.Pairs);
+                    report.AddRange(Check(next.FistPairs, builtIn.FistPairs));
+                    report.AddRange(WeaponSettings.Names(next.Weapons, builtIn.Weapons.Keys, "a weapon with movesets"));
                     foreach (KeyValuePair<string, Dictionary<string, Moveset>> weapon in builtIn.Weapons) {
-                        if (next.Weapons != null && next.Weapons.TryGetValue(weapon.Key, out Dictionary<string, Moveset> shapes)) { report.Absorb(Check(shapes, weapon.Value)); }
+                        if (next.Weapons != null && next.Weapons.TryGetValue(weapon.Key, out Dictionary<string, Moveset> shapes)) { report.AddRange(Check(shapes, weapon.Value)); }
                     }
                     return report;
                 },
@@ -123,12 +126,12 @@ namespace ValheimArmoryEvolution.modules.Combat {
         internal const float MinSpeed = 0.1f;
         internal static bool IsUsable(Swing swing) => string.IsNullOrEmpty(swing?.Animation) == false && swing.Speed >= MinSpeed;
 
-        private static ValidationReport Check(Dictionary<string, Moveset> movesets, Dictionary<string, Moveset> builtIn) {
-            ValidationReport report = WeaponSettings.Names(movesets, builtIn.Keys, "a moveset");
+        private static List<string> Check(Dictionary<string, Moveset> movesets, Dictionary<string, Moveset> builtIn) {
+            List<string> report = WeaponSettings.Names(movesets, builtIn.Keys, "a moveset");
             foreach (KeyValuePair<string, Moveset> entry in movesets ?? new Dictionary<string, Moveset>()) {
                 if (entry.Value == null) { continue; }
                 if (entry.Value.Combo?.All(IsUsable) == false || (entry.Value.Secondary != null && IsUsable(entry.Value.Secondary) == false)) {
-                    report.Warn($"A swing of {entry.Key} has no animation, or a speed below {MinSpeed}, and is left out.");
+                    report.Add($"A swing of {entry.Key} has no animation, or a speed below {MinSpeed}, and is left out.");
                 }
             }
             return report;

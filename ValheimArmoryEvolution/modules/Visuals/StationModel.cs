@@ -111,6 +111,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
                 material.SetFloat("_Metallic", 0f);
                 return materials[(look, worn)] = material;
             }
+            if (look == 'k' || look == 'e') { return materials[(look, worn)] = Liquid(look == 'k'); }
             string texture = worn ? name + "_worn" : name;
             material = new Material(GameMaterial("forge", "New/High", look == 'g' ? 1 : 0)) { name = $"{texture}_{look}", color = Color.white, mainTexture = Texture(texture) };
             material.SetTexture("_BumpMap", Texture(name + "_n"));
@@ -119,7 +120,22 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             return materials[(look, worn)] = material;
         }
 
-        private static Material GameMaterial(string prefab, string path, int index = 0) => PrefabManager.Instance.GetPrefab(prefab).transform.Find(path).GetComponent<MeshRenderer>().sharedMaterials[index];
+        // The eitr that runs through the game's own Mistlands stations, deeper as there is so much more of it here, and guck, which
+        // is that dyed and thicker.
+        private Material Liquid(bool guck) {
+            Material liquid = new Material(GameMaterial("piece_spinningwheel", "New/low", 1)) { name = name + (guck ? "_guck" : "_eitr") };
+            liquid.color = guck ? new Color(0.20f, 0.32f, 0.03f) : new Color(0.02f, 0.17f, 0.16f);
+            liquid.SetColor("_FoamColor", guck ? new Color(0.75f, 0.62f, 0.07f) : new Color(0.22f, 0.50f, 0.44f));
+            liquid.SetColor("_EmissionColor", guck ? new Color(0.08f, 0.14f, 0.01f) : new Color(0.01f, 0.10f, 0.09f));
+            if (guck) {
+                liquid.SetTexture("_BumpMap", GameMaterial("piece_wisplure", "new/high", 1).GetTexture("_BumpMap"));
+                liquid.SetFloat("_SpeedY", 0.35f);
+                liquid.SetFloat("_FoamSpeed", 0.2f);
+            }
+            return liquid;
+        }
+
+        internal static Material GameMaterial(string prefab, string path, int index = 0) => PrefabManager.Instance.GetPrefab(prefab).transform.Find(path).GetComponent<MeshRenderer>().sharedMaterials[index];
 
         private static Texture2D Texture(string texture) => ValheimArmoryEvolution.EmbeddedResourceBundle.LoadAsset<Texture2D>(texture + ".png");
     }

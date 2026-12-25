@@ -3,18 +3,24 @@ using UnityEngine;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    internal enum RoundShieldFace { Plain, Banded, Whorled, Spoked }
+    internal enum RoundShieldFace { Plain, Banded, Whorled, Spoked, Branching, Coiled, Star }
     internal enum RoundShieldRim { Band, Rawhide, Studded, Double, Chained, Vined, Winged, Bolted, Clamped }
     internal enum RoundShieldEmblem { Rivets, Ring, Knot, Raven }
 
     internal static class RoundShield {
         internal static readonly ShieldWeapon Definition = new ShieldWeapon(WeaponType.RoundShield,
             strap: new Strap { Out = new Vector3(0.298f, -0.954f, -0.02f), Up = new Vector3(-0.185f, -0.078f, 0.98f), Hand = new Vector3(0f, -0.095f, 0f) },
-            // A face of metal, of boards or of scales, each on a layout of its own.
-            face: new WeaponComponent<RoundShieldFace, FaceStats>("Face", plain: RoundShieldFace.Banded, kinds: MaterialKind.Metal | MaterialKind.Wood | MaterialKind.Scale) {
-                Sheet = "RoundShieldFaceMetal", KindSheets = { [MaterialKind.Wood] = "RoundShieldBoards", [MaterialKind.Scale] = "RoundShieldScales" },
-            },
-            rim: new WeaponComponent<RoundShieldRim, RimStats>("Rim"),
+            face: ShieldWeapon.FaceOf(WeaponType.RoundShield, RoundShieldFace.Banded)
+                .Of(RoundShieldFace.Banded, MaterialSlot.Face, MaterialSlot.Fittings, MaterialSlot.Backing)
+                .Of(RoundShieldFace.Whorled, MaterialSlot.Face, MaterialSlot.Fittings, MaterialSlot.Backing)
+                .Of(RoundShieldFace.Spoked, MaterialSlot.Face, MaterialSlot.Fittings, MaterialSlot.Backing)
+                .Of(RoundShieldFace.Branching, MaterialSlot.Face, MaterialSlot.Fittings, MaterialSlot.Backing)
+                .Of(RoundShieldFace.Coiled, MaterialSlot.Face, MaterialSlot.Fittings, MaterialSlot.Backing)
+                .Of(RoundShieldFace.Star, MaterialSlot.Face, MaterialSlot.Fittings, MaterialSlot.Backing)
+                .On("RoundShieldBiomeMetal", RoundShieldFace.Branching, RoundShieldFace.Coiled, RoundShieldFace.Star),
+            rim: new WeaponComponent<RoundShieldRim, RimStats>("Rim").Only(RoundShieldRim.Rawhide, MaterialKind.Leather)
+                // It asked for a metal once.
+                .Was("Rawhide", RoundShieldRim.Rawhide),
             emblem: new WeaponComponent<RoundShieldEmblem, FittingStats>("Emblem")) {
             // The game has no round shield of bronze, and its only wooden ones are the first two.
             Game = new GameWeapons {

@@ -38,7 +38,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             if (PartMaterial.Find(material.Name) != null || WeaponCatalog.Kinds.Any(kind => kind.ToString().Equals(material.Name, StringComparison.OrdinalIgnoreCase))) { return "there is one of that name"; }
             if (material.Kind != 0 && WeaponCatalog.Kinds.Contains(material.Kind) == false) { return "it is of more than one kind"; }
             if (TryMaterial(material.Like, out PartMaterial like, out string problem) == false) { return $"{problem}, for it to be like"; }
-            if (material.ForgeLevel < 0 || material.ForgeLevel > ForgeWork.LastLevel) { return $"its forge level is {material.ForgeLevel}, and there are 1 to {ForgeWork.LastLevel}"; }
+            if (IsLevel(material.ForgeLevel, out problem) == false) { return problem; }
 
             PartMaterial added = new PartMaterial(like.Like, material.Name, material.Kind, material.Item, material.Text ?? material.Name);
             WeaponSettings.Add(added, material.ForgeLevel);
@@ -57,7 +57,9 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             // The material it is like where that has numbers for the part, else what a plain weapon of that has there.
             PartStats like = WeaponSettings.BuiltInStats(of.Like, component) ?? WeaponSettings.BuiltInStats(component.SlotsOf(component.Plain)[0].Beside(of.Like), component);
             PartStats made = (PartStats)Activator.CreateInstance(component.StatsType);
-            if (ApiData.TrySet(made, ApiData.Numbers(like), out problem) == false || ApiData.TrySet(made, stats.Values, out problem) == false) { return problem; }
+            ApiData.Set(made, ApiData.Numbers(like));
+            List<string> unknown = ApiData.Set(made, stats.Values ?? new Dictionary<string, float>());
+            if (unknown.Count > 0) { Logger.LogWarning($"{ApiData.ModName(sourceId)}: {ApiData.Lacks("number", string.Join(", ", unknown), ApiData.Numbers(made).Keys)}. It is left out."); }
             made.Cost = stats.Cost == null ? like.Cost : ApiData.Cost(stats.Cost);
             made.SlotCost = stats.Cost == null && stats.SlotCost == null ? like.SlotCost : stats.SlotCost?.ToDictionary(slot => slot.Key, slot => ApiData.Cost(slot.Value));
 
@@ -80,10 +82,11 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             if (shape.Moves != null && swung == false) { return "Moves are for the part that leads a weapon swung by hand"; }
             if (shape.PairMoves != null && (swung == false || weapon.Type != WeaponType.Fist)) { return "PairMoves are for the part that leads a fist weapon"; }
             if (ApiData.TryMoves(shape.Moves, out Moveset moves, out problem) == false || ApiData.TryMoves(shape.PairMoves, out Moveset pairMoves, out problem) == false) { return problem; }
+            if (IsLevel(shape.ForgeLevel, out problem) == false) { return problem; }
             if (TrySlots(shape.Slots, component, out MaterialSlot[] slots, out PartMaterial[][] named, out problem) == false) { return problem; }
             if (TryModel(shape.Model, shape.Looks, shape.Glow, component, slots, out PartModel model, out problem) == false) { return problem; }
 
-            WeaponSettings.Add(component, shape.Name, ApiData.Style(shape.Style));
+            WeaponSettings.Add(component, shape.Name, ApiData.Style(shape.Style), shape.Fits, shape.ForgeLevel);
             if (swung) { MovesetSettings.Add(component, shape.Name, moves, pairMoves); }
             foreach (Moveset own in new[] { moves, pairMoves }.Where(own => own != null)) { unplayed.Add((ApiData.ModName(sourceId), $"{weapon.Type} {shape.Name}", own)); }
             PartModels.Add($"{component.Key}_{shape.Name}", model);
@@ -164,6 +167,12 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         private static string Listed(params object[] words) => string.Join(" ", words.Where(word => word != null));
 
         private static bool IsName(string name) => name != null && plainName.IsMatch(name);
+
+        // 0 is left out.
+        private static bool IsLevel(int level, out string problem) {
+            problem = level >= 0 && level <= Station.LastLevel ? null : $"its forge level is {level}, and there are 1 to {Station.LastLevel}";
+            return problem == null;
+        }
 
         // add returns what is wrong, and null once it is done.
         private static bool Add(string sourceId, string what, Func<string> add) {

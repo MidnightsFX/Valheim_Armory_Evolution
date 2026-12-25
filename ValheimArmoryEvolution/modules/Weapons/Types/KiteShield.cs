@@ -3,18 +3,22 @@ using UnityEngine;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    internal enum KiteShieldFace { Plain, Banded, Plated, Spined }
+    internal enum KiteShieldFace { Plain, Banded, Plated, Spined, Starred, Flamed, Frosted }
     internal enum KiteShieldRim { Band, Notched, Cornered, Bones, Spiked, Segmented, Chained, Vined, Winged }
     internal enum KiteShieldEmblem { Rivets, Ring, Knot, Raven }
 
     internal static class KiteShield {
         internal static readonly ShieldWeapon Definition = new ShieldWeapon(WeaponType.KiteShield,
             strap: new Strap { Out = new Vector3(0.37f, -0.929f, 0f), Up = new Vector3(0f, 0f, 1f), Hand = new Vector3(-0.07f, -0.095f, 0.34f) },
-            // A face of metal, of boards or of scales, each on a layout of its own.
-            face: new WeaponComponent<KiteShieldFace, FaceStats>("Face", plain: KiteShieldFace.Banded, kinds: MaterialKind.Metal | MaterialKind.Wood | MaterialKind.Scale) {
-                Sheet = "KiteShieldFaceMetal", KindSheets = { [MaterialKind.Wood] = "KiteShieldBoards", [MaterialKind.Scale] = "KiteShieldScales" },
-            },
-            rim: ShieldWeapon.RimWithBones(KiteShieldRim.Bones),
+            face: ShieldWeapon.FaceOf(WeaponType.KiteShield, KiteShieldFace.Banded)
+                .Of(KiteShieldFace.Banded, MaterialSlot.Face, MaterialSlot.Fittings, MaterialSlot.Backing)
+                .Of(KiteShieldFace.Plated, MaterialSlot.Face, MaterialSlot.Fittings, MaterialSlot.Backing)
+                .Of(KiteShieldFace.Spined, MaterialSlot.Face, MaterialSlot.Fittings, MaterialSlot.Backing)
+                .Of(KiteShieldFace.Starred, MaterialSlot.Face, MaterialSlot.Fittings, MaterialSlot.Backing)
+                .Of(KiteShieldFace.Flamed, MaterialSlot.Face, MaterialSlot.Fittings, MaterialSlot.Backing)
+                .Of(KiteShieldFace.Frosted, MaterialSlot.Face, MaterialSlot.Fittings, MaterialSlot.Backing)
+                .On("KiteShieldBiomeMetal", KiteShieldFace.Starred, KiteShieldFace.Flamed, KiteShieldFace.Frosted),
+            rim: new WeaponComponent<KiteShieldRim, RimStats>("Rim").Of(KiteShieldRim.Bones, MaterialSlot.Bone, MaterialSlot.Binding),
             emblem: new WeaponComponent<KiteShieldEmblem, FittingStats>("Emblem")) {
             // The game has no kite shield but the Serpentscale, so the others are its tower shields.
             Game = new GameWeapons {

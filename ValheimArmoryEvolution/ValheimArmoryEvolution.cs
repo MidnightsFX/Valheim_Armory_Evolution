@@ -39,14 +39,11 @@ namespace ValheimArmoryEvolution {
             cfg = new ValConfig(Config);
             Localization = LocalizationManager.Instance.GetLocalization();
 
-            if (typeof(ValheimArmoryEvolution).Assembly.GetManifestResourceInfo("ValheimArmoryEvolution.Assets.vae") != null) {
-                EmbeddedResourceBundle = AssetUtils.LoadAssetBundleFromResources("ValheimArmoryEvolution.Assets.vae", typeof(ValheimArmoryEvolution).Assembly);
-            }
+            EmbeddedResourceBundle = EmbeddedBundle.Load(typeof(ValheimArmoryEvolution).Assembly, "ValheimArmoryEvolution.Assets.vae");
             LocalizationLoader.AddLocalizations();
 
-            // Registered here rather than from a Terminal hook so the commands also exist on a dedicated server.
             TerminalManager.Init();
-            YamlConfigManager.Init();
+            gameObject.AddComponent<ConfigFileWatcher>();
 
             PartModels.Open(EmbeddedResourceBundle);
             WeaponSettings.Load();
@@ -55,9 +52,10 @@ namespace ValheimArmoryEvolution {
             PartRegistry.Register();
             GemMarks.Register();
             WeaponCompiler.Register();
+            Digging.Register();
             WeaponItems.Register();
             Earthspirit.Register();
-            WeaponForge.Register();
+            Station.Register();
             gameObject.AddComponent<WeaponIcons>();
 
             Harmony.CreateAndPatchAll(Assembly.GetExecutingAssembly(), PluginGUID);

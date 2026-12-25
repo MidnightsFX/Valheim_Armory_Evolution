@@ -3,15 +3,15 @@ using ValheimArmoryEvolution.modules.Visuals;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    internal enum SpearHead { Javelin, Leaf, Winged, Hewing, Ranseur, Dragon }
+    internal enum SpearHead { Javelin, Leaf, Winged, Hewing, Ranseur, Dragon, Gungnir }
     internal enum SpearCollar { Band, Langets, Rings, Feathers, Wolf, Dragon }
     internal enum SpearShaft { Straight, Wrapped, Carved, Long }
     internal enum SpearButt { Cap, Knob, Ring, Spike, Wolf, Raven }
 
     internal static class Spear {
         internal static readonly MeleeWeapon Definition = new MeleeWeapon(WeaponType.Spear,
-            lead: new WeaponComponent<SpearHead, LeadStats>("Head", plain: SpearHead.Leaf),
-            guard: new WeaponComponent<SpearCollar, GuardStats>("Collar"),
+            lead: new WeaponComponent<SpearHead, LeadStats>("Head", plain: SpearHead.Leaf).On("SpearBiomeMetal", SpearHead.Gungnir),
+            guard: new WeaponComponent<SpearCollar, GuardStats>("Collar").Of(SpearCollar.Feathers, MaterialSlot.Metal, MaterialSlot.Binding),
             grip: new WeaponComponent<SpearShaft, GripStats>("Shaft")
                 .Of(SpearShaft.Straight, MaterialSlot.Timber, MaterialSlot.Fittings).Of(SpearShaft.Wrapped, MaterialSlot.Wrap, MaterialSlot.Timber, MaterialSlot.Fittings)
                 .Of(SpearShaft.Carved, MaterialSlot.Timber, MaterialSlot.Fittings).Of(SpearShaft.Long, MaterialSlot.Timber, MaterialSlot.Binding, MaterialSlot.Fittings),

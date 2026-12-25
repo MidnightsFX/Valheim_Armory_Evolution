@@ -40,8 +40,14 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             : this(type, limb,
                 Wound(new WeaponComponent<BowGrip, BowGripStats>("Grip"), BowGrip.Wrapped, BowGrip.Roped, BowGrip.Coiled, BowGrip.Furred, BowGrip.Guarded)
                     .Of(BowGrip.Scaled, MaterialSlot.Scale, MaterialSlot.Fittings).Of(BowGrip.Laced, MaterialSlot.Timber, MaterialSlot.Binding, MaterialSlot.Fittings),
-                new WeaponComponent<BowTip, EndStats>("Tip"),
-                new WeaponComponent<BowWrap, RimStats>("Wrap").Only(BowWrap.Sinew, MaterialKind.Leather).Only(BowWrap.Ribbons, MaterialKind.Leather).Only(BowWrap.Charms, MaterialKind.Bone | MaterialKind.RareBone)) { }
+                new WeaponComponent<BowTip, EndStats>("Tip")
+                    .Of(BowTip.Pinecone, MaterialSlot.Metal, MaterialSlot.Horn)
+                    .Of(BowTip.Lyre, MaterialSlot.Metal, MaterialSlot.Horn)
+                    .Of(BowTip.Curl, MaterialSlot.Metal, MaterialSlot.Horn),
+                new WeaponComponent<BowWrap, RimStats>("Wrap").Only(BowWrap.Sinew, MaterialKind.Leather).Only(BowWrap.Ribbons, MaterialKind.Leather)
+                    .Of(BowWrap.Charms, MaterialSlot.Bone, MaterialSlot.Binding).Only(BowWrap.Feathers, MaterialKind.Leather).Only(BowWrap.Fur, MaterialKind.Leather)
+                    // These two asked for a metal once.
+                    .Was("Feathers", BowWrap.Feathers).Was("Fur", BowWrap.Fur)) { }
 
         private static WeaponComponent<BowGrip, BowGripStats> Wound(WeaponComponent<BowGrip, BowGripStats> grip, params BowGrip[] shapes) {
             foreach (BowGrip shape in shapes) { grip.Of(shape, MaterialSlot.Wrap, MaterialSlot.Fittings); }
@@ -52,14 +58,13 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             : base(type, limb, grip, tip, wrap) {
             (Limb, Grip, Tip, Wrap) = (limb, grip, tip, wrap);
             GripSheet = "BowGrip";
-            GripKinds = MaterialKind.Bone | MaterialKind.RareBone | MaterialKind.Shell | MaterialKind.Scale;
             Game = bows;
             Icon = _ => IconView.Bow;
             // On its lower tip, its string to one side.
             Upright = Quaternion.LookRotation(Vector3.up, Vector3.right) * Quaternion.Inverse(Frame);
         }
 
-        internal override string GroupToken => "$vae_type_bows";
+        internal override Station Station => Station.BowyerBench;
         internal override void Compile(WeaponDraft draft) => ShooterCompiler.Fill(draft, this);
         internal override IEnumerable<StatLine> Stats(CompiledWeapon weapon, int quality) => WeaponStats.Bow(weapon, quality);
     }

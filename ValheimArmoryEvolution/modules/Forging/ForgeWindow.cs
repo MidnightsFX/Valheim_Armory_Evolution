@@ -17,6 +17,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
         [SerializeField] private RectTransform panel;
         [SerializeField] private Button backdrop;
         [SerializeField] private Button close;
+        [SerializeField] private TMP_Text title;
         [SerializeField] private TMP_Text typeTitle;
         [SerializeField] private ItemSlot typeTemplate;
         [SerializeField] private ItemSlot shapeTemplate;
@@ -51,7 +52,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
         private const float KindWidth = 84f, TileWidth = 92f, TileHeight = 84f, TileGap = 4f, ListEdge = 6f;
         private const int PartPicture = 160, ShapePicture = 104;
         // The fifth row, the gem's or the paint's.
-        private const int Extra = 4;
+        private const int Extra = WeaponBuild.MostParts;
 
         private static readonly Color missing = new Color(1f, 0.42f, 0.3f), returned = new Color(0.5f, 0.83f, 0.37f), faint = new Color(0.6f, 0.6f, 0.6f);
         // One entry of the list a part's picture opens. A shape has a picture of the part in place of an icon, and changes
@@ -80,10 +81,11 @@ namespace ValheimArmoryEvolution.modules.Forging {
         private readonly List<TMP_Text> kindLabels = new List<TMP_Text>();
         private readonly List<Option> options = new List<Option>();
         private CraftingStation forge;
+        private Station station;
         private Player player;
         private WeaponPreview stage;
         private RenderTexture stageTexture;
-        private readonly RenderTexture[] partTextures = new RenderTexture[WeaponBuild.Parts.Length];
+        private readonly RenderTexture[] partTextures = new RenderTexture[WeaponBuild.MostParts];
         private readonly List<RenderTexture> shapeTextures = new List<RenderTexture>();
         // The part and the build the shapes' pictures were last drawn for.
         private (int Part, WeaponBuild Build)? shapesDrawn;
@@ -91,15 +93,19 @@ namespace ValheimArmoryEvolution.modules.Forging {
         private WeaponBuild chosen = WeaponBuild.Default(WeaponType.Sword, PartMaterial.Bronze);
         // What was being worked on when the player turned to another type.
         private readonly Dictionary<WeaponType, (ItemDrop.ItemData Picked, WeaponBuild Chosen)> left = new Dictionary<WeaponType, (ItemDrop.ItemData, WeaponBuild)>();
-        // The weapon type each place in the column shows, and the one it opens.
-        private readonly WeaponDefinition[] faces = WeaponCatalog.Groups.Select(group => group.FirstOrDefault(weapon => weapon.LeadsGroup) ?? group[0]).ToArray();
-        private readonly WeaponType[] opened = new WeaponType[WeaponCatalog.Groups.Count];
-        // The player's forged weapons, of every type.
+        // The station's weapon types, by the place in the column they share.
+        private WeaponDefinition[][] groups;
+        // The type last open in each of those places, and at each station.
+        private readonly Dictionary<WeaponDefinition[], WeaponType> opened = new Dictionary<WeaponDefinition[], WeaponType>();
+        private readonly Dictionary<Station, WeaponType> openedAt = new Dictionary<Station, WeaponType>();
         private ILookup<WeaponType, ItemDrop.ItemData> carried;
         private ForgeWork current;
         private bool stale;
-        // Counted once for each time the window is drawn: the game looks through every add-on in the world for it.
-        private int forgeLevel;
+        // The button does something else as soon as its work is done, so a double click would buy that as well.
+        private const float WorkPause = 0.5f;
+        private float workedAt = -WorkPause;
+        // Kept for the tiles, as the game looks through every add-on in the world for it.
+        private HashSet<int> forgeLevels;
         // The part last chosen, which the preview draws close to; none shows the whole weapon.
         private int? focus;
         // The row whose list shows, or none while the rows show.
@@ -124,6 +130,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
             }
             instance.forge = forge;
             instance.player = Player.m_localPlayer;
+            instance.TurnTo(Station.Of(forge));
             instance.gameObject.SetActive(true);
         }
 
@@ -136,18 +143,18 @@ namespace ValheimArmoryEvolution.modules.Forging {
             back.onClick.AddListener(() => Choosing(null));
             foreach (ItemSlot template in new[] { typeTemplate, shapeTemplate, weaponTemplate, priceTemplate, materialTemplate }) { template.gameObject.SetActive(false); }
             kindTemplate.gameObject.SetActive(false);
-            Fill(typeSlots, typeTemplate, WeaponCatalog.Groups.Count);
+            Fill(typeSlots, typeTemplate, WeaponCatalog.Groups.Max(at => at.Count()));
             for (int i = 0; i < typeSlots.Count; i++) {
                 int place = i;
-                opened[place] = faces[place].Type;
-                typeSlots[i].Button.onClick.AddListener(() => Turn(opened[place]));
+                typeSlots[i].Button.onClick.AddListener(() => Turn(opened.TryGetValue(groups[place], out WeaponType type) ? type : Face(groups[place]).Type));
             }
-            Fill(shapeSlots, shapeTemplate, WeaponCatalog.Groups.Max(group => group.Count));
+            Fill(shapeSlots, shapeTemplate, WeaponCatalog.Groups.SelectMany(at => at).Max(group => group.Length));
             for (int i = 0; i < shapeSlots.Count; i++) {
                 int tab = i;
-                shapeSlots[i].Button.onClick.AddListener(() => Turn(WeaponCatalog.Groups[PlaceOf(chosen.Type)][tab].Type));
+                shapeSlots[i].Button.onClick.AddListener(() => Turn(groups[PlaceOf(chosen.Type)][tab].Type));
             }
-            foreach (int part in WeaponBuild.Parts) {
+            for (int i = 0; i < WeaponBuild.MostParts; i++) {
+                int part = i;
                 parts[part].Listen(() => Choosing(choosing == part ? null : part));
                 partTextures[part] = new RenderTexture(PartPicture, PartPicture, 24) { antiAliasing = 4 };
                 parts[part].Show(partTextures[part]);
@@ -196,7 +203,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
         private PartChoice InShape(int part, int shape) {
             WeaponComponent component = chosen.Component(part);
             PartChoice now = chosen[part];
-            IReadOnlyList<MaterialSlot> had = component.SlotsOf(now.Style), slots = component.SlotsOf(shape);
+            IReadOnlyList<MaterialSlot> had = component.SlotsOf(now), slots = component.SlotsOf(shape);
             PartMaterial[] of = new PartMaterial[slots.Count];
             for (int slot = 0; slot < slots.Count; slot++) {
                 MaterialSlot wanted = slots[slot];
@@ -230,7 +237,8 @@ namespace ValheimArmoryEvolution.modules.Forging {
         // The player may be gone before the window is, when a world is left with it open.
         private void OnDisable() {
             if (stage == null) { return; }
-            GUIManager.BlockInput(false);
+            // A frame late, or the key that closed the window would also open the menu or the inventory.
+            if (ZNetScene.instance == null) { GUIManager.BlockInput(false); } else { RelicEffects.Later(0f, () => GUIManager.BlockInput(false)); }
             WeaponIcons.Drawn -= Changed;
             WeaponSettings.Changed -= Changed;
             Destroy(stage.gameObject);
@@ -277,17 +285,28 @@ namespace ValheimArmoryEvolution.modules.Forging {
             panel.localScale = new Vector3(scale, scale, 1f);
         }
 
-        private static int PlaceOf(WeaponType type) {
-            int place = 0;
-            while (WeaponCatalog.Groups[place].Contains(WeaponCatalog.Of(type)) == false) { place++; }
-            return place;
+        // The type whose picture stands for all that share a place.
+        private static WeaponDefinition Face(WeaponDefinition[] group) => group.FirstOrDefault(weapon => weapon.LeadsGroup) ?? group[0];
+
+        private int PlaceOf(WeaponType type) => Array.FindIndex(groups, group => group.Contains(WeaponCatalog.Of(type)));
+
+        // Each station opens where it was left.
+        private void TurnTo(Station at) {
+            station = at;
+            groups = WeaponCatalog.Groups[at].ToArray();
+            title.text = Localization.instance.Localize(at.NameToken);
+            if (chosen.Definition.Station != at) { TakeUp(openedAt.TryGetValue(at, out WeaponType type) ? type : Face(groups[0]).Type); }
+        }
+
+        private void TakeUp(WeaponType type) {
+            left[chosen.Type] = (picked, chosen);
+            (picked, chosen) = left.TryGetValue(type, out (ItemDrop.ItemData, WeaponBuild) kept) ? kept : (null, WeaponBuild.Default(type, PartMaterial.Bronze));
         }
 
         private void Turn(WeaponType type) {
-            opened[PlaceOf(type)] = type;
+            opened[groups[PlaceOf(type)]] = openedAt[station] = type;
             if (type == chosen.Type) { return; }
-            left[chosen.Type] = (picked, chosen);
-            (picked, chosen) = left.TryGetValue(type, out (ItemDrop.ItemData, WeaponBuild) kept) ? kept : (null, WeaponBuild.Default(type, PartMaterial.Bronze));
+            TakeUp(type);
             focus = null;
             choosing = null;
             Refresh();
@@ -329,8 +348,11 @@ namespace ValheimArmoryEvolution.modules.Forging {
         }
 
         private void Work() {
+            if (Time.unscaledTime < workedAt + WorkPause) { return; }
             ItemDrop.ItemData made = current.Do(player, forge);
-            if (made != null) { Pick(made); }
+            if (made == null) { return; }
+            workedAt = Time.unscaledTime;
+            Pick(made);
         }
 
         private void Repair() {
@@ -342,7 +364,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
 
         private void Refresh() {
             stale = false;
-            forgeLevel = ForgeAddon.LevelOf(forge);
+            forgeLevels = Station.LevelsOf(forge);
             carried = player.GetInventory().GetAllItems()
                 .Select(item => (Item: item, Ours: WeaponItems.TryGetBuild(item, out WeaponBuild build), build.Type))
                 .Where(entry => entry.Ours).ToLookup(entry => entry.Type, entry => entry.Item);
@@ -360,9 +382,9 @@ namespace ValheimArmoryEvolution.modules.Forging {
             stage.Show(chosen, current.Quality, focus);
             ShowPrice();
 
-            string title = picked == null ? "$vae_forge_make" : upgrade ? "$vae_forge_upgrade" : "$vae_forge_change";
-            workText.text = Localization.instance.Localize(title);
-            string reason = finished ? "$vae_forge_finished" : upgrade || KnowsChanges(now) ? current.Problem(player, forge) : "$vae_forge_unknown";
+            string kind = picked == null ? station.NameToken + "_make" : upgrade ? "$vae_forge_upgrade" : "$vae_forge_change";
+            workText.text = Localization.instance.Localize(kind);
+            string reason = WeaponItems.IsUnreadable(picked) ? "$vae_forge_unreadable" : finished ? "$vae_forge_finished" : upgrade || KnowsChanges(now) ? current.Problem(player, forge) : "$vae_forge_unknown";
             problem.text = Localization.instance.Localize(reason ?? "");
             work.interactable = reason == null;
             repair.gameObject.SetActive(ForgeWork.CanRepair(picked));
@@ -371,18 +393,20 @@ namespace ValheimArmoryEvolution.modules.Forging {
         private void ShowColumn() {
             int open = PlaceOf(chosen.Type);
             for (int i = 0; i < typeSlots.Count; i++) {
-                CompiledWeapon face = WeaponCompiler.Get(WeaponBuild.Default(faces[i].Type, PartMaterial.Iron));
+                typeSlots[i].gameObject.SetActive(i < groups.Length);
+                if (i >= groups.Length) { continue; }
+                CompiledWeapon face = WeaponCompiler.Get(WeaponBuild.Default(Face(groups[i]).Type, PartMaterial.Iron));
                 WeaponIcons.Request(face);
-                int count = WeaponCatalog.Groups[i].Sum(weapon => carried[weapon.Type].Count());
-                typeSlots[i].Set(face.Shared.m_icons[0], count == 0 ? "" : count.ToString(), Color.white, faces[i].GroupToken, i == open);
+                int count = groups[i].Sum(weapon => carried[weapon.Type].Count());
+                typeSlots[i].Set(face.Shared.m_icons[0], count == 0 ? "" : count.ToString(), Color.white, groups[i][0].GroupToken, i == open);
             }
-            IReadOnlyList<WeaponDefinition> tabs = WeaponCatalog.Groups[open];
+            WeaponDefinition[] tabs = groups[open];
             for (int i = 0; i < shapeSlots.Count; i++) {
-                bool shown = tabs.Count > 1 && i < tabs.Count;
+                bool shown = tabs.Length > 1 && i < tabs.Length;
                 shapeSlots[i].gameObject.SetActive(shown);
                 if (shown) { shapeSlots[i].Set(null, $"$vae_shape_{tabs[i].Type}".ToLowerInvariant(), Color.white, tabs[i].NameToken, tabs[i].Type == chosen.Type); }
             }
-            typeTitle.text = Localization.instance.Localize(faces[open].GroupToken);
+            typeTitle.text = Localization.instance.Localize(tabs[0].GroupToken);
         }
 
         private void ShowWeapons() {
@@ -399,9 +423,9 @@ namespace ValheimArmoryEvolution.modules.Forging {
         }
 
         private void ShowParts() {
-            foreach (int part in WeaponBuild.Parts) {
+            foreach (int part in chosen.Parts) {
                 WeaponComponent component = chosen.Component(part);
-                restingEffects[part] = WeaponStats.Describe(WeaponSettings.Style(chosen, part));
+                restingEffects[part] = chosen.Definition.EffectOf(chosen, part);
                 restingStats[part] = MaterialText(component, chosen[part], chosen[part].Material);
                 parts[part].SetText(component.NameToken, component.ShapeToken(chosen[part].Style), restingEffects[part], restingStats[part]);
             }
@@ -410,7 +434,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
                 restingStats[Extra] = GemText(chosen.Gem);
                 gem.SetText("$vae_gem", WeaponCatalog.NameToken(chosen.Gem), "", restingStats[Extra]);
                 gem.Show(chosen.Gem == Gem.None ? null : WeaponItems.IconOf(chosen.Gem));
-            } else {
+            } else if (chosen.Definition.TakesPaint) {
                 restingStats[Extra] = "";
                 paint.SetText("$vae_paint", ShieldPaints.Name(chosen.Paint), "", "");
                 paint.Show(ShieldPaints.Swatch(chosen.Paint));
@@ -421,7 +445,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
         // the part has.
         private static string MaterialText(WeaponComponent component, PartChoice choice, PartMaterial against) =>
             $"<color=orange>{string.Join(", ", choice.Materials.Select(material => material.NameToken))}</color>   " +
-            WeaponStats.Line(WeaponStats.Of(component, choice.Material), choice.Material == against ? null : WeaponStats.Of(component, against));
+            WeaponStats.Line(WeaponStats.Of(component, choice.Style, choice.Material), choice.Material == against ? null : WeaponStats.Of(component, choice.Style, against));
 
         private static string GemText(Gem gem) {
             string name = WeaponCatalog.NameToken(gem);
@@ -430,9 +454,10 @@ namespace ValheimArmoryEvolution.modules.Forging {
 
         // Every row but the one whose list is open hides while it is, and that one moves to the top.
         private void ShowPicker() {
+            bool extra = chosen.Definition.TakesGem || chosen.Definition.TakesPaint;
             for (int row = 0; row <= Extra; row++) {
-                ((RectTransform)Row(row).transform).anchoredPosition = choosing == row ? homes[0] : homes[row];
-                Row(row).gameObject.SetActive(choosing == null || choosing == row);
+                ((RectTransform)Row(row).transform).anchoredPosition = homes[choosing == row ? 0 : row == Extra ? chosen.Parts.Length : row];
+                Row(row).gameObject.SetActive((choosing == null || choosing == row) && (row == Extra ? extra : row < chosen.Parts.Length));
             }
             (chosen.Definition.TakesGem ? paint : gem).gameObject.SetActive(false);
             picker.SetActive(choosing != null);
@@ -448,14 +473,20 @@ namespace ValheimArmoryEvolution.modules.Forging {
                     shapesDrawn = (open, chosen);
                     stage.DrawShapes(open, shapes, shapeTextures.Take(shapes.Length).ToArray());
                 }
-                // The plain shape first: the stats' changes are measured from it.
-                foreach (int shape in Enumerable.Range(0, shapes.Length).OrderBy(shape => shape != component.Plain)) {
+                // The plain shape first, which the stats' changes are measured from, then in the order the add-ons open them.
+                foreach (int shape in Enumerable.Range(0, shapes.Length).OrderBy(shape => shape == component.Plain ? 0 : ForgeWork.LevelFor(WeaponSettings.Style(component, shape)))) {
                     WeaponBuild build = shapes[shape];
+                    PartStyle style = WeaponSettings.Style(build, open);
+                    if (shape != now.Style && ForgeWork.Knows(player, style) == false) {
+                        options.Add(Option.Unknown("$vae_forge_shapes"));
+                        continue;
+                    }
+                    string locked = Locked(ForgeWork.LevelFor(style));
                     options.Add(new Option("$vae_forge_shapes", null, component.ShapeToken(shape), shape == now.Style, MaterialText(component, build[open], now.Material),
-                        () => Choose(build, open), picture: shapeTextures[shape], effect: WeaponStats.Describe(WeaponSettings.Style(build, open))));
+                        () => Choose(build, open), locked, shapeTextures[shape], build.Definition.EffectOf(build, open), isShort: locked != null || (style.Items != null && Short(build, style.Items.Keys))));
                 }
                 // What the shape is made of. The one chosen here is the one the materials below are for.
-                IReadOnlyList<MaterialSlot> slots = component.SlotsOf(now.Style);
+                IReadOnlyList<MaterialSlot> slots = component.SlotsOf(now);
                 slotOpen = Mathf.Min(slotOpen, slots.Count - 1);
                 for (int i = 0; i < slots.Count && slots.Count > 1; i++) {
                     int slot = i;
@@ -470,8 +501,9 @@ namespace ValheimArmoryEvolution.modules.Forging {
                         continue;
                     }
                     WeaponBuild build = chosen.With(open, now.With(slotOpen, material));
+                    string locked = Locked(ForgeWork.LevelFor(material));
                     options.Add(new Option(kind, WeaponItems.IconOf(material), material.NameToken, material == now[slotOpen],
-                        MaterialText(component, build[open], now.Material), () => Choose(build, open), isShort: Locked(material) || Short(build, WeaponSettings.Cost(component, filling, material).Keys)));
+                        MaterialText(component, build[open], now.Material), () => Choose(build, open), locked, isShort: locked != null || Short(build, WeaponSettings.Cost(component, filling, material).Keys)));
                 }
             } else if (chosen.Definition.TakesGem) {
                 foreach (Gem option in WeaponCatalog.Gems) {
@@ -525,7 +557,8 @@ namespace ValheimArmoryEvolution.modules.Forging {
             hover.Changed = over => Hovered(over ? index : hovered == index ? null : hovered);
         }
 
-        private bool Locked(PartMaterial material) => ForgeWork.IsFree(player) == false && forgeLevel < ForgeWork.LevelFor(material);
+        // The add-on that something of this level waits for, or null when it can be worked.
+        private string Locked(int level) => ForgeWork.IsFree(player) ? null : station.Lacking(forgeLevels, new[] { level });
 
         // Whether the player carries less of any of these items than the work would cost with the build chosen.
         private bool Short(WeaponBuild build, ICollection<string> items) {
@@ -533,7 +566,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
             WeaponBuild now = default;
             if (picked != null && WeaponItems.TryGetBuild(picked, out now) == false) { return false; }
             ForgeWork work = picked == null ? ForgeWork.New(build) : ForgeWork.Change(picked, now, build);
-            return work.Price.Any(cost => items.Contains(cost.m_resItem.name) && player.GetInventory().CountItems(cost.m_resItem.m_itemData.m_shared.m_name) < cost.m_amount);
+            return work.Price.Any(cost => items.Contains(cost.m_resItem.name) && ForgeWork.Has(player, cost) == false);
         }
 
         private void Hovered(int? index) {
@@ -564,11 +597,11 @@ namespace ValheimArmoryEvolution.modules.Forging {
 
         // Parts a weapon already has may be of materials the player has yet to find: it can come from someone else.
         private bool KnowsChanges(WeaponBuild now) {
-            return WeaponBuild.Parts.All(part => KnowsPart(chosen.Component(part), chosen[part], picked == null ? default : now[part])) && (chosen.Gem == now.Gem || ForgeWork.Knows(player, chosen.Gem));
+            return chosen.Parts.All(part => KnowsPart(chosen.Component(part), chosen[part], picked == null ? default : now[part])) && (chosen.Gem == now.Gem || ForgeWork.Knows(player, chosen.Gem));
         }
 
         private bool KnowsPart(WeaponComponent component, PartChoice part, PartChoice had) {
-            IReadOnlyList<MaterialSlot> slots = component.SlotsOf(part.Style);
+            IReadOnlyList<MaterialSlot> slots = component.SlotsOf(part);
             return Enumerable.Range(0, slots.Count).All(slot => had.Materials.Contains(part[slot]) || ForgeWork.Knows(player, component, slots[slot], part[slot]));
         }
 
@@ -582,7 +615,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
                 (ItemDrop item, int amount) = entries[i];
                 string name = item.m_itemData.m_shared.m_name;
                 int held = player.GetInventory().CountItems(name);
-                Color color = amount < 0 ? returned : free || held >= amount ? Color.white : missing;
+                Color color = amount < 0 ? returned : free || ForgeWork.Has(player, current.Price[i]) ? Color.white : missing;
                 priceSlots[i].Set(item.m_itemData.GetIcon(), amount < 0 ? $"+{-amount}" : $"{held}/{amount}", color, amount < 0 ? name + " $vae_forge_returned" : name);
             }
         }

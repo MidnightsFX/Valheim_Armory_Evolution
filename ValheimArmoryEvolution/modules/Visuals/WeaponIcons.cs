@@ -39,7 +39,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             Request(weapon.Shared, () => Draw(weapon.Build));
         }
 
-        internal static void RequestItem(ItemDrop.ItemData.SharedData shared, GameObject looks) => Request(shared, () => Draw(looks, IconView.Bar));
+        internal static void RequestItem(ItemDrop.ItemData.SharedData shared, GameObject looks, IconView view = null) => Request(shared, () => Draw(looks, view ?? IconView.Bar));
 
         internal static void RequestPiece(GameObject piece, GameObject looks) {
             Request(icon => {

@@ -38,7 +38,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
         internal bool Paused { get; set; }
         internal bool Held { get; set; }
 
-        // A picture for each part, or null for a part that needs none.
+        // icons: a picture for each part.
         internal static WeaponPreview Create(RenderTexture target, RenderTexture[] icons) {
             GameObject stage = new GameObject("VAE_ForgePreview");
             stage.transform.position = new Vector3(0f, -5000f, 0f);
@@ -157,9 +157,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
             view.Render();
             if (weapon != null && drawn != shown) {
                 drawn = shown;
-                for (int part = 0; part < icons.Length; part++) {
-                    if (icons[part] != null) { Draw(shown.Value, part, icons[part]); }
-                }
+                for (int part = 0; part < shown.Value.Parts.Length; part++) { Draw(shown.Value, part, icons[part]); }
             }
             if (weapon != null && asked is (int shaped, WeaponBuild[] builds, RenderTexture[] targets)) {
                 asked = null;

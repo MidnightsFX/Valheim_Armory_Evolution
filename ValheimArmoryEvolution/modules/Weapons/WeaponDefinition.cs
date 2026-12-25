@@ -23,6 +23,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         // Those with an Ashlands gem: what that gem does and how it looks. And the same weapon without one.
         internal Dictionary<Gem, string> WithGems;
         internal string WithoutGem;
+        // The gold weapon whose thunderblood one sparks as ours do, where the tier's has none.
+        internal string Bloodlit;
         // Where ours fight as Valheim Armory's sledges do: in the stance and with the attack of this weapon, and with the tier's
         // own attack as the secondary.
         internal string Combo;
@@ -44,7 +46,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         }
     }
 
-    // A weapon type: the four components it takes and all that sets it apart from other types. Each has a file in Types, and
+    // A weapon type: the components it takes and all that sets it apart from other types. Each has a file in Types, and
     // the families derived from this class hold what only some types need.
     internal abstract class WeaponDefinition {
         internal readonly WeaponType Type;
@@ -54,15 +56,13 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         internal GoldCast Cast;
         // The texture layouts of its parts: their metal, one texture for each, and what it is held by.
         internal string MetalSheet, GripSheet;
-        // The kinds of material besides leather that are painted on what it is held by, whatever part they are on.
-        internal MaterialKind GripKinds;
-        // Of the types that share a place in the forge's column, the one that place shows and opens with.
+        // Of the types that share a place in the station's column, the one that place shows and opens with.
         internal bool LeadsGroup;
         // How it turns in the hand that holds it; null where the game's own way will do.
         internal Hold Hold;
         // By the shape of the leading part.
         internal Func<int, IconView> Icon = _ => IconView.Whole;
-        // How it stands in the forge's preview, and how far it reaches to every side there where its meshes would say too much.
+        // How it stands in the station's preview, and how far it reaches to every side there where its meshes would say too much.
         internal Quaternion Upright = Quaternion.Euler(-90f, 0f, 0f);
         internal float? Girth;
 
@@ -76,14 +76,33 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         // Such as "Axes".
         internal string NameToken => $"$vae_type_{Type}".ToLowerInvariant();
         internal string DescriptionToken => $"$vae_{Type}_description".ToLowerInvariant();
-        // Types with the same one share a place in the forge's column, with a tab for each.
+        // Where it is made, changed, upgraded and repaired.
+        internal virtual Station Station => Station.WeaponForge;
+        // Types with the same one share a place in their station's column, with a tab for each.
         internal virtual string GroupToken => NameToken;
 
-        // A weapon takes a gem, and a shield a paint instead.
         internal virtual bool TakesGem => true;
+        internal virtual bool TakesPaint => false;
         // The part the gem sits on.
         internal virtual int GemPart => 1;
         internal virtual int GemPartOf(WeaponBuild build) => GemPart;
+
+        // What runes and stones shine like that are of none of its materials, by the end of the name of an essence's sheet, and
+        // all of those there are.
+        internal virtual string RunesOf(WeaponBuild build) => null;
+        internal virtual IEnumerable<string> LightSheets => new string[0];
+
+        // The sheet of what a part shows that is of none of its materials; null where it has none.
+        internal virtual string BodyOf(WeaponBuild build, int part) => Components[part].BodyOf(build[part].Style);
+        // All those there are of one.
+        internal virtual IEnumerable<string> BodySheets(string body) => new[] { body };
+
+        // The game's weapon its stats start as a copy of.
+        internal virtual string VanillaOf(WeaponBuild build) => Game.Tier(build.Lead.Material);
+        // What the shapes still do in the weapon that the forge window measures them against.
+        internal virtual PartStyle PlainStyle(WeaponBuild build) => new PartStyle();
+        // What the forge window says a part's shape does.
+        internal virtual string EffectOf(WeaponBuild build, int part) => WeaponStats.Describe(WeaponSettings.Style(build, part));
 
         internal abstract void Compile(WeaponDraft draft);
         internal abstract WeaponAssembler AddAssembler(GameObject attach);

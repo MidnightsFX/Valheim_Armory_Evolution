@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace ValheimArmoryEvolution.modules.Visuals {
 
-    // Shows the effects of an add-on of the Weapon Forge, and works its bellows, while this player works at a forge near it.
+    // Shows the effects of a station's add-on, and works its bellows, while this player works at that station near it.
     // The game shows the fire of a forge in use the same way, to the player who uses it.
     internal class AddonAtWork : MonoBehaviour {
         private const float CheckSeconds = 0.3f, BreathSeconds = 2.2f;
@@ -24,8 +24,8 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         }
 
         private void Check() {
-            CraftingStation forge = extension.FindClosestStationInRange(transform.position);
-            used = forge != null && forge.m_inUseObject != null && forge.m_inUseObject.activeSelf;
+            CraftingStation station = extension.FindClosestStationInRange(transform.position);
+            used = station != null && station.m_inUseObject != null && station.m_inUseObject.activeSelf;
             if (Effects != null && Effects.activeSelf != used) { Effects.SetActive(used); }
         }
 

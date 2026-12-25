@@ -1,11 +1,12 @@
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
 // The part textures come from ArtSource/make_textures.py, the shields' paints from ArtSource/shield_paints.py and the
-// Weapon Forge's and its add-ons' from ArtSource/paint_stations.py. Like the game's own textures they show hard pixels.
+// stations', their add-ons' and the foods' from ArtSource/paint_stations.py. Like the game's own textures they show hard pixels.
 public class VaeTextureImport : AssetPostprocessor {
     private void OnPreprocessTexture() {
-        if (assetPath.StartsWith("Assets/VAE/Bundle/Textures/") == false && assetPath.StartsWith("Assets/VAE/Bundle/Stations/") == false) { return; }
+        if (new[] { "Textures", "Stations", "Foods" }.Any(folder => assetPath.StartsWith($"Assets/VAE/Bundle/{folder}/")) == false) { return; }
         TextureImporter importer = (TextureImporter)assetImporter;
         bool normal = assetPath.EndsWith("_n.png");
         importer.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;

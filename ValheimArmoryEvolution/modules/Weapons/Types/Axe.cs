@@ -3,14 +3,15 @@ using ValheimArmoryEvolution.modules.Visuals;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    internal enum AxeHead { Hand, Bearded, Broad, Double }
+    internal enum AxeHead { Hand, Bearded, Broad, Double, Poll, Cleaver, Toothed }
     internal enum AxeCollar { Band, Langets, Socket, Knotwork, Wolf, Dragon }
     internal enum AxeHaft { Straight, Curved, Wrapped, Long }
     internal enum AxeCap { Flat, Knob, Ring, Spike, Wolf, Raven }
 
     internal static class Axe {
         internal static readonly MeleeWeapon Definition = new MeleeWeapon(WeaponType.Axe,
-            lead: new WeaponComponent<AxeHead, LeadStats>("Head", plain: AxeHead.Bearded),
+            lead: new WeaponComponent<AxeHead, LeadStats>("Head", plain: AxeHead.Bearded)
+                .On("AxeBiomeMetal", AxeHead.Poll, AxeHead.Cleaver, AxeHead.Toothed),
             guard: new WeaponComponent<AxeCollar, GuardStats>("Collar"),
             grip: new WeaponComponent<AxeHaft, GripStats>("Haft")
                 .Of(AxeHaft.Straight, MaterialSlot.Timber, MaterialSlot.Fittings).Of(AxeHaft.Curved, MaterialSlot.Timber, MaterialSlot.Fittings)
@@ -31,7 +32,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             },
             Joints = new Joints { Lead = "head", From = "edge_low", To = "edge_high", GemPart = 0, Headed = true },
             Icon = _ => IconView.AxeHead,
-            ShowsFelling = true,
+            Works = new[] { ("$vae_stat_fells", 4) },
             Cast = new GoldCast { Item = "VAE_GoldAxeHead", Looks = "AxeGoldUncooked", Name = "Axe Head", Weapon = "an axe", Mould = "MoldAxe" },
         };
     }

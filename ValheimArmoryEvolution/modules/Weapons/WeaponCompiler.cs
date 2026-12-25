@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ValheimArmoryEvolution.modules.Combat;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
@@ -10,6 +11,17 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         internal Recipe Recipe;
         internal bool HasIcon;
         internal float DrawnWalk = 1f, DrawnRun, SkilledDraw = 0.2f;
+        // What a spell leaves where it hits, by chance, which for other weapons is the attack's.
+        internal UnityEngine.GameObject Spark;
+        internal float SparkChance;
+        // Of a staff that summons: its head, how strong one creature is, and what its gem adds to each hit of one.
+        internal SummonIdol Head;
+        internal float SummonHealth, SummonDamage;
+        internal HitData.DamageTypes SummonGem, SummonGemPerLevel;
+        // Null for all but a relic.
+        internal RelicPower Relic;
+        // Null for all but a focus.
+        internal FocusPower Focus;
         internal float ReloadWalk = 1f, ReloadRun, SkilledReload = 0.5f;
     }
 
@@ -28,8 +40,9 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         internal static CompiledWeapon Get(WeaponBuild build) {
             if (compiled.TryGetValue(build, out CompiledWeapon weapon)) { return weapon; }
             weapon = new CompiledWeapon { Build = build };
-            compiled.Add(build, weapon);
             Fill(weapon);
+            // Not before it is whole, or an error would leave the rest of the game with half a weapon.
+            compiled[build] = weapon;
             return weapon;
         }
 
@@ -41,8 +54,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             build = build.With(Gem.None).Painted(0);
             if (plain.TryGetValue(build, out CompiledWeapon weapon)) { return weapon; }
             weapon = new CompiledWeapon { Build = build };
-            plain.Add(build, weapon);
             build.Definition.Compile(new WeaponDraft(weapon, plain: true));
+            plain[build] = weapon;
             return weapon;
         }
 

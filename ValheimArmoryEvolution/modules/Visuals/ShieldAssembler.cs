@@ -20,10 +20,10 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             Quaternion turn = Quaternion.LookRotation(strap.Up, strap.Out);
             Vector3 origin = -(turn * strap.Hand);
             Vector3[] at = { Vector3.zero, models[0].Mark("boss"), Vector3.zero, models[0].Mark("emblem") };
-            foreach (int part in WeaponBuild.Parts) { parts[part].transform.SetLocalPositionAndRotation(origin + turn * at[part], turn); }
-            PartModel across = PartModels.Bands(build);
+            foreach (int part in build.Parts) { parts[part].transform.SetLocalPositionAndRotation(origin + turn * at[part], turn); }
+            PartModel across = PartModels.Bands(build, out Material material);
             bands.transform.SetLocalPositionAndRotation(origin, turn);
-            Fit(bands, across, across == null ? null : PartModels.Plain(build, build[shield.Rim.Part].Material));
+            Fit(bands, across, material);
         }
     }
 }

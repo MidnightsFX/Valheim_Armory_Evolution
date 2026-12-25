@@ -20,6 +20,8 @@ namespace ValheimArmoryEvolution.modules.Gems {
         private const float NiedhoggLength = 0.94f;
         // That model's blade points along Y, ours along Z.
         private static readonly Quaternion turned = Quaternion.Euler(90f, 0f, 0f);
+        // From along the weapon to along a head that lies across it.
+        private static readonly Quaternion sideways = Quaternion.Euler(0f, 90f, 0f);
 
         private const string OnBlade = "attach/default/glow";
         private static readonly int colorId = Shader.PropertyToID("_Color");
@@ -31,14 +33,22 @@ namespace ValheimArmoryEvolution.modules.Gems {
         internal static bool Has(Gem gem) => gem >= Gem.Bloodstone && gem != Gem.Thunderstone;
 
         // Between two heights on a blade or head; null for a gem without one. around: a head on a haft, which what does not wind
-        // along the weapon gathers round, as it does on the game's own axes with these gems.
-        internal static GameObject AddTo(Transform lead, Gem gem, Mesh shell, float from, float to, Bounds? around = null) {
+        // along the weapon gathers round, as it does on the game's own axes with these gems. across: that head is long to both
+        // sides of its haft, so what winds goes round the head from one end to the other.
+        internal static GameObject AddTo(Transform lead, Gem gem, Mesh shell, float from, float to, Bounds? around = null, bool across = false) {
             if (Has(gem) == false) { return null; }
 
             GameObject aura = Object.Instantiate(PatternOf(gem), lead, false);
             aura.GetComponent<MeshFilter>().sharedMesh = shell;
             float scale = (to - from) / NiedhoggLength;
             foreach (Transform piece in aura.transform) {
+                if (across && around is Bounds bar && piece.TryGetComponent(out ParticleSystem winding) && Winds(winding)) {
+                    float size = bar.size.x / NiedhoggLength;
+                    piece.localPosition = sideways * piece.localPosition * size + new Vector3(bar.min.x, bar.center.y, bar.center.z);
+                    piece.localRotation = sideways * piece.localRotation;
+                    piece.localScale *= size;
+                    continue;
+                }
                 piece.localPosition = piece.localPosition * scale + Vector3.forward * from;
                 piece.localScale *= scale;
                 if (around is Bounds head) { Gather(piece, head, scale, gem == Gem.Thunderblood ? 0.3f : 0.6f); }
@@ -71,8 +81,6 @@ namespace ValheimArmoryEvolution.modules.Gems {
         // started on that shell instead, so it follows the limb's curve and its bend. A bow's lower limb is its upper one
         // turned half round about the way it faces, so both take the upper one's shell. shells: what the bow bends as it is drawn.
         internal static GameObject AddToBow(Transform frame, Gem gem, Mesh shell, float from, Vector3 top, out MeshFilter[] shells) {
-            shells = null;
-
             GameObject aura = new GameObject("aura") { layer = frame.gameObject.layer };
             aura.transform.SetParent(frame, false);
             shells = new MeshFilter[2];
@@ -125,13 +133,15 @@ namespace ValheimArmoryEvolution.modules.Gems {
             return aura;
         }
 
+        // Ribbons, which start from a ring at one end of the blade, and what circles it.
+        private static bool Winds(ParticleSystem particles) => particles.shape.shapeType == ParticleSystemShapeType.Circle
+            || particles.velocityOverLifetime.enabled && particles.velocityOverLifetime.orbitalZ.constantMax != 0f;
+
         private static void OnShell(ParticleSystem particles, MeshRenderer shell) {
             ParticleSystem.ShapeModule shape = particles.shape;
-            // Ribbons start from a ring at one end, lightning and spores shoot from a cone at the grip, and rings circle the
-            // blade: all keep to the line from grip to tip as to a blade, since started on the shell they would fly off it, or
-            // circle something to one side of the limb.
-            bool circles = particles.velocityOverLifetime.enabled && particles.velocityOverLifetime.orbitalZ.constantMax != 0f;
-            if (shape.shapeType == ParticleSystemShapeType.Circle || shape.shapeType == ParticleSystemShapeType.Cone || circles) { return; }
+            // Lightning and spores shoot from a cone at the grip. They and what winds keep to the line from grip to tip as to a
+            // blade, since started on the shell they would fly off it, or circle something to one side of the limb.
+            if (shape.shapeType == ParticleSystemShapeType.Cone || Winds(particles)) { return; }
             shape.shapeType = ParticleSystemShapeType.MeshRenderer;
             shape.meshRenderer = shell;
             shape.meshShapeType = ParticleSystemMeshShapeType.Triangle;
@@ -215,19 +225,18 @@ namespace ValheimArmoryEvolution.modules.Gems {
             main.startSize = new ParticleSystem.MinMaxCurve(0.25f, 0.45f);
             Rate(haze, 10f);
             Around(haze, 0.03f);
-            Shine(haze, new Color(0.75f, 0.68f, 1.15f), Color.black);
+            Shine(haze, Pale, Color.black);
         }
 
         // Life drawn out of the air and wound down the blade into the hand.
         private static void Siphon(Transform aura) {
-            Color bright = new Color(0.55f, 1f, 0.8f), deep = new Color(0.02f, 0.45f, 0.35f);
             Shell(aura, Gem.Jade, new Color(0.1f, 0.75f, 0.5f));
 
             ParticleSystem streams = Take(aura, Gem.Bloodstone, "Swirls");
             streams.transform.localPosition = new Vector3(0f, 0f, NiedhoggLength);
             ParticleSystem.MainModule main = streams.main;
             main.startLifetime = new ParticleSystem.MinMaxCurve(1.5f, 1.9f);
-            main.startColor = new ParticleSystem.MinMaxGradient(deep, bright);
+            main.startColor = new ParticleSystem.MinMaxGradient(DeepTeal, Teal);
             main.startSize = 0.03f;
             Rate(streams, 3f);
             Move(streams, along: -0.5f, outward: -0.04f, turnFrom: -5f, turnTo: -3f);
@@ -241,14 +250,13 @@ namespace ValheimArmoryEvolution.modules.Gems {
             Rate(motes, 22f);
             Around(motes, 0.28f);
             Move(motes, along: -0.15f, outward: -0.2f, turnFrom: -1.5f, turnTo: -0.5f);
-            Shine(motes, deep * 2f, bright * 5f);
+            Shine(motes, DeepTeal * 2f, Teal * 5f);
 
             Light(aura, Gem.Jade, new Color(0.25f, 0.9f, 0.65f), 0.8f);
         }
 
         // Cracks of heat that snap open along the blade and throw off splinters.
         private static void Sunder(Transform aura) {
-            Color hot = new Color(1f, 0.5f, 0.08f);
             Material shell = Shell(aura, Gem.Jade, new Color(1.3f, 0.32f, 0.02f));
             shell.SetFloat("_TexScale", 2.5f);
             shell.SetFloat("_ScrollSpeed", 0.3f);
@@ -257,7 +265,7 @@ namespace ValheimArmoryEvolution.modules.Gems {
             ParticleSystem.MainModule main = cracks.main;
             main.startLifetime = new ParticleSystem.MinMaxCurve(0.15f, 0.45f);
             main.startSize = new ParticleSystem.MinMaxCurve(0.07f, 0.16f);
-            main.startColor = hot;
+            main.startColor = Hot;
             Rate(cracks, 9f);
             Around(cracks, 0.04f);
             Glow(cracks, new Color(3.2f, 0.9f, 0.05f));
@@ -270,7 +278,7 @@ namespace ValheimArmoryEvolution.modules.Gems {
             main.gravityModifier = 0.2f;
             Rate(splinters, 45f);
             Around(splinters, 0.03f);
-            Shine(splinters, hot * 7f, new Color(0.9f, 0.1f, 0f));
+            Shine(splinters, Hot * 7f, new Color(0.9f, 0.1f, 0f));
             ParticleSystem.LimitVelocityOverLifetimeModule drag = splinters.limitVelocityOverLifetime;
             drag.enabled = false;
 
@@ -279,13 +287,12 @@ namespace ValheimArmoryEvolution.modules.Gems {
 
         // Everything near the blade circles it and falls in.
         private static void Gravity(Transform aura) {
-            Color bright = new Color(0.75f, 0.4f, 1f), deep = new Color(0.25f, 0.03f, 0.6f);
             Shell(aura, Gem.Jade, new Color(0.3f, 0.04f, 0.75f));
 
             ParticleSystem rings = Take(aura, Gem.Bloodstone, "Swirls");
             ParticleSystem.MainModule main = rings.main;
             main.startLifetime = new ParticleSystem.MinMaxCurve(1.2f, 1.7f);
-            main.startColor = new ParticleSystem.MinMaxGradient(deep, bright);
+            main.startColor = new ParticleSystem.MinMaxGradient(DeepViolet, Violet);
             main.startSize = 0.02f;
             Rate(rings, 5f);
             Around(rings, 0.16f);
@@ -302,7 +309,7 @@ namespace ValheimArmoryEvolution.modules.Gems {
             Rate(motes, 26f);
             Around(motes, 0.34f);
             Move(motes, along: 0f, outward: -0.3f, turnFrom: 3f, turnTo: 1.5f);
-            Shine(motes, deep, bright * 6f);
+            Shine(motes, DeepViolet, Violet * 6f);
 
             ParticleSystem dark = Take(aura, Gem.Iolite, "Clouds");
             main = dark.main;

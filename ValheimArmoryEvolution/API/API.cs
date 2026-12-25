@@ -140,28 +140,30 @@ namespace ValheimArmoryEvolution {
         /// <summary>The kinds of weapons there are.</summary>
         public enum WeaponType {
             Sword, Axe, Mace, Knife, Fist, Spear, Atgeir, Greatsword, Battleaxe, Sledge, Buckler, RoundShield, KiteShield, TowerShield, Shortbow, Longbow, Greatbow,
-            LightCrossbow, Crossbow, HeavyCrossbow,
+            LightCrossbow, Crossbow, HeavyCrossbow, Pickaxe, ThrowingAxe, Staff, SummonStaff, Relic, Wand, Focus,
         }
 
         /// <summary>The kinds of materials there are. A slot can take several: MaterialKind.Metal | MaterialKind.Bone.</summary>
         [Flags]
         public enum MaterialKind {
             Metal = 1, Wood = 2, Bone = 4, Scale = 8, Leather = 16, Shell = 32,
-            /// <summary>The bones only bows are made of.</summary>
+            /// <summary>The bones of bows, of bucklers' rims, atgeirs' charms and staffs' antlers.</summary>
             RareBone = 64,
+            /// <summary>What gives the core of a staff or a wand its element: that of the mod's own material it is Like.</summary>
+            Essence = 128,
         }
 
         /// <summary>
-        /// What a shape can change. Those of all four parts of a weapon count together: the ones that say "times" are multiplied,
+        /// What a shape can change. Those of all parts of a weapon count together: the ones that say "times" are multiplied,
         /// so that 1 changes nothing, and the others are added up, so that 0 changes nothing. Parts.yaml says which of them do
-        /// something on a shield, a bow and a crossbow.
+        /// something on what is not swung by hand.
         /// </summary>
         public enum StyleStat {
-            /// <summary>Times the damage, except that to trees.</summary>
+            /// <summary>Times the damage, except that to trees. A pickaxe's Mining comes on top of it.</summary>
             Damage,
             /// <summary>Times the damage to trees.</summary>
             Chop,
-            /// <summary>Times the stamina a swing, drawing a bow or loading a crossbow takes.</summary>
+            /// <summary>Times the stamina a swing, drawing a bow or loading a crossbow takes, and the stamina or eitr of a spell.</summary>
             Stamina,
             /// <summary>Times the block power.</summary>
             Block,
@@ -183,9 +185,9 @@ namespace ValheimArmoryEvolution {
             SwingMove,
             /// <summary>Times the adrenaline from hits, blocks and parries, which a trinket makes use of.</summary>
             Adrenaline,
-            /// <summary>Times the damage of a thrown spear.</summary>
+            /// <summary>Times the damage of a thrown spear or throwing axe.</summary>
             Throw,
-            /// <summary>Times the speed of a thrown spear.</summary>
+            /// <summary>Times the speed of a thrown spear or throwing axe.</summary>
             ThrowSpeed,
             /// <summary>Times the time a bow takes to draw.</summary>
             DrawTime,
@@ -195,6 +197,12 @@ namespace ValheimArmoryEvolution {
             ReloadTime,
             /// <summary>Times the speed of a crossbow's bolts.</summary>
             BoltSpeed,
+            /// <summary>Times the damage a pickaxe does to rock.</summary>
+            Mining,
+            /// <summary>Times the width of the hole a pickaxe digs: from 0.7 to 1.5 in all, in steps of a tenth.</summary>
+            Dig,
+            /// <summary>Times how much of its gem's damage and chances each hit of a staff's or wand's spell, or of a summoned creature, has.</summary>
+            GemShare,
             /// <summary>Times what this part's own material costs.</summary>
             Cost,
             /// <summary>
@@ -224,6 +232,26 @@ namespace ValheimArmoryEvolution {
             Weight,
             /// <summary>Added to how far a fully drawn arrow or a bolt may stray, in degrees: below 0 is steadier.</summary>
             Spread,
+            /// <summary>Added to how fast eitr comes back while the weapon is out: 0.05 is 5% faster. Only the parts of staffs and wands have it.</summary>
+            EitrRegen,
+            /// <summary>Times the health of what a summoning staff calls. Damage and Knockback are of its hits too.</summary>
+            Health,
+            /// <summary>Added to the part of its holder's health a summoning staff's cast or a use of a blood relic takes: 0.3 is 30%. Only an idol and a relic's head have it.</summary>
+            HealthCost,
+            /// <summary>Times how long it is until a blood relic or a focus can be used again, and what a raised ward takes a second.</summary>
+            Cooldown,
+            /// <summary>Times the health a blood relic takes.</summary>
+            HealthUse,
+            /// <summary>Times how fast a blood relic teaches Blood Magic.</summary>
+            BloodMagic,
+            /// <summary>Added to the part of its holder's health a raised ward takes a second. Only a relic's head has it.</summary>
+            HealthDrain,
+            /// <summary>Added to the seconds until a blood relic or a focus can be used again. Only its head has it.</summary>
+            Rest,
+            /// <summary>Added to the eitr a use of a focus takes. Only its head has it.</summary>
+            EitrCost,
+            /// <summary>Added to the part of each hit that a focus adds in its element: 0.01 is one more percent.</summary>
+            Infusion,
         }
 
         /// <summary>How heavy a one-handed weapon counts beside one in the other hand.</summary>
@@ -250,7 +278,10 @@ namespace ValheimArmoryEvolution {
             public string Like = "Bronze";
             /// <summary>The prefab of the item whose picture stands for it at the forge.</summary>
             public string Item;
-            /// <summary>The level the Weapon Forge needs to work it, from 1 to 7. Left at 0, that of the material it is like.</summary>
+            /// <summary>
+            /// The add-on a station needs near it to work this: 1 for none, 2 for the Swamp's, 3 the Mountain's, 4 the Plains', 5 the
+            /// Mistlands', 6 the Ashlands' and 7 the Deep North's. Left at 0, that of the material it is like.
+            /// </summary>
             public int ForgeLevel;
         }
 
@@ -298,10 +329,15 @@ namespace ValheimArmoryEvolution {
             public string Fits;
             /// <summary>For a part that leads a weapon with gems: the shell its glow is drawn on. Left out, one is made from the model.</summary>
             public GameObject Glow;
-            /// <summary>What it is made of, one to three materials. Left out, those of the part's plain shape.</summary>
+            /// <summary>What it is made of, one to four materials. Left out, those of the part's plain shape.</summary>
             public Slot[] Slots;
             /// <summary>What it changes. Left out, nothing.</summary>
             public Dictionary<StyleStat, float> Style;
+            /// <summary>
+            /// The add-on a station needs near it to make this shape, by the same numbers as a material's. Its materials need their own
+            /// as well. Left at 0 it needs none, but an idol and the head of a relic or a focus need that of the shape they fit.
+            /// </summary>
+            public int ForgeLevel;
             /// <summary>For the part that leads a weapon swung by hand: how it is swung. What is left out is as the plain shape has it.</summary>
             public Moves Moves;
             /// <summary>For the part that leads a fist weapon: how one on each hand is swung.</summary>
@@ -310,7 +346,7 @@ namespace ValheimArmoryEvolution {
 
         /// <summary>One of the materials a shape is made of. The first slot is the one that gives the part its numbers.</summary>
         public class Slot {
-            /// <summary>One of the mod's slot names (Material, Wrap, Binding, Wood, Fittings, Mechanism, Gears, Lames, Chain, Bone, Shell, Scale) or one of your own.</summary>
+            /// <summary>One of the mod's slot names (Material, Antler, Backing, Binding, Bone, Chain, Charms, Cord, Essence, Fittings, Gears, Handle, Horn, Lames, Mechanism, Scale, Shell, Wood, Wrap) or one of your own.</summary>
             public string Name = "Material";
             /// <summary>What it is called: "Tines" or "$mymod_tines". Left out, as the mod calls its own of that name, else its Name.</summary>
             public string Text;
@@ -349,7 +385,7 @@ namespace ValheimArmoryEvolution {
             public PairWeight? Weight;
             /// <summary>The swings of a combo in order, as many as you like.</summary>
             public List<Swing> Combo;
-            /// <summary>The secondary attack, which for a spear is the throw.</summary>
+            /// <summary>The secondary attack, which for a spear or a throwing axe is the throw.</summary>
             public Swing Secondary;
         }
 
@@ -377,6 +413,12 @@ namespace ValheimArmoryEvolution {
             public bool? Overhead;
             /// <summary>Seconds from the hit until the next swing may start. 0 leaves it to the animation.</summary>
             public float NextAfter;
+            /// <summary>The animation trigger of a second swing that follows at once within the same attack, with the same hit.</summary>
+            public string Then;
+            /// <summary>For a pickaxe. Above 0, a hit on rock damages every piece of it within this many meters, and they share the damage.</summary>
+            public float Shatter;
+            /// <summary>How many times each hit of the swing strikes, one shortly after the other, each with the damage above. Only the first digs.</summary>
+            public int Strikes = 1;
         }
 
         private static object Call(MethodInfo method, object fallback, params object[] args) {
@@ -387,7 +429,7 @@ namespace ValheimArmoryEvolution {
 
         // The types above are others in your mod's copy of this file than in the mod itself, so an enum crosses as its name and a
         // class as a dictionary of its fields by name. A field left as it was is left out, so that an older mod only hears of a
-        // new one that is used.
+        // new one that is used. What a field is unless it is set can therefore never change either.
         internal static object Pack(object value) {
             if (value == null || value is string) { return value; }
             if (value is Enum) { return value.ToString(); }

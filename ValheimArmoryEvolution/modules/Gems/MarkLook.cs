@@ -32,12 +32,14 @@ namespace ValheimArmoryEvolution.modules.Gems {
         private float strength = 1f;
 
         private ZDO Data => view.GetZDO();
+        // Once it is unloaded, its mark still is on the creature.
+        private bool Lives => view != null && view.IsValid();
 
-        internal void Wear(Character creature) => Data.Set(wearerKey, creature.GetZDOID());
+        internal void Wear(Character creature) { if (Lives) { Data.Set(wearerKey, creature.GetZDOID()); } }
 
-        internal void Follow(Character marker) => Data.Set(markerKey, marker.GetZDOID());
+        internal void Follow(Character marker) { if (Lives) { Data.Set(markerKey, marker.GetZDOID()); } }
 
-        internal void Strengthen(float share) => Data.Set(strengthKey, share);
+        internal void Strengthen(float share) { if (Lives) { Data.Set(strengthKey, share); } }
 
         private void Awake() {
             view = GetComponent<ZNetView>();
@@ -45,13 +47,15 @@ namespace ValheimArmoryEvolution.modules.Gems {
         }
 
         private void LateUpdate() {
-            if (view.IsValid() == false) { return; }
+            if (Lives == false) { return; }
             if (wearer == null) {
                 wearer = Find(Data.GetZDOID(wearerKey));
                 if (wearer == null) { return; }
                 PutOn();
             }
             transform.position = wearer.GetCenterPoint();
+            // The game unloads it when the place it has in the world, not on screen, is left behind.
+            if (view.IsOwner()) { Data.SetPosition(transform.position); }
             if (Stream != null) { Aim(); }
             float now = Data.GetFloat(strengthKey, 1f);
             if (now != strength) { Show(now); }
@@ -79,6 +83,8 @@ namespace ValheimArmoryEvolution.modules.Gems {
             float stretch = wearer.GetHeight() * wearer.transform.localScale.y / size / Height;
             Body.localScale = Vector3.one * size;
             foreach (ParticleSystem particles in Body.GetComponentsInChildren<ParticleSystem>(true)) {
+                // A creature that was out of sight comes back as another, and finds them laid out.
+                if (rates.ContainsKey(particles)) { continue; }
                 ParticleSystem.ShapeModule shape = particles.shape;
                 shape.length *= stretch;
                 shape.position *= stretch;

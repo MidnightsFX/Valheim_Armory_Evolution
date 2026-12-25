@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace ValheimArmoryEvolution.modules.Forging {
 
     internal class ItemSlot : MonoBehaviour {
-        private static readonly Color dimmed = new Color(0f, 0f, 0f, 0.7f);
+        private static readonly Color dimmed = new Color(0f, 0f, 0f, 0.7f), dimmedPicture = new Color(0.4f, 0.4f, 0.4f);
 
         [SerializeField] private Button button;
         [SerializeField] private Image icon;
@@ -27,6 +27,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
             if (mark != null) { mark.SetActive(chosen); }
             if (render != null) {
                 render.texture = picture;
+                render.color = dim ? dimmedPicture : Color.white;
                 render.enabled = picture != null;
             }
             UiStyle.Tooltip(gameObject, tooltip);

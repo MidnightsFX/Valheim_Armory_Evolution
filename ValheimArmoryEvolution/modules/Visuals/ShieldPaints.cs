@@ -29,6 +29,11 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             }
         }
 
+        // What it is saved as in items, so a paint is never renamed. Its number changes with the paints before it.
+        internal static string Key(int paint) => paint >= 1 && paint <= Count ? paints[paint - 1].Name : "None";
+        // 0, for bare, for one this version does not have. Before 1.0 it was saved as its number.
+        internal static int Numbered(string key) => byte.TryParse(key, out byte number) ? number : paints.FindIndex(paint => paint.Name == key) + 1;
+
         internal static Sprite Swatch(int paint) => paint >= 1 && paint <= Count ? paints[paint - 1].Swatch : null;
 
         // A paint added without a text of its own is called by its name, a space before each capital.

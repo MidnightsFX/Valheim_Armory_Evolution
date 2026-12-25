@@ -14,7 +14,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                 .Of(SledgeHead.Rooted, MaterialSlot.Metal, MaterialSlot.Timber).Of(SledgeHead.Bound, MaterialSlot.Metal, MaterialSlot.Binding)
                 .On("SledgeArmoryMetal", SledgeHead.Rooted, SledgeHead.Pierced, SledgeHead.Bound),
             guard: new WeaponComponent<SledgeCollar, GuardStats>("Collar")
-                .Of(SledgeCollar.Rooted, MaterialSlot.Metal, MaterialSlot.Timber).Of(SledgeCollar.Skulls, MaterialSlot.Metal, MaterialSlot.Bones),
+                .Of(SledgeCollar.Straps, MaterialSlot.Metal, MaterialSlot.Binding).Of(SledgeCollar.Rooted, MaterialSlot.Metal, MaterialSlot.Timber).Of(SledgeCollar.Skulls, MaterialSlot.Metal, MaterialSlot.Bones),
             grip: new WeaponComponent<SledgeHaft, GripStats>("Haft")
                 .Of(SledgeHaft.Straight, MaterialSlot.Timber, MaterialSlot.Fittings).Of(SledgeHaft.Wrapped, MaterialSlot.Wrap, MaterialSlot.Timber, MaterialSlot.Fittings)
                 .Of(SledgeHaft.Banded, MaterialSlot.Timber, MaterialSlot.Binding, MaterialSlot.Fittings).Of(SledgeHaft.Carved, MaterialSlot.Timber, MaterialSlot.Fittings)

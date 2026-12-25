@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using UnityEngine;
@@ -8,9 +9,13 @@ namespace ValheimArmoryEvolution.modules.Combat {
     // Fights with the moveset of what the player holds instead of the weapon's own attacks.
     //
     // Only the player's own game does this. The others see it through what the game already syncs: the animation trigger
-    // and the speed it plays at. Every attack state can follow any other, so a combo may mix animations freely.
+    // and the speed it plays at. Every attack state can follow any other, so a combo may mix animations; SwingBlend smooths the joins.
     internal static class WeaponMoves {
         private const float LongestPause = 0.2f;
+        // From a hit until the second swing of the same attack begins, in seconds at the game's own speed.
+        private const float ThenAfter = 0.12f;
+        // Between the strikes of a swing that has more than one: as long as the game stops for at a hit.
+        private const float AgainAfter = 0.15f;
 
         private sealed class Strike {
             internal Moveset Moveset;
@@ -24,12 +29,17 @@ namespace ValheimArmoryEvolution.modules.Combat {
             internal Attack Attack, OffHand;
             internal Attack Own => At < 0 ? Weapon.m_shared.m_secondaryAttack : Weapon.m_shared.m_attack;
             internal bool Playing;
+            internal bool Followed;
             internal int Hits;
             internal float HitAt;
+            internal int Again;
+            internal float StruckAt;
         }
 
         // The one being started, and the last one that did.
         private static Strike starting, current;
+        // Whether what strikes is a swing's second strike, or one after that.
+        internal static bool IsAgain { get; private set; }
 
         [HarmonyPatch(typeof(Humanoid), nameof(Humanoid.StartAttack))]
         private static class Humanoid_StartAttack {
@@ -100,18 +110,22 @@ namespace ValheimArmoryEvolution.modules.Combat {
             attack.m_attackRange += swing.Range;
             attack.m_attackAngle = Mathf.Min(360f, (swing.Angle > 0f ? swing.Angle : attack.m_attackAngle) * sweep);
             if (swing.Overhead != null) { attack.m_attackType = swing.Overhead.Value ? Attack.AttackType.Vertical : Attack.AttackType.Horizontal; }
-            if (swing.Radius > 0f) { Smash(attack, swing.Radius * sweep); }
+            if (swing.Radius > 0f) { Smash(attack, swing.Radius * sweep, onRock: build.Type == WeaponType.Pickaxe); }
+            attack.m_raiseSkillAmount /= Mathf.Max(1, swing.Strikes);
             attack.m_currentAttackCainLevel = Mathf.Max(0, strike.At);
         }
 
         // As the game's sledge does: everything within the radius of a spot on the ground ahead is hit, and the sledge's crash
         // is made there. Camera shakes don't add up, so the weapon's own doesn't matter.
-        private static void Smash(Attack attack, float radius) {
+        // onRock: stone chips in place of the sledge's flash, which is as wide as the sledge's own slam.
+        private static void Smash(Attack attack, float radius, bool onRock) {
             attack.m_attackType = Attack.AttackType.Area;
             attack.m_attackRayWidth = radius;
             attack.m_attackHeight = attack.m_attackHeightChar1 = 0f;
             ItemDrop.ItemData.SharedData sledge = ObjectDB.instance.GetItemPrefab("SledgeIron").GetComponent<ItemDrop>().m_itemData.m_shared;
-            attack.m_triggerEffect = new EffectList { m_effectPrefabs = sledge.m_triggerEffect.m_effectPrefabs.Concat(Slam(sledge).m_triggerEffect.m_effectPrefabs).ToArray() };
+            IEnumerable<EffectList.EffectData> crash = sledge.m_triggerEffect.m_effectPrefabs.Concat(Slam(sledge).m_triggerEffect.m_effectPrefabs);
+            if (onRock) { crash = crash.Where(effect => effect.m_prefab.name != "vfx_sledge_iron_hit").Append(new EffectList.EffectData { m_prefab = ZNetScene.instance.GetPrefab("vfx_RockDestroyed") }); }
+            attack.m_triggerEffect = new EffectList { m_effectPrefabs = crash.ToArray() };
         }
 
         // Valheim Armory may already have made the game's sledge slam its secondary, and moved its crash from the weapon onto it.
@@ -121,8 +135,13 @@ namespace ValheimArmoryEvolution.modules.Combat {
         private static void SetLevels(Attack attack, Strike strike) {
             if (strike.At < 0) { return; }
             attack.m_attackChainLevels = strike.Moveset.Combo.Count;
-            // The game multiplies the damage of a combo's last swing by itself.
-            if (strike.Moveset.Combo.Count > 1 && strike.At == strike.Moveset.Combo.Count - 1 && attack.m_lastChainDamageMultiplier > 1f) { attack.m_damageMultiplier /= attack.m_lastChainDamageMultiplier; }
+            if (strike.At == strike.Moveset.Combo.Count - 1) { Even(attack); }
+        }
+
+        // The game multiplies the damage of a combo's last swing by itself: one that strikes along an arc always by two, whatever
+        // its multiplier says, and only a slam by that.
+        internal static void Even(Attack attack) {
+            if (attack.m_attackChainLevels > 1) { attack.m_damageMultiplier /= attack.m_attackType == Attack.AttackType.Area ? Mathf.Max(1f, attack.m_lastChainDamageMultiplier) : 2f; }
         }
 
         private static Attack OffHandAttack(Attack main, Strike strike) {
@@ -144,8 +163,12 @@ namespace ValheimArmoryEvolution.modules.Combat {
         private static class Attack_OnAttackTrigger {
             private static bool Prefix(Attack __instance) {
                 if (current == null || __instance != current.Attack) { return true; }
-                current.HitAt = Time.time;
-                int hit = current.Hits++;
+                current.StruckAt = Time.time;
+                if (IsAgain == false) {
+                    (current.HitAt, current.Again) = (Time.time, current.Swing.Strikes - 1);
+                    current.Hits++;
+                }
+                int hit = current.Hits - 1;
                 if (current.OffHand == null) { return true; }
                 bool both = current.Swing.Hands == Hands.Both;
                 bool offHand = (hit % 2 == 1) == (current.Swing.Hands == Hands.MainThenOff);
@@ -160,9 +183,36 @@ namespace ValheimArmoryEvolution.modules.Combat {
                 if (current == null || __instance != current.Attack || __instance.m_attackDone) { return; }
                 if (current.Playing == false && __instance.m_wasInAttack) {
                     current.Playing = true;
-                    __instance.m_animEvent.m_animator.speed = current.Swing.Speed;
+                    __instance.m_animEvent.m_animator.speed = current.Swing.Speed * SwingBlend.Pace(current.Swing.Animation);
                 }
+                if (current.Swing.Then != null && current.Followed == false && current.Hits > 0 && Time.time - current.HitAt >= ThenAfter / current.Swing.Speed) {
+                    current.Followed = true;
+                    __instance.m_zanim.SetTrigger(current.Swing.Then);
+                    __instance.m_animEvent.m_animator.speed = current.Swing.Speed * SwingBlend.Pace(current.Swing.Then);
+                }
+                if (current.Again > 0 && Time.time - current.StruckAt >= AgainAfter) { StrikeAgain(__instance); }
                 if (current.Swing.NextAfter > 0f && current.Hits > 0 && Time.time - current.HitAt >= current.Swing.NextAfter) { __instance.m_animEvent.Chain(); }
+            }
+        }
+
+        // It wears the weapon no more than one strike does.
+        private static void StrikeAgain(Attack attack) {
+            current.Again--;
+            float worn = attack.m_weapon.m_durability;
+            IsAgain = true;
+            try { attack.OnAttackTrigger(); } finally { IsAgain = false; }
+            attack.m_weapon.m_durability = worn;
+        }
+
+        // With a radius, as a blast's hit has, the game damages every piece of a rock within it, and tells the others so itself.
+        [HarmonyPatch(typeof(MineRock5), nameof(MineRock5.Damage))]
+        private static class MineRock5_Damage {
+            private static void Prefix(MineRock5 __instance, HitData hit) {
+                if (current == null || current.Swing.Shatter <= 0f || current.Attack.m_attackDone || hit.m_radius > 0f || hit.GetAttacker() != Player.m_localPlayer) { return; }
+                hit.m_radius = current.Swing.Shatter;
+                int pieces = Physics.OverlapSphere(hit.m_point, hit.m_radius, MineRock5.m_rayMask).Count(piece => __instance.GetAreaIndex(piece) >= 0);
+                // Shared out as the game shares a swing that hits several things.
+                if (pieces > 1) { hit.m_damage.Modify(1f / (pieces * 0.75f)); }
             }
         }
 

@@ -22,9 +22,11 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             shared.m_blockAdrenaline = WeaponDraft.Tenths(vanilla.m_blockAdrenaline * draft.Style.Adrenaline);
             shared.m_perfectBlockAdrenaline = WeaponDraft.Tenths(vanilla.m_perfectBlockAdrenaline * draft.Style.Adrenaline);
 
-            float staminaFactor = grip.StaminaFactor * draft.Style.Stamina * (draft.Gem?.Stamina ?? 1f);
+            float staminaFactor = grip.StaminaFactor * draft.StaminaFactor;
             shared.m_attack = Attack(draft, combo.m_attack, lead.Stamina * staminaFactor);
-            shared.m_secondaryAttack = draft.Weapon.Secondary = Attack(draft, weapon.Game.Combo == null ? vanilla.m_secondaryAttack : WeaponMoves.Slam(vanilla), lead.SecondaryStamina * staminaFactor);
+            // The game's pickaxes have no secondary, so ours has the same attack with another swing.
+            Attack secondary = weapon.ThrowsAs != null ? Thrower(draft).m_secondaryAttack : weapon.Game.Combo != null ? WeaponMoves.Slam(vanilla) : vanilla.m_secondaryAttack.m_attackAnimation != "" ? vanilla.m_secondaryAttack : vanilla.m_attack;
+            shared.m_secondaryAttack = draft.Weapon.Secondary = Attack(draft, secondary, lead.SecondaryStamina * staminaFactor);
             EffectList hits = vanilla.m_hitEffect;
             if (weapon.Game.Combo != null) {
                 // The weapon's own effects would play with both attacks, so each carries those of the weapon it comes from, as
@@ -33,9 +35,14 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                 Carry(shared.m_secondaryAttack, vanilla);
                 shared.m_startEffect = shared.m_triggerEffect = shared.m_trailStartEffect = shared.m_hitTerrainEffect = hits = new EffectList();
             }
+            if (weapon.Punches.Contains(build.Lead.Style)) {
+                Punch(shared.m_attack, vanilla);
+                Punch(shared.m_secondaryAttack, vanilla);
+            }
             shared.m_hitEffect = WeaponDraft.With(hits, draft.WithGem?.m_hitEffect, draft.Plain.m_hitEffect);
             draft.AddGemEffects();
             if (weapon.Thrown) { SetThrow(draft); }
+            if (vanilla.m_spawnOnHitTerrain != null) { shared.m_spawnOnHitTerrain = Digging.Hole(vanilla.m_spawnOnHitTerrain, draft.Style.Dig); }
         }
 
         private static Attack Attack(WeaponDraft draft, Attack vanilla, float stamina) {
@@ -51,14 +58,26 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             return attack;
         }
 
+        // The game's fist weapons all have claws: on top of the sounds of a punch, which are the weapon's own, their attacks add
+        // those of a sword.
+        private static void Punch(Attack attack, ItemDrop.ItemData.SharedData fist) {
+            attack.m_trailStartEffect = fist.m_startEffect;
+            attack.m_hitEffect = new EffectList { m_effectPrefabs = attack.m_hitEffect.m_effectPrefabs.Where(effect => effect.m_prefab.name != "sfx_sword_hit").ToArray() };
+        }
+
         private static void SetThrow(WeaponDraft draft) {
             Attack throwing = draft.Shared.m_secondaryAttack;
-            throwing.m_damageMultiplier *= draft.Style.Throw;
+            throwing.m_damageMultiplier *= draft.Style.Throw * ((MeleeWeapon)draft.Build.Definition).ThrowDamage;
             throwing.m_projectileVel *= draft.Style.ThrowSpeed;
-            throwing.m_attackProjectile = ThrownSpear.Prefab(draft.Build.Lead.Material);
-            // The game leaves an attack's own effects out of a throw; ThrownSpear hands these to what flies.
-            throwing.m_hitEffect = WeaponDraft.With(Landing(draft.Vanilla), draft.WithGem == null ? draft.Mark?.HitEffect : Landing(draft.WithGem), Landing(draft.Plain));
+            throwing.m_attackProjectile = ThrownWeapon.Prefab(draft.Build);
+            // The game leaves an attack's own effects out of a throw; ThrownWeapon hands these to what flies.
+            throwing.m_hitEffect = WeaponDraft.With(Landing(Thrower(draft)), draft.WithGem == null ? draft.Mark?.HitEffect : Landing(GemThrower(draft)), Landing(WeaponItems.SharedOf(Throwing(draft).WithoutGem)));
         }
+
+        private static GameWeapons Throwing(WeaponDraft draft) => ((MeleeWeapon)draft.Build.Definition).Throwing;
+        private static ItemDrop.ItemData.SharedData Thrower(WeaponDraft draft) => WeaponItems.SharedOf(Throwing(draft).Tier(draft.Build.Lead.Material));
+        private static ItemDrop.ItemData.SharedData GemThrower(WeaponDraft draft) =>
+            WeaponItems.SharedOf(Throwing(draft).WithGems[draft.Build.Gem == Gem.Earthspirit ? Gem.Jade : draft.Build.Gem]);
 
         private static EffectList Landing(ItemDrop.ItemData.SharedData spear) => spear.m_secondaryAttack.m_attackProjectile.GetComponent<Projectile>().m_hitEffects;
 

@@ -10,7 +10,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             BowGripStats grip = bow.Grip.StatsOf(build);
             Attack attack = Shot(draft, limb.Damage, limb.DamagePerLevel, bow.Tip.StatsOf(build), bow.Wrap.StatsOf(build));
             attack.m_drawDurationMin = Hundredths(limb.DrawTime * draft.Style.DrawTime);
-            attack.m_drawStaminaDrain = Tenths(limb.DrawStamina * grip.StaminaFactor * draft.Style.Stamina * (draft.Gem?.Stamina ?? 1f));
+            attack.m_drawStaminaDrain = Tenths(limb.DrawStamina * grip.StaminaFactor * draft.StaminaFactor);
             attack.m_projectileVel = Mathf.Round(limb.ArrowSpeed * draft.Style.ArrowSpeed);
             attack.m_projectileAccuracy = Mathf.Max(0f, Tenths(grip.Spread + draft.Style.Spread));
             draft.Weapon.DrawnWalk = limb.DrawnWalk;
@@ -24,7 +24,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             ProdStats prod = crossbow.Prod.StatsOf(build);
             Attack attack = Shot(draft, prod.Damage, prod.DamagePerLevel, crossbow.Stirrup.StatsOf(build), crossbow.Stock.StatsOf(build));
             attack.m_reloadTime = Hundredths(prod.ReloadTime * draft.Style.ReloadTime);
-            attack.m_reloadStaminaDrain = Tenths(prod.ReloadStamina * draft.Style.Stamina * (draft.Gem?.Stamina ?? 1f));
+            attack.m_reloadStaminaDrain = Tenths(prod.ReloadStamina * draft.StaminaFactor);
             attack.m_projectileVel = Mathf.Round(prod.BoltSpeed * draft.Style.BoltSpeed);
             attack.m_projectileAccuracy = Mathf.Max(0f, Tenths(prod.Spread + draft.Style.Spread));
             draft.Weapon.ReloadWalk = prod.ReloadWalk;

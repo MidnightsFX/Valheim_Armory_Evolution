@@ -1,6 +1,7 @@
 using HarmonyLib;
 using System.Collections.Generic;
 using UnityEngine;
+using ValheimArmoryEvolution.modules.Combat;
 using ValheimArmoryEvolution.modules.Weapons;
 
 namespace ValheimArmoryEvolution.modules.Gems {
@@ -38,6 +39,9 @@ namespace ValheimArmoryEvolution.modules.Gems {
         }
 
         public override void SetAttacker(Character attacker) {
+            attacker = Summoned.Master(attacker);
+            // A summoned creature's master may be too far away for this game to know.
+            if (attacker == null) { return; }
             base.SetAttacker(attacker);
             Look.Follow(attacker);
             if (attacker is Player player) { markers[player] = Time.time + Duration; }
@@ -67,7 +71,7 @@ namespace ValheimArmoryEvolution.modules.Gems {
 
         private void OnDeath() {
             // Poison, fire and spirit kill without naming anyone.
-            Player killer = m_character.m_lastHit?.GetAttacker() as Player;
+            Player killer = Summoned.Master(m_character.m_lastHit?.GetAttacker()) as Player;
             if (killer == null) { killer = Marker as Player; }
             if (killer != null) { Pay(killer, enemies: 0, kills: 1); }
         }
