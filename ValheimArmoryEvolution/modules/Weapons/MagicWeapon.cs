@@ -75,7 +75,6 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                 default: damage.m_blunt += half; break;
             }
             Spells.Add(ref damage, element, half);
-            draft.AddGemDamage(ref damage);
             damage.m_slash = Tenths(damage.m_slash);
             damage.m_pierce = Tenths(damage.m_pierce);
             damage.m_blunt = Tenths(damage.m_blunt);
@@ -84,6 +83,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             damage.m_lightning = Tenths(damage.m_lightning);
             damage.m_poison = Tenths(damage.m_poison);
             damage.m_spirit = Tenths(damage.m_spirit);
+            // Not rounded, as a tenth is much of what a gem adds to a piece of a spell.
+            draft.AddGemDamage(ref damage);
             return damage;
         }
     }

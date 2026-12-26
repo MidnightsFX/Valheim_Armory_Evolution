@@ -247,9 +247,9 @@ Weapons:
       Secondary: { Animation: unarmed_kick }
     Spikes:
       Combo:
-      - { Animation: punch_jab, Speed: 1.25, Damage: 0.85 }
-      - { Animation: punch_jab, Speed: 1.25, Damage: 0.85 }
-      - { Animation: punch_cross, Speed: 1.1, Damage: 1.7 }
+      - { Animation: punch_jab, Speed: 1.25, Damage: 0.75 }
+      - { Animation: punch_jab, Speed: 1.25, Damage: 0.75 }
+      - { Animation: punch_cross, Speed: 1.1, Damage: 1.5 }
       Secondary: { Animation: unarmed_kick }
     Rams:
       Combo:

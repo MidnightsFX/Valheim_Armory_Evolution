@@ -1,6 +1,4 @@
 using HarmonyLib;
-using System.Linq;
-using System.Text;
 using ValheimArmoryEvolution.modules.Forging;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
@@ -23,19 +21,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         private static class ItemData_GetTooltip {
             private static void Postfix(ItemDrop.ItemData item, int qualityLevel, ref string __result) {
                 if (WeaponItems.Ready == false || WeaponItems.TryGetBuild(item, out WeaponBuild build) == false) { return; }
-                StringBuilder text = new StringBuilder(__result).Append(WeaponStats.InTooltip(WeaponCompiler.Get(build), qualityLevel)).Append('\n');
-                foreach (int i in build.Parts) {
-                    WeaponComponent component = build.Component(i);
-                    PartChoice part = build[i];
-                    text.Append($"\n{component.NameToken}: <color=orange>{part.Material.NameToken} {component.ShapeToken(part.Style)}</color>");
-                    // What else it is made of, after the material that names it.
-                    if (part[1] != null) { text.Append($" ({string.Join(", ", part.Materials.Skip(1).Select(material => material.NameToken))})"); }
-                }
-                if (build.Gem != Gem.None) {
-                    text.Append($"\n$vae_gem: <color=orange>{WeaponCatalog.NameToken(build.Gem)}</color> {WeaponCatalog.NameToken(build.Gem)}_effect");
-                }
-                if (WeaponItems.IsUnreadable(item)) { text.Append("\n<color=red>$vae_forge_unreadable</color>"); }
-                __result = text.ToString();
+                __result = WeaponTooltip.Add(__result, build, qualityLevel);
+                if (WeaponItems.IsUnreadable(item)) { __result += "\n<color=red>$vae_forge_unreadable</color>"; }
             }
         }
     }

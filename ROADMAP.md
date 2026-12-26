@@ -2,12 +2,13 @@
 
 ## Before the first release
 
-- New attack animations in place of the game's own, such as real punches for fist weapons.
-- A balance pass over all weapon types, shields, bows and crossbows.
-- Play beside Jewelcrafting, AlmanacClasses and another dual wielding mod, and with a controller.
+- Play beside another dual wielding mod.
 
 ## Later
 
+- Improve controller support.
+- Improve compatibility with various dual wielding mods.
+- Improve visual effects.
 - Forge parts ahead of time, then build weapons from the parts you carry.
 - More weapon parts and materials.
 - Craftable arrows and bolts.

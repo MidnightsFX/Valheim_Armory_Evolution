@@ -21,6 +21,8 @@ Build it, choose a weapon, and click a part to change it. Discover materials as 
 
 Found a better metal? Bring your weapon back and change it up. Repairs are done here too.
 
+A weapon's tooltip lists its parts. Hold **Shift** (controller: **left trigger**) to see what each one does and which stats they change. A tooltip taller than the screen scrolls with the **mouse wheel** (controller: **right stick**).
+
 Bows, crossbows and throwing axes are made the same way at the **Bowyer's Bench**. 
 Each station starts with what the Black Forest offers. It has an add-on for every later biome, which opens that biome's materials and part shapes.
 

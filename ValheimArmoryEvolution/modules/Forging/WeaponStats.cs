@@ -20,8 +20,24 @@ namespace ValheimArmoryEvolution.modules.Forging {
         }
     }
 
+    // What the shapes and the gem do to a stat. IsWhole: a weapon without them has none of it, so the stat is itself the change.
+    internal readonly struct StatChange {
+        internal readonly string Name, Color, Text;
+        internal readonly bool IsWhole;
+
+        internal StatChange(string name, string color, string text, bool isWhole) {
+            Name = name;
+            Color = color;
+            Text = text;
+            IsWhole = isWhole;
+        }
+    }
+
     internal static class WeaponStats {
         private const string Better = "#7fd35f", Worse = "#ff6a4d", Plain = "#b8b8b8", SignedShare = "+0.#\\%;-0.#\\%;0\\%";
+
+        // What Describe says of a shape that changes nothing.
+        internal const string NoEffect = "$vae_effect_none";
 
         private const string YesOrNo = "'$menu_yes';;'$menu_no'";
 
@@ -223,16 +239,34 @@ namespace ValheimArmoryEvolution.modules.Forging {
 
         // A share of what it was, or the difference where the number is itself a share, an angle or a length, or was nothing.
         private static string Change(StatLine line, float from) {
+            string text = ChangeText(line, from);
+            return text == "" ? "" : $"<color={ColorOf(line, from)}>{text}</color>";
+        }
+
+        private static string ColorOf(StatLine line, float from) => line.Value > from != line.LowerIsBetter ? Better : Worse;
+
+        private static string ChangeText(StatLine line, float from) {
             float change = line.Value - from;
             if (Math.Abs(change) < 0.001f || line.Format == YesOrNo) { return ""; }
-            string text;
             if (from == 0f || line.Format.Contains("%") || line.Format.Contains("°") || line.Format.Contains(" m")) {
-                text = Text(change, Signed(line.Format));
-            } else {
-                float share = change / from * 100f;
-                text = Text(share, Math.Abs(share) < 9.95f ? "+0.#\\%;-0.#\\%" : "+0\\%;-0\\%");
+                return Text(change, Signed(line.Format));
             }
-            return $"<color={(change > 0f != line.LowerIsBetter ? Better : Worse)}>{text}</color>";
+            float share = change / from * 100f;
+            return Text(share, Math.Abs(share) < 9.95f ? "+0.#\\%;-0.#\\%" : "+0\\%;-0\\%");
+        }
+
+        // The names are those the game's tooltip has them under, where it has them.
+        internal static IEnumerable<StatChange> Changes(CompiledWeapon weapon, int quality, CompiledWeapon plain) {
+            List<StatLine> bare = plain.Build.Definition.Stats(plain, quality).ToList();
+            foreach (StatLine line in weapon.Build.Definition.Stats(weapon, quality)) {
+                float from = bare.FirstOrDefault(one => one.Name == line.Name).Value;
+                string text = ChangeText(line, from), name = line.Name switch {
+                    "$vae_stat_speed" => "$item_movement_modifier",
+                    "$vae_stat_drawstamina" => "$item_staminahold",
+                    _ => line.Name,
+                };
+                if (text != "") { yield return new StatChange(name, ColorOf(line, from), text, from == 0f); }
+            }
         }
 
         private static string Signed(string format) {
@@ -287,39 +321,40 @@ namespace ValheimArmoryEvolution.modules.Forging {
             if (style.Range != 0f) { Add(style.Range > 0f, Text(style.Range, "+0.# m;-0.# m"), "$vae_effect_reach"); }
             if (style.EitrRegen != 0f) { Add(style.EitrRegen > 0f, Text(style.EitrRegen * 100f, "+0.#\\%;-0.#\\%"), "$vae_effect_eitrregen"); }
             if (style.MoveSpeed != 0f) { Add(style.MoveSpeed > 0f, Text(style.MoveSpeed * 100f, "+0.#\\%;-0.#\\%"), "$vae_effect_speed"); }
-            return effects.Count == 0 ? "$vae_effect_none" : string.Join(", ", effects);
+            return effects.Count == 0 ? NoEffect : string.Join(", ", effects);
         }
 
-        // What a part of a shape takes from a material.
-        internal static IEnumerable<StatLine> Of(WeaponComponent component, int shape, PartMaterial material) {
+        // What a part of a shape takes from a material, in a weapon of a quality.
+        internal static IEnumerable<StatLine> Of(WeaponComponent component, int shape, PartMaterial material, int quality = 1) {
+            int levels = quality - 1;
             switch (WeaponSettings.Tier(material).Of(component)) {
                 case LeadStats lead:
-                    foreach (StatLine line in Damage(lead.Damage)) { yield return line; }
+                    foreach (StatLine line in Damage(lead.Damage, lead.DamagePerLevel, quality)) { yield return line; }
                     yield return new StatLine("$item_staminause", lead.Stamina, lowerIsBetter: true);
                     foreach (StatLine line in Works(WeaponCatalog.Of(component.Weapon), lead.ToolTier)) { yield return line; }
                     break;
                 case GuardStats guard:
-                    yield return new StatLine("$item_blockarmor", guard.Block);
+                    yield return new StatLine("$item_blockarmor", guard.Block + guard.BlockPerLevel * levels);
                     yield return new StatLine("$item_parrybonus", guard.Parry, "0.#x");
                     break;
                 case GripStats grip:
                     yield return new StatLine("$item_staminause", grip.StaminaFactor, "x0.##", lowerIsBetter: true);
-                    yield return new StatLine("$item_durability", grip.Durability);
+                    yield return new StatLine("$item_durability", grip.Durability + grip.DurabilityPerLevel * levels);
                     break;
                 case EndStats end:
                     yield return new StatLine("$item_knockback", end.Knockback);
                     yield return new StatLine("$item_backstab", end.Backstab, "0.#x");
                     break;
                 case FaceStats face:
-                    yield return new StatLine("$item_blockarmor", face.Block);
-                    yield return new StatLine("$item_blockforce", face.Deflection);
+                    yield return new StatLine("$item_blockarmor", face.Block + face.BlockPerLevel * levels);
+                    yield return new StatLine("$item_blockforce", face.Deflection + face.DeflectionPerLevel * levels);
                     if (face.Parry > 1f) { yield return new StatLine("$item_parrybonus", face.Parry, "0.#x"); }
                     break;
                 case RimStats rim:
-                    yield return new StatLine("$item_durability", rim.Durability);
+                    yield return new StatLine("$item_durability", rim.Durability + rim.DurabilityPerLevel * levels);
                     break;
                 case LimbStats limb:
-                    foreach (StatLine line in Damage(limb.Damage)) { yield return line; }
+                    foreach (StatLine line in Damage(limb.Damage, limb.DamagePerLevel, quality)) { yield return line; }
                     yield return new StatLine("$vae_stat_draw", limb.DrawTime, "0.## s", lowerIsBetter: true);
                     yield return new StatLine("$vae_stat_drawstamina", limb.DrawStamina, lowerIsBetter: true);
                     yield return new StatLine("$vae_stat_arrowspeed", limb.ArrowSpeed);
@@ -329,7 +364,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
                     yield return new StatLine("$vae_stat_spread", grip.Spread, "0.#°", lowerIsBetter: true);
                     break;
                 case ProdStats prod:
-                    foreach (StatLine line in Damage(prod.Damage)) { yield return line; }
+                    foreach (StatLine line in Damage(prod.Damage, prod.DamagePerLevel, quality)) { yield return line; }
                     yield return new StatLine("$vae_stat_reload", prod.ReloadTime, "0.## s", lowerIsBetter: true);
                     yield return new StatLine("$vae_stat_reloadstamina", prod.ReloadStamina, lowerIsBetter: true);
                     yield return new StatLine("$vae_stat_boltspeed", prod.BoltSpeed);
@@ -337,22 +372,23 @@ namespace ValheimArmoryEvolution.modules.Forging {
                 case CoreStats core:
                     // One core of a wand beside another does and takes a part of what a staff's does.
                     PartStyle share = component.Weapon == WeaponType.Wand ? WeaponSettings.Style(component, shape) : new PartStyle();
-                    yield return new StatLine("$vae_stat_spell", core.Damage * share.Damage);
+                    yield return new StatLine("$vae_stat_spell", (core.Damage + core.DamagePerLevel * levels) * share.Damage);
                     yield return SpellCost(core.Stamina * share.Stamina, MagicWeapon.TakesEitr(core.Stamina) ? core.Eitr * share.Stamina : 0f);
                     break;
                 case IdolStats idol:
-                    yield return new StatLine("$vae_stat_summonhealth", idol.Health);
-                    yield return new StatLine("$vae_stat_summondamage", idol.Damage);
+                    (float health, float damage) = Summons.Growth(((SummonWeapon)WeaponCatalog.Of(component.Weapon)).HeadOf(shape), quality);
+                    yield return new StatLine("$vae_stat_summonhealth", idol.Health * health);
+                    yield return new StatLine("$vae_stat_summondamage", idol.Damage * damage);
                     yield return SpellCost(idol.Stamina, MagicWeapon.TakesEitr(idol.Stamina) ? idol.Eitr : 0f);
                     break;
                 case FocusStats focus:
-                    yield return new StatLine("$vae_stat_infusion", focus.Infusion * 100f, "0.#\\%");
-                    yield return new StatLine("$vae_stat_focuspower", focus.Power);
+                    yield return new StatLine("$vae_stat_infusion", (focus.Infusion + focus.InfusionPerLevel * levels) * 100f, "0.#\\%");
+                    yield return new StatLine("$vae_stat_focuspower", focus.Power + focus.PowerPerLevel * levels);
                     break;
                 case RelicStats relic:
                     RelicHead head = ((RelicWeapon)WeaponCatalog.Of(component.Weapon)).HeadOf(shape);
                     RelicRule rule = Relics.All[head];
-                    float power = relic.Power?.Of(head) ?? 0f;
+                    float power = (relic.Power?.Of(head) ?? 0f) + (relic.PowerPerLevel?.Of(head) ?? 0f) * levels;
                     if (rule.Ward) { yield return new StatLine("$item_blockarmor", power); }
                     if (rule.Text != null) { yield return Powered(rule, power); }
                     if (rule.PowerIsReach) { yield return new StatLine("$vae_stat_reach", power, "0.# m"); }
@@ -366,13 +402,13 @@ namespace ValheimArmoryEvolution.modules.Forging {
                     yield return new StatLine("$item_knockback", holder.Knockback);
                     break;
                 case StaffStats staff:
-                    yield return new StatLine("$item_durability", staff.Durability);
+                    yield return new StatLine("$item_durability", staff.Durability + staff.DurabilityPerLevel * levels);
                     yield return new StatLine("$item_blockarmor", staff.Block);
                     break;
             }
         }
 
-        private static IEnumerable<StatLine> Damage(Damages damage) => Values((damage ?? new Damages()).ToGame(), default, 1).Select(type => new StatLine(type.Item1, type.Item2));
+        private static IEnumerable<StatLine> Damage(Damages damage, Damages perLevel, int quality) => Values((damage ?? new Damages()).ToGame(), (perLevel ?? new Damages()).ToGame(), quality).Select(type => new StatLine(type.Item1, type.Item2));
 
         // Numbers on one line, each with how far it is from another set's where one is given.
         internal static string Line(IEnumerable<StatLine> lines, IEnumerable<StatLine> from = null) {

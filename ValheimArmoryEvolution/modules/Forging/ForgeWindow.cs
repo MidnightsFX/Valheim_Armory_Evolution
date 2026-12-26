@@ -101,6 +101,8 @@ namespace ValheimArmoryEvolution.modules.Forging {
         private ILookup<WeaponType, ItemDrop.ItemData> carried;
         private ForgeWork current;
         private bool stale;
+        // Whether the tooltips of the weapons were last written with their details.
+        private bool detailed;
         // The button does something else as soon as its work is done, so a double click would buy that as well.
         private const float WorkPause = 0.5f;
         private float workedAt = -WorkPause;
@@ -276,6 +278,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
             forge.PokeInUse();
             Fit();
             if (stale) { Refresh(); }
+            if (detailed != WeaponTooltip.Detailed) { ShowTooltips(); }
         }
 
         // The window is laid out larger than the smallest screens at the largest GUI scale, where it shrinks to fit.
@@ -420,6 +423,12 @@ namespace ValheimArmoryEvolution.modules.Forging {
                 weaponSlots[i].Button.onClick.RemoveAllListeners();
                 weaponSlots[i].Button.onClick.AddListener(() => Pick(weapon));
             }
+        }
+
+        private void ShowTooltips() {
+            detailed = WeaponTooltip.Detailed;
+            List<ItemDrop.ItemData> weapons = carried[chosen.Type].ToList();
+            for (int i = 0; i < weapons.Count; i++) { UiStyle.Tooltip(weaponSlots[i].gameObject, weapons[i].GetTooltip()); }
         }
 
         private void ShowParts() {

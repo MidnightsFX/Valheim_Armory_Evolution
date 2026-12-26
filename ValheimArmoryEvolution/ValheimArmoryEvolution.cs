@@ -52,6 +52,7 @@ namespace ValheimArmoryEvolution {
             PartRegistry.Register();
             GemMarks.Register();
             WeaponCompiler.Register();
+            WeaponTooltip.Register();
             Digging.Register();
             WeaponItems.Register();
             Earthspirit.Register();
