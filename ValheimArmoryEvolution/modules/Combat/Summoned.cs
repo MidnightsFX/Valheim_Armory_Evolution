@@ -112,9 +112,7 @@ namespace ValheimArmoryEvolution.modules.Combat {
             if (staff.Build.Gem == Gem.None) { return; }
 
             Player owner = Owner;
-            HitData.DamageTypes gem = staff.SummonGem;
-            for (int level = 1; level < Quality; level++) { gem.Add(staff.SummonGemPerLevel); }
-            hit.m_damage.Add(gem);
+            if (WeaponSettings.Stats(staff.Build.Gem).DamageShare is Damages share) { hit.m_damage.Add(share.Of(hit.m_damage)); }
             float perMissing = staff.Shared.m_attack.m_damageMultiplierPerMissingHP;
             if (perMissing > 0f && owner != null) { hit.m_damage.Modify(1f + (owner.GetMaxHealth() - owner.GetHealth()) * perMissing); }
             hit.m_variant = staff.Shared.m_hitVariant;

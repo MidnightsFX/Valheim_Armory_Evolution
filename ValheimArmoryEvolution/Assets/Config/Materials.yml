@@ -320,7 +320,7 @@ Bronze:
     Head:
       Damage: { Blunt: 35 }
       DamagePerLevel: { Blunt: 6 }
-      Stamina: 12
+      Stamina: 10.5
       SecondaryStamina: 22
       ToolTier: 2
       Cost:
@@ -934,7 +934,7 @@ Iron:
     Head:
       Damage: { Blunt: 55 }
       DamagePerLevel: { Blunt: 6 }
-      Stamina: 14.4
+      Stamina: 13
       SecondaryStamina: 23.7
       ToolTier: 2
       Cost:

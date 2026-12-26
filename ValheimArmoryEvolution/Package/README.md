@@ -1,6 +1,6 @@
 # Valheim Armory Evolution
 
-![Weapons changing part by part, then a greatbow being shot][clip]
+![Weapons changing part by part, new attacks and spells, then a greatbow being shot][clip]
 
 ## Don't find your weapon. Forge it.
 

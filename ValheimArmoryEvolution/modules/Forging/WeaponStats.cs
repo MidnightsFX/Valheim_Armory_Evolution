@@ -138,7 +138,8 @@ namespace ValheimArmoryEvolution.modules.Forging {
             (float health, float damage) = Summons.Growth(weapon.Head, quality);
             yield return new StatLine("$vae_stat_summonhealth", weapon.SummonHealth * health, "0");
             yield return new StatLine("$vae_stat_summondamage", weapon.SummonDamage * damage);
-            foreach ((string name, float value) in Values(weapon.SummonGem, weapon.SummonGemPerLevel, quality)) { yield return new StatLine(name, value); }
+            HitData.DamageTypes gem = WeaponSettings.Stats(weapon.Build.Gem)?.DamageShare?.ToGame(weapon.SummonDamage * damage) ?? default;
+            foreach ((string name, float value) in Values(gem, default, quality)) { yield return new StatLine(name, value); }
             yield return new StatLine("$vae_stat_summons", Summons.All[Summons.CallOf(weapon.Head)].MostAt(quality), "0");
         }
 

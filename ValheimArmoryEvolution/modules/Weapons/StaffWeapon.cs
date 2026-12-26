@@ -49,8 +49,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             draft.Shared.m_skillType = Skills.SkillType.ElementalMagic;
             draft.Shared.m_startEffect = spell.StartEffect;
             draft.Shared.m_triggerEffect = spell.TriggerEffect;
-            draft.Shared.m_damages = Damage(spell.Element, blow, core.Damage * style.Damage, draft.Gem?.Damage, style.GemShare);
-            draft.Shared.m_damagesPerLevel = Damage(spell.Element, blow, core.DamagePerLevel * style.Damage, draft.Gem?.DamagePerLevel, style.GemShare);
+            draft.Shared.m_damages = Damage(draft, spell.Element, blow, core.Damage * style.Damage);
+            draft.Shared.m_damagesPerLevel = Damage(draft, spell.Element, blow, core.DamagePerLevel * style.Damage);
             draft.Shared.m_attack = spell.Attack.Clone();
             SetCost(draft, draft.Shared.m_attack, core.Stamina, core.Eitr);
             SetGem(draft, draft.Shared.m_attack);

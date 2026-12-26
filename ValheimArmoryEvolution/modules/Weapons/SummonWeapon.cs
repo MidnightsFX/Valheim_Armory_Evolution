@@ -43,8 +43,6 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             weapon.Head = HeadOf(build.Lead.Style);
             weapon.SummonHealth = idol.Health * draft.Style.Health;
             weapon.SummonDamage = idol.Damage * draft.Style.Damage;
-            weapon.SummonGem = draft.Gem?.Damage?.ToGame(draft.Style.GemShare) ?? default;
-            weapon.SummonGemPerLevel = draft.Gem?.DamagePerLevel?.ToGame(draft.Style.GemShare) ?? default;
 
             Attack attack = draft.Shared.m_attack = draft.Vanilla.m_attack.Clone();
             attack.m_attackProjectile = Summons.Call;

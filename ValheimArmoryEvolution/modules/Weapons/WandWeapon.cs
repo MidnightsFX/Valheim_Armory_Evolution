@@ -36,8 +36,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             shared.m_startEffect = Spells.Of(draft.Vanilla.m_startEffect, element);
             shared.m_triggerEffect = Spells.Of(draft.Vanilla.m_triggerEffect, element);
             HitData.DamageType blow = Wands.All[shape].Blow;
-            shared.m_damages = Damage(element, blow, core.Damage * style.Damage, draft.Gem?.Damage, style.GemShare);
-            shared.m_damagesPerLevel = Damage(element, blow, core.DamagePerLevel * style.Damage, draft.Gem?.DamagePerLevel, style.GemShare);
+            shared.m_damages = Damage(draft, element, blow, core.Damage * style.Damage);
+            shared.m_damagesPerLevel = Damage(draft, element, blow, core.DamagePerLevel * style.Damage);
             shared.m_attack = Wands.AttackOf(shape, element, charged: false);
             shared.m_secondaryAttack = Wands.AttackOf(shape, element, charged: true);
             SetCost(draft, shared.m_attack, core.Stamina, core.Eitr);

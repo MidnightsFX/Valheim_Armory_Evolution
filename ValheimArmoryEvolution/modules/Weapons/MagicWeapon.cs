@@ -66,15 +66,16 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         }
 
         // Half of it a blow, as spirit alone leaves most of what lives unharmed. Pieces of a spell do too little for whole numbers.
-        protected static HitData.DamageTypes Damage(Element element, HitData.DamageType blow, float total, Damages gem, float gemShare) {
+        protected static HitData.DamageTypes Damage(WeaponDraft draft, Element element, HitData.DamageType blow, float total) {
             float half = Mathf.Round(total * 5f) / 10f;
-            HitData.DamageTypes damage = gem?.ToGame(gemShare) ?? default;
+            HitData.DamageTypes damage = default;
             switch (blow) {
                 case HitData.DamageType.Slash: damage.m_slash += half; break;
                 case HitData.DamageType.Pierce: damage.m_pierce += half; break;
                 default: damage.m_blunt += half; break;
             }
             Spells.Add(ref damage, element, half);
+            draft.AddGemDamage(ref damage);
             damage.m_slash = Tenths(damage.m_slash);
             damage.m_pierce = Tenths(damage.m_pierce);
             damage.m_blunt = Tenths(damage.m_blunt);

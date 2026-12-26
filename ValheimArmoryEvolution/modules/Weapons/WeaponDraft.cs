@@ -57,10 +57,14 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             Shared.m_damages = Rounded(damage, Style.Damage, Style.Chop, Style.Mining);
             // The game's battleaxes gain half a point of chop a level.
             Shared.m_damagesPerLevel = Rounded(perLevel, chopStep: 0.5f);
-            if (Gem?.Damage != null) { Shared.m_damages.Add(Gem.Damage.ToGame()); }
-            if (Gem?.DamagePerLevel != null) { Shared.m_damagesPerLevel.Add(Gem.DamagePerLevel.ToGame()); }
+            AddGemDamage(ref Shared.m_damages);
+            AddGemDamage(ref Shared.m_damagesPerLevel);
             Shared.m_attackForce = Mathf.Round(end.Knockback * Style.Knockback);
             Shared.m_backstabBonus = Tenths(end.Backstab * Style.Backstab);
+        }
+
+        internal void AddGemDamage(ref HitData.DamageTypes damage) {
+            if (Gem?.DamageShare != null) { damage.Add(Gem.DamageShare.Of(damage)); }
         }
 
         internal void SetBlock(float block, float blockPerLevel, float deflection, float deflectionPerLevel, float parry) {

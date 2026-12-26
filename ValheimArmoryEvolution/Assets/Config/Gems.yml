@@ -3,8 +3,8 @@
 #
 # One gem fits in any weapon, but not in a shield, a blood relic or a focus.
 #   Item      Prefab name of the item that is set in the weapon. Taking the gem out gives it back.
-#   Damage    Damage added to every hit: Slash, Pierce, Blunt, Fire, Frost, Lightning, Poison, Spirit.
-#   DamagePerLevel  Added to Damage for each quality level above the first.
+#   DamageShare  Damage added to every hit, as a share of what the hit does without the gem; 0.15 is 15%. By kind: Slash, Pierce,
+#                Blunt, Fire, Frost, Lightning, Poison, Spirit. A shot counts its arrow or bolt.
 #   Stamina   Multiplies the stamina attacks cost; 1 changes nothing.
 #   DamagePerMissingHealth  Extra damage for each point of health you are missing; 0.002 is 0.2%.
 #   SparkChance             Chance that a hit releases the lightning of the Thundering Nidhogg (red for Thunderblood), 0 - 1.
@@ -28,19 +28,19 @@
 #################################################
 Ruby:
   Item: Ruby
-  Damage: { Fire: 12 }
+  DamageShare: { Fire: 0.1 }
 Amber:
   Item: Amber
   Stamina: 0.85
 Silver:
   Item: Silver
-  Damage: { Spirit: 15 }
+  DamageShare: { Spirit: 0.2 }
 Thunderstone:
   Item: Thunderstone
-  Damage: { Lightning: 8 }
+  DamageShare: { Lightning: 0.1 }
 DragonTear:
   Item: DragonTear
-  Damage: { Frost: 12 }
+  DamageShare: { Frost: 0.12 }
 Wisp:
   Item: Wisp
   Glow: { MistRange: 4, LightRange: 6 }
@@ -49,11 +49,11 @@ Bloodstone:
   DamagePerMissingHealth: 0.002
 Iolite:
   Item: GemstoneBlue
-  Damage: { Lightning: 10 }
+  DamageShare: { Lightning: 0.15 }
   SparkChance: 0.25
 Jade:
   Item: GemstoneGreen
-  Damage: { Poison: 10 }
+  DamageShare: { Poison: 0.2 }
   NatureChance: 0.2
 AncientBlack:
   Item: AncientGemstoneBlack
@@ -69,16 +69,13 @@ AncientPurple:
   GravityMark: { Duration: 8, Interval: 2, PullRange: 6, PullStrength: 100, MostPulled: 8, PullsBosses: false, BlastRange: 3.5, BlastDamage: 30, BlastDamagePerLevel: 5, AffectsTamed: false }
 Frostfire:
   Item: OrbFrostFire
-  Damage: { Fire: 12, Frost: 56 }
-  DamagePerLevel: { Fire: 3, Frost: 3 }
+  DamageShare: { Fire: 0.07, Frost: 0.33 }
 Thunderblood:
   Item: OrbThunderBlood
-  Damage: { Lightning: 55 }
-  DamagePerLevel: { Lightning: 5 }
+  DamageShare: { Lightning: 0.32 }
   DamagePerMissingHealth: 0.002
   SparkChance: 0.25
 Earthspirit:
   Item: VAE_OrbEarthspirit
-  Damage: { Fire: 12, Poison: 56 }
-  DamagePerLevel: { Fire: 3, Poison: 3 }
+  DamageShare: { Fire: 0.07, Poison: 0.44 }
   NatureChance: 0.25

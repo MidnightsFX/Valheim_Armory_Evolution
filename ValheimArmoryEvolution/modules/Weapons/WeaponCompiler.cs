@@ -14,10 +14,9 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         // What a spell leaves where it hits, by chance, which for other weapons is the attack's.
         internal UnityEngine.GameObject Spark;
         internal float SparkChance;
-        // Of a staff that summons: its head, how strong one creature is, and what its gem adds to each hit of one.
+        // Of a staff that summons: its head and how strong one creature is.
         internal SummonIdol Head;
         internal float SummonHealth, SummonDamage;
-        internal HitData.DamageTypes SummonGem, SummonGemPerLevel;
         // Null for all but a relic.
         internal RelicPower Relic;
         // Null for all but a focus.

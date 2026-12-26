@@ -28,6 +28,27 @@ namespace ValheimArmoryEvolution.modules.Combat {
             }
         }
 
+        // The game adds the arrow or bolt to what the weapon does, which already has the gem's share of the weapon's own. The hit
+        // has been weakened by a short draw by now, so the arrow counts for as much of it as it brought. Arrows that split hand
+        // the whole hit on to their pieces, which are set up the same way but not by a shot.
+        private static bool shooting;
+
+        [HarmonyPatch(typeof(Attack), nameof(Attack.FireProjectileBurst))]
+        private static class Attack_FireProjectileBurst {
+            private static void Prefix() => shooting = true;
+            private static void Finalizer() => shooting = false;
+        }
+
+        [HarmonyPatch(typeof(Projectile), nameof(Projectile.Setup))]
+        private static class Projectile_Setup {
+            private static void Prefix(HitData hitData, ItemDrop.ItemData item, ItemDrop.ItemData ammo) {
+                if (shooting == false || hitData == null || ammo == null || WeaponItems.TryGetBuild(item, out WeaponBuild build) == false || build.Gem == Gem.None) { return; }
+                if (WeaponSettings.Stats(build.Gem).DamageShare is not Damages share) { return; }
+                float arrow = ammo.GetDamage().GetTotalDamage(), whole = arrow + item.GetDamage().GetTotalDamage();
+                if (whole > 0f) { hitData.m_damage.Add(share.ToGame(hitData.m_damage.GetTotalDamage() * arrow / whole)); }
+            }
+        }
+
         // The game's own reasons not to run, all but the bow.
         private static bool MayRun(Humanoid holder, Vector3 moveDir) {
             return holder.m_run && moveDir.magnitude >= 0.1f && holder.IsCrouching() == false && holder.IsEncumbered() == false && holder.InDodge() == false && holder.IsBlocking() == false;

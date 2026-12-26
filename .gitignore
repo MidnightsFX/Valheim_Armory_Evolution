@@ -378,8 +378,6 @@ Environment.props
 # the asset bundle, built from VAEUnity by ArtSource/build_bundle.ps1
 /ValheimArmoryEvolution/Assets/vae
 
-# pictures of the parts to look at, which nothing reads
-/ArtSource/Sheets/
-
-# sculpting alphas from asset packs, which may not be shared
-/ArtSource/Ornaments/
+# the art's scripts and the guide to the mod's insides, which are kept private
+/ArtSource/
+/ADDING_WEAPONS.md

@@ -14,6 +14,9 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             m_fire = Fire * factor, m_frost = Frost * factor, m_lightning = Lightning * factor,
             m_poison = Poison * factor, m_spirit = Spirit * factor,
         };
+
+        // These as shares of a hit, whose chop and mining hurt nothing alive.
+        internal HitData.DamageTypes Of(HitData.DamageTypes hit) => ToGame(hit.GetTotalDamage() - hit.m_chop - hit.m_pickaxe);
     }
 
     internal class PartCost {
