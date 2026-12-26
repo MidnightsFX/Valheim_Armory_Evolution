@@ -28,11 +28,11 @@ namespace ValheimArmoryEvolution.modules.Combat {
         private static readonly Dictionary<SpellPattern, (string Staff, string Swing, string Projectile)> patterns = new Dictionary<SpellPattern, (string, string, string)> {
             { SpellPattern.Orb, ("StaffFireball", "staff_fireball", "staff_fireball_projectile") },
             { SpellPattern.Shard, ("StaffIceShards", "staff_rapidfire", "staff_iceshard_projectile") },
-            { SpellPattern.Cluster, ("StaffClusterbomb", "staff_fireball", "staff_clusterbombstaff_projectile") },
-            { SpellPattern.Fan, ("StaffLightning", "staff_thrust", "staff_lightning_projectile") },
+            { SpellPattern.Cluster, ("StaffClusterbomb", "staff_hurl", "staff_clusterbombstaff_projectile") },
+            { SpellPattern.Fan, ("StaffLightning", "staff_sweep", "staff_lightning_projectile") },
             { SpellPattern.Eye, ("StaffThunderBlood", "staff_thunder", "staff_thunderblood_projectile") },
             { SpellPattern.Ring, ("StaffOrbofAhri", "staff_thrust", "staff_OrbofAhri_projectile") },
-            { SpellPattern.Brooding, ("StaffFireball", "staff_fireball", "staff_fireball_projectile") },
+            { SpellPattern.Brooding, ("StaffFireball", "staff_toss", "staff_fireball_projectile") },
         };
         private static readonly Dictionary<Element, Color> colors = new Dictionary<Element, Color> {
             { Element.Fire, new Color(1f, 0.42f, 0.08f) }, { Element.Spirit, new Color(0.4f, 1f, 0.78f) }, { Element.Lightning, new Color(0.55f, 0.5f, 1f) },
@@ -61,6 +61,8 @@ namespace ValheimArmoryEvolution.modules.Combat {
             ItemDrop.ItemData.SharedData staff = WeaponItems.SharedOf(patterns[pattern].Staff);
             Attack attack = staff.m_attack.Clone();
             attack.m_attackAnimation = patterns[pattern].Swing;
+            // The game's ball is cast by two moves in turn, the mod's own by one.
+            if (OwnMoves.Has(attack.m_attackAnimation)) { attack.m_attackChainLevels = 0; }
             attack.m_attackProjectile = pattern == SpellPattern.Brooding ? Threads.Ball(element) : Of(patterns[pattern].Projectile, element);
             attack.m_startEffect = Of(attack.m_startEffect, element);
             attack.m_triggerEffect = Of(attack.m_triggerEffect, element);

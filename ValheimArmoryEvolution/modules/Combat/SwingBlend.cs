@@ -57,13 +57,40 @@ namespace ValheimArmoryEvolution.modules.Combat {
             Add("dualaxes_secondary", "DualAxes_secondary", 0.25f);
         }
 
-        internal static float Pace(string animation) => swings.TryGetValue(animation, out (int State, float Seconds, float Pace) swing) ? swing.Pace : 1f;
+        // As it is seen, in seconds, for the mod's own swings.
+        private const float Blend = 0.25f;
+        // These begin in the pose the swing before them ends in, and are well on their way by the end of the longer blend, which would
+        // cut across a turn or a lift.
+        private const float ShortBlend = 0.1f;
+        private static readonly HashSet<string> continuing = new HashSet<string> { "atgeir_wheel", "greatsword_hook", "greatsword_cleave", "greatsword_turn", "battleaxe_eight1", "battleaxe_heave", "battleaxe_reap",
+            "sledge_underswing", "sledge_pick", "sledge_spin" };
+
+        // What else can follow one of the mod's own swings, with the game's own blends. The game lets these break into the way
+        // out of its attacks, but not out of the shovel's, which the mod's swings play in: they would wait until it is over, and
+        // a combo would begin again meanwhile.
+        private static readonly Dictionary<string, (int State, float Seconds)> followers = new Dictionary<string, (int, float)> {
+            { "battleaxe_attack1", (Animator.StringToHash("battleaxe_attack 1"), 0.3f) }, { "battleaxe_attack2", (Animator.StringToHash("battleaxe_attack 2"), 0.3f) },
+            { "swing_pickaxe", (Animator.StringToHash("swing_pickaxe"), 0.4f) }, { "dual_knives_secondary", (Animator.StringToHash("dual knives secondary"), 0.25f) },
+            { "spear_throw", (Animator.StringToHash("spear_throw"), 0.1f) }, { "throw_bomb", (Animator.StringToHash("throw_bomb"), 0.1f) },
+            { "dodge", (Animator.StringToHash("Dodge"), 0.2f) }, { "jump", (Animator.StringToHash("Jump"), 0.1f) }, { "stagger", (Animator.StringToHash("Stagger"), 0f) },
+        };
+
+        internal static float Pace(string animation) {
+            return swings.TryGetValue(animation, out (int State, float Seconds, float Pace) swing) ? swing.Pace : OwnMoves.Has(animation) ? OwnMoves.Pace(animation) : 1f;
+        }
 
         [HarmonyPatch(typeof(ZSyncAnimation), nameof(ZSyncAnimation.RPC_SetTrigger))]
         private static class ZSyncAnimation_RPC_SetTrigger {
             private static bool Prefix(ZSyncAnimation __instance, string name) {
-                if (swings.TryGetValue(name, out (int State, float Seconds, float Pace) swing) == false || __instance.TryGetComponent(out Player player) == false
-                    || IsOurs(player.m_visEquipment) == false || __instance.m_animator.HasState(0, swing.State) == false) { return true; }
+                if (__instance.TryGetComponent(out Player player) == false) { return true; }
+                (int State, float Seconds, float Pace) swing;
+                if (OwnMoves.Has(name)) {
+                    if (OwnMoves.TryPrepare(__instance.m_animator, name, out int state) == false) { return true; }
+                    swing = (state, (continuing.Contains(name) ? ShortBlend : Blend) * OwnMoves.Pace(name), OwnMoves.Pace(name));
+                } else if (followers.TryGetValue(name, out (int State, float Seconds) follower) && OwnMoves.Leaving(__instance.m_animator)) {
+                    __instance.m_animator.CrossFadeInFixedTime(follower.State, follower.Seconds, 0, 0f);
+                    return false;
+                } else if (swings.TryGetValue(name, out swing) == false || IsOurs(player.m_visEquipment) == false || __instance.m_animator.HasState(0, swing.State) == false) { return true; }
                 __instance.m_animator.CrossFadeInFixedTime(swing.State, swing.Seconds, 0, 0f);
                 // The others get the speed from the player's own game.
                 if (player.IsOwner()) { player.m_animEvent.Speed(swing.Pace); }

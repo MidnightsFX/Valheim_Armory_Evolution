@@ -281,7 +281,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             private static void Postfix(Player __instance) {
                 foreach ((string mod, string weapon, Moveset moves) in unplayed) {
                     IEnumerable<string> names = (moves.Combo ?? new List<Swing>()).Append(moves.Secondary).Where(swing => swing != null).Select(swing => swing.Animation).Distinct();
-                    foreach (string name in names.Where(name => __instance.m_zanim.HasParameter(name, AnimatorControllerParameterType.Trigger) == false)) {
+                    foreach (string name in names.Where(name => OwnMoves.Has(name) == false && __instance.m_zanim.HasParameter(name, AnimatorControllerParameterType.Trigger) == false)) {
                         Logger.LogWarning($"{mod} swings its {weapon} with the animation '{name}', which the game does not have, so that swing does nothing.");
                     }
                 }

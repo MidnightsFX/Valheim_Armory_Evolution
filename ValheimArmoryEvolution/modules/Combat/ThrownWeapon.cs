@@ -19,8 +19,16 @@ namespace ValheimArmoryEvolution.modules.Combat {
 
         private static readonly Dictionary<(WeaponType, PartMaterial), GameObject> prefabs = new Dictionary<(WeaponType, PartMaterial), GameObject>();
 
+        // Level for an axe thrown from the side: the head goes round from the right.
+        private const string Sidearm = "throw_sidearm";
+        private static readonly Quaternion level = Quaternion.AngleAxis(-90f, Vector3.forward);
+        // The game starts every throw at the height of the shoulders. This one is seen to leave the lower hand, and to rise from
+        // there within so many seconds.
+        private const float Lower = 0.35f, Rising = 0.15f;
+
         private Transform turned;
-        private float angle;
+        private Quaternion lie = Quaternion.identity;
+        private float angle, low;
 
         internal static GameObject Prefab(WeaponBuild build) => prefabs[(build.Type, build.Lead.Material)];
 
@@ -46,6 +54,7 @@ namespace ValheimArmoryEvolution.modules.Combat {
             // Head up and edge ahead, turning round a point just below the head.
             turned = new GameObject("turned").transform;
             turned.SetParent(transform, false);
+            if (MovesetSettings.Of(build)?.Secondary.Animation == Sidearm) { (lie, low) = (level, Lower); }
             weapon.transform.SetParent(turned, false);
             Quaternion upright = Quaternion.LookRotation(Vector3.up, Vector3.right);
             weapon.transform.SetLocalPositionAndRotation(upright * Vector3.forward * -(weapon.Tip * 0.75f), upright);
@@ -54,7 +63,9 @@ namespace ValheimArmoryEvolution.modules.Combat {
         private void Update() {
             if (turned == null) { return; }
             angle += Turning * Time.deltaTime;
-            turned.localRotation = Quaternion.AngleAxis(angle, Vector3.right);
+            low = Mathf.MoveTowards(low, 0f, Lower / Rising * Time.deltaTime);
+            turned.localPosition = Vector3.down * low;
+            turned.localRotation = lie * Quaternion.AngleAxis(angle, Vector3.right);
         }
 
         // Only the thrower's game runs this, before the first frame it is seen in.

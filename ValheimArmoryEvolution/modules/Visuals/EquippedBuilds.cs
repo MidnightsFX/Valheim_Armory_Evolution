@@ -1,5 +1,6 @@
 using HarmonyLib;
 using UnityEngine;
+using ValheimArmoryEvolution.modules.Combat;
 using ValheimArmoryEvolution.modules.Weapons;
 
 namespace ValheimArmoryEvolution.modules.Visuals {
@@ -23,9 +24,11 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         private readonly GameObject[] instances = new GameObject[4];
         private readonly WeaponAssembler[] weapons = new WeaponAssembler[4];
 
+        private static readonly int attack = Animator.StringToHash("attack");
         private Animator animator;
         private Hold turning;
         private float turned;
+        private float swung, swingGoal;
 
         private static EquippedBuilds Of(VisEquipment equipment) {
             return equipment.TryGetComponent(out EquippedBuilds builds) ? builds : equipment.gameObject.AddComponent<EquippedBuilds>();
@@ -83,7 +86,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             if (HoldOf(Slot.RightBack) is Hold back) { weapons[(int)Slot.RightBack].transform.localRotation = back.OnBack; }
             Hold hold = HoldOf(Slot.Right);
             if (hold != turning) {
-                turning = hold;
+                (turning, swung) = (hold, 0f);
                 turned = hold?.Rest ?? 0f;
             }
             if (hold == null) { return; }
@@ -93,7 +96,9 @@ namespace ValheimArmoryEvolution.modules.Visuals {
                 // Epic Loot hides the player's own body while it shows another in its place.
                 if (animator.isActiveAndEnabled == false) { return; }
                 AnimatorStateInfo playing = animator.IsInTransition(0) ? animator.GetNextAnimatorStateInfo(0) : animator.GetCurrentAnimatorStateInfo(0);
-                goal = hold.For(playing.shortNameHash);
+                goal = hold.For(OwnMoves.Playing(animator, playing.shortNameHash));
+                // One swing ends a moment before the next begins, and the weapon would flick towards its rest in between.
+                if (playing.tagHash == attack) { (swung, swingGoal) = (Time.time, goal); } else if (Time.time - swung < 0.1f) { goal = swingGoal; }
             }
             turned = Mathf.MoveTowards(turned, goal, hold.Speed * Time.deltaTime);
             weapons[(int)Slot.Right].transform.localRotation = hold.Turned(turned);

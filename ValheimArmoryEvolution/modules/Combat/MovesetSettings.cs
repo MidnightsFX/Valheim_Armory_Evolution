@@ -56,7 +56,7 @@ namespace ValheimArmoryEvolution.modules.Combat {
             return WeaponItems.TryGetBuild(character.m_rightItem, out WeaponBuild build) ? Of(build) : null;
         }
 
-        private static Moveset Of(WeaponBuild build) => build.Definition is MeleeWeapon ? settings.Weapons[build.Type.ToString()][build.Component(0).Shapes[build.Lead.Style]] : null;
+        internal static Moveset Of(WeaponBuild build) => build.Definition is MeleeWeapon ? settings.Weapons[build.Type.ToString()][build.Component(0).Shapes[build.Lead.Style]] : null;
 
         private static PairWeight Weight(ItemDrop.ItemData weapon) {
             if (WeaponItems.TryGetBuild(weapon, out WeaponBuild build) && Of(build)?.Weight is PairWeight shape) { return shape; }

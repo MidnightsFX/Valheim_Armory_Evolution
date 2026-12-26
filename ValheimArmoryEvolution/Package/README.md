@@ -4,10 +4,10 @@
 
 ## Don't find your weapon. Forge it.
 
-**27 weapon types. 710 part shapes. 30,969,356,209,664 weapons.** Make something fun.
+**27 weapon types. 710 part shapes. 52,306 weapon shapes, 30 trillion ways to craft them together.** Make something fun.
 
 - **Everything from knives to sledges** Swords, axes, throwing axes, maces, knives, fist weapons, spears, atgeirs, greatswords, battleaxes, sledges and pickaxes, four kinds of shield, three sizes of bow and crossbow, staffs, summoning staffs and wands, and blood relics and elemental foci for your off hand.
-- **Piece by piece** A longer blade reaches further, a heavy head hits harder, a light grip saves your breath. The shape decides how you swing.
+- **Piece by piece** A longer blade reaches further, a heavy head hits harder, a light grip saves your stamina. The shape decides how you swing, with more than 50 new moves.
 - **Pickaxes that mine their own way** Dig wide, strike twice with every swing, crack several rocks at once, or clear a vein without a hole in the ground.
 - **Custom Effects** Many ways to enhance your weapon, whatever your playstyle.
 - **Dynamic dualwielding** Any two one-handed weapons, vanilla, forged or from other mods, combos change depending on the weapons.

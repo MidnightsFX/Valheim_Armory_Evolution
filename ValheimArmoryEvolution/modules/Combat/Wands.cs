@@ -25,11 +25,11 @@ namespace ValheimArmoryEvolution.modules.Combat {
         internal static readonly Dictionary<WandCore, WandRule> All = new Dictionary<WandCore, WandRule> {
             { WandCore.Fang, new WandRule { Blow = HitData.DamageType.Pierce, Move = "knife_stab", Combo = 3, Charged = "sword_secondary" } },
             { WandCore.Whip, new WandRule { Blow = HitData.DamageType.Slash, Move = "swing_longsword", Combo = 2, Charged = "swing_longsword1", Pace = 0.4f, ChargedDamage = 1.5f } },
-            { WandCore.Maw, new WandRule { Move = "staff_thrust", Charged = "sword_secondary", ChargedDamage = 5f, ChargedCost = 10f } },
+            { WandCore.Maw, new WandRule { Move = "wand_grasp", Charged = "sword_secondary", ChargedDamage = 5f, ChargedCost = 10f } },
             { WandCore.Toad, new WandRule { Move = "throw_bomb", Charged = "mace_secondary", ChargedDamage = 1.8f } },
             { WandCore.Swarm, new WandRule { Move = "swing_longsword", Combo = 2, Charged = "staff_thunder", ChargedDamage = 1f } },
-            { WandCore.Fork, new WandRule { Move = "staff_thrust", Charged = "sword_secondary" } },
-            { WandCore.Thread, new WandRule { Blow = HitData.DamageType.Pierce, Move = "staff_thrust", Charged = "sword_secondary", ChargedDamage = 1.5f } },
+            { WandCore.Fork, new WandRule { Move = "wand_flick", Charged = "sword_secondary" } },
+            { WandCore.Thread, new WandRule { Blow = HitData.DamageType.Pierce, Move = "wand_winding", Charged = "sword_secondary", ChargedDamage = 1.5f } },
         };
         // A pool's every second, of the glob's hit. What a fork does to each it jumps to, of the one before.
         private const float PoolShare = 0.3f, JumpShare = 0.65f;
@@ -331,7 +331,8 @@ namespace ValheimArmoryEvolution.modules.Combat {
             if (attack.m_perBurstResourceUsage) {
                 if (held != attack) {
                     held = attack;
-                    attack.m_animEvent.Speed(0.02f);
+                    // The game sets anything slower than 0.01 back to full speed.
+                    attack.m_animEvent.Speed(0.012f);
                 }
                 attack.m_character.m_lastCombatTimer = 0f;
                 float stamina = attack.GetAttackStamina(), eitr = attack.GetAttackEitr();

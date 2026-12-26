@@ -84,3 +84,6 @@ crashlytics-build.properties
 
 # AssetBundles (manual copy these)
 /[Aa]ssetBundles*
+
+# Animations made with a store pack's clips (dont distribute the sources!)
+/[Aa]ssets/VAE/Bundle/Animations/**

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using ValheimArmoryEvolution.modules.Combat;
 
 namespace ValheimArmoryEvolution.modules.Visuals {
 
@@ -10,6 +11,8 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         // The swings that have both hands on the shaft from beginning to end. The others let go of it on purpose.
         private static readonly HashSet<int> held = new HashSet<int>(new[] {
             "atgeir_attack 0", "atgeir_attack 1", "atgeir_attack 2", "swing_greatsword 0", "swing_greatsword 1", "swing_greatsword 2",
+            "atgeir_catch", "atgeir_reap", "atgeir_pull", "greatsword_hook", "greatsword_half", "greatsword_turn",
+            "battleaxe_eight0", "battleaxe_eight1", "battleaxe_turnabout", "pickaxe_peck", "pickaxe_heave", "pickaxe_rake",
         }.Select(Animator.StringToHash));
         // What may follow a swing with both hands still on the shaft: standing, walking and running are all "Movement".
         private static readonly int movement = Animator.StringToHash("Movement"), jump = Animator.StringToHash("Jump");
@@ -26,8 +29,8 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         private float last, lastTurn;
 
         protected override void Pose() {
-            bool blending = animator.IsInTransition(0), from = held.Contains(animator.GetCurrentAnimatorStateInfo(0).shortNameHash);
-            bool into = blending && held.Contains(animator.GetNextAnimatorStateInfo(0).shortNameHash);
+            bool blending = animator.IsInTransition(0), from = Held(animator.GetCurrentAnimatorStateInfo(0));
+            bool into = blending && Held(animator.GetNextAnimatorStateInfo(0));
             Transform palm = equipment.m_leftHand;
             Vector3 along = transform.forward;
             float Turn() => Vector3.Angle(palm.forward, along);
@@ -49,6 +52,8 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             }
             if (into == false) { (last, lastTurn) = (Beside().magnitude, Turn()); }
         }
+
+        private bool Held(AnimatorStateInfo state) => held.Contains(OwnMoves.Playing(animator, state.shortNameHash));
 
         // Where the shaft is out of the arm's reach, the right hand brings it closer.
         private void Reach(Vector3 goal) {

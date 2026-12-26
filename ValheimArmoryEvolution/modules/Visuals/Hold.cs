@@ -14,13 +14,13 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         private static readonly Vector3 leanAxis = Vector3.Cross(Vector3.forward, slant).normalized;
 
         internal static readonly Hold Leaning = new Hold(leanAxis, rest: lean, back: lean, speed: 250f, InSwings(0f,
-            "battleaxe_attack 0", "battleaxe_attack 1", "battleaxe_attack 2", "battleaxe_powerattack", "swing_greatsword 0", "swing_greatsword 1", "swing_greatsword 2", "greatsword_secondary"));
+            "battleaxe_attack 0", "battleaxe_attack 1", "battleaxe_attack 2", "battleaxe_powerattack", "swing_greatsword 0", "swing_greatsword 1", "swing_greatsword 2", "greatsword_secondary", "atgeir_reap", "atgeir_wheel"));
         internal static readonly Hold Straight = new Hold(leanAxis, rest: 0f, back: 0f, speed: 250f, InSwings(lean,
-            "atgeir_attack 0", "atgeir_attack 1", "atgeir_attack 2", "atgeir_secondary"));
+            "atgeir_attack 0", "atgeir_attack 1", "atgeir_attack 2", "atgeir_secondary", "greatsword_half"));
         // The game holds its spears point down and has made these two for that, and its long thrust ends with the sword it was
         // made for pointing up. A spear has to be round before a stab lands.
         internal static readonly Hold PointForward = new Hold(Vector3.up, rest: 0f, back: 180f, speed: 1500f, new Dictionary<int, float> {
-            { Animator.StringToHash("spear_poke"), 180f }, { Animator.StringToHash("spear_throw"), 180f }, { Animator.StringToHash("sword_secondary"), 28f },
+            { Animator.StringToHash("spear_poke"), 180f }, { Animator.StringToHash("spear_throw"), 180f }, { Animator.StringToHash("spear_overhand"), 180f }, { Animator.StringToHash("sword_secondary"), 28f },
         });
 
         private readonly Vector3 axis;
