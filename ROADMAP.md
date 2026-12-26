@@ -1,9 +1,5 @@
 # Roadmap
 
-## Before the first release
-
-- Play beside another dual wielding mod.
-
 ## Later
 
 - Improve controller support.
