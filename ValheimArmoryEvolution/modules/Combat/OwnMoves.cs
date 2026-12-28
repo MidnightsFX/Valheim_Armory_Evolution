@@ -32,6 +32,13 @@ namespace ValheimArmoryEvolution.modules.Combat {
 
         internal static float Pace(string name) => Clips[name].Pace;
 
+        // How far forward it carries the player, in metres. A clip holds it for a body of size one, and its end is blended away.
+        internal static float Way(string name) => Clips[name].Clip.averageSpeed.z * Clips[name].Clip.length * (Player.m_localPlayer == null ? 1f : Player.m_localPlayer.m_animator.humanScale) - BlendedAway;
+        // Measured in game.
+        private const float BlendedAway = 0.4f;
+
+        internal static int Hits(string name) => Clips[name].Clip.events.Count(e => e.functionName == nameof(CharacterAnimEvent.Hit));
+
         // The state that plays it, once its clip is in there.
         internal static bool TryPrepare(Animator animator, string name, out int state) {
             state = 0;

@@ -49,12 +49,9 @@ namespace ValheimArmoryEvolution.modules.Forging {
             foreach ((string name, float value) in Values(shared.m_damages, shared.m_damagesPerLevel, quality)) { yield return new StatLine(name, value); }
             foreach (StatLine line in Works(weapon.Build.Definition, shared.m_toolTier)) { yield return line; }
             yield return new StatLine("$item_staminause", shared.m_attack.m_attackStamina, lowerIsBetter: true);
-            yield return new StatLine("$vae_stat_secondary", shared.m_secondaryAttack.m_attackStamina, lowerIsBetter: true);
-            if (shared.m_secondaryAttack.m_attackType == Attack.AttackType.Projectile) {
-                // Without what only trees take.
-                float whole = Values(shared.m_damages, shared.m_damagesPerLevel, quality).Sum(type => type.Item2) - shared.m_damages.m_chop - shared.m_damagesPerLevel.m_chop * (quality - 1);
-                yield return new StatLine("$vae_stat_throw", whole * shared.m_secondaryAttack.m_damageMultiplier, "0");
-            }
+            bool lunges = weapon.Build.Definition is MeleeWeapon { Lunges: true }, thrown = weapon.Build.Definition is MeleeWeapon { Throwing: not null };
+            yield return new StatLine(lunges ? "$vae_stat_lungestamina" : thrown ? "$vae_stat_throwstamina" : "$vae_stat_secondary", shared.m_secondaryAttack.m_attackStamina, lowerIsBetter: true);
+            foreach (StatLine line in Special(weapon, quality)) { yield return line; }
             yield return new StatLine("$vae_stat_reach", shared.m_attack.m_attackRange, "0.# m");
             yield return new StatLine("$item_blockarmor", shared.m_blockPower + shared.m_blockPowerPerLevel * (quality - 1));
             yield return new StatLine("$item_parrybonus", shared.m_timedBlockBonus, "0.#x");
@@ -63,6 +60,24 @@ namespace ValheimArmoryEvolution.modules.Forging {
             yield return new StatLine("$item_backstab", shared.m_backstabBonus, "0.#x");
             foreach (StatLine line in Striking(weapon.Style)) { yield return line; }
             foreach (StatLine line in Wear(shared, quality)) { yield return line; }
+        }
+
+        // What a throw does, or a lunge.
+        private static IEnumerable<StatLine> Special(CompiledWeapon weapon, int quality) {
+            if (weapon.Build.Definition is not MeleeWeapon melee || (melee.Lunges == false && melee.Throwing == null)) { yield break; }
+            ItemDrop.ItemData.SharedData shared = weapon.Shared;
+            Swing swing = MovesetSettings.Of(weapon.Build).Secondary;
+            // Without what only trees take.
+            float whole = Values(shared.m_damages, shared.m_damagesPerLevel, quality).Sum(type => type.Item2) - shared.m_damages.m_chop - shared.m_damagesPerLevel.m_chop * (quality - 1);
+            float damage = whole * shared.m_secondaryAttack.m_damageMultiplier * swing.Damage;
+            if (melee.Lunges == false) {
+                yield return new StatLine("$vae_stat_throw", damage, "0");
+                yield return new StatLine("$vae_stat_throwspeed", shared.m_secondaryAttack.m_projectileVel, "0.# m/s");
+                yield break;
+            }
+            bool own = OwnMoves.Has(swing.Animation);
+            yield return new StatLine("$vae_stat_lunge", damage * (own ? OwnMoves.Hits(swing.Animation) : 1), "0");
+            if (own) { yield return new StatLine("$vae_stat_lungedistance", OwnMoves.Way(swing.Animation) * weapon.Style.LungeDistance, "0.# m"); }
         }
 
         // What shapes do to a weapon one strikes with that the game's own tooltip says nothing of, as far as they do it. Each is
@@ -77,7 +92,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
         }
 
         internal static string InTooltip(CompiledWeapon weapon, int quality) {
-            IEnumerable<StatLine> lines = weapon.Relic != null ? Working(weapon.Relic, quality) : weapon.Focus != null ? Working(weapon.Focus, quality) : weapon.Build.Definition is SummonWeapon ? Called(weapon, quality) : weapon.Build.Definition is WandWeapon ? Charged(weapon.Shared) : weapon.Build.Definition is MeleeWeapon ? Striking(weapon.Style) : Enumerable.Empty<StatLine>();
+            IEnumerable<StatLine> lines = weapon.Relic != null ? Working(weapon.Relic, quality) : weapon.Focus != null ? Working(weapon.Focus, quality) : weapon.Build.Definition is SummonWeapon ? Called(weapon, quality) : weapon.Build.Definition is WandWeapon ? Charged(weapon.Shared) : weapon.Build.Definition is MeleeWeapon ? Special(weapon, quality).Concat(Striking(weapon.Style)) : Enumerable.Empty<StatLine>();
             return string.Concat(lines.Select(line => $"\n{line.Name}: <color=orange>{Text(line.Value, line.Format)}</color>"));
         }
 
@@ -303,6 +318,9 @@ namespace ValheimArmoryEvolution.modules.Forging {
             if (style.Spread != 0f) { Add(style.Spread < 0f, Text(style.Spread, "+0.#°;-0.#°"), "$vae_effect_spread"); }
             Factor(style.Throw, "$vae_effect_throw");
             Factor(style.ThrowSpeed, "$vae_effect_throwspeed");
+            Factor(style.Lunge, "$vae_effect_lunge");
+            Factor(style.LungeDistance, "$vae_effect_lungedistance");
+            Factor(style.LungeStagger, "$vae_effect_lungestagger");
             Factor(style.Block, "$vae_effect_block");
             Factor(style.Deflection, "$vae_effect_blockforce");
             Factor(style.Parry, "$vae_effect_parry");

@@ -222,6 +222,29 @@ Bronze:
       SecondaryStamina: 10
       ToolTier: 1
       Cost:
+        Bronze: { Amount: 4, PerLevel: 2 }
+    Collar:
+      Block: 12
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Bronze: { Amount: 2, PerLevel: 1 }
+    Shaft:
+      SlotCost: { Fittings: { Bronze: { Amount: 1 } } }
+    Butt:
+      Knockback: 20
+      Backstab: 3
+      Cost:
+        Bronze: { Amount: 1, PerLevel: 1 }
+  ThrowingSpear:
+    Head:
+      Damage: { Pierce: 35 }
+      DamagePerLevel: { Pierce: 6 }
+      Stamina: 8
+      SecondaryStamina: 10
+      ToolTier: 1
+      Cost:
         Bronze: { Amount: 3, PerLevel: 2 }
     Collar:
       Block: 12
@@ -829,6 +852,29 @@ Iron:
         Iron: { Amount: 2, PerLevel: 2 }
       SlotCost: { Fittings: { Iron: { Amount: 1 } }, Mechanism: { Iron: { Amount: 1 } }, Gears: { Iron: { Amount: 2 } } }
   Spear:
+    Head:
+      Damage: { Pierce: 55 }
+      DamagePerLevel: { Pierce: 6 }
+      Stamina: 10.3
+      SecondaryStamina: 12.4
+      ToolTier: 2
+      Cost:
+        Iron: { Amount: 8, PerLevel: 4 }
+    Collar:
+      Block: 21
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Iron: { Amount: 2, PerLevel: 1 }
+    Shaft:
+      SlotCost: { Fittings: { Iron: { Amount: 1 } } }
+    Butt:
+      Knockback: 20
+      Backstab: 3
+      Cost:
+        Iron: { Amount: 2, PerLevel: 1 }
+  ThrowingSpear:
     Head:
       Damage: { Pierce: 55 }
       DamagePerLevel: { Pierce: 6 }
@@ -1454,6 +1500,30 @@ Silver:
       SecondaryStamina: 14.9
       ToolTier: 3
       Cost:
+        Silver: { Amount: 6, PerLevel: 3 }
+        WolfFang: { Amount: 4, PerLevel: 2 }
+    Collar:
+      Block: 30
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Silver: { Amount: 2, PerLevel: 1 }
+    Shaft:
+      SlotCost: { Fittings: { Silver: { Amount: 1 } } }
+    Butt:
+      Knockback: 20
+      Backstab: 3
+      Cost:
+        Silver: { Amount: 1, PerLevel: 1 }
+  ThrowingSpear:
+    Head:
+      Damage: { Pierce: 75 }
+      DamagePerLevel: { Pierce: 6 }
+      Stamina: 12.8
+      SecondaryStamina: 14.9
+      ToolTier: 3
+      Cost:
         Silver: { Amount: 4, PerLevel: 2 }
         WolfFang: { Amount: 4, PerLevel: 2 }
     Collar:
@@ -2071,6 +2141,30 @@ BlackMetal:
         BlackMetal: { Amount: 1, PerLevel: 1 }
       SlotCost: { Fittings: { BlackMetal: { Amount: 1 } }, Mechanism: { BlackMetal: { Amount: 1 } }, Gears: { BlackMetal: { Amount: 2 } } }
   Spear:
+    Head:
+      Damage: { Pierce: 95 }
+      DamagePerLevel: { Pierce: 6 }
+      Stamina: 15.4
+      SecondaryStamina: 19.8
+      ToolTier: 4
+      Cost:
+        BlackMetal: { Amount: 5, PerLevel: 3 }
+        Chain: { Amount: 2, PerLevel: 1 }
+    Collar:
+      Block: 39
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        BlackMetal: { Amount: 2, PerLevel: 2 }
+    Shaft:
+      SlotCost: { Fittings: { BlackMetal: { Amount: 1 } } }
+    Butt:
+      Knockback: 20
+      Backstab: 3
+      Cost:
+        BlackMetal: { Amount: 1, PerLevel: 1 }
+  ThrowingSpear:
     Head:
       Damage: { Pierce: 95 }
       DamagePerLevel: { Pierce: 6 }
@@ -2718,6 +2812,33 @@ Mistlands:
         Iron: { Amount: 1 }
       SlotCost: { Fittings: { Iron: { Amount: 1 }, Eitr: { Amount: 1 } }, Mechanism: { Iron: { Amount: 1 }, Eitr: { Amount: 1 } }, Gears: { Iron: { Amount: 2 }, Eitr: { Amount: 1 } } }
   Spear:
+    Head:
+      Damage: { Pierce: 115 }
+      DamagePerLevel: { Pierce: 6 }
+      Stamina: 18.2
+      SecondaryStamina: 20.5
+      ToolTier: 5
+      Cost:
+        Iron: { Amount: 6, PerLevel: 3 }
+        Eitr: { Amount: 4, PerLevel: 1 }
+        Mandible: { Amount: 2, PerLevel: 1 }
+    Collar:
+      Block: 48
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Iron: { Amount: 2, PerLevel: 1 }
+        Eitr: { Amount: 1 }
+    Shaft:
+      SlotCost: { Fittings: { Iron: { Amount: 1 }, Eitr: { Amount: 1 } } }
+    Butt:
+      Knockback: 20
+      Backstab: 3
+      Cost:
+        Iron: { Amount: 1, PerLevel: 1 }
+        Eitr: { Amount: 1 }
+  ThrowingSpear:
     Head:
       Damage: { Pierce: 115 }
       DamagePerLevel: { Pierce: 6 }
@@ -3377,6 +3498,30 @@ Flametal:
       SecondaryStamina: 21.2
       ToolTier: 5
       Cost:
+        FlametalNew: { Amount: 4, PerLevel: 3 }
+        BonemawSerpentTooth: { Amount: 3, PerLevel: 3 }
+    Collar:
+      Block: 57
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        FlametalNew: { Amount: 2, PerLevel: 2 }
+    Shaft:
+      SlotCost: { Fittings: { FlametalNew: { Amount: 1 } } }
+    Butt:
+      Knockback: 20
+      Backstab: 3
+      Cost:
+        FlametalNew: { Amount: 1, PerLevel: 1 }
+  ThrowingSpear:
+    Head:
+      Damage: { Pierce: 135 }
+      DamagePerLevel: { Pierce: 6 }
+      Stamina: 18.8
+      SecondaryStamina: 21.2
+      ToolTier: 5
+      Cost:
         FlametalNew: { Amount: 3, PerLevel: 3 }
         BonemawSerpentTooth: { Amount: 3, PerLevel: 3 }
     Collar:
@@ -3996,6 +4141,30 @@ Embersteel:
         VAE_Embersteel: { Amount: 1, PerLevel: 1 }
       SlotCost: { Fittings: { VAE_Embersteel: { Amount: 1 } }, Mechanism: { VAE_Embersteel: { Amount: 1 } }, Gears: { VAE_Embersteel: { Amount: 2 } } }
   Spear:
+    Head:
+      Damage: { Pierce: 135 }
+      DamagePerLevel: { Pierce: 6 }
+      Stamina: 18.8
+      SecondaryStamina: 21.2
+      ToolTier: 5
+      Cost:
+        VAE_Embersteel: { Amount: 4, PerLevel: 3 }
+        BonemawSerpentTooth: { Amount: 3, PerLevel: 3 }
+    Collar:
+      Block: 57
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        VAE_Embersteel: { Amount: 2, PerLevel: 2 }
+    Shaft:
+      SlotCost: { Fittings: { VAE_Embersteel: { Amount: 1 } } }
+    Butt:
+      Knockback: 20
+      Backstab: 3
+      Cost:
+        VAE_Embersteel: { Amount: 1, PerLevel: 1 }
+  ThrowingSpear:
     Head:
       Damage: { Pierce: 135 }
       DamagePerLevel: { Pierce: 6 }
@@ -4649,6 +4818,30 @@ Gold:
       Backstab: 3
       Cost:
         Gold: { Amount: 3, PerLevel: 2 }
+  ThrowingSpear:
+    Head:
+      Damage: { Pierce: 170 }
+      DamagePerLevel: { Pierce: 10 }
+      Stamina: 19.5
+      SecondaryStamina: 22
+      ToolTier: 5
+      Cost:
+        VAE_GoldThrowingSpearHead: { Amount: 1 }
+        Gold: { PerLevel: 6 }
+    Collar:
+      Block: 66
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        Gold: { Amount: 4, PerLevel: 2 }
+    Shaft:
+      SlotCost: { Fittings: { Gold: { Amount: 1 } } }
+    Butt:
+      Knockback: 20
+      Backstab: 3
+      Cost:
+        Gold: { Amount: 3, PerLevel: 2 }
   Atgeir:
     Head:
       Damage: { Pierce: 182 }
@@ -5277,6 +5470,13 @@ Wood:
       DurabilityPerLevel: 50
       Cost:
         Wood: { Amount: 10, PerLevel: 5 }
+  ThrowingSpear:
+    Shaft:
+      StaminaFactor: 1.03
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        Wood: { Amount: 10, PerLevel: 5 }
   Atgeir:
     Shaft:
       StaminaFactor: 1.03
@@ -5516,6 +5716,13 @@ Corewood:
       Cost:
         RoundLog: { Amount: 1 }
   Spear:
+    Shaft:
+      StaminaFactor: 1
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        RoundLog: { Amount: 10, PerLevel: 5 }
+  ThrowingSpear:
     Shaft:
       StaminaFactor: 1
       Durability: 100
@@ -5767,6 +5974,13 @@ Finewood:
       DurabilityPerLevel: 50
       Cost:
         FineWood: { Amount: 10, PerLevel: 5 }
+  ThrowingSpear:
+    Shaft:
+      StaminaFactor: 0.94
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        FineWood: { Amount: 10, PerLevel: 5 }
   Atgeir:
     Shaft:
       StaminaFactor: 0.94
@@ -6004,6 +6218,13 @@ AncientBark:
       Cost:
         ElderBark: { Amount: 1 }
   Spear:
+    Shaft:
+      StaminaFactor: 0.97
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        ElderBark: { Amount: 10, PerLevel: 5 }
+  ThrowingSpear:
     Shaft:
       StaminaFactor: 0.97
       Durability: 100
@@ -6280,6 +6501,14 @@ TarredWood:
       Cost:
         Wood: { Amount: 10, PerLevel: 5 }
         Tar: { Amount: 2 }
+  ThrowingSpear:
+    Shaft:
+      StaminaFactor: 0.91
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        Wood: { Amount: 10, PerLevel: 5 }
+        Tar: { Amount: 2 }
   Atgeir:
     Shaft:
       StaminaFactor: 0.91
@@ -6536,6 +6765,13 @@ YggdrasilWood:
       DurabilityPerLevel: 50
       Cost:
         YggdrasilWood: { Amount: 10, PerLevel: 5 }
+  ThrowingSpear:
+    Shaft:
+      StaminaFactor: 0.88
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        YggdrasilWood: { Amount: 10, PerLevel: 5 }
   Atgeir:
     Shaft:
       StaminaFactor: 0.88
@@ -6779,6 +7015,13 @@ Ashwood:
       DurabilityPerLevel: 50
       Cost:
         Blackwood: { Amount: 10, PerLevel: 5 }
+  ThrowingSpear:
+    Shaft:
+      StaminaFactor: 0.85
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        Blackwood: { Amount: 10, PerLevel: 5 }
   Atgeir:
     Shaft:
       StaminaFactor: 0.85
@@ -7016,6 +7259,13 @@ Timberwood:
       Cost:
         Frostwood: { Amount: 1 }
   Spear:
+    Shaft:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        Frostwood: { Amount: 10, PerLevel: 5 }
+  ThrowingSpear:
     Shaft:
       StaminaFactor: 0.82
       Durability: 400
@@ -7893,6 +8143,16 @@ DeerHide:
       SlotCost: { Binding: { DeerHide: { Amount: 1 } } }
     Collar:
       SlotCost: { Binding: { DeerHide: { Amount: 1 } } }
+  ThrowingSpear:
+    Shaft:
+      StaminaFactor: 1.03
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        DeerHide: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Binding: { DeerHide: { Amount: 1 } } }
+    Collar:
+      SlotCost: { Binding: { DeerHide: { Amount: 1 } } }
   Atgeir:
     Collar:
       SlotCost: { Binding: { DeerHide: { Amount: 1 } } }
@@ -8098,6 +8358,16 @@ BearHide:
         BjornHide: { Amount: 2, PerLevel: 1 }
       SlotCost: { Binding: { BjornHide: { Amount: 1 } } }
   Spear:
+    Shaft:
+      StaminaFactor: 1
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        BjornHide: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Binding: { BjornHide: { Amount: 1 } } }
+    Collar:
+      SlotCost: { Binding: { BjornHide: { Amount: 1 } } }
+  ThrowingSpear:
     Shaft:
       StaminaFactor: 1
       Durability: 100
@@ -8321,6 +8591,16 @@ TrollHide:
       SlotCost: { Binding: { TrollHide: { Amount: 1 } } }
     Collar:
       SlotCost: { Binding: { TrollHide: { Amount: 1 } } }
+  ThrowingSpear:
+    Shaft:
+      StaminaFactor: 0.97
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        TrollHide: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Binding: { TrollHide: { Amount: 1 } } }
+    Collar:
+      SlotCost: { Binding: { TrollHide: { Amount: 1 } } }
   Atgeir:
     Collar:
       SlotCost: { Binding: { TrollHide: { Amount: 1 } } }
@@ -8524,6 +8804,16 @@ RedJute:
         JuteRed: { Amount: 2, PerLevel: 1 }
       SlotCost: { Binding: { JuteRed: { Amount: 1 } } }
   Spear:
+    Shaft:
+      StaminaFactor: 0.94
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        JuteRed: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Binding: { JuteRed: { Amount: 1 } } }
+    Collar:
+      SlotCost: { Binding: { JuteRed: { Amount: 1 } } }
+  ThrowingSpear:
     Shaft:
       StaminaFactor: 0.94
       Durability: 100
@@ -8745,6 +9035,16 @@ Linen:
       SlotCost: { Binding: { LinenThread: { Amount: 2 } } }
     Collar:
       SlotCost: { Binding: { LinenThread: { Amount: 2 } } }
+  ThrowingSpear:
+    Shaft:
+      StaminaFactor: 0.91
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        LinenThread: { Amount: 4, PerLevel: 2 }
+      SlotCost: { Binding: { LinenThread: { Amount: 2 } } }
+    Collar:
+      SlotCost: { Binding: { LinenThread: { Amount: 2 } } }
   Atgeir:
     Collar:
       SlotCost: { Binding: { LinenThread: { Amount: 2 } } }
@@ -8948,6 +9248,16 @@ BlueJute:
         JuteBlue: { Amount: 2, PerLevel: 1 }
       SlotCost: { Binding: { JuteBlue: { Amount: 1 } } }
   Spear:
+    Shaft:
+      StaminaFactor: 0.88
+      Durability: 250
+      DurabilityPerLevel: 50
+      Cost:
+        JuteBlue: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Binding: { JuteBlue: { Amount: 1 } } }
+    Collar:
+      SlotCost: { Binding: { JuteBlue: { Amount: 1 } } }
+  ThrowingSpear:
     Shaft:
       StaminaFactor: 0.88
       Durability: 250
@@ -9169,6 +9479,16 @@ MorgenSinew:
       SlotCost: { Binding: { MorgenSinew: { Amount: 1 } } }
     Collar:
       SlotCost: { Binding: { MorgenSinew: { Amount: 1 } } }
+  ThrowingSpear:
+    Shaft:
+      StaminaFactor: 0.85
+      Durability: 300
+      DurabilityPerLevel: 50
+      Cost:
+        MorgenSinew: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Binding: { MorgenSinew: { Amount: 1 } } }
+    Collar:
+      SlotCost: { Binding: { MorgenSinew: { Amount: 1 } } }
   Atgeir:
     Collar:
       SlotCost: { Binding: { MorgenSinew: { Amount: 1 } } }
@@ -9372,6 +9692,16 @@ MooseSinew:
         MooseSinew: { Amount: 2, PerLevel: 1 }
       SlotCost: { Binding: { MooseSinew: { Amount: 1 } } }
   Spear:
+    Shaft:
+      StaminaFactor: 0.82
+      Durability: 400
+      DurabilityPerLevel: 50
+      Cost:
+        MooseSinew: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Binding: { MooseSinew: { Amount: 1 } } }
+    Collar:
+      SlotCost: { Binding: { MooseSinew: { Amount: 1 } } }
+  ThrowingSpear:
     Shaft:
       StaminaFactor: 0.82
       Durability: 400

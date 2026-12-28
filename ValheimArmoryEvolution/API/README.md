@@ -98,7 +98,7 @@ API.AddShape(PluginGUID, new NewShape {
 - **Style**: what the shape changes. `StyleStat` lists everything it can, and which of them multiply and which add.
 - **Looks**: your own for each slot, whatever material is chosen. `Look.Of(prefab)` takes those on your prefab. Left out, the part looks like the chosen material.
 - **Glow**: the shell a gem's glow is drawn on. Left out, one is made from the model.
-- **ForgeLevel**: the station add-on that opens the shape: 1 for none, 2 the Swamp's, 3 the Mountain's, 4 the Plains', 5 the Mistlands', 6 the Ashlands', 7 the Deep North's. Left out, the station makes it without add-ons. Players see a locked shape dimmed, with the add-on it waits for. A material has the same field.
+- **ForgeLevel**: the station add-on that opens the shape: 1 for none, 2 the Swamp's, 3 the Mountain's, 4 the Plains', 5 the Mistlands', 6 the Ashlands', 7 the Deep North's. Left out, the station makes it without add-ons. Players see a locked shape as a ?. A material has the same field, and one that is found but locked shows only its picture and name, dimmed. Neither tells which add-on it waits for.
 - **Fits**: the shape yours is outlined like. A bow's tips and wraps are modelled for the curve of each limb, and the rims of bucklers and tower shields for each outline. Name the one yours follows, or those parts will not sit on it.
 
 ## An attack combo
@@ -192,7 +192,7 @@ A model is a prefab with one mesh and an empty child for each mark, the points w
 | Sledge | Head | `edge_high`, `edge_low` |
 | | Collar | `head`, `gem` |
 | | Haft, Cap | as an axe's |
-| Spear, Atgeir | Head | `tip` |
+| Spear, ThrowingSpear, Atgeir | Head | `tip` |
 | | Collar | `head`, `gem` |
 | | Shaft | `bottom`, `top` |
 | | Butt | |

@@ -11,9 +11,9 @@
 - Hybrid weapons.
 - **Throw a stored spear with a hotkey.** One key throws a spear straight from the inventory, with the normal throwing
   move, whatever is held at the time: a pair, a shield, a two-handed weapon, a bow, a crossbow or nothing. What was held stays equipped.
-  - Works with the game's and Valheim Armory's spears as well as forged ones, and with throwing axes.
+  - Works with the game's and Valheim Armory's spears, and with forged throwing spears and throwing axes. The forge's other spears are not thrown.
   - To settle: which spear goes first when several are stored, and whether one that is picked up again goes back to its slot.
-  - Forged spears and throwing axes already show their own parts and gem in flight, which this can build on.
+  - Forged throwing spears and throwing axes already show their own parts and gem in flight, which this can build on.
 
 ## Not planned
 

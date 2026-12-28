@@ -20,8 +20,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             Game = Axe.Definition.Game,
             Joints = new Joints { Lead = "head", From = "edge_low", To = "edge_high", GemPart = 0, Headed = true },
             Icon = _ => IconView.AxeHead,
-            Thrown = true,
-            ThrowsAs = Spear.Definition,
+            Throwing = Spear.Definition.Game,
+            Tumbles = true,
             // An axe's swing is weaker than a spear's thrust, which a throw goes by.
             ThrowDamage = 1.1f,
             MadeAt = Station.BowyerBench,

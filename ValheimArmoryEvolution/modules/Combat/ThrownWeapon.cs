@@ -39,7 +39,7 @@ namespace ValheimArmoryEvolution.modules.Combat {
             foreach (Collider collider in flying.GetComponentsInChildren<Collider>(true)) { collider.enabled = false; }
             prefab.AddComponent<ThrownWeapon>();
             // A spear's lies a spear's length behind what it hit.
-            if (weapon.ThrowsAs != null) { prefab.GetComponent<Projectile>().m_spawnOffset = new Vector3(0f, 0f, -0.35f); }
+            if (weapon.Tumbles) { prefab.GetComponent<Projectile>().m_spawnOffset = new Vector3(0f, 0f, -0.35f); }
             PrefabManager.Instance.AddPrefab(prefab);
             prefabs[(weapon.Type, tier)] = prefab;
         }
@@ -50,7 +50,7 @@ namespace ValheimArmoryEvolution.modules.Combat {
             MeleeAssembler weapon = GetComponentInChildren<MeleeAssembler>();
             weapon.Show(build);
             weapon.transform.SetLocalPositionAndRotation(Vector3.forward * (Depth - weapon.Tip), Quaternion.identity);
-            if (((MeleeWeapon)build.Definition).ThrowsAs == null) { return; }
+            if (((MeleeWeapon)build.Definition).Tumbles == false) { return; }
             // Head up and edge ahead, turning round a point just below the head.
             turned = new GameObject("turned").transform;
             turned.SetParent(transform, false);

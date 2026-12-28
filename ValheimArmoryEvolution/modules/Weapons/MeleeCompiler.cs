@@ -24,8 +24,9 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
             float staminaFactor = grip.StaminaFactor * draft.StaminaFactor;
             shared.m_attack = Attack(draft, combo.m_attack, lead.Stamina * staminaFactor);
-            // The game's pickaxes have no secondary, so ours has the same attack with another swing.
-            Attack secondary = weapon.ThrowsAs != null ? Thrower(draft).m_secondaryAttack : weapon.Game.Combo != null ? WeaponMoves.Slam(vanilla) : vanilla.m_secondaryAttack.m_attackAnimation != "" ? vanilla.m_secondaryAttack : vanilla.m_attack;
+            // The game's pickaxes have no secondary and its spears are thrown, so ours have the same attack with another swing.
+            bool swings = vanilla.m_secondaryAttack.m_attackAnimation != "" && vanilla.m_secondaryAttack.m_attackProjectile == null;
+            Attack secondary = weapon.Throwing != null ? Thrower(draft).m_secondaryAttack : weapon.Game.Combo != null ? WeaponMoves.Slam(vanilla) : swings ? vanilla.m_secondaryAttack : vanilla.m_attack;
             shared.m_secondaryAttack = draft.Weapon.Secondary = Attack(draft, secondary, lead.SecondaryStamina * staminaFactor);
             EffectList hits = vanilla.m_hitEffect;
             if (weapon.Game.Combo != null) {
@@ -41,7 +42,11 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             }
             shared.m_hitEffect = WeaponDraft.With(hits, draft.WithGem?.m_hitEffect, draft.Plain.m_hitEffect);
             draft.AddGemEffects();
-            if (weapon.Thrown) { SetThrow(draft); }
+            if (weapon.Throwing != null) { SetThrow(draft); }
+            if (weapon.Lunges) {
+                shared.m_secondaryAttack.m_damageMultiplier *= draft.Style.Lunge;
+                shared.m_secondaryAttack.m_staggerMultiplier *= draft.Style.LungeStagger;
+            }
             if (vanilla.m_spawnOnHitTerrain != null) { shared.m_spawnOnHitTerrain = Digging.Hole(vanilla.m_spawnOnHitTerrain, draft.Style.Dig); }
         }
 

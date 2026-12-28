@@ -46,7 +46,8 @@ namespace ValheimArmoryEvolution.modules.Forging {
             return text.Append(section.Parts).Append(detailed ? "" : $"\n[<color=yellow><b>{key}</b></color>] $vae_tooltip_hold").ToString();
         }
 
-        internal static bool IsIn(string text) => text.Contains(Header);
+        // Other mods may leave a tooltip without a text.
+        internal static bool IsIn(string text) => text?.Contains(Header) == true;
 
         private static Section Write(WeaponBuild build, int quality, bool detailed) {
             CompiledWeapon weapon = WeaponCompiler.Get(build);

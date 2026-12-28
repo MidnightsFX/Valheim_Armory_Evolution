@@ -140,7 +140,7 @@ namespace ValheimArmoryEvolution {
         /// <summary>The kinds of weapons there are.</summary>
         public enum WeaponType {
             Sword, Axe, Mace, Knife, Fist, Spear, Atgeir, Greatsword, Battleaxe, Sledge, Buckler, RoundShield, KiteShield, TowerShield, Shortbow, Longbow, Greatbow,
-            LightCrossbow, Crossbow, HeavyCrossbow, Pickaxe, ThrowingAxe, Staff, SummonStaff, Relic, Wand, Focus,
+            LightCrossbow, Crossbow, HeavyCrossbow, Pickaxe, ThrowingAxe, Staff, SummonStaff, Relic, Wand, Focus, ThrowingSpear,
         }
 
         /// <summary>The kinds of materials there are. A slot can take several: MaterialKind.Metal | MaterialKind.Bone.</summary>
@@ -252,6 +252,12 @@ namespace ValheimArmoryEvolution {
             EitrCost,
             /// <summary>Added to the part of each hit that a focus adds in its element: 0.01 is one more percent.</summary>
             Infusion,
+            /// <summary>Times the damage of the lunge of a spear that is not thrown.</summary>
+            Lunge,
+            /// <summary>Times how far that lunge carries its wielder.</summary>
+            LungeDistance,
+            /// <summary>Times how much that lunge staggers.</summary>
+            LungeStagger,
         }
 
         /// <summary>How heavy a one-handed weapon counts beside one in the other hand.</summary>

@@ -60,6 +60,50 @@ namespace ValheimArmoryEvolution.modules.Combat {
             private static void Finalizer() => starting = null;
         }
 
+        // A lunge carries as far as its animation does; what the spear's parts add to that is added here. Only the player's own game
+        // moves the player, so the others see it.
+        [HarmonyPatch(typeof(Character), nameof(Character.AddRootMotion))]
+        private static class Character_AddRootMotion {
+            private static void Prefix(Character __instance, ref Vector3 vel) {
+                if (current == null || current.At >= 0 || __instance != Player.m_localPlayer || Player.m_localPlayer.m_currentAttack != current.Attack) { return; }
+                if (WeaponItems.TryGetBuild(current.Weapon, out WeaponBuild build) && build.Definition is MeleeWeapon { Lunges: true }) {
+                    float further = WeaponCompiler.Get(build).Style.LungeDistance;
+                    vel = new Vector3(vel.x * further, vel.y, vel.z * further);
+                }
+            }
+        }
+
+        // On a slope a lunge ends above or below who it is meant for, past what the game's level sweeps reach.
+        [HarmonyPatch(typeof(Attack), nameof(Attack.DoMeleeAttack))]
+        private static class Attack_DoMeleeAttack {
+            private const float Further = 1.5f, Lunge = 1f, Body = 2f;
+            private static readonly int solid = LayerMask.GetMask("Default", "static_solid", "Default_small", "piece", "terrain");
+
+            private static void Prefix(Attack __instance) {
+                if (current == null || current.At >= 0 || __instance != current.Attack || OwnMoves.Has(current.Swing.Animation) == false || OwnMoves.Way(current.Swing.Animation) < Lunge) { return; }
+                Transform wielder = __instance.m_character.transform;
+                float feet = wielder.position.y, from = __instance.GetAttackOrigin().position.y + __instance.m_attackHeight, ray = __instance.m_attackRayWidth;
+                float lowest = from + Mathf.Min(0f, __instance.m_attackHeightChar1) - ray, highest = from + ray, nearest = float.MaxValue;
+                foreach (Character enemy in Character.GetAllCharacters()) {
+                    if (enemy == __instance.m_character || enemy.IsDead() || BaseAI.IsEnemy(__instance.m_character, enemy) == false) { continue; }
+                    Bounds body = enemy.GetCollider().bounds;
+                    bool below = body.max.y < lowest;
+                    if (below ? body.max.y < feet - Further : body.min.y <= highest || body.min.y > feet + Body + Further) { continue; }
+                    Vector3 way = enemy.transform.position - wielder.position;
+                    way.y = 0f;
+                    float distance = way.magnitude;
+                    if (distance >= nearest || distance - body.extents.x > __instance.m_attackRange || Vector3.Dot(way, wielder.forward) <= 0f) { continue; }
+                    // The part of it that is closest in height, but not its very edge.
+                    float height = below ? body.max.y - ray / 2f : body.min.y + ray / 2f;
+                    // The game looks for creatures at these heights without minding floors and walls.
+                    if (Physics.Linecast(new Vector3(wielder.position.x, from, wielder.position.z), new Vector3(enemy.transform.position.x, height, enemy.transform.position.z), solid)) { continue; }
+                    nearest = distance;
+                    // The upper of the two sweeps for creatures only. Without a lower one the game makes neither.
+                    if (__instance.m_attackHeightChar1 == 0f) { __instance.m_attackHeightChar1 = height - from; } else { __instance.m_attackHeightChar2 = height - from; }
+                }
+            }
+        }
+
         private static int NextInCombo(Humanoid character, Moveset moveset) {
             bool follows = current != null && current.At >= 0 && current.Attack == (character.m_currentAttack ?? character.m_previousAttack)
                 && current.Moveset == moveset && current.Right == character.m_rightItem && current.Left == character.m_leftItem
@@ -213,6 +257,15 @@ namespace ValheimArmoryEvolution.modules.Combat {
                 int pieces = Physics.OverlapSphere(hit.m_point, hit.m_radius, MineRock5.m_rayMask).Count(piece => __instance.GetAreaIndex(piece) >= 0);
                 // Shared out as the game shares a swing that hits several things.
                 if (pieces > 1) { hit.m_damage.Modify(1f / (pieces * 0.75f)); }
+            }
+        }
+
+        // Some animations let the next swing start sooner than the moveset does.
+        [HarmonyPatch(typeof(CharacterAnimEvent), nameof(CharacterAnimEvent.Chain))]
+        private static class CharacterAnimEvent_Chain {
+            private static bool Prefix(CharacterAnimEvent __instance) {
+                if (current == null || current.Attack.m_attackDone || current.Attack.m_animEvent != __instance || current.Swing.NextAfter <= 0f) { return true; }
+                return current.Hits > 0 && Time.time - current.HitAt >= current.Swing.NextAfter;
             }
         }
 

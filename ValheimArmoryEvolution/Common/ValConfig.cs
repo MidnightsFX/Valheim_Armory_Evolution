@@ -53,6 +53,7 @@ namespace ValheimArmoryEvolution {
             // BepInEx would write the whole file for each value that changes, and a server's change many at once. EnableDeferredSave
             // writes it once they settle.
             cfg.SaveOnConfigSet = false;
+            ConfigDefaults.Update(cf);
             CreateConfigValues(cf);
             Logger.SetDebugLogging(EnableDebugMode.Value);
 

@@ -106,6 +106,13 @@ namespace ValheimArmoryEvolution.modules.Forging {
         // The button does something else as soon as its work is done, so a double click would buy that as well.
         private const float WorkPause = 0.5f;
         private float workedAt = -WorkPause;
+        // Work that waits for materials from another player's chest, and until when.
+        private const float FetchPatience = 3f;
+        private (ItemDrop.ItemData Picked, WeaponBuild Chosen, float Until)? fetching;
+        // The linked chests as last drawn, and when to look at them again.
+        private const float ChestPause = 0.25f;
+        private int chests;
+        private float chestsAt;
         // Kept for the tiles, as the game looks through every add-on in the world for it.
         private HashSet<int> forgeLevels;
         // The part last chosen, which the preview draws close to; none shows the whole weapon.
@@ -134,6 +141,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
             instance.player = Player.m_localPlayer;
             instance.TurnTo(Station.Of(forge));
             instance.gameObject.SetActive(true);
+            LinkedChests.AddSwitch(instance.priceTitle.rectTransform);
         }
 
         private void Build() {
@@ -239,6 +247,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
         // The player may be gone before the window is, when a world is left with it open.
         private void OnDisable() {
             if (stage == null) { return; }
+            fetching = null;
             // A frame late, or the key that closed the window would also open the menu or the inventory.
             if (ZNetScene.instance == null) { GUIManager.BlockInput(false); } else { RelicEffects.Later(0f, () => GUIManager.BlockInput(false)); }
             WeaponIcons.Drawn -= Changed;
@@ -277,7 +286,12 @@ namespace ValheimArmoryEvolution.modules.Forging {
             }
             forge.PokeInUse();
             Fit();
+            if (Time.unscaledTime >= chestsAt) {
+                chestsAt = Time.unscaledTime + ChestPause;
+                if (LinkedChests.Stamp(forge) != chests) { stale = true; }
+            }
             if (stale) { Refresh(); }
+            if (fetching != null) { Fetch(); }
             if (detailed != WeaponTooltip.Detailed) { ShowTooltips(); }
         }
 
@@ -353,9 +367,26 @@ namespace ValheimArmoryEvolution.modules.Forging {
         private void Work() {
             if (Time.unscaledTime < workedAt + WorkPause) { return; }
             ItemDrop.ItemData made = current.Do(player, forge);
-            if (made == null) { return; }
+            if (made == null) {
+                if (fetching == null && current.Ready(player, forge) == false) { fetching = (picked, chosen, Time.unscaledTime + FetchPatience); }
+                return;
+            }
+            fetching = null;
             workedAt = Time.unscaledTime;
             Pick(made);
+        }
+
+        // Tries the work again until its materials are here, unless the player has turned to something else.
+        private void Fetch() {
+            (ItemDrop.ItemData item, WeaponBuild build, float until) = fetching.Value;
+            if (item != picked || build != chosen) {
+                fetching = null;
+            } else if (Time.unscaledTime > until) {
+                fetching = null;
+                player.Message(MessageHud.MessageType.Center, "$DA_storage_waiting");
+            } else {
+                Work();
+            }
         }
 
         private void Repair() {
@@ -367,6 +398,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
 
         private void Refresh() {
             stale = false;
+            chests = LinkedChests.Stamp(forge);
             forgeLevels = Station.LevelsOf(forge);
             carried = player.GetInventory().GetAllItems()
                 .Select(item => (Item: item, Ours: WeaponItems.TryGetBuild(item, out WeaponBuild build), build.Type))
@@ -482,17 +514,20 @@ namespace ValheimArmoryEvolution.modules.Forging {
                     shapesDrawn = (open, chosen);
                     stage.DrawShapes(open, shapes, shapeTextures.Take(shapes.Length).ToArray());
                 }
+                // What the weapon was made with can always be gone back to.
+                PartChoice own = picked != null && WeaponItems.TryGetBuild(picked, out WeaponBuild made) ? made[open] : now;
+                bool Opened(int level) => ForgeWork.IsFree(player) || forgeLevels.Contains(level);
                 // The plain shape first, which the stats' changes are measured from, then in the order the add-ons open them.
                 foreach (int shape in Enumerable.Range(0, shapes.Length).OrderBy(shape => shape == component.Plain ? 0 : ForgeWork.LevelFor(WeaponSettings.Style(component, shape)))) {
                     WeaponBuild build = shapes[shape];
                     PartStyle style = WeaponSettings.Style(build, open);
-                    if (shape != now.Style && ForgeWork.Knows(player, style) == false) {
+                    bool opened = Opened(ForgeWork.LevelFor(style));
+                    if (shape != now.Style && shape != own.Style && (opened == false || ForgeWork.Knows(player, style) == false)) {
                         options.Add(Option.Unknown("$vae_forge_shapes"));
                         continue;
                     }
-                    string locked = Locked(ForgeWork.LevelFor(style));
                     options.Add(new Option("$vae_forge_shapes", null, component.ShapeToken(shape), shape == now.Style, MaterialText(component, build[open], now.Material),
-                        () => Choose(build, open), locked, shapeTextures[shape], build.Definition.EffectOf(build, open), isShort: locked != null || (style.Items != null && Short(build, style.Items.Keys))));
+                        () => Choose(build, open), picture: shapeTextures[shape], effect: build.Definition.EffectOf(build, open), isShort: opened == false || (style.Items != null && Short(build, style.Items.Keys))));
                 }
                 // What the shape is made of. The one chosen here is the one the materials below are for.
                 IReadOnlyList<MaterialSlot> slots = component.SlotsOf(now);
@@ -509,10 +544,14 @@ namespace ValheimArmoryEvolution.modules.Forging {
                         options.Add(Option.Unknown(kind));
                         continue;
                     }
+                    bool opened = Opened(ForgeWork.LevelFor(material));
+                    if (opened == false && material != now[slotOpen] && own.Materials.Contains(material) == false) {
+                        options.Add(new Option(kind, WeaponItems.IconOf(material), material.NameToken, false, null, null, isShort: true));
+                        continue;
+                    }
                     WeaponBuild build = chosen.With(open, now.With(slotOpen, material));
-                    string locked = Locked(ForgeWork.LevelFor(material));
                     options.Add(new Option(kind, WeaponItems.IconOf(material), material.NameToken, material == now[slotOpen],
-                        MaterialText(component, build[open], now.Material), () => Choose(build, open), locked, isShort: locked != null || Short(build, WeaponSettings.Cost(component, filling, material).Keys)));
+                        MaterialText(component, build[open], now.Material), () => Choose(build, open), isShort: opened == false || Short(build, WeaponSettings.Cost(component, filling, material).Keys)));
                 }
             } else if (chosen.Definition.TakesGem) {
                 foreach (Gem option in WeaponCatalog.Gems) {
@@ -559,6 +598,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
             // A grey name is hard to read on the chosen tile's highlight.
             if (option.Known) { tile.Set(option.Icon, option.Name, option.Short && option.Chosen == false ? faint : Color.white, option.Tooltip, option.Chosen, option.Picture, option.Short); }
             else { tile.SetUnknown(faint); }
+            tile.Button.interactable = option.Take != null;
             tile.Button.onClick.RemoveAllListeners();
             tile.Button.onClick.AddListener(() => option.Take?.Invoke());
             Hover hover = tile.GetComponent<Hover>();
@@ -566,16 +606,13 @@ namespace ValheimArmoryEvolution.modules.Forging {
             hover.Changed = over => Hovered(over ? index : hovered == index ? null : hovered);
         }
 
-        // The add-on that something of this level waits for, or null when it can be worked.
-        private string Locked(int level) => ForgeWork.IsFree(player) ? null : station.Lacking(forgeLevels, new[] { level });
-
-        // Whether the player carries less of any of these items than the work would cost with the build chosen.
+        // Whether the player has less of any of these items than the work would cost with the build chosen.
         private bool Short(WeaponBuild build, ICollection<string> items) {
             if (ForgeWork.IsFree(player)) { return false; }
             WeaponBuild now = default;
             if (picked != null && WeaponItems.TryGetBuild(picked, out now) == false) { return false; }
             ForgeWork work = picked == null ? ForgeWork.New(build) : ForgeWork.Change(picked, now, build);
-            return work.Price.Any(cost => items.Contains(cost.m_resItem.name) && ForgeWork.Has(player, cost) == false);
+            return work.Price.Any(cost => items.Contains(cost.m_resItem.name) && ForgeWork.Has(player, forge, cost) == false);
         }
 
         private void Hovered(int? index) {
@@ -623,9 +660,10 @@ namespace ValheimArmoryEvolution.modules.Forging {
             for (int i = 0; i < entries.Count; i++) {
                 (ItemDrop item, int amount) = entries[i];
                 string name = item.m_itemData.m_shared.m_name;
-                int held = player.GetInventory().CountItems(name);
-                Color color = amount < 0 ? returned : free || ForgeWork.Has(player, current.Price[i]) ? Color.white : missing;
-                priceSlots[i].Set(item.m_itemData.GetIcon(), amount < 0 ? $"+{-amount}" : $"{held}/{amount}", color, amount < 0 ? name + " $vae_forge_returned" : name);
+                int stored = LinkedChests.Count(forge, name), held = player.GetInventory().CountItems(name) + stored;
+                Color color = amount < 0 ? returned : free || ForgeWork.Has(player, forge, current.Price[i]) ? Color.white : missing;
+                priceSlots[i].Set(item.m_itemData.GetIcon(), amount < 0 ? $"+{-amount}" : $"{held}/{amount}", color,
+                    amount < 0 ? name + " $vae_forge_returned" : stored > 0 ? name + "\n" + Localization.instance.Localize("$DA_storage_count", stored.ToString()) : name);
             }
         }
 

@@ -13,6 +13,8 @@
 #              0.7 to 1.5 in steps of a tenth.
 #   Throw, ThrowSpeed
 #              The same for the damage and the speed of a thrown spear or throwing axe.
+#   Lunge, LungeDistance, LungeStagger
+#              The same for the damage of the leap or spin of a spear that is not thrown, how far it carries, and how much it staggers.
 #   Slash, Pierce, Blunt
 #              How much of these three damages together is of that kind; 0.5 is half. What they leave over stays as the
 #              material has it.
@@ -220,32 +222,60 @@ Fist:
     Furred: { Stamina: 0.97, RunStamina: -0.03, Weight: 0.25, ForgeLevel: 3 }
 Spear:
   Head:
-    Javelin: { Damage: 0.85, Stamina: 0.75, Throw: 1.3, ThrowSpeed: 1.25, MoveSpeed: -0.03, Weight: 0.4, ForgeLevel: 2 }
-    Leaf: { MoveSpeed: -0.05, Weight: 0.6 }
-    Winged: { Stamina: 1.1, Throw: 0.9, ThrowSpeed: 0.95, Block: 1.25, Knockback: 1.3, MoveSpeed: -0.05, Weight: 0.8, ForgeLevel: 3 }
-    Hewing: { Damage: 1.2, Slash: 0.5, Stamina: 1.3, Throw: 0.7, ThrowSpeed: 0.85, Range: 0.2, MoveSpeed: -0.07, Weight: 1.1, ForgeLevel: 4 }
-    Ranseur: { Damage: 1.05, Stamina: 1.15, Throw: 0.8, ThrowSpeed: 0.9, Block: 1.3, Parry: 1.1, MoveSpeed: -0.06, Weight: 0.9, ForgeLevel: 5 }
-    Dragon: { Damage: 1.15, Slash: 0.3, Stamina: 1.2, Throw: 0.9, ThrowSpeed: 0.9, Knockback: 1.1, MoveSpeed: -0.06, Weight: 1.0, ForgeLevel: 6 }
-    Gungnir: { Damage: 1.15, Stamina: 1.2, Range: 0.5, Throw: 1.1, ThrowSpeed: 1.1, MoveSpeed: -0.06, Weight: 0.9, ForgeLevel: 7 }
+    OxTongue: { Damage: 1.05, Stamina: 1.1, MoveSpeed: -0.06, Weight: 0.9 }
+    Rooted: { Damage: 1.15, Slash: 0.4, Stamina: 1.2, Stagger: 1.1, MoveSpeed: -0.07, Weight: 1.2, ForgeLevel: 2 }
+    Winged: { Damage: 1.05, Stamina: 1.15, Block: 1.25, Knockback: 1.3, MoveSpeed: -0.06, Weight: 1.0, ForgeLevel: 3 }
+    Hewing: { Damage: 1.2, Slash: 0.5, Stamina: 1.3, Range: 0.2, MoveSpeed: -0.07, Weight: 1.3, ForgeLevel: 4 }
+    Ranseur: { Stamina: 1.1, Block: 1.3, Parry: 1.1, Lunge: 1.1, MoveSpeed: -0.07, Weight: 1.1, ForgeLevel: 5 }
+    Dragon: { Damage: 1.2, Slash: 0.3, Stamina: 1.25, Knockback: 1.1, MoveSpeed: -0.07, Weight: 1.2, ForgeLevel: 6 }
+    Jotun: { Damage: 1.2, Stamina: 1.3, Range: 0.3, Lunge: 1.1, Stagger: 1.15, MoveSpeed: -0.08, Weight: 1.5, ForgeLevel: 7 }
   Collar:
     Band: { Weight: 0.1 }
     Langets: { Durability: 1.15, Weight: 0.2, ForgeLevel: 2 }
     Rings: { Parry: 1.05, Weight: 0.15, ForgeLevel: 4 }
-    Feathers: { ThrowSpeed: 1.15, Weight: 0.05, ForgeLevel: 5 }
-    Wolf: { Backstab: 1.15, Weight: 0.15, ForgeLevel: 3 }
-    Dragon: { Damage: 1.02, Weight: 0.15, ForgeLevel: 6 }
+    Feathers: { LungeDistance: 1.1, Weight: 0.05, ForgeLevel: 5 }
+    Wolf: { LungeStagger: 1.15, Weight: 0.15, ForgeLevel: 3 }
+    Dragon: { Lunge: 1.05, Weight: 0.15, ForgeLevel: 6 }
   Shaft:
     Straight: { Weight: 0.7 }
     Wrapped: { Durability: 1.1, Weight: 0.75, ForgeLevel: 3 }
     Carved: { Stamina: 0.96, Durability: 0.9, Weight: 0.65, ForgeLevel: 5 }
-    Long: { Range: 0.3, Stamina: 1.05, Throw: 0.85, ThrowSpeed: 0.9, Weight: 0.9, ForgeLevel: 7 }
+    Long: { Range: 0.3, Stamina: 1.05, LungeDistance: 1.05, Weight: 0.9, ForgeLevel: 7 }
   Butt:
     Cap: { Weight: 0.1 }
     Knob: { Knockback: 1.1, Weight: 0.15, ForgeLevel: 2 }
     Ring: { Stamina: 0.97, Knockback: 0.9, Weight: 0.05, ForgeLevel: 4 }
     Spike: { Damage: 1.02, Weight: 0.1, ForgeLevel: 6 }
     Wolf: { Backstab: 1.1, Weight: 0.1, ForgeLevel: 3 }
-    Raven: { MoveSpeed: 0.01, Weight: 0.1, ForgeLevel: 7 }
+    Raven: { LungeDistance: 1.05, Weight: 0.1, ForgeLevel: 7 }
+ThrowingSpear:
+  Head:
+    Leaf: { Damage: 0.9, Throw: 1.1, MoveSpeed: -0.04, Weight: 0.5 }
+    Javelin: { Damage: 0.85, Stamina: 0.75, Throw: 1.3, ThrowSpeed: 1.25, MoveSpeed: -0.03, Weight: 0.4, ForgeLevel: 2 }
+    Fang: { Damage: 0.85, Stamina: 0.85, Throw: 1.25, Backstab: 1.2, MoveSpeed: -0.03, Weight: 0.4, ForgeLevel: 3 }
+    Angon: { Damage: 0.85, Stamina: 0.9, Throw: 1.4, ThrowSpeed: 1.05, MoveSpeed: -0.04, Weight: 0.6, ForgeLevel: 4 }
+    Stinger: { Damage: 0.85, Stamina: 0.8, Throw: 1.3, ThrowSpeed: 1.35, MoveSpeed: -0.03, Weight: 0.35, ForgeLevel: 5 }
+    Cinder: { Damage: 0.9, Stamina: 0.95, Throw: 1.4, ThrowSpeed: 1.1, MoveSpeed: -0.04, Weight: 0.6, ForgeLevel: 6 }
+    Gungnir: { Stamina: 1.05, Range: 0.3, Throw: 1.45, ThrowSpeed: 1.25, MoveSpeed: -0.05, Weight: 0.7, ForgeLevel: 7 }
+  Collar:
+    Band: { Weight: 0.1 }
+    Langets: { Durability: 1.15, Weight: 0.2, ForgeLevel: 2 }
+    Rings: { Stamina: 0.97, Weight: 0.15, ForgeLevel: 4 }
+    Feathers: { ThrowSpeed: 1.15, Weight: 0.05, ForgeLevel: 5 }
+    Wolf: { Backstab: 1.15, Weight: 0.15, ForgeLevel: 3 }
+    Dragon: { Throw: 1.05, Weight: 0.15, ForgeLevel: 6 }
+  Shaft:
+    Straight: { Weight: 0.7 }
+    Wrapped: { Durability: 1.1, Weight: 0.75, ForgeLevel: 3 }
+    Carved: { Stamina: 0.96, Durability: 0.9, Weight: 0.65, ForgeLevel: 5 }
+    Corded: { Throw: 1.05, ThrowSpeed: 1.1, Weight: 0.7, ForgeLevel: 7 }
+  Butt:
+    Cap: { Weight: 0.1 }
+    Knob: { Knockback: 1.1, Weight: 0.15, ForgeLevel: 2 }
+    Ring: { Stamina: 0.97, Knockback: 0.9, Weight: 0.05, ForgeLevel: 4 }
+    Spike: { Throw: 1.03, Weight: 0.1, ForgeLevel: 6 }
+    Wolf: { Backstab: 1.1, Weight: 0.1, ForgeLevel: 3 }
+    Raven: { ThrowSpeed: 1.05, Weight: 0.1, ForgeLevel: 7 }
 Atgeir:
   Head:
     Trident: { Damage: 1.1, Stamina: 1.15, Knockback: 0.9, Range: 0.2, MoveSpeed: -0.06, Weight: 1.1, ForgeLevel: 4 }

@@ -143,6 +143,9 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                 total.Adrenaline *= part.Adrenaline;
                 total.Throw *= part.Throw;
                 total.ThrowSpeed *= part.ThrowSpeed;
+                total.Lunge *= part.Lunge;
+                total.LungeDistance *= part.LungeDistance;
+                total.LungeStagger *= part.LungeStagger;
                 total.DrawTime *= part.DrawTime;
                 total.ArrowSpeed *= part.ArrowSpeed;
                 total.ReloadTime *= part.ReloadTime;

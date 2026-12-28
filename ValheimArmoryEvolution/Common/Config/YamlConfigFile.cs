@@ -25,6 +25,8 @@ namespace ValheimArmoryEvolution {
         internal string DefaultText { get; private protected set; }
 
         internal abstract void Prepare();
+        // The file as a version came with it, or null when that is not known.
+        internal abstract string Released(string version);
         // False when it could not be read. What was in force then stays so.
         internal abstract bool LoadFrom(string yaml);
         internal abstract void Revalidate();
@@ -40,7 +42,13 @@ namespace ValheimArmoryEvolution {
 
         private T value;
 
-        internal override void Prepare() => DefaultText = $"{Header}\n{YamlFormat.Serializer.Serialize(Defaults()).Replace("\r\n", "\n").TrimEnd()}\n";
+        internal override void Prepare() => DefaultText = DefaultsUpgrade.Stamped($"{Header}\n{Written(Defaults())}\n");
+
+        // Written anew, as that leaves out what the files in the config folder leave out too.
+        internal override string Released(string version) =>
+            DefaultsUpgrade.Released(version, System.IO.Path.ChangeExtension(FileName, ".yml")) is string yaml ? Written(YamlFormat.TolerantDeserializer.Deserialize<T>(yaml)) : null;
+
+        private static string Written(T settings) => YamlFormat.Serializer.Serialize(settings).Replace("\r\n", "\n").TrimEnd();
 
         internal override bool LoadFrom(string yaml) {
             if (yaml == AppliedText) { return true; }

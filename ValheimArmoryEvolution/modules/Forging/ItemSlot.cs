@@ -36,7 +36,6 @@ namespace ValheimArmoryEvolution.modules.Forging {
         internal void SetUnknown(Color color) {
             Set(null, "?", color, "");
             unknown.SetActive(true);
-            button.interactable = false;
         }
     }
 }

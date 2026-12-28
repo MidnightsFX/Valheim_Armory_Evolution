@@ -42,7 +42,10 @@ Sword:
 
 - Changes to the `.yaml` files apply as soon as you save. Translations need a restart.
 - On a server, the server's `.yaml` files count for everyone.
-- Updates to the mod keep what you changed. Delete a file to get the original back at the next start.
+- Updates to the mod bring these files up to date by themselves. What you changed stays, and everything else gets the new values. When an update merges your changes, the file from before is kept beside it, ending in `.old`.
+- Each file notes the version of the mod that wrote it. Leave that line as it is: with it, an update can tell your changes from old values, even in a file copied from another computer.
+- The settings in `MidnightsFX.ValheimArmoryEvolution.cfg` are brought up to date the same way.
+- Delete a file to get the original back at the next start.
 - If something does not work, the BepInEx log says which entry it could not use.
 
 ## Adding parts from another mod

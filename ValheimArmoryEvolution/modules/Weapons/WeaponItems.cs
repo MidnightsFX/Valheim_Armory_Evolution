@@ -95,9 +95,9 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             // The game's crossbows swap between the loaded and empty models just removed; CrossbowLoad shows ours.
             foreach (WeaponLoadState load in prefab.GetComponentsInChildren<WeaponLoadState>(true)) { Object.DestroyImmediate(load); }
             WeaponAssembler.AddTo(attach, build);
-            if (weapon is MeleeWeapon { Thrown: true } thrown) {
-                // The game's spears point out of the lower side of the fist and are turned round for the ground. Ours point forward.
-                if (thrown.ThrowsAs == null) { attach.localRotation = Quaternion.identity; }
+            // The game's spears point out of the lower side of the fist and are turned round for the ground. Ours point forward.
+            if (weapon.Hold == Hold.PointForward) { attach.localRotation = Quaternion.identity; }
+            if (weapon is MeleeWeapon { Throwing: not null } thrown) {
                 ThrownWeapon.Create(thrown, material, SharedOf(thrown.Throwing.Tier(material)).m_secondaryAttack.m_attackProjectile, attach);
             }
             // So that it lies on the ground as the game's own does.

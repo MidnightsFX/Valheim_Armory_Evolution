@@ -3,31 +3,62 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Reflection;
+using System.Text.RegularExpressions;
 using YamlDotNet.RepresentationModel;
 
 #pragma warning disable IDE0130
 namespace ValheimArmoryEvolution {
 #pragma warning restore IDE0130
 
-    // Brings the files in the config folder up to date with what the mod now comes with. What each came with when it was last
-    // written is kept in Defaults/, so what someone changed since can be told from what only the mod wrote.
+    // Brings the files in the config folder up to date with what the mod now comes with, keeping what someone changed in them.
+    // What a file came with is told from the record in Defaults/. A file that was copied without its record, as mod managers do
+    // when a profile is shared, names the version that wrote it, and the mod holds the files of every released version.
     internal static class DefaultsUpgrade {
         // Not .yaml or .json: mod managers list those for players to edit.
         private static string RecordOf(string path) => Path.Combine(Path.GetDirectoryName(path), "Defaults", Path.GetFileName(path) + ".default");
 
+        private static readonly Regex versionLine = new Regex(@"(settings.version\W+)(\d+(?:\.\d+)+)", RegexOptions.IgnoreCase);
+
+        // The only one released before files had a version in them.
+        private const string FirstVersion = "1.0.0";
+
+        private static string VersionOf(string text) => versionLine.Match(text) is { Success: true } line ? line.Groups[2].Value : null;
+
+        // The text with this version of the mod in it.
+        internal static string Stamped(string text) {
+            const string version = ValheimArmoryEvolution.PluginVersion;
+            if (VersionOf(text) != null) { return versionLine.Replace(text, line => line.Groups[1].Value + version, 1); }
+            return text.TrimStart().StartsWith("{")
+                ? new Regex(@"\{").Replace(text, $"{{\n\"vae_settings_version\": \"{version}\",", 1)
+                : $"# Settings version: {version} (leave this as it is: with it, an update can tell your changes from the mod's own values)\n{text}";
+        }
+
+        // A file of Assets/Released, or null when there is none of that version.
+        internal static string Released(string version, string file) {
+            using Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream($"Released/{version}/{file}");
+            return stream == null ? null : new StreamReader(stream).ReadToEnd().Replace("\r\n", "\n");
+        }
+
+        // released: what the file came with in a version, or null when that is not known.
         // merge: of the file, what it came with and what the mod comes with now, or null for nothing to change.
-        internal static void Run(string path, string now, Func<string, string, string, string> merge) {
+        internal static void Run(string path, string now, Func<string, string> released, Func<string, string, string, string> merge) {
             string record = RecordOf(path);
             string own = File.Exists(path) ? Read(path) : "", was = File.Exists(record) ? Read(record) : null;
+            // A file of another version than its record was put there since.
+            string version = VersionOf(own) ?? (was == null ? FirstVersion : null);
+            if (version != null && (was == null || VersionOf(was) != version)) { was = released(version) ?? was; }
             if (was == now && own.Trim().Length > 0) { return; }
             if (own.Trim().Length == 0 || own == was) {
                 File.WriteAllText(path, now);
-            } else if (was != null && merge(own, was, now) is string merged) {
+            } else if (was == null || merge(own, was, now) is not string merged) {
+                if (was != null || VersionOf(own) == null) { File.WriteAllText(path, Stamped(own)); }
+            } else {
                 File.WriteAllText(path + ".old", own);
-                File.WriteAllText(path, merged);
+                File.WriteAllText(path, Stamped(merged));
                 Logger.LogInfo($"{Path.GetFileName(path)} was brought up to date with this version. Your changes in it were kept, and the file as it was is {Path.GetFileName(path)}.old.");
             }
-            // Without a record, whatever is not as it comes now counts as someone's change.
+            // When it is not known what a file came with, whatever is not as it comes now counts as someone's change.
             Directory.CreateDirectory(Path.GetDirectoryName(record));
             File.WriteAllText(record, now);
         }

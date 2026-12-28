@@ -27,11 +27,12 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         internal readonly WeaponComponent<GripStats> Grip;
         internal readonly WeaponComponent<EndStats> End;
         internal Joints Joints;
-        // Its secondary throws it.
-        internal bool Thrown;
-        // Whose throw it has, where the game's weapon has none.
-        internal MeleeWeapon ThrowsAs;
-        internal GameWeapons Throwing => (ThrowsAs ?? this).Game;
+        // The game's weapons whose throw its secondary is. Null for one that is not thrown.
+        internal GameWeapons Throwing;
+        // It flies end over end.
+        internal bool Tumbles;
+        // Its secondary carries its wielder forward.
+        internal bool Lunges;
         // What the damage of that throw is multiplied by.
         internal float ThrowDamage = 1f;
         // Where it is not the Weapon Forge.

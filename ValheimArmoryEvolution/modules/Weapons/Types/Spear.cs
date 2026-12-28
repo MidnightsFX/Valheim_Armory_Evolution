@@ -3,14 +3,15 @@ using ValheimArmoryEvolution.modules.Visuals;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    internal enum SpearHead { Javelin, Leaf, Winged, Hewing, Ranseur, Dragon, Gungnir }
+    internal enum SpearHead { OxTongue, Rooted, Winged, Hewing, Ranseur, Dragon, Jotun }
     internal enum SpearCollar { Band, Langets, Rings, Feathers, Wolf, Dragon }
     internal enum SpearShaft { Straight, Wrapped, Carved, Long }
     internal enum SpearButt { Cap, Knob, Ring, Spike, Wolf, Raven }
 
     internal static class Spear {
         internal static readonly MeleeWeapon Definition = new MeleeWeapon(WeaponType.Spear,
-            lead: new WeaponComponent<SpearHead, LeadStats>("Head", plain: SpearHead.Leaf).On("SpearBiomeMetal", SpearHead.Gungnir),
+            lead: new WeaponComponent<SpearHead, LeadStats>("Head").On("SpearForgeMetal", SpearHead.OxTongue, SpearHead.Rooted, SpearHead.Jotun)
+                .Was("Leaf", SpearHead.OxTongue).Was("Javelin", SpearHead.Rooted).Was("Gungnir", SpearHead.Jotun),
             guard: new WeaponComponent<SpearCollar, GuardStats>("Collar").Of(SpearCollar.Feathers, MaterialSlot.Metal, MaterialSlot.Binding),
             grip: new WeaponComponent<SpearShaft, GripStats>("Shaft")
                 .Of(SpearShaft.Straight, MaterialSlot.Timber, MaterialSlot.Fittings).Of(SpearShaft.Wrapped, MaterialSlot.Wrap, MaterialSlot.Timber, MaterialSlot.Fittings)
@@ -30,7 +31,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                 WithoutGem = "SpearSplitner",
             },
             Joints = new Joints { Lead = "head", To = "tip", GemPart = 1, Headed = true, Neck = -0.22f },
-            Thrown = true,
+            Lunges = true,
             Hold = Hold.PointForward,
             Icon = _ => IconView.Point,
             Cast = new GoldCast { Item = "VAE_GoldSpearHead", Looks = "SpearGoldUncooked", Name = "Spear Head", Weapon = "a spear", Mould = "MoldSpear" },

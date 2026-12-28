@@ -27,7 +27,7 @@ namespace ValheimArmoryEvolution {
             file.Prepare();
             try {
                 Directory.CreateDirectory(Path.GetDirectoryName(file.Path));
-                DefaultsUpgrade.Run(file.Path, file.DefaultText, (own, was, now) => DefaultsUpgrade.MergeYaml(own, was, now, file.Header));
+                DefaultsUpgrade.Run(file.Path, file.DefaultText, file.Released, (own, was, now) => DefaultsUpgrade.MergeYaml(own, was, now, file.Header));
             } catch (Exception e) {
                 // Broken yaml ends up here too, and reading it says where. It is brought up to date once it is mended.
                 Logger.LogWarning($"{file.FileName} could not be brought up to date: {e.Message}");

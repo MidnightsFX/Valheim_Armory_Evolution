@@ -22,7 +22,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
         internal static readonly Station BowyerBench = new Station("BowyerBench", "Bowyer's Bench", "piece_workbench", "FineWood:10, RoundLog:6, Bronze:4", StationEffects.Bench,
             new StationAddon("BowSteamer", "Bark Steamer", "forge_ext5", "ElderBark:10, Iron:6, Chain:2", StationEffects.Steamer),
             new StationAddon("BowFletching", "Fletching Stand", "forge_ext3", "FineWood:10, Obsidian:8, Silver:5, Feathers:20"),
-            new StationAddon("BowThrowing", "Throwing Axe Stand", "forge_ext3", "FineWood:10, BlackMetal:6, LinenThread:6, Tar:4"),
+            new StationAddon("BowThrowing", "Throwing Stand", "forge_ext3", "FineWood:10, BlackMetal:6, LinenThread:6, Tar:4"),
             new StationAddon("BowJig", "Dvergr Winding Jig", "blackforge_ext1", "BlackMarble:10, Copper:6, Eitr:5, Bronze:2", StationEffects.EitrLamp),
             new StationAddon("BowPress", "Bonemaw Press", "blackforge_ext3_metalcutter", "Blackwood:10, FlametalNew:5, BonemawSerpentTooth:4", StationEffects.Press),
             new StationAddon("BowFrame", "Frost Stringing Frame", "forge_ext5", "Frostwood:10, Gold:5, MooseSinew:4, FrozenFuel:4", StationEffects.StringingFrame));
@@ -57,13 +57,6 @@ namespace ValheimArmoryEvolution.modules.Forging {
             HashSet<string> names = new HashSet<string>(near.Select(extension => extension.GetComponent<Piece>().m_name));
             IReadOnlyList<StationAddon> addons = Of(station).Addons;
             return new HashSet<int>(Enumerable.Range(1, LastLevel).Where(level => level == 1 || names.Contains(addons[level - 2].NameToken)));
-        }
-
-        // Which add-ons are still to build for these levels, ready to show, or null when there are none.
-        internal string Lacking(HashSet<int> has, IEnumerable<int> needed) {
-            string[] lacking = needed.Where(level => has.Contains(level) == false).Distinct().OrderBy(level => level)
-                .Select(level => Localization.instance.Localize(Addons[level - 2].NameToken)).ToArray();
-            return lacking.Length == 0 ? null : Localization.instance.Localize("$vae_forge_addon", Localization.instance.Localize(NameToken), string.Join(", ", lacking));
         }
 
         internal void Bind() {

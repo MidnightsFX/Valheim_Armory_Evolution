@@ -4,10 +4,11 @@
 
 ## Don't find your weapon. Forge it.
 
-**27 weapon types. 710 part shapes. 52,306 weapon shapes, 30 trillion ways to craft them together.** Make something fun.
+**28 weapon types. 733 part shapes. 53,314 weapon shapes, 30 trillion ways to craft them together.** Make something fun.
 
-- **Everything from knives to sledges** Swords, axes, throwing axes, maces, knives, fist weapons, spears, atgeirs, greatswords, battleaxes, sledges and pickaxes, four kinds of shield, three sizes of bow and crossbow, staffs, summoning staffs and wands, and blood relics and elemental foci for your off hand.
+- **Everything from knives to sledges** Swords, axes, throwing axes, maces, knives, fist weapons, lunging spears, throwing spears, atgeirs, greatswords, battleaxes, sledges and pickaxes, four kinds of shield, three sizes of bow and crossbow, staffs, summoning staffs and wands, and blood relics and elemental foci for your off hand.
 - **Piece by piece** A longer blade reaches further, a heavy head hits harder, a light grip saves your stamina. The shape decides how you swing, with more than 50 new moves.
+- **Two kinds of spear** The forge's big ones leap or spin at the enemy. The bench's light ones are thrown.
 - **Pickaxes that mine their own way** Dig wide, strike twice with every swing, crack several rocks at once, or clear a vein without a hole in the ground.
 - **Custom Effects** Many ways to enhance your weapon, whatever your playstyle.
 - **Dynamic dualwielding** Any two one-handed weapons, vanilla, forged or from other mods, combos change depending on the weapons.
@@ -23,10 +24,12 @@ Found a better metal? Bring your weapon back and change it up. Repairs are done 
 
 A weapon's tooltip lists its parts. Hold **Shift** (controller: **left trigger**) to see what each one does and which stats they change. A tooltip taller than the screen scrolls with the **mouse wheel** (controller: **right stick**).
 
-Bows, crossbows and throwing axes are made the same way at the **Bowyer's Bench**. 
+Bows, crossbows, throwing axes and throwing spears are made the same way at the **Bowyer's Bench**. 
 Each station starts with what the Black Forest offers. It has an add-on for every later biome, which opens that biome's materials and part shapes.
 
 Staffs, wands, foci and blood relics are made at the **Seidr Altar**.
+
+With [Dvergr Automation](https://github.com/MidnightsFX/Valheim_DvergerAutomation) 0.13.3 or later installed, every Autosorter whose range covers a station supplies it from the chests it links.
 
 A wand's second attack is its spell charged. A focus adds its element to every hit of the weapon beside it. The power of a focus or a relic is used with **B** (controller: **block** and the button that puts weapons away).
 
@@ -45,7 +48,7 @@ The key and the button can be changed in the settings.
 
 - Needs [Valheim Armory](https://github.com/MidnightsFX/Valheim_Armory)
 - Install it on the server and on every client. The server's settings apply to everyone.
-- Every material, part, gem and moveset can be tuned in `Materials.yaml`, `Parts.yaml`, `Gems.yaml` and `Movesets.yaml`. An update brings these files up to date and keeps your changes.
+- Every material, part, gem and moveset can be tuned in `Materials.yaml`, `Parts.yaml`, `Gems.yaml` and `Movesets.yaml`. An update brings these files and the mod's other settings up to date by itself and keeps your changes.
 - This is an early release. Balance will shift, so tell us what feels too strong or too weak on [Discord](https://discord.gg/Dmr9PQTy9m).
 
 ## For mod authors

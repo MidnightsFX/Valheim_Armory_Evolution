@@ -14,7 +14,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             Buckler.Definition, RoundShield.Definition, KiteShield.Definition, TowerShield.Definition,
             Shortbow.Definition, Longbow.Definition, Greatbow.Definition,
             LightCrossbow.Definition, Crossbow.Definition, HeavyCrossbow.Definition,
-            ThrowingAxe.Definition,
+            ThrowingSpear.Definition, ThrowingAxe.Definition,
             Staff.Definition, Wand.Definition, SummonStaff.Definition, Focus.Definition, Relic.Definition,
         };
 

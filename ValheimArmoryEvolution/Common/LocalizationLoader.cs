@@ -19,9 +19,9 @@ namespace ValheimArmoryEvolution.Common {
                 // Such as ValheimArmoryEvolution.Localizations.English.json.
                 string language = resource.Split('.')[2];
                 string path = Path.Combine(folder, language + ".json");
-                string texts = BuiltIn(resource);
+                string texts = DefaultsUpgrade.Stamped(BuiltIn(resource));
                 try {
-                    DefaultsUpgrade.Run(path, texts, Merged);
+                    DefaultsUpgrade.Run(path, texts, version => DefaultsUpgrade.Released(version, language + ".json") is string released ? WithoutComments(released) : null, Merged);
                     texts = DefaultsUpgrade.Read(path);
                     // Throws now rather than in Jotunn, which would leave the game without any of them.
                     Texts(texts);
@@ -47,8 +47,10 @@ namespace ValheimArmoryEvolution.Common {
         private static string BuiltIn(string resource) {
             using Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resource);
             using StreamReader reader = new StreamReader(stream);
-            // These files may have comments, which JSON does not know.
-            return Regex.Replace(reader.ReadToEnd().Replace("\r\n", "\n"), @"\/\/.*", "");
+            return WithoutComments(reader.ReadToEnd().Replace("\r\n", "\n"));
         }
+
+        // These files may have comments, which JSON does not know.
+        private static string WithoutComments(string json) => Regex.Replace(json, @"\/\/.*", "");
     }
 }

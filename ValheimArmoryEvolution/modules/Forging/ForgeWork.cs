@@ -109,25 +109,29 @@ namespace ValheimArmoryEvolution.modules.Forging {
             if (Item != null && player.GetInventory().ContainsItem(Item) == false) { return "$vae_forge_gone"; }
             if (WeaponItems.IsUnreadable(Item)) { return "$vae_forge_unreadable"; }
             if (IsFree(player) == false) {
-                if (Station.Of(station).Lacking(Station.LevelsOf(station), levels) is string lacking) { return lacking; }
-                if (Has(player, Price) == false) { return "$msg_missingrequirement"; }
+                // Which add-on opens a part is for the player to find out.
+                if (levels.All(Station.LevelsOf(station).Contains) == false) { return "$vae_forge_locked"; }
+                if (Has(player, station, Price) == false) { return "$msg_missingrequirement"; }
             }
             if (Item == null && player.GetInventory().HaveEmptySlot() == false) { return "$inventory_full"; }
             return null;
         }
 
         // Mods that let players craft from chests hook the game's own check of what a recipe needs.
-        internal static bool Has(Player player, params Piece.Requirement[] price) {
+        internal static bool Has(Player player, CraftingStation station, params Piece.Requirement[] price) {
             if (priceRecipe == null) { priceRecipe = ScriptableObject.CreateInstance<Recipe>(); }
-            priceRecipe.m_resources = price;
+            priceRecipe.m_resources = LinkedChests.Rest(player, station, price);
             return player.HaveRequirementItems(priceRecipe, discover: false, 1);
         }
 
         private static Recipe priceRecipe;
 
+        // Whether nothing of the price is still on its way from another player's chest.
+        internal bool Ready(Player player, CraftingStation station) => IsFree(player) || LinkedChests.Ready(player, station, Price);
+
         // The item is changed before anything is paid. It keeps its quality, maker and whatever other mods keep in it.
         internal ItemDrop.ItemData Do(Player player, CraftingStation station) {
-            if (Problem(player, station) != null) { return null; }
+            if (Problem(player, station) != null || Ready(player, station) == false) { return null; }
             bool free = IsFree(player);
             bool cheated = (player.NoCostCheat() || player.GetInventory().ItemCheated(Price)) && PlayerProfile.s_bypassCheatChecks == false;
             // Paint and gems teach nothing: a gem comes back whole, so it could be set and taken out for ever.
@@ -147,7 +151,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
             item.m_cheated |= cheated;
 
             if (free == false) {
-                player.ConsumeResources(Price, 1);
+                player.ConsumeResources(LinkedChests.Take(player, station, Price), 1);
                 foreach (KeyValuePair<ItemDrop, int> back in Returned) { GiveBack(player, back.Key, back.Value, item.m_cheated); }
             }
             player.GetInventory().Changed();

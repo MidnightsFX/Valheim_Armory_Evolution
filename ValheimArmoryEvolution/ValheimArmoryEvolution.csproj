@@ -44,6 +44,8 @@
     <EmbeddedResource Include="Localizations\*.json" />
     <!-- The config files as first written to disk. -->
     <EmbeddedResource Include="Assets\Config\*.yml" />
+    <!-- The same files as each released version had them, for DefaultsUpgrade. KeepReleased adds those of a new version. -->
+    <EmbeddedResource Include="Assets\Released\**\*.*" LogicalName="Released/$([System.String]::Copy('%(RecursiveDir)').Replace('\', '/'))%(Filename)%(Extension)" />
     <!-- Built by VAEUnity's bundle builder, which copies it here. Optional so the code still compiles on a
          machine that has not built the Unity project. -->
     <EmbeddedResource Include="Assets\vae" Condition="Exists('Assets\vae')" />
@@ -63,6 +65,18 @@
     <BEPINEX_PATH Condition=" '$(BEPINEX_PATH)' == '' ">$(VALHEIM_INSTALL)/BepInEx</BEPINEX_PATH>
     <UNITY_FOLDER>$(SolutionDir)VAEUnity</UNITY_FOLDER>
   </PropertyGroup>
+
+  <!-- Every Release build keeps the settings and texts of its version. Commit them with the release. -->
+  <Target Name="KeepReleased" AfterTargets="Build" Condition=" '$(Configuration)' == 'Release' ">
+    <PropertyGroup>
+      <ReleasedVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/ValheimArmoryEvolution.cs')), '(?&lt;=PluginVersion = ")[^"]+'))</ReleasedVersion>
+    </PropertyGroup>
+    <ItemGroup>
+      <ReleasedFile Include="Assets\Config\*.yml;Localizations\*.json" />
+    </ItemGroup>
+    <Error Condition=" '$(ReleasedVersion)' == '' " Text="No PluginVersion was found in ValheimArmoryEvolution.cs, so the settings of this version could not be kept." />
+    <Copy SourceFiles="@(ReleasedFile)" DestinationFolder="Assets\Released\$(ReleasedVersion)" SkipUnchangedFiles="true" />
+  </Target>
 
   <Target Name="CopyToUnity">
     <Message Text="Copy assemblies to Unity" Importance="high" />

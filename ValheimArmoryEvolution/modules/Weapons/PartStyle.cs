@@ -22,6 +22,10 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         [DefaultValue(1f)] public float Adrenaline = 1f;
         [DefaultValue(1f)] public float Throw = 1f;
         [DefaultValue(1f)] public float ThrowSpeed = 1f;
+        // Of the leap or spin of a spear that is not thrown: its damage, how far it carries, and how much it staggers.
+        [DefaultValue(1f)] public float Lunge = 1f;
+        [DefaultValue(1f)] public float LungeDistance = 1f;
+        [DefaultValue(1f)] public float LungeStagger = 1f;
         [DefaultValue(1f)] public float DrawTime = 1f;
         [DefaultValue(1f)] public float ArrowSpeed = 1f;
         [DefaultValue(1f)] public float ReloadTime = 1f;
