@@ -1,0 +1,953 @@
+#################################################
+# Valheim Armory Evolution - part shapes
+#
+# What the shape of each part does, on top of the stats its material gives (see Materials.yaml): by weapon type, kind of part and shape.
+#   Damage, Chop, Stamina, Block, Deflection, Parry, Knockback, Backstab, Durability
+#              Multipliers; 1 changes nothing and can be left out. Below 1 is better for Stamina, DrawTime,
+#              ReloadTime and Cost. Chop is the damage to trees, which Damage leaves alone. Deflection is block force.
+#   Stagger, Sweep, SwingMove, Adrenaline
+#              The same for how much each hit staggers, how wide swings and slams reach, how fast one walks while swinging, and
+#              the adrenaline from hits, blocks and parries, which only does something with a trinket worn.
+#   Mining, Dig
+#              The same for the damage a pickaxe does to rock, on top of Damage, and for the width of the hole it digs, which goes from
+#              0.7 to 1.5 in steps of a tenth.
+#   Throw, ThrowSpeed
+#              The same for the damage and the speed of a thrown spear or throwing axe.
+#   Lunge, LungeDistance, LungeStagger
+#              The same for the damage of the leap or spin of a spear that is not thrown, how far it carries, and how much it staggers.
+#   Slash, Pierce, Blunt
+#              How much of these three damages together is of that kind; 0.5 is half. What they leave over stays as the
+#              material has it.
+#   Range      Metres added to the weapon's reach: 2.4 for a sword or mace, 2.2 for an axe, 2 for a
+#              fist weapon, 1.9 for a spear, 1.8 for a knife, 3.2 for an atgeir, 2.6 for a greatsword, 2.5 for a
+#              battleaxe or sledge and 1.8 for a pickaxe.
+#   MoveSpeed  Added to movement speed while the weapon or shield is out; 0.01 is 1% faster.
+#   BlockStamina, DodgeStamina, RunStamina
+#              Added to the stamina that blocking, dodging and running take while the weapon or shield is out; -0.05 is 5% less.
+#   ParryStamina
+#              Added: the stamina a parry gives back. Only for parries with this weapon, not with a shield beside it.
+#   HurtStamina
+#              Added: how much less stamina a swing takes for each point of health its wielder is missing; 0.015 is 1.5 less
+#              at 100 missing.
+#   Weight     Added up over all parts. A shield's face material gives its weight, and its parts add to that.
+#   DrawTime, ArrowSpeed
+#              Multipliers on a bow's draw time and the speed of its arrows.
+#   ReloadTime, BoltSpeed
+#              Multipliers on a crossbow's reload time and the speed of its bolts.
+#   KeepsLoaded
+#              true keeps a crossbow loaded when it is put away.
+#   Cost       Multiplier on what the part's material costs.
+#   GemShare   Multiplier on a gem's chances and on what missing health adds, for each hit of a staff's or wand's spell or of a summoned creature.
+#   Health     Multiplier on the health of what a staff summons.
+#   HealthCost Added: the part of its holder's health that a cast, or a use of a blood relic, takes; 0.3 is 30%. Stamina multiplies
+#              it for a staff, and HealthUse for a relic.
+#   HealthDrain, Rest
+#              Added: the part of its holder's health that a raised ward takes a second, and the seconds until a relic or a
+#              focus can be used again.
+#   EitrCost   Added: the eitr that a use of a focus takes. Stamina multiplies it.
+#   Infusion   Added to the part of each hit that a focus adds in its element; 0.01 is one more percent.
+#   Cooldown, HealthUse, BloodMagic
+#              Multipliers on the wait between two uses of a relic or a focus and what a raised ward takes a second, on the health either
+#              takes, and on how fast it teaches Blood Magic.
+#   Items      What the shape itself costs besides its material, as a Cost in Materials.yaml.
+#   ForgeLevel The add-on a station needs near it for this shape: 1 for none, 2 for the Swamp's, and so on to 7 for the Deep
+#              North's. Its materials need their own add-ons as well.
+#   EitrRegen  Added to how fast eitr comes back while a staff or wand is out; 0.05 is 5% faster.
+#   Spread     Degrees added to how far a bow's fully drawn arrow or a crossbow's bolt may stray; below 0 is steadier.
+# The effects of all parts combine. A shield has no damage, so only Block, Deflection, Parry, Durability, MoveSpeed,
+# BlockStamina, DodgeStamina, RunStamina and Weight do anything on it, and a kite or tower shield cannot parry. A bow's parts take
+# Damage, Stamina (to draw), DrawTime, ArrowSpeed, Spread, Knockback, Backstab, Durability, MoveSpeed, BlockStamina, DodgeStamina,
+# RunStamina and Weight, and a crossbow's the same with Stamina (to reload), ReloadTime and BoltSpeed. A staff's parts take Damage,
+# Stamina (what a cast takes, be it stamina or eitr), GemShare, EitrRegen, Knockback, Block, Deflection, Parry, Durability, MoveSpeed,
+# BlockStamina, DodgeStamina, RunStamina and Weight. The shape of its core is its spell: Damage and GemShare are for each hit, of which
+# a Cluster and a Fan have twelve a cast. A summoning staff's idol is the creature it calls: Damage and Knockback are of that
+# creature's hits. A blood relic's parts take HealthCost, HealthDrain, Rest, Cooldown, HealthUse, BloodMagic, Range (how far its power
+# reaches), Durability, MoveSpeed, BlockStamina, DodgeStamina, RunStamina and Weight, and a ward's Block and Deflection. A wand's parts take what a staff's do, and
+# its core is its spell. A focus's parts take Damage (of its power), Stamina, EitrCost, Rest, Cooldown, Infusion, Durability, MoveSpeed,
+# BlockStamina, DodgeStamina, RunStamina and Weight. An entry missing from this file keeps its built-in values.
+#
+# A new version of the mod brings this file up to date by itself: what you changed stays as you have it, and the rest follows the
+# mod.
+#################################################
+Sword:
+  Blade:
+    Short: { Damage: 0.85, Stamina: 0.75, Backstab: 1.35, Knockback: 0.8, Range: -0.4, MoveSpeed: -0.02, Weight: 0.4, ForgeLevel: 2 }
+    Arming: { MoveSpeed: -0.05, Weight: 0.6 }
+    Broad: { Damage: 1.08, Stamina: 1.1, Knockback: 1.15, Block: 1.05, Durability: 1.1, MoveSpeed: -0.05, Weight: 0.8, ForgeLevel: 3 }
+    Long: { Damage: 1.2, Stamina: 1.3, Knockback: 1.3, Backstab: 0.85, Range: 0.5, MoveSpeed: -0.07, Weight: 1, ForgeLevel: 4 }
+    Seeker: { Stamina: 1.05, Slash: 0.7, Pierce: 0.3, Backstab: 1.35, Knockback: 0.8, MoveSpeed: -0.05, Weight: 0.6, ForgeLevel: 5 }
+    Charred: { Damage: 1.05, Stamina: 1.1, HurtStamina: 0.04, Range: -0.2, Durability: 0.85, MoveSpeed: -0.05, Weight: 0.7, ForgeLevel: 6 }
+    Rime: { Stamina: 1.1, Pierce: 1, Backstab: 1.15, Range: 0.2, MoveSpeed: -0.05, Weight: 0.7, ForgeLevel: 7 }
+    Falchion: { Stamina: 0.97, Sweep: 1.1, Backstab: 0.85, MoveSpeed: -0.05, Weight: 0.7, ForgeLevel: 4 }
+    Riven: { Stamina: 0.94, Block: 0.9, Knockback: 0.85, Durability: 1.25, MoveSpeed: -0.05, Weight: 0.7, ForgeLevel: 5 }
+  Guard:
+    Bar: { Weight: 0.1 }
+    Boat: { Durability: 1.1, Weight: 0.1, ForgeLevel: 2 }
+    Lobed: { Parry: 1.05, Weight: 0.1, ForgeLevel: 2 }
+    DownCurved: { Parry: 1.1, Block: 0.95, Weight: 0.1, ForgeLevel: 5 }
+    UpCurved: { Block: 1.05, Knockback: 1.05, Weight: 0.1, ForgeLevel: 7 }
+    Disc: { Block: 1.15, Parry: 0.95, Weight: 0.2, ForgeLevel: 4 }
+    Wolf: { Backstab: 1.15, Weight: 0.1, ForgeLevel: 3 }
+    Dragon: { Damage: 1.02, Weight: 0.1, ForgeLevel: 6 }
+  Grip:
+    Leather: { Weight: 0.05 }
+    Wire: { Damage: 1.02, Durability: 1.1, Weight: 0.1, ForgeLevel: 5 }
+    Wood: { Stamina: 0.96, Durability: 0.9, ForgeLevel: 2 }
+    LongGrip: { Knockback: 1.1, Damage: 1.02, Stamina: 1.04, Weight: 0.1, Cost: 2, ForgeLevel: 7 }
+  Pommel:
+    ThreeLobe: { Weight: 0.05 }
+    FiveLobe: { Stamina: 0.98, Weight: 0.05, ForgeLevel: 2 }
+    TeaCosy: { Durability: 1.1, Weight: 0.05, ForgeLevel: 3 }
+    BrazilNut: { Parry: 1.03, Weight: 0.05, ForgeLevel: 6 }
+    Disc: { Knockback: 1.1, Weight: 0.1, ForgeLevel: 4 }
+    Ring: { Stamina: 0.96, Knockback: 0.9, ForgeLevel: 4 }
+    Boat: { Block: 1.03, Weight: 0.05, ForgeLevel: 2 }
+    Faceted: { Knockback: 1.15, Stamina: 1.02, Weight: 0.1, ForgeLevel: 5 }
+    Wolf: { Backstab: 1.1, Weight: 0.05, ForgeLevel: 3 }
+    Raven: { MoveSpeed: 0.01, ForgeLevel: 7 }
+Axe:
+  Head:
+    Hand: { Damage: 0.85, Chop: 0.9, Stamina: 0.75, Backstab: 1.2, Knockback: 0.8, Range: -0.2, MoveSpeed: -0.02, Weight: 0.9, ForgeLevel: 2 }
+    Bearded: { MoveSpeed: -0.05, Weight: 1.3 }
+    Broad: { Damage: 1.1, Chop: 0.8, Stamina: 1.15, Range: 0.1, MoveSpeed: -0.05, Weight: 1.2, ForgeLevel: 3 }
+    Double: { Damage: 1.15, Chop: 1.15, Stamina: 1.3, Knockback: 1.3, Backstab: 0.85, MoveSpeed: -0.07, Weight: 1.8, ForgeLevel: 4 }
+    Poll: { Stamina: 1.05, Chop: 0.9, Blunt: 0.4, Stagger: 1.2, Knockback: 1.2, MoveSpeed: -0.05, Weight: 1.5, ForgeLevel: 5 }
+    Cleaver: { Damage: 1.12, Chop: 1.35, Stamina: 1.3, Backstab: 0.85, MoveSpeed: -0.07, Weight: 1.9, ForgeLevel: 6 }
+    Toothed: { Damage: 1.05, Chop: 0.8, Stamina: 1.1, Pierce: 0.4, MoveSpeed: -0.05, Weight: 1.3, ForgeLevel: 7 }
+    Beaked: { Stamina: 1.03, Backstab: 1.1, Knockback: 1.1, MoveSpeed: -0.05, Weight: 1.3, ForgeLevel: 4 }
+    Pronged: { Stamina: 1.04, Sweep: 1.1, MoveSpeed: -0.05, Weight: 1.5, ForgeLevel: 5 }
+  Collar:
+    Band: { Weight: 0.2 }
+    Langets: { Durability: 1.15, Weight: 0.2, ForgeLevel: 2 }
+    Socket: { Block: 1.05, Weight: 0.2, ForgeLevel: 4 }
+    Knotwork: { Parry: 1.05, Weight: 0.2, ForgeLevel: 5 }
+    Wolf: { Backstab: 1.15, Weight: 0.2, ForgeLevel: 3 }
+    Dragon: { Damage: 1.02, Weight: 0.2, ForgeLevel: 6 }
+  Haft:
+    Straight: { Weight: 0.4 }
+    Curved: { Stamina: 0.96, Durability: 0.9, Weight: 0.4, ForgeLevel: 5 }
+    Wrapped: { Durability: 1.1, Weight: 0.45, ForgeLevel: 3 }
+    Long: { Range: 0.2, Knockback: 1.1, Stamina: 1.05, Weight: 0.6, ForgeLevel: 7 }
+  Cap:
+    Flat: { Weight: 0.1 }
+    Knob: { Knockback: 1.1, Weight: 0.15, ForgeLevel: 2 }
+    Ring: { Stamina: 0.97, Knockback: 0.9, Weight: 0.05, ForgeLevel: 4 }
+    Spike: { Damage: 1.02, Weight: 0.1, ForgeLevel: 6 }
+    Wolf: { Backstab: 1.1, Weight: 0.1, ForgeLevel: 3 }
+    Raven: { MoveSpeed: 0.01, Weight: 0.1, ForgeLevel: 7 }
+Mace:
+  Head:
+    Knobbed: { Damage: 0.95, Stamina: 0.8, Backstab: 1.2, Knockback: 0.8, MoveSpeed: -0.02, Weight: 0.9, ForgeLevel: 2 }
+    Flanged: { MoveSpeed: -0.05, Weight: 1.3 }
+    Spiked: { Pierce: 0.47, MoveSpeed: -0.05, Weight: 1.3, ForgeLevel: 4 }
+    WarHammer: { Damage: 1.2, Stamina: 1.3, Knockback: 1.3, Backstab: 0.85, MoveSpeed: -0.07, Weight: 1.9, ForgeLevel: 3 }
+    Rooted: { Damage: 1.1, Stamina: 1.05, Knockback: 1.35, Block: 1.05, Backstab: 0.85, Stagger: 1.1, MoveSpeed: -0.06, Weight: 1.7, ForgeLevel: 2 }
+    Grinder: { Damage: 1.1, Slash: 0.4, Stamina: 1.15, Sweep: 1.1, MoveSpeed: -0.06, Weight: 1.6, ForgeLevel: 5 }
+    Censer: { Damage: 1.1, Stamina: 1.2, MoveSpeed: -0.06, Weight: 1.6, ForgeLevel: 6 }
+    Crystal: { Damage: 1.3, Stamina: 1.4, Knockback: 1.3, Stagger: 1.3, Backstab: 0.85, MoveSpeed: -0.08, Weight: 2.1, ForgeLevel: 7 }
+  Collar:
+    Band: { Weight: 0.2 }
+    Langets: { Durability: 1.15, Weight: 0.2, ForgeLevel: 2 }
+    Socket: { Block: 1.05, Weight: 0.2, ForgeLevel: 4 }
+    Knotwork: { Parry: 1.05, Weight: 0.2, ForgeLevel: 5 }
+    Wolf: { Backstab: 1.15, Weight: 0.2, ForgeLevel: 3 }
+    Dragon: { Damage: 1.02, Weight: 0.2, ForgeLevel: 6 }
+    Rooted: { Block: 1.03, Durability: 1.08, BlockStamina: -0.06, Weight: 0.25, ForgeLevel: 2 }
+    Chained: { Knockback: 1.08, Sweep: 1.1, Weight: 0.25, ForgeLevel: 7 }
+    Skulls: { Backstab: 1.1, Adrenaline: 1.2, Weight: 0.25, ForgeLevel: 6 }
+  Haft:
+    Straight: { Weight: 0.4 }
+    Wrapped: { Durability: 1.1, Weight: 0.45, ForgeLevel: 3 }
+    Iron: { Block: 1.05, Durability: 1.2, Stamina: 1.04, Weight: 0.7, ForgeLevel: 5 }
+    Long: { Range: 0.2, Knockback: 1.1, Stamina: 1.05, Weight: 0.6, ForgeLevel: 7 }
+    Rooted: { Stamina: 0.98, Knockback: 1.05, Durability: 1.05, RunStamina: -0.06, Weight: 0.45, ForgeLevel: 2 }
+    Braided: { Stamina: 0.97, Durability: 1.05, DodgeStamina: -0.06, Weight: 0.45, ForgeLevel: 4 }
+    Boned: { Block: 1.08, Deflection: 1.15, Durability: 1.1, Adrenaline: 1.1, Stamina: 1.04, Weight: 0.55, ForgeLevel: 6 }
+  Cap:
+    Flat: { Weight: 0.1 }
+    Knob: { Knockback: 1.1, Weight: 0.15, ForgeLevel: 2 }
+    Ring: { Stamina: 0.97, Knockback: 0.9, Weight: 0.05, ForgeLevel: 4 }
+    Spike: { Damage: 1.02, Weight: 0.1, ForgeLevel: 6 }
+    Wolf: { Backstab: 1.1, Weight: 0.1, ForgeLevel: 3 }
+    Raven: { MoveSpeed: 0.01, Weight: 0.1, ForgeLevel: 7 }
+    Diamond: { Block: 1.04, BlockStamina: -0.05, Weight: 0.15, ForgeLevel: 5 }
+    Peaked: { Knockback: 1.05, Stagger: 1.06, Weight: 0.15, ForgeLevel: 3 }
+    Skull: { Backstab: 1.06, HurtStamina: 0.01, Weight: 0.1, ForgeLevel: 6 }
+Knife:
+  Blade:
+    Hooked: { Damage: 0.9, Stamina: 0.88, Slash: 0.8, Pierce: 0.2, Weight: 0.1, ForgeLevel: 2 }
+    Dagger: { Weight: 0.15 }
+    Seax: { Damage: 1.15, Stamina: 1.25, Slash: 0.7, Pierce: 0.3, Knockback: 1.5, Range: 0.2, Weight: 0.3, ForgeLevel: 3 }
+    Kris: { Damage: 1.1, Stamina: 1.05, Slash: 0.35, Pierce: 0.65, Backstab: 1.3, Weight: 0.15, ForgeLevel: 6 }
+    Jagged: { Damage: 0.95, Stamina: 0.88, Slash: 0.9, Pierce: 0.1, Backstab: 0.85, Weight: 0.2, ForgeLevel: 4 }
+    Stiletto: { Damage: 1.05, Stamina: 1.05, Pierce: 1, Backstab: 1.5, Range: 0.1, Knockback: 0.8, Weight: 0.15, ForgeLevel: 5 }
+    Forked: { Slash: 0.3, Pierce: 0.7, Parry: 1.25, Block: 1.5, Weight: 0.25, ForgeLevel: 7 }
+    Barbed: { Damage: 0.92, Stamina: 0.94, Backstab: 1.2, Weight: 0.15, ForgeLevel: 2 }
+  Guard:
+    Band: { Weight: 0.05 }
+    Oval: { Block: 2, Parry: 0.95, Weight: 0.05, ForgeLevel: 2 }
+    Cross: { Block: 1.5, Weight: 0.05, ForgeLevel: 4 }
+    Horned: { Parry: 1.1, Weight: 0.05, ForgeLevel: 5 }
+    Wolf: { Backstab: 1.1, Weight: 0.05, ForgeLevel: 3 }
+    Dragon: { Damage: 1.02, Weight: 0.05, ForgeLevel: 6 }
+  Handle:
+    Leather: { Weight: 0.05 }
+    Wood: { Stamina: 0.96, Durability: 0.9, Weight: 0.05, ForgeLevel: 2 }
+    Antler: { Knockback: 1.1, Durability: 1.15, Weight: 0.05, ForgeLevel: 7 }
+    Wire: { Damage: 1.02, Durability: 1.1, Weight: 0.1, ForgeLevel: 5 }
+  Pommel:
+    Flat: { Weight: 0.05 }
+    Knob: { Knockback: 1.2, Weight: 0.05, ForgeLevel: 2 }
+    Ring: { Stamina: 0.97, Knockback: 0.9, Weight: 0.05, ForgeLevel: 4 }
+    Beak: { Damage: 1.02, Weight: 0.05, ForgeLevel: 6 }
+    Wolf: { Backstab: 1.1, Weight: 0.05, ForgeLevel: 3 }
+    Raven: { MoveSpeed: 0.01, Weight: 0.05, ForgeLevel: 7 }
+Fist:
+  Head:
+    Talons: { Weight: 0.6 }
+    Spikes: { Damage: 1.08, Stamina: 0.9, Pierce: 1, Backstab: 1.15, Weight: 0.5, ForgeLevel: 2 }
+    Rams: { Blunt: 1, Knockback: 1.3, Stagger: 1.15, Weight: 0.8, ForgeLevel: 5 }
+    Colossus: { Damage: 1.25, Stamina: 1.2, Blunt: 1, Knockback: 1.5, Block: 1.1, MoveSpeed: -0.02, Weight: 1.1, ForgeLevel: 7 }
+    Stake: { Damage: 1.15, Stamina: 1.15, Pierce: 1, Range: 0.3, Weight: 0.7, ForgeLevel: 6 }
+    Jaws: { Damage: 1.05, Stamina: 1.1, Slash: 0.4, Pierce: 0.6, Adrenaline: 1.2, Weight: 0.9, ForgeLevel: 3 }
+    Hooks: { Damage: 1.15, Stamina: 1.1, Slash: 0.7, Pierce: 0.3, Sweep: 1.15, Weight: 0.6, ForgeLevel: 4 }
+  Plate:
+    Keeled: { Weight: 0.4 }
+    Actuators: { Knockback: 1.08, Stagger: 1.08, Weight: 0.45, ForgeLevel: 6 }
+    Dial: { Parry: 1.05, ParryStamina: 3, Weight: 0.45, ForgeLevel: 5 }
+    Hackles: { Backstab: 1.1, Adrenaline: 1.15, Weight: 0.35, ForgeLevel: 3 }
+    Winch: { Block: 1.2, BlockStamina: -0.03, Weight: 0.5, ForgeLevel: 2 }
+  Grip:
+    Capped: { Weight: 0.3 }
+    Lamed: { Block: 1.15, Durability: 1.2, Stamina: 1.02, Weight: 0.45, ForgeLevel: 4 }
+    Chained: { Knockback: 1.08, Sweep: 1.1, Weight: 0.5, ForgeLevel: 7 }
+  Cuff:
+    Barrel: { Weight: 0.4 }
+    Gothic: { Block: 1.1, Deflection: 1.15, BlockStamina: -0.03, Weight: 0.45, ForgeLevel: 2 }
+    Cogged: { Damage: 1.02, SwingMove: 1.15, Weight: 0.45, ForgeLevel: 5 }
+    Ruff: { Backstab: 1.06, HurtStamina: 0.01, Weight: 0.35, ForgeLevel: 6 }
+    Furred: { Stamina: 0.97, RunStamina: -0.03, Weight: 0.25, ForgeLevel: 3 }
+Spear:
+  Head:
+    OxTongue: { Damage: 1.05, Stamina: 1.1, MoveSpeed: -0.06, Weight: 0.9 }
+    Rooted: { Damage: 1.15, Slash: 0.4, Stamina: 1.2, Stagger: 1.1, MoveSpeed: -0.07, Weight: 1.2, ForgeLevel: 2 }
+    Winged: { Damage: 1.05, Stamina: 1.15, Block: 1.25, Knockback: 1.3, MoveSpeed: -0.06, Weight: 1.0, ForgeLevel: 3 }
+    Hewing: { Damage: 1.2, Slash: 0.5, Stamina: 1.3, Range: 0.2, MoveSpeed: -0.07, Weight: 1.3, ForgeLevel: 4 }
+    Ranseur: { Stamina: 1.1, Block: 1.3, Parry: 1.1, Lunge: 1.1, MoveSpeed: -0.07, Weight: 1.1, ForgeLevel: 5 }
+    Dragon: { Damage: 1.2, Slash: 0.3, Stamina: 1.25, Knockback: 1.1, MoveSpeed: -0.07, Weight: 1.2, ForgeLevel: 6 }
+    Jotun: { Damage: 1.2, Stamina: 1.3, Range: 0.3, Lunge: 1.1, Stagger: 1.15, MoveSpeed: -0.08, Weight: 1.5, ForgeLevel: 7 }
+  Collar:
+    Band: { Weight: 0.1 }
+    Langets: { Durability: 1.15, Weight: 0.2, ForgeLevel: 2 }
+    Rings: { Parry: 1.05, Weight: 0.15, ForgeLevel: 4 }
+    Feathers: { LungeDistance: 1.1, Weight: 0.05, ForgeLevel: 5 }
+    Wolf: { LungeStagger: 1.15, Weight: 0.15, ForgeLevel: 3 }
+    Dragon: { Lunge: 1.05, Weight: 0.15, ForgeLevel: 6 }
+  Shaft:
+    Straight: { Weight: 0.7 }
+    Wrapped: { Durability: 1.1, Weight: 0.75, ForgeLevel: 3 }
+    Carved: { Stamina: 0.96, Durability: 0.9, Weight: 0.65, ForgeLevel: 5 }
+    Long: { Range: 0.3, Stamina: 1.05, LungeDistance: 1.05, Weight: 0.9, ForgeLevel: 7 }
+  Butt:
+    Cap: { Weight: 0.1 }
+    Knob: { Knockback: 1.1, Weight: 0.15, ForgeLevel: 2 }
+    Ring: { Stamina: 0.97, Knockback: 0.9, Weight: 0.05, ForgeLevel: 4 }
+    Spike: { Damage: 1.02, Weight: 0.1, ForgeLevel: 6 }
+    Wolf: { Backstab: 1.1, Weight: 0.1, ForgeLevel: 3 }
+    Raven: { LungeDistance: 1.05, Weight: 0.1, ForgeLevel: 7 }
+ThrowingSpear:
+  Head:
+    Leaf: { Damage: 0.9, Throw: 1.1, MoveSpeed: -0.04, Weight: 0.5 }
+    Javelin: { Damage: 0.85, Stamina: 0.75, Throw: 1.3, ThrowSpeed: 1.25, MoveSpeed: -0.03, Weight: 0.4, ForgeLevel: 2 }
+    Fang: { Damage: 0.85, Stamina: 0.85, Throw: 1.25, Backstab: 1.2, MoveSpeed: -0.03, Weight: 0.4, ForgeLevel: 3 }
+    Angon: { Damage: 0.85, Stamina: 0.9, Throw: 1.4, ThrowSpeed: 1.05, MoveSpeed: -0.04, Weight: 0.6, ForgeLevel: 4 }
+    Stinger: { Damage: 0.85, Stamina: 0.8, Throw: 1.3, ThrowSpeed: 1.35, MoveSpeed: -0.03, Weight: 0.35, ForgeLevel: 5 }
+    Cinder: { Damage: 0.9, Stamina: 0.95, Throw: 1.4, ThrowSpeed: 1.1, MoveSpeed: -0.04, Weight: 0.6, ForgeLevel: 6 }
+    Gungnir: { Stamina: 1.05, Range: 0.3, Throw: 1.45, ThrowSpeed: 1.25, MoveSpeed: -0.05, Weight: 0.7, ForgeLevel: 7 }
+  Collar:
+    Band: { Weight: 0.1 }
+    Langets: { Durability: 1.15, Weight: 0.2, ForgeLevel: 2 }
+    Rings: { Stamina: 0.97, Weight: 0.15, ForgeLevel: 4 }
+    Feathers: { ThrowSpeed: 1.15, Weight: 0.05, ForgeLevel: 5 }
+    Wolf: { Backstab: 1.15, Weight: 0.15, ForgeLevel: 3 }
+    Dragon: { Throw: 1.05, Weight: 0.15, ForgeLevel: 6 }
+  Shaft:
+    Straight: { Weight: 0.7 }
+    Wrapped: { Durability: 1.1, Weight: 0.75, ForgeLevel: 3 }
+    Carved: { Stamina: 0.96, Durability: 0.9, Weight: 0.65, ForgeLevel: 5 }
+    Corded: { Throw: 1.05, ThrowSpeed: 1.1, Weight: 0.7, ForgeLevel: 7 }
+  Butt:
+    Cap: { Weight: 0.1 }
+    Knob: { Knockback: 1.1, Weight: 0.15, ForgeLevel: 2 }
+    Ring: { Stamina: 0.97, Knockback: 0.9, Weight: 0.05, ForgeLevel: 4 }
+    Spike: { Throw: 1.03, Weight: 0.1, ForgeLevel: 6 }
+    Wolf: { Backstab: 1.1, Weight: 0.1, ForgeLevel: 3 }
+    Raven: { ThrowSpeed: 1.05, Weight: 0.1, ForgeLevel: 7 }
+Atgeir:
+  Head:
+    Trident: { Damage: 1.1, Stamina: 1.15, Knockback: 0.9, Range: 0.2, MoveSpeed: -0.06, Weight: 1.1, ForgeLevel: 4 }
+    Atgeir: { MoveSpeed: -0.05, Weight: 0.9 }
+    Glaive: { Damage: 1.15, Slash: 0.5, Stamina: 1.15, MoveSpeed: -0.06, Weight: 1, ForgeLevel: 3 }
+    Abyssal: { Damage: 1.2, Slash: 0.6, Stamina: 1.25, Durability: 0.9, MoveSpeed: -0.07, Weight: 1.3, ForgeLevel: 2 }
+    Bardiche: { Damage: 1.2, Slash: 0.7, Chop: 1.3, Stamina: 1.25, Knockback: 1.2, MoveSpeed: -0.07, Weight: 1.3, ForgeLevel: 5 }
+    Curled: { Damage: 0.97, Slash: 0.3, Stamina: 1.05, Knockback: 1.3, MoveSpeed: -0.05, Weight: 1.0, ForgeLevel: 6 }
+    Crescent: { Damage: 1.1, Slash: 0.6, Stamina: 1.2, Knockback: 1.3, MoveSpeed: -0.06, Weight: 1.2, ForgeLevel: 7 }
+  Collar:
+    Band: { Weight: 0.2 }
+    Langets: { Durability: 1.15, Weight: 0.3, ForgeLevel: 2 }
+    Rondel: { Block: 1.15, Parry: 1.05, Weight: 0.3, ForgeLevel: 5 }
+    Tassel: { Stamina: 0.95, Weight: 0.2, ForgeLevel: 4 }
+    Wolf: { Backstab: 1.15, Weight: 0.25, ForgeLevel: 3 }
+    Dragon: { Damage: 1.02, Weight: 0.25, ForgeLevel: 6 }
+    Raven: { Parry: 1.1, Weight: 0.3, ForgeLevel: 7 }
+    Antler: { Knockback: 1.1, Block: 1.05, Weight: 0.25, ForgeLevel: 7 }
+    Charms: { Stamina: 0.97, Weight: 0.15, ForgeLevel: 2 }
+  Shaft:
+    Straight: { Weight: 1.2 }
+    Wrapped: { Durability: 1.1, Weight: 1.25, ForgeLevel: 3 }
+    Carved: { Stamina: 0.96, Durability: 0.9, Weight: 1.15, ForgeLevel: 5 }
+    Banded: { Block: 1.05, Stamina: 1.03, Durability: 1.25, Weight: 1.4, ForgeLevel: 2 }
+    Twisted: { Stamina: 0.98, Knockback: 1.05, Durability: 1.05, Weight: 1.25, ForgeLevel: 7 }
+    Boned: { Block: 1.1, Durability: 1.15, Stamina: 1.04, Weight: 1.45, ForgeLevel: 6 }
+    Forged: { Durability: 1.6, Block: 1.1, Stamina: 1.1, MoveSpeed: -0.02, Weight: 2.2, ForgeLevel: 4 }
+  Butt:
+    Cap: { Weight: 0.2 }
+    Spike: { Damage: 1.03, Weight: 0.2, ForgeLevel: 6 }
+    Knob: { Knockback: 1.1, Weight: 0.3, ForgeLevel: 2 }
+    Ring: { Stamina: 0.97, Knockback: 0.9, Weight: 0.15, ForgeLevel: 4 }
+    Wolf: { Backstab: 1.1, Weight: 0.2, ForgeLevel: 3 }
+    Raven: { MoveSpeed: 0.01, Weight: 0.2, ForgeLevel: 7 }
+    Boar: { Knockback: 1.2, Weight: 0.3, ForgeLevel: 4 }
+    Talon: { Damage: 1.02, Knockback: 1.05, Weight: 0.25, ForgeLevel: 6 }
+    Curl: { Stamina: 0.96, Weight: 0.25, ForgeLevel: 5 }
+Greatsword:
+  Blade:
+    Zweihander: { Damage: 0.95, Stamina: 1.05, Pierce: 0.3, Range: 0.4, MoveSpeed: -0.06, Weight: 2.8, ForgeLevel: 3 }
+    Greatsword: { MoveSpeed: -0.05, Weight: 2.6 }
+    Messer: { Damage: 0.85, Stamina: 0.85, MoveSpeed: -0.03, Weight: 2.1, ForgeLevel: 2 }
+    Flamberge: { Damage: 1.2, Stamina: 1.3, Knockback: 1.2, MoveSpeed: -0.07, Weight: 3, ForgeLevel: 6 }
+    Executioner: { Damage: 1.05, Stamina: 1.1, Stagger: 1.15, MoveSpeed: -0.06, Weight: 2.9, ForgeLevel: 4 }
+    Falx: { Damage: 1.05, Stamina: 1.05, MoveSpeed: -0.05, Weight: 2.5, ForgeLevel: 5 }
+    Jotun: { Damage: 1.3, Stamina: 1.4, Blunt: 0.3, Knockback: 1.3, Stagger: 1.2, Backstab: 0.85, MoveSpeed: -0.1, Weight: 3.6, ForgeLevel: 7 }
+  Guard:
+    Cross: { Weight: 0.5 }
+    Claymore: { Parry: 1.1, Weight: 0.5, ForgeLevel: 2 }
+    Ring: { Block: 1.1, Weight: 0.6, ForgeLevel: 4 }
+    Swept: { Parry: 1.05, Durability: 1.1, Weight: 0.6, ForgeLevel: 5 }
+    Wolf: { Backstab: 1.15, Weight: 0.5, ForgeLevel: 3 }
+    Dragon: { Damage: 1.02, Weight: 0.5, ForgeLevel: 6 }
+  Grip:
+    Leather: { Weight: 0.5 }
+    Wire: { Damage: 1.02, Durability: 1.1, Weight: 0.55, ForgeLevel: 5 }
+    Wood: { Stamina: 0.96, Durability: 0.9, Weight: 0.45, ForgeLevel: 2 }
+    Cord: { Knockback: 1.05, Stamina: 0.98, Weight: 0.5, ForgeLevel: 4 }
+  Pommel:
+    Wheel: { Weight: 0.4 }
+    Pear: { Knockback: 1.1, Weight: 0.45, ForgeLevel: 2 }
+    ScentStopper: { Stamina: 0.97, Weight: 0.35, ForgeLevel: 4 }
+    Faceted: { Damage: 1.02, Weight: 0.4, ForgeLevel: 5 }
+    Wolf: { Backstab: 1.1, Weight: 0.4, ForgeLevel: 3 }
+    Raven: { MoveSpeed: 0.01, Weight: 0.4, ForgeLevel: 7 }
+Battleaxe:
+  Head:
+    Bearded: { Stamina: 0.95, MoveSpeed: -0.14, Weight: 1.2, ForgeLevel: 2 }
+    Dane: { MoveSpeed: -0.15, Weight: 1.3 }
+    Double: { Damage: 1.05, Chop: 1.1, Stamina: 1.2, MoveSpeed: -0.16, Weight: 1.5, ForgeLevel: 4 }
+    Moon: { Damage: 1.1, Chop: 0.9, Stamina: 1.35, Knockback: 1.2, MoveSpeed: -0.17, Weight: 1.6, ForgeLevel: 3 }
+    Openwork: { Damage: 0.88, Chop: 0.9, Stamina: 0.85, MoveSpeed: -0.12, Weight: 1, ForgeLevel: 5 }
+    Slab: { Damage: 1.15, Chop: 1.35, Stamina: 1.3, Stagger: 1.2, MoveSpeed: -0.17, Weight: 1.8, ForgeLevel: 6 }
+    Slanted: { Damage: 1.1, Stamina: 1.15, Range: 0.1, MoveSpeed: -0.16, Weight: 1.5, ForgeLevel: 7 }
+    Caged: { Stamina: 0.96, Backstab: 1.15, Durability: 0.85, MoveSpeed: -0.15, Weight: 1.4, ForgeLevel: 3 }
+    Splitter: { Damage: 1.04, Stamina: 1.08, Knockback: 1.15, MoveSpeed: -0.15, Weight: 1.5, ForgeLevel: 5 }
+  Collar:
+    Band: { Weight: 0.2 }
+    Langets: { Durability: 1.15, Weight: 0.3, ForgeLevel: 2 }
+    Rivets: { Block: 1.1, Weight: 0.25, ForgeLevel: 4 }
+    Knotwork: { Stamina: 0.97, Weight: 0.2, ForgeLevel: 5 }
+    Wolf: { Backstab: 1.15, Weight: 0.25, ForgeLevel: 3 }
+    Dragon: { Damage: 1.02, Weight: 0.25, ForgeLevel: 6 }
+  Haft:
+    Straight: { Weight: 0.8 }
+    Wrapped: { Durability: 1.1, Weight: 0.85, ForgeLevel: 3 }
+    Carved: { Stamina: 0.96, Durability: 0.9, Weight: 0.75, ForgeLevel: 5 }
+    Banded: { Block: 1.05, Stamina: 1.03, Durability: 1.25, Weight: 1, ForgeLevel: 2 }
+  Cap:
+    Cap: { Weight: 0.2 }
+    Spike: { Damage: 1.02, Weight: 0.2, ForgeLevel: 6 }
+    Knob: { Knockback: 1.1, Weight: 0.3, ForgeLevel: 2 }
+    Ring: { Stamina: 0.97, Knockback: 0.9, Weight: 0.15, ForgeLevel: 4 }
+    Wolf: { Backstab: 1.1, Weight: 0.2, ForgeLevel: 3 }
+    Raven: { MoveSpeed: 0.01, Weight: 0.2, ForgeLevel: 7 }
+Sledge:
+  Head:
+    Rune: { Damage: 0.85, Stamina: 0.85, MoveSpeed: -0.12, Weight: 2, ForgeLevel: 5 }
+    Maul: { MoveSpeed: -0.15, Weight: 2.4 }
+    Beaked: { Pierce: 0.5, MoveSpeed: -0.15, Weight: 2.4, ForgeLevel: 3 }
+    Spiked: { Damage: 1.15, Pierce: 0.25, Stamina: 1.2, Knockback: 1.1, MoveSpeed: -0.17, Weight: 2.7, ForgeLevel: 4 }
+    Rooted: { Damage: 0.82, Stamina: 0.82, Backstab: 1.2, Knockback: 0.85, SwingMove: 1.3, DodgeStamina: -0.05, MoveSpeed: -0.13, Weight: 2.2, ForgeLevel: 2 }
+    Pierced: { Damage: 1.2, Stamina: 1.3, Knockback: 1.2, Stagger: 1.1, MoveSpeed: -0.18, Weight: 3, ForgeLevel: 6 }
+    Bound: { Damage: 1.2, Stamina: 1.15, Block: 1.05, Deflection: 1.1, Durability: 1.15, BlockStamina: -0.05, MoveSpeed: -0.16, Weight: 2.6, ForgeLevel: 7 }
+  Collar:
+    Band: { Weight: 0.3 }
+    Langets: { Durability: 1.15, Weight: 0.4, ForgeLevel: 2 }
+    Straps: { Stamina: 0.97, Weight: 0.3, ForgeLevel: 4 }
+    Studs: { Block: 1.1, Weight: 0.4, ForgeLevel: 4 }
+    Wolf: { Backstab: 1.15, Weight: 0.35, ForgeLevel: 3 }
+    Dragon: { Damage: 1.02, Weight: 0.35, ForgeLevel: 6 }
+    Rooted: { Block: 1.05, Durability: 1.1, BlockStamina: -0.06, Weight: 0.35, ForgeLevel: 2 }
+    Chained: { Knockback: 1.08, Sweep: 1.1, Weight: 0.45, ForgeLevel: 7 }
+    Skulls: { Backstab: 1.1, Adrenaline: 1.2, Weight: 0.4, ForgeLevel: 6 }
+    Diamond: { Block: 1.05, Parry: 1.05, ParryStamina: 3, Weight: 0.45, ForgeLevel: 5 }
+  Haft:
+    Straight: { Weight: 1 }
+    Wrapped: { Durability: 1.1, Weight: 1.05, ForgeLevel: 3 }
+    Banded: { Block: 1.05, Stamina: 1.03, Durability: 1.25, Weight: 1.2, ForgeLevel: 2 }
+    Carved: { Stamina: 0.96, Durability: 0.9, Weight: 0.95, ForgeLevel: 5 }
+    Rooted: { Stamina: 0.98, Knockback: 1.05, Durability: 1.05, RunStamina: -0.06, Weight: 1.05, ForgeLevel: 2 }
+    Braided: { Stamina: 0.97, Durability: 1.05, DodgeStamina: -0.06, Weight: 1.05, ForgeLevel: 4 }
+    Boned: { Block: 1.08, Deflection: 1.15, Durability: 1.15, Adrenaline: 1.1, Stamina: 1.04, Weight: 1.25, ForgeLevel: 6 }
+    Caged: { Block: 1.08, Stagger: 1.12, Durability: 1.35, Stamina: 1.08, MoveSpeed: -0.02, Weight: 1.8, ForgeLevel: 7 }
+  Cap:
+    Knob: { Weight: 0.3 }
+    Ring: { Stamina: 0.97, Knockback: 0.9, Weight: 0.25, ForgeLevel: 4 }
+    Spike: { Damage: 1.02, Weight: 0.3, ForgeLevel: 6 }
+    Stone: { Knockback: 1.1, Weight: 0.4, ForgeLevel: 2 }
+    Wolf: { Backstab: 1.1, Weight: 0.3, ForgeLevel: 3 }
+    Raven: { MoveSpeed: 0.01, Weight: 0.3, ForgeLevel: 7 }
+    Diamond: { Block: 1.04, BlockStamina: -0.05, Weight: 0.35, ForgeLevel: 5 }
+    Peaked: { Knockback: 1.05, Stagger: 1.06, Weight: 0.4, ForgeLevel: 3 }
+    Skull: { Backstab: 1.06, HurtStamina: 0.015, Weight: 0.3, ForgeLevel: 6 }
+    Rooted: { Stamina: 0.98, Durability: 1.05, RunStamina: -0.04, Weight: 0.3, ForgeLevel: 2 }
+Pickaxe:
+  Head:
+    Miner: { MoveSpeed: -0.05, Weight: 1 }
+    Mattock: { Mining: 0.85, Dig: 1.5, Knockback: 1.1, MoveSpeed: -0.05, Weight: 1.1, ForgeLevel: 2 }
+    Breaker: { Mining: 1.3, Pierce: 0.4, Blunt: 0.6, Stamina: 1.3, Stagger: 1.3, MoveSpeed: -0.07, Weight: 1.5, ForgeLevel: 5 }
+    Beak: { Damage: 0.9, Mining: 0.9, Dig: 0.8, Stamina: 0.8, Backstab: 1.5, Range: 0.1, MoveSpeed: -0.04, Weight: 0.9, ForgeLevel: 3 }
+    Antler: { Damage: 0.85, Mining: 0.85, Stamina: 0.65, MoveSpeed: -0.03, Weight: 0.7, ForgeLevel: 7 }
+    Dragon: { Mining: 0.9, Sweep: 1.25, Stamina: 1.2, MoveSpeed: -0.06, Weight: 1.2, ForgeLevel: 6 }
+    Tusked: { Stamina: 1.15, MoveSpeed: -0.05, Weight: 1.3, ForgeLevel: 4 }
+  Collar:
+    Band: { Weight: 0.2 }
+    Langets: { Durability: 1.15, Weight: 0.25, ForgeLevel: 2 }
+    Straps: { Stamina: 0.97, Weight: 0.2, ForgeLevel: 4 }
+    Knotwork: { Mining: 1.04, Weight: 0.2, ForgeLevel: 5 }
+    Wolf: { Backstab: 1.15, Weight: 0.25, ForgeLevel: 3 }
+    Dragon: { Damage: 1.02, Weight: 0.25, ForgeLevel: 6 }
+  Haft:
+    Straight: { Weight: 0.6 }
+    Wrapped: { Durability: 1.1, Weight: 0.65, ForgeLevel: 3 }
+    Banded: { Stamina: 1.03, Durability: 1.25, Weight: 0.75, ForgeLevel: 2 }
+    Twisted: { Mining: 1.05, Durability: 1.35, Stamina: 1.06, Weight: 1, ForgeLevel: 5 }
+    Boned: { Stamina: 0.98, Adrenaline: 1.1, Weight: 0.7, ForgeLevel: 6 }
+  Cap:
+    Cap: { Weight: 0.2 }
+    Knob: { Knockback: 1.1, Weight: 0.25, ForgeLevel: 2 }
+    Spike: { Damage: 1.02, Weight: 0.2, ForgeLevel: 6 }
+    Ring: { Stamina: 0.97, Knockback: 0.9, Weight: 0.15, ForgeLevel: 4 }
+    Raven: { MoveSpeed: 0.01, Weight: 0.2, ForgeLevel: 7 }
+    Skull: { Backstab: 1.06, HurtStamina: 0.015, Weight: 0.2, ForgeLevel: 6 }
+Buckler:
+  Face:
+    Plain: { MoveSpeed: -0.05 }
+    Ribbed: { Block: 0.9, MoveSpeed: -0.03, Weight: -0.8, ForgeLevel: 2 }
+    Stepped: { Block: 1.15, Deflection: 1.15, MoveSpeed: -0.07, Weight: 1, ForgeLevel: 5 }
+    Fluted: { Block: 0.95, Parry: 1.15, MoveSpeed: -0.05, ForgeLevel: 4 }
+    Waisted: { Block: 0.92, Deflection: 1.1, MoveSpeed: -0.04, Weight: -0.3, ForgeLevel: 3 }
+    Swirling: { Deflection: 1.3, Parry: 0.95, MoveSpeed: -0.06, Weight: 0.3, ForgeLevel: 6 }
+    Starred: { Block: 0.95, Parry: 1.25, Durability: 0.9, MoveSpeed: -0.05, ForgeLevel: 7 }
+    Seeker: { Block: 0.95, DodgeStamina: -0.1, Durability: 1.4, MoveSpeed: -0.05, ForgeLevel: 5 }
+  Boss:
+    Flat: {}
+    Raised: { Block: 1.05, Parry: 0.96, Weight: 0.15, ForgeLevel: 5 }
+    Dome: { Block: 1.02, ForgeLevel: 2 }
+    Cone: { Deflection: 1.08, Parry: 0.96, ForgeLevel: 2 }
+    Flanged: { Block: 1.04, MoveSpeed: -0.005, Weight: 0.1, ForgeLevel: 4 }
+    Wolf: { Parry: 1.03, ForgeLevel: 3 }
+    Dragon: { Deflection: 1.04, ForgeLevel: 6 }
+  Rim:
+    Rolled: {}
+    Spiked: { Deflection: 1.08, Durability: 0.95, Weight: 0.1, ForgeLevel: 6 }
+    Notched: { Durability: 1.15, Deflection: 1.03, MoveSpeed: -0.005, Weight: 0.2, ForgeLevel: 3 }
+    Chained: { Block: 1.03, Durability: 1.1, MoveSpeed: -0.005, Weight: 0.3, ForgeLevel: 7 }
+    Vined: { Parry: 1.03, Durability: 1.05, Weight: 0.2, ForgeLevel: 5 }
+    Bones: { Parry: 1.04, Durability: 0.9, Weight: -0.1, ForgeLevel: 2 }
+  Emblem:
+    Rivets: {}
+    Ring: { Block: 1.02, ForgeLevel: 4 }
+    Knot: { Parry: 1.02, ForgeLevel: 5 }
+    Raven: { MoveSpeed: 0.005, ForgeLevel: 7 }
+RoundShield:
+  Face:
+    Plain: { Block: 0.9, MoveSpeed: -0.03, Weight: -1, ForgeLevel: 2 }
+    Banded: { MoveSpeed: -0.05 }
+    Whorled: { Block: 1.15, Deflection: 1.15, MoveSpeed: -0.07, Weight: 1.25, ForgeLevel: 4 }
+    Spoked: { Block: 0.95, Parry: 1.15, MoveSpeed: -0.05, ForgeLevel: 3 }
+    Branching: { BlockStamina: -0.15, MoveSpeed: -0.06, Weight: 0.5, ForgeLevel: 5 }
+    Coiled: { Deflection: 1.3, Parry: 0.95, MoveSpeed: -0.06, Weight: 0.75, ForgeLevel: 6 }
+    Star: { Block: 0.95, Parry: 1.25, Durability: 0.9, MoveSpeed: -0.05, ForgeLevel: 7 }
+    Rooted: { Block: 1.1, Parry: 0.92, Durability: 0.85, MoveSpeed: -0.03, Weight: -0.5, Cost: 0.5, ForgeLevel: 2 }
+    Shelled: { Block: 0.96, Deflection: 1.15, Durability: 1.15, MoveSpeed: -0.05, ForgeLevel: 5 }
+  Boss:
+    Dome: {}
+    Spiked: { Parry: 1.06, Deflection: 0.95, Weight: 0.1, ForgeLevel: 6 }
+    Cone: { Deflection: 1.08, Parry: 0.96, ForgeLevel: 2 }
+    Flanged: { Block: 1.04, MoveSpeed: -0.005, Weight: 0.1, ForgeLevel: 4 }
+    Wolf: { Parry: 1.03, ForgeLevel: 3 }
+    Dragon: { Deflection: 1.04, ForgeLevel: 6 }
+  Rim:
+    Band: {}
+    Rawhide: { Durability: 0.9, MoveSpeed: 0.005, Weight: -0.1, ForgeLevel: 4 }
+    Studded: { Deflection: 1.08, Durability: 0.95, Weight: 0.1, ForgeLevel: 4 }
+    Double: { Durability: 1.15, Deflection: 1.03, MoveSpeed: -0.005, Weight: 0.2, ForgeLevel: 2 }
+    Chained: { Block: 1.03, Durability: 1.1, MoveSpeed: -0.005, Weight: 0.3, ForgeLevel: 7 }
+    Vined: { Parry: 1.03, Durability: 1.05, Weight: 0.2, ForgeLevel: 5 }
+    Winged: { Deflection: 1.05, Parry: 1.02, Weight: 0.15, ForgeLevel: 3 }
+    Bolted: { Block: 1.04, Durability: 1.2, MoveSpeed: -0.01, Weight: 0.5, ForgeLevel: 5 }
+    Clamped: { Durability: 1.3, Deflection: 1.04, MoveSpeed: -0.01, Weight: 0.4, ForgeLevel: 6 }
+  Emblem:
+    Rivets: {}
+    Ring: { Block: 1.02, ForgeLevel: 4 }
+    Knot: { Parry: 1.02, ForgeLevel: 5 }
+    Raven: { MoveSpeed: 0.005, ForgeLevel: 7 }
+KiteShield:
+  Face:
+    Plain: { Block: 0.9, MoveSpeed: -0.055, Weight: -1, ForgeLevel: 2 }
+    Banded: { MoveSpeed: -0.075 }
+    Plated: { Block: 1.15, Deflection: 1.15, MoveSpeed: -0.095, Weight: 1.25, ForgeLevel: 4 }
+    Spined: { Block: 1.05, Deflection: 1.1, Durability: 1.1, MoveSpeed: -0.085, Weight: 0.75, ForgeLevel: 3 }
+    Starred: { Block: 0.95, Deflection: 0.9, MoveSpeed: -0.05, Weight: -1, ForgeLevel: 5 }
+    Flamed: { Block: 1.05, Deflection: 1.3, Durability: 0.85, MoveSpeed: -0.085, Weight: 0.5, ForgeLevel: 6 }
+    Frosted: { Block: 1.22, Deflection: 1.1, MoveSpeed: -0.11, Weight: 1.75, ForgeLevel: 7 }
+  Boss:
+    Dome: {}
+    Spiked: { Durability: 1.06, Deflection: 0.95, Weight: 0.1, ForgeLevel: 6 }
+    Cone: { Deflection: 1.08, Durability: 0.96, ForgeLevel: 2 }
+    Flanged: { Block: 1.04, MoveSpeed: -0.005, Weight: 0.1, ForgeLevel: 4 }
+    Wolf: { Durability: 1.03, ForgeLevel: 3 }
+    Dragon: { Deflection: 1.04, ForgeLevel: 6 }
+  Rim:
+    Band: {}
+    Notched: { Deflection: 1.08, Durability: 0.95, Weight: 0.1, ForgeLevel: 3 }
+    Cornered: { Durability: 1.15, Deflection: 1.03, MoveSpeed: -0.005, Weight: 0.2, ForgeLevel: 4 }
+    Bones: { Durability: 0.9, MoveSpeed: 0.005, Weight: -0.1, ForgeLevel: 2 }
+    Spiked: { Deflection: 1.1, Durability: 0.92, Weight: 0.15, ForgeLevel: 6 }
+    Segmented: { Block: 1.04, Durability: 1.25, MoveSpeed: -0.01, Weight: 0.5, ForgeLevel: 4 }
+    Chained: { Block: 1.03, Durability: 1.1, MoveSpeed: -0.005, Weight: 0.3, ForgeLevel: 7 }
+    Vined: { Deflection: 1.03, Durability: 1.05, Weight: 0.2, ForgeLevel: 5 }
+    Winged: { Deflection: 1.06, Weight: 0.15, ForgeLevel: 3 }
+  Emblem:
+    Rivets: {}
+    Ring: { Block: 1.02, ForgeLevel: 4 }
+    Knot: { Block: 1.01, Deflection: 1.01, ForgeLevel: 5 }
+    Raven: { MoveSpeed: 0.005, ForgeLevel: 7 }
+TowerShield:
+  Face:
+    Plain: { Block: 0.9, MoveSpeed: -0.08, Weight: -1, ForgeLevel: 2 }
+    Bound: { MoveSpeed: -0.1 }
+    Plated: { Block: 1.15, Deflection: 1.15, MoveSpeed: -0.12, Weight: 1.25, ForgeLevel: 5 }
+    Studded: { Block: 1.15, Deflection: 1.15, Durability: 0.8, MoveSpeed: -0.1, Weight: 2.5, ForgeLevel: 4 }
+    Waisted: { Block: 0.95, MoveSpeed: -0.085, Weight: -0.5, ForgeLevel: 3 }
+    Crowned: { Deflection: 1.1, Durability: 0.95, MoveSpeed: -0.095, ForgeLevel: 7 }
+    Hinged: { Durability: 1.15, Deflection: 0.92, MoveSpeed: -0.105, Weight: 0.5 }
+    Blazing: { Block: 1.2, Deflection: 1.1, Durability: 1.2, MoveSpeed: -0.13, Weight: 2, ForgeLevel: 6 }
+  Boss:
+    Dome: {}
+    Spiked: { Durability: 1.06, Deflection: 0.95, Weight: 0.1, ForgeLevel: 6 }
+    Cone: { Deflection: 1.08, Durability: 0.96, ForgeLevel: 2 }
+    Flanged: { Block: 1.04, MoveSpeed: -0.005, Weight: 0.1, ForgeLevel: 4 }
+    Wolf: { Durability: 1.03, ForgeLevel: 3 }
+    Dragon: { Deflection: 1.04, ForgeLevel: 6 }
+  Rim:
+    Capped: {}
+    Framed: { Block: 1.04, Durability: 1.25, MoveSpeed: -0.01, Weight: 0.5, ForgeLevel: 4 }
+    Bones: { Durability: 0.9, MoveSpeed: 0.005, Weight: -0.1, ForgeLevel: 2 }
+    Chained: { Block: 1.03, Durability: 1.1, MoveSpeed: -0.005, Weight: 0.3, ForgeLevel: 7 }
+    Vined: { Deflection: 1.03, Durability: 1.05, Weight: 0.2, ForgeLevel: 5 }
+    Winged: { Deflection: 1.06, Weight: 0.15, ForgeLevel: 3 }
+  Emblem:
+    Rivets: {}
+    Ring: { Block: 1.02, ForgeLevel: 4 }
+    Knot: { Block: 1.01, Deflection: 1.01, ForgeLevel: 5 }
+    Raven: { MoveSpeed: 0.005, ForgeLevel: 7 }
+Shortbow:
+  Limb:
+    Horn: { Damage: 0.9, DrawTime: 0.9, MoveSpeed: -0.025, Weight: 0.636, ForgeLevel: 5 }
+    Recurve: { MoveSpeed: -0.025, Weight: 0.7 }
+    Reflex: { ArrowSpeed: 1.1, Damage: 0.95, MoveSpeed: -0.025, Weight: 0.7, ForgeLevel: 4 }
+    Hunter: { Damage: 1.1, DrawTime: 1.1, Stamina: 1.1, Knockback: 1.1, MoveSpeed: -0.025, Weight: 0.764, ForgeLevel: 2 }
+    Winged: { Spread: -0.3, Stamina: 0.95, MoveSpeed: -0.025, Weight: 0.7, ForgeLevel: 3 }
+    Ram: { Knockback: 1.2, Damage: 1.05, DrawTime: 1.05, MoveSpeed: -0.025, Weight: 0.7, ForgeLevel: 6 }
+    Shard: { Backstab: 1.15, Durability: 0.9, MoveSpeed: -0.025, Weight: 0.7, ForgeLevel: 7 }
+  Grip:
+    Wrapped: { Weight: 0.15 }
+    Roped: { Stamina: 0.94, Weight: 0.15, ForgeLevel: 2 }
+    Coiled: { Spread: -0.4, Knockback: 1.05, Weight: 0.15, ForgeLevel: 5 }
+    Scaled: { Durability: 1.1, Stamina: 0.97, Weight: 0.15, ForgeLevel: 3 }
+    Furred: { Stamina: 0.92, Spread: 0.3, Weight: 0.15, ForgeLevel: 3 }
+    Guarded: { Durability: 1.15, MoveSpeed: -0.005, Weight: 0.15, ForgeLevel: 6 }
+    Laced: { Stamina: 0.96, Spread: -0.2, Weight: 0.15, ForgeLevel: 4 }
+  Tip:
+    Pinecone: { Weight: 0.05 }
+    Lyre: { ArrowSpeed: 1.04, Knockback: 0.95, Weight: 0.05, ForgeLevel: 5 }
+    Wing: { Spread: -0.3, Damage: 0.98, Weight: 0.05, ForgeLevel: 3 }
+    Maul: { Knockback: 1.15, ArrowSpeed: 0.97, Weight: 0.05, ForgeLevel: 4 }
+    Crescent: { Knockback: 1.1, ArrowSpeed: 0.98, Weight: 0.05, ForgeLevel: 2 }
+    Curl: { ArrowSpeed: 1.02, Stamina: 0.98, Weight: 0.05, ForgeLevel: 5 }
+    Spur: { Backstab: 1.1, Weight: 0.05, ForgeLevel: 2 }
+    Wolf: { Backstab: 1.15, Damage: 0.98, Weight: 0.05, ForgeLevel: 3 }
+    Dragon: { Damage: 1.02, Stamina: 1.03, Weight: 0.05, ForgeLevel: 6 }
+    Raven: { Backstab: 1.08, ArrowSpeed: 1.02, Weight: 0.05, ForgeLevel: 7 }
+  Wrap:
+    Sinew: { Weight: 0.1 }
+    Coil: { Durability: 1.2, MoveSpeed: -0.005, Weight: 0.1, ForgeLevel: 6 }
+    Scroll: { Durability: 1.1, Knockback: 1.03, Weight: 0.1, ForgeLevel: 5 }
+    Knobbed: { Durability: 1.25, MoveSpeed: -0.01, Weight: 0.1, ForgeLevel: 4 }
+    Feathers: { MoveSpeed: 0.01, Durability: 0.95, Weight: 0.1, ForgeLevel: 5 }
+    Fur: { Durability: 1.05, Stamina: 0.98, Weight: 0.1, ForgeLevel: 3 }
+    Charms: { Stamina: 0.97, Weight: 0.1, ForgeLevel: 2 }
+    Ribbons: { MoveSpeed: 0.005, Stamina: 0.99, Weight: 0.1, ForgeLevel: 4 }
+    Chains: { Knockback: 1.05, Durability: 1.1, Weight: 0.1, ForgeLevel: 7 }
+Longbow:
+  Limb:
+    Selfbow: { MoveSpeed: -0.05, Weight: 1.1 }
+    Carapace: { Damage: 1.1, DrawTime: 1.1, Stamina: 1.1, Knockback: 1.1, MoveSpeed: -0.05, Weight: 1.2, ForgeLevel: 2 }
+    Knotwork: { Damage: 0.9, DrawTime: 0.9, MoveSpeed: -0.05, Weight: 1, ForgeLevel: 3 }
+    Twisted: { ArrowSpeed: 1.1, Damage: 0.95, MoveSpeed: -0.05, Weight: 1.1, ForgeLevel: 7 }
+    Braided: { Stamina: 0.9, Durability: 1.1, MoveSpeed: -0.05, Weight: 1.1, ForgeLevel: 4 }
+    Tendril: { Spread: -0.4, ArrowSpeed: 1.05, Damage: 0.97, MoveSpeed: -0.05, Weight: 1.1, ForgeLevel: 5 }
+    Spine: { Backstab: 1.15, Knockback: 1.1, Stamina: 1.05, MoveSpeed: -0.05, Weight: 1.1, ForgeLevel: 6 }
+    Ridgeback: { ArrowSpeed: 1.06, Stamina: 1.05, Knockback: 1.1, Durability: 1.5, MoveSpeed: -0.05, Weight: 1.1, ForgeLevel: 5 }
+  Grip:
+    Wrapped: { Weight: 0.2 }
+    Roped: { Stamina: 0.94, Weight: 0.2, ForgeLevel: 2 }
+    Coiled: { Spread: -0.4, Knockback: 1.05, Weight: 0.2, ForgeLevel: 5 }
+    Scaled: { Durability: 1.1, Stamina: 0.97, Weight: 0.2, ForgeLevel: 3 }
+    Furred: { Stamina: 0.92, Spread: 0.3, Weight: 0.2, ForgeLevel: 3 }
+    Guarded: { Durability: 1.15, MoveSpeed: -0.005, Weight: 0.2, ForgeLevel: 6 }
+    Laced: { Stamina: 0.96, Spread: -0.2, Weight: 0.2, ForgeLevel: 4 }
+  Tip:
+    Pinecone: { Weight: 0.1 }
+    Lyre: { ArrowSpeed: 1.04, Knockback: 0.95, Weight: 0.1, ForgeLevel: 5 }
+    Wing: { Spread: -0.3, Damage: 0.98, Weight: 0.1, ForgeLevel: 3 }
+    Maul: { Knockback: 1.15, ArrowSpeed: 0.97, Weight: 0.1, ForgeLevel: 4 }
+    Crescent: { Knockback: 1.1, ArrowSpeed: 0.98, Weight: 0.1, ForgeLevel: 2 }
+    Curl: { ArrowSpeed: 1.02, Stamina: 0.98, Weight: 0.1, ForgeLevel: 5 }
+    Spur: { Backstab: 1.1, Weight: 0.1, ForgeLevel: 2 }
+    Wolf: { Backstab: 1.15, Damage: 0.98, Weight: 0.1, ForgeLevel: 3 }
+    Dragon: { Damage: 1.02, Stamina: 1.03, Weight: 0.1, ForgeLevel: 6 }
+    Raven: { Backstab: 1.08, ArrowSpeed: 1.02, Weight: 0.1, ForgeLevel: 7 }
+  Wrap:
+    Sinew: { Weight: 0.1 }
+    Coil: { Durability: 1.2, MoveSpeed: -0.005, Weight: 0.1, ForgeLevel: 6 }
+    Scroll: { Durability: 1.1, Knockback: 1.03, Weight: 0.1, ForgeLevel: 5 }
+    Knobbed: { Durability: 1.25, MoveSpeed: -0.01, Weight: 0.1, ForgeLevel: 4 }
+    Feathers: { MoveSpeed: 0.01, Durability: 0.95, Weight: 0.1, ForgeLevel: 5 }
+    Fur: { Durability: 1.05, Stamina: 0.98, Weight: 0.1, ForgeLevel: 3 }
+    Charms: { Stamina: 0.97, Weight: 0.1, ForgeLevel: 2 }
+    Ribbons: { MoveSpeed: 0.005, Stamina: 0.99, Weight: 0.1, ForgeLevel: 4 }
+    Chains: { Knockback: 1.05, Durability: 1.1, Weight: 0.1, ForgeLevel: 7 }
+Greatbow:
+  Limb:
+    Heavy: { MoveSpeed: -0.1, Weight: 2.3 }
+    Boned: { ArrowSpeed: 1.1, Damage: 0.95, MoveSpeed: -0.1, Weight: 2.3, ForgeLevel: 4 }
+    Twin: { Damage: 0.9, DrawTime: 0.9, MoveSpeed: -0.1, Weight: 2.091, ForgeLevel: 3 }
+    Rooted: { Durability: 1.2, Stamina: 0.95, MoveSpeed: -0.1, Weight: 2.3, ForgeLevel: 2 }
+    Ribbed: { Backstab: 1.15, Knockback: 1.1, Stamina: 1.05, MoveSpeed: -0.1, Weight: 2.3, ForgeLevel: 6 }
+    Scrolled: { Spread: -0.4, ArrowSpeed: 1.05, Damage: 0.97, MoveSpeed: -0.1, Weight: 2.3, ForgeLevel: 5 }
+    Clubbed: { Damage: 1.1, DrawTime: 1.1, Stamina: 1.1, Knockback: 1.1, MoveSpeed: -0.1, Weight: 2.509, ForgeLevel: 7 }
+  Grip:
+    Wrapped: { Weight: 0.4 }
+    Roped: { Stamina: 0.94, Weight: 0.4, ForgeLevel: 2 }
+    Coiled: { Spread: -0.4, Knockback: 1.05, Weight: 0.4, ForgeLevel: 5 }
+    Scaled: { Durability: 1.1, Stamina: 0.97, Weight: 0.4, ForgeLevel: 3 }
+    Furred: { Stamina: 0.92, Spread: 0.3, Weight: 0.4, ForgeLevel: 3 }
+    Guarded: { Durability: 1.15, MoveSpeed: -0.005, Weight: 0.4, ForgeLevel: 6 }
+    Laced: { Stamina: 0.96, Spread: -0.2, Weight: 0.4, ForgeLevel: 4 }
+  Tip:
+    Pinecone: { Weight: 0.1 }
+    Lyre: { ArrowSpeed: 1.04, Knockback: 0.95, Weight: 0.1, ForgeLevel: 5 }
+    Wing: { Spread: -0.3, Damage: 0.98, Weight: 0.1, ForgeLevel: 3 }
+    Maul: { Knockback: 1.15, ArrowSpeed: 0.97, Weight: 0.1, ForgeLevel: 4 }
+    Crescent: { Knockback: 1.1, ArrowSpeed: 0.98, Weight: 0.1, ForgeLevel: 2 }
+    Curl: { ArrowSpeed: 1.02, Stamina: 0.98, Weight: 0.1, ForgeLevel: 5 }
+    Spur: { Backstab: 1.1, Weight: 0.1, ForgeLevel: 2 }
+    Wolf: { Backstab: 1.15, Damage: 0.98, Weight: 0.1, ForgeLevel: 3 }
+    Dragon: { Damage: 1.02, Stamina: 1.03, Weight: 0.1, ForgeLevel: 6 }
+    Raven: { Backstab: 1.08, ArrowSpeed: 1.02, Weight: 0.1, ForgeLevel: 7 }
+  Wrap:
+    Sinew: { Weight: 0.2 }
+    Coil: { Durability: 1.2, MoveSpeed: -0.005, Weight: 0.2, ForgeLevel: 6 }
+    Scroll: { Durability: 1.1, Knockback: 1.03, Weight: 0.2, ForgeLevel: 5 }
+    Knobbed: { Durability: 1.25, MoveSpeed: -0.01, Weight: 0.2, ForgeLevel: 4 }
+    Feathers: { MoveSpeed: 0.01, Durability: 0.95, Weight: 0.2, ForgeLevel: 5 }
+    Fur: { Durability: 1.05, Stamina: 0.98, Weight: 0.2, ForgeLevel: 3 }
+    Charms: { Stamina: 0.97, Weight: 0.2, ForgeLevel: 2 }
+    Ribbons: { MoveSpeed: 0.005, Stamina: 0.99, Weight: 0.2, ForgeLevel: 4 }
+    Chains: { Knockback: 1.05, Durability: 1.1, Weight: 0.2, ForgeLevel: 7 }
+LightCrossbow:
+  Prod:
+    Horn: { Damage: 0.9, ReloadTime: 0.9, MoveSpeed: -0.025, Weight: 0.55, ForgeLevel: 5 }
+    Wooden: { MoveSpeed: -0.025, Weight: 0.6 }
+    Recurve: { BoltSpeed: 1.1, Damage: 0.95, MoveSpeed: -0.025, Weight: 0.6, ForgeLevel: 4 }
+    Steel: { Damage: 1.1, ReloadTime: 1.1, Stamina: 1.1, Knockback: 1.1, MoveSpeed: -0.025, Weight: 0.65, ForgeLevel: 2 }
+    Fanged: { Backstab: 1.15, Damage: 1.05, ReloadTime: 1.05, MoveSpeed: -0.025, Weight: 0.65, ForgeLevel: 3 }
+    Antler: { ReloadTime: 0.92, Stamina: 0.95, Damage: 0.92, MoveSpeed: -0.025, Weight: 0.5, ForgeLevel: 7 }
+    Forked: { BoltSpeed: 1.06, Knockback: 1.1, Damage: 0.96, MoveSpeed: -0.025, Weight: 0.6, ForgeLevel: 6 }
+  Stock:
+    Straight: { Weight: 0.25 }
+    Thick: { Knockback: 1.1, Durability: 1.05, MoveSpeed: -0.005, Weight: 0.4, ForgeLevel: 2 }
+    Carved: { Stamina: 0.95, Durability: 0.95, Weight: 0.2, ForgeLevel: 5 }
+    Forged: { Durability: 1.25, Stamina: 1.04, Weight: 0.35, ForgeLevel: 4 }
+    Bone: { Stamina: 0.92, Knockback: 1.05, Durability: 0.95, Weight: 0.3, ForgeLevel: 6 }
+    Raven: { Backstab: 1.1, BoltSpeed: 1.03, Weight: 0.3, ForgeLevel: 7 }
+  Stirrup:
+    Loop: { Weight: 0.05 }
+    Hooked: { BoltSpeed: 1.04, Knockback: 0.95, Weight: 0.05, ForgeLevel: 2 }
+    Spurred: { Knockback: 1.1, BoltSpeed: 0.98, Weight: 0.05, ForgeLevel: 2 }
+    Ringed: { Durability: 1.05, Stamina: 0.98, Weight: 0.05, ForgeLevel: 4 }
+    Broad: { Damage: 1.02, Stamina: 1.03, Weight: 0.05, ForgeLevel: 5 }
+    Capped: { Backstab: 1.15, Damage: 0.98, Weight: 0.05, ForgeLevel: 4 }
+    Clawed: { Backstab: 1.1, Durability: 0.95, Weight: 0.05, ForgeLevel: 3 }
+    Horned: { Knockback: 1.15, Stamina: 1.03, Weight: 0.05, ForgeLevel: 5 }
+    Anchor: { Durability: 1.1, BoltSpeed: 0.98, Weight: 0.05, ForgeLevel: 7 }
+    Jawed: { Damage: 1.03, ReloadTime: 1.03, Weight: 0.05, ForgeLevel: 6 }
+  Spanner:
+    ThumbLever: { Weight: 0.1 }
+    BeltHook: { ReloadTime: 0.95, Stamina: 1.05, Weight: 0.1, ForgeLevel: 2 }
+    GoatsFoot: { ReloadTime: 0.92, Stamina: 1.08, MoveSpeed: -0.005, Weight: 0.1, ForgeLevel: 3 }
+    PushLever: { Stamina: 0.92, ReloadTime: 1.04, Weight: 0.1, ForgeLevel: 4 }
+    CordPulley: { Stamina: 0.88, ReloadTime: 1.08, Weight: 0.1, ForgeLevel: 5 }
+    SlidingRack: { ReloadTime: 0.96, Durability: 0.95, Weight: 0.1, ForgeLevel: 6 }
+    Mandibles: { ReloadTime: 1.1, Weight: 0.15, ForgeLevel: 5, KeepsLoaded: true, Items: { Mandible: { Amount: 1, PerLevel: 1 } } }
+Crossbow:
+  Prod:
+    Composite: { Damage: 0.9, ReloadTime: 0.9, MoveSpeed: -0.05, Weight: 0.85, ForgeLevel: 5 }
+    Wooden: { MoveSpeed: -0.05, Weight: 0.9 }
+    Recurved: { BoltSpeed: 1.1, Damage: 0.95, MoveSpeed: -0.05, Weight: 0.9, ForgeLevel: 4 }
+    Steel: { Damage: 1.1, ReloadTime: 1.1, Stamina: 1.1, Knockback: 1.1, MoveSpeed: -0.05, Weight: 1, ForgeLevel: 3 }
+    Rooted: { Stamina: 0.9, Durability: 1.1, Damage: 0.95, MoveSpeed: -0.05, Weight: 0.9, ForgeLevel: 2 }
+    Jagged: { Damage: 1.08, Backstab: 1.1, ReloadTime: 1.08, MoveSpeed: -0.05, Weight: 1, ForgeLevel: 6 }
+    Bladed: { Knockback: 1.2, Damage: 1.05, Stamina: 1.1, MoveSpeed: -0.05, Weight: 1, ForgeLevel: 7 }
+  Stock:
+    Straight: { Weight: 0.4 }
+    Tiller: { Durability: 1.1, Weight: 0.45, ForgeLevel: 2 }
+    Carved: { Stamina: 0.95, Durability: 0.95, Weight: 0.4, ForgeLevel: 5 }
+    Plated: { Durability: 1.2, MoveSpeed: -0.005, Weight: 0.5, ForgeLevel: 4 }
+    Bone: { Stamina: 0.92, Knockback: 1.05, Durability: 0.95, Weight: 0.45, ForgeLevel: 6 }
+    Wolf: { Damage: 1.03, Knockback: 1.08, Stamina: 1.04, Weight: 0.5, ForgeLevel: 3 }
+  Stirrup:
+    Loop: { Weight: 0.1 }
+    Hooked: { BoltSpeed: 1.04, Knockback: 0.95, Weight: 0.1, ForgeLevel: 2 }
+    Spurred: { Knockback: 1.1, BoltSpeed: 0.98, Weight: 0.1, ForgeLevel: 2 }
+    Ringed: { Durability: 1.05, Stamina: 0.98, Weight: 0.1, ForgeLevel: 4 }
+    Broad: { Damage: 1.02, Stamina: 1.03, Weight: 0.1, ForgeLevel: 5 }
+    Capped: { Backstab: 1.15, Damage: 0.98, Weight: 0.1, ForgeLevel: 4 }
+    Clawed: { Backstab: 1.1, Durability: 0.95, Weight: 0.1, ForgeLevel: 3 }
+    Horned: { Knockback: 1.15, Stamina: 1.03, Weight: 0.1, ForgeLevel: 5 }
+    Anchor: { Durability: 1.1, BoltSpeed: 0.98, Weight: 0.1, ForgeLevel: 7 }
+    Jawed: { Damage: 1.03, ReloadTime: 1.03, Weight: 0.1, ForgeLevel: 6 }
+  Spanner:
+    GoatsFoot: { Weight: 0.1 }
+    BeltClaw: { ReloadTime: 0.95, Stamina: 1.05, Weight: 0.1, ForgeLevel: 2 }
+    Lever: { ReloadTime: 0.92, Stamina: 1.08, MoveSpeed: -0.005, Weight: 0.1, ForgeLevel: 3 }
+    Pulley: { Stamina: 0.9, ReloadTime: 1.06, Weight: 0.1, ForgeLevel: 5 }
+    Windlass: { Stamina: 0.85, ReloadTime: 1.1, MoveSpeed: -0.005, Weight: 0.15, ForgeLevel: 4 }
+    Cranequin: { ReloadTime: 0.96, Durability: 0.95, Weight: 0.15, ForgeLevel: 6 }
+    Mandibles: { ReloadTime: 1.1, Weight: 0.2, ForgeLevel: 5, KeepsLoaded: true, Items: { Mandible: { Amount: 2, PerLevel: 1 } } }
+HeavyCrossbow:
+  Prod:
+    Laminated: { Damage: 0.9, ReloadTime: 0.9, MoveSpeed: -0.1, Weight: 1.65, ForgeLevel: 2 }
+    Steel: { MoveSpeed: -0.1, Weight: 1.8 }
+    Wheeled: { Damage: 1.1, ReloadTime: 1.1, Stamina: 1.1, Knockback: 1.1, MoveSpeed: -0.1, Weight: 1.95, ForgeLevel: 5 }
+    Winged: { BoltSpeed: 1.1, Damage: 0.95, MoveSpeed: -0.1, Weight: 1.8, ForgeLevel: 3 }
+    Skeletal: { ReloadTime: 0.92, Stamina: 0.92, Damage: 0.9, Durability: 0.9, MoveSpeed: -0.1, Weight: 1.6, ForgeLevel: 6 }
+    Chained: { Knockback: 1.2, Durability: 1.15, BoltSpeed: 0.95, MoveSpeed: -0.1, Weight: 1.95, ForgeLevel: 7 }
+    Scythed: { Backstab: 1.2, Damage: 1.05, ReloadTime: 1.06, MoveSpeed: -0.1, Weight: 1.85, ForgeLevel: 4 }
+  Stock:
+    Tiller: { Weight: 0.8 }
+    Braced: { Durability: 1.1, Weight: 0.85, ForgeLevel: 2 }
+    Plated: { Durability: 1.2, MoveSpeed: -0.005, Weight: 0.9, ForgeLevel: 4 }
+    Bone: { Stamina: 0.95, Durability: 0.95, Weight: 0.8, ForgeLevel: 6 }
+    Beast: { Damage: 1.04, Durability: 1.1, Stamina: 1.05, Weight: 0.95, ForgeLevel: 3 }
+    Boar: { Knockback: 1.15, Durability: 1.1, MoveSpeed: -0.005, Weight: 0.95, ForgeLevel: 4 }
+  Stirrup:
+    Loop: { Weight: 0.2 }
+    Hooked: { BoltSpeed: 1.04, Knockback: 0.95, Weight: 0.2, ForgeLevel: 2 }
+    Spurred: { Knockback: 1.1, BoltSpeed: 0.98, Weight: 0.2, ForgeLevel: 2 }
+    Ringed: { Durability: 1.05, Stamina: 0.98, Weight: 0.2, ForgeLevel: 4 }
+    Broad: { Damage: 1.02, Stamina: 1.03, Weight: 0.2, ForgeLevel: 5 }
+    Capped: { Backstab: 1.15, Damage: 0.98, Weight: 0.2, ForgeLevel: 4 }
+    Clawed: { Backstab: 1.1, Durability: 0.95, Weight: 0.2, ForgeLevel: 3 }
+    Horned: { Knockback: 1.15, Stamina: 1.03, Weight: 0.2, ForgeLevel: 5 }
+    Anchor: { Durability: 1.1, BoltSpeed: 0.98, Weight: 0.2, ForgeLevel: 7 }
+    Jawed: { Damage: 1.03, ReloadTime: 1.03, Weight: 0.2, ForgeLevel: 6 }
+  Spanner:
+    Windlass: { Weight: 0.2 }
+    DoubleWindlass: { ReloadTime: 0.92, Stamina: 1.08, Weight: 0.25, ForgeLevel: 3 }
+    Cranequin: { ReloadTime: 0.95, Stamina: 1.05, Weight: 0.2, ForgeLevel: 6 }
+    Ratchet: { Stamina: 0.9, ReloadTime: 1.06, Weight: 0.2, ForgeLevel: 2 }
+    Screw: { Stamina: 0.85, ReloadTime: 1.1, Weight: 0.2, ForgeLevel: 4 }
+    GearedWinch: { ReloadTime: 0.96, Durability: 0.95, MoveSpeed: -0.005, Weight: 0.25, ForgeLevel: 5 }
+    Mandibles: { ReloadTime: 1.1, Weight: 0.25, ForgeLevel: 5, KeepsLoaded: true, Items: { Mandible: { Amount: 3, PerLevel: 1 } } }
+ThrowingAxe:
+  Head:
+    Francisca: { Range: -0.1, MoveSpeed: -0.05, Weight: 1 }
+    Hatchet: { Damage: 0.85, Stamina: 0.75, Throw: 0.95, Backstab: 1.2, Range: -0.2, MoveSpeed: -0.03, Weight: 0.7, ForgeLevel: 2 }
+    Hurlbat: { Damage: 0.95, Chop: 0.8, Throw: 1.25, Range: -0.1, MoveSpeed: -0.05, Weight: 1.1, ForgeLevel: 4 }
+    Crescent: { Damage: 1.15, Chop: 1.1, Stamina: 1.2, Throw: 0.9, ThrowSpeed: 0.85, Knockback: 1.3, Range: -0.1, MoveSpeed: -0.06, Weight: 1.4, ForgeLevel: 3 }
+    Raven: { Damage: 0.95, Throw: 1.05, ThrowSpeed: 1.3, Range: -0.1, MoveSpeed: -0.04, Weight: 0.8, ForgeLevel: 7 }
+    Ringed: { Damage: 0.9, Stamina: 0.95, Throw: 1.05, ThrowSpeed: 1.5, Range: -0.1, MoveSpeed: -0.04, Weight: 0.9, ForgeLevel: 5 }
+    Cinder: { Damage: 0.85, Stamina: 1.1, Throw: 1.6, ThrowSpeed: 0.9, Durability: 0.85, Range: -0.1, MoveSpeed: -0.05, Weight: 1.2, ForgeLevel: 6 }
+  Collar:
+    Band: { Weight: 0.2 }
+    Langets: { Durability: 1.15, Weight: 0.2, ForgeLevel: 2 }
+    Socket: { Block: 1.05, Weight: 0.2, ForgeLevel: 4 }
+    Knotwork: { Parry: 1.05, Weight: 0.2, ForgeLevel: 5 }
+    Wolf: { Backstab: 1.15, Weight: 0.2, ForgeLevel: 3 }
+    Dragon: { Damage: 1.02, Weight: 0.2, ForgeLevel: 6 }
+  Haft:
+    Straight: { Weight: 0.3 }
+    Curved: { ThrowSpeed: 1.1, Durability: 0.9, Weight: 0.3, ForgeLevel: 5 }
+    Wrapped: { Durability: 1.1, Weight: 0.35, ForgeLevel: 3 }
+    Banded: { Throw: 1.05, Stamina: 1.04, Durability: 1.15, Weight: 0.45, ForgeLevel: 2 }
+  Cap:
+    Flat: { Weight: 0.1 }
+    Knob: { Knockback: 1.1, Weight: 0.15, ForgeLevel: 2 }
+    Ring: { Stamina: 0.97, Knockback: 0.9, Weight: 0.05, ForgeLevel: 4 }
+    Spike: { Damage: 1.02, Weight: 0.1, ForgeLevel: 6 }
+    Wolf: { Backstab: 1.1, Weight: 0.1, ForgeLevel: 3 }
+    Raven: { MoveSpeed: 0.01, Weight: 0.1, ForgeLevel: 7 }
+Staff:
+  Core:
+    Orb: { MoveSpeed: -0.05, Weight: 0.4 }
+    Shard: { Damage: 0.16, Stamina: 0.143, GemShare: 0.143, Knockback: 0.1, MoveSpeed: -0.05, Weight: 0.4, ForgeLevel: 3 }
+    Cluster: { Damage: 0.1, Stamina: 0.857, GemShare: 0.071, Knockback: 0.5, MoveSpeed: -0.05, Weight: 0.4, ForgeLevel: 6 }
+    Fan: { Damage: 0.085, Stamina: 0.714, GemShare: 0.059, Knockback: 0.1, MoveSpeed: -0.05, Weight: 0.4, ForgeLevel: 4 }
+    Eye: { Damage: 1.2, Stamina: 1.143, GemShare: 1.15, MoveSpeed: -0.05, Weight: 0.4, ForgeLevel: 5 }
+    Ring: { Damage: 0.5, Stamina: 0.714, GemShare: 0.36, Knockback: 0.5, MoveSpeed: -0.05, Weight: 0.4, ForgeLevel: 2 }
+    Brooding: { Damage: 0.5, Stamina: 1.143, GemShare: 0.5, MoveSpeed: -0.05, Weight: 0.4, ForgeLevel: 7 }
+  Binding:
+    Claws: { Weight: 0.2 }
+    Cage: { Durability: 1.15, Weight: 0.2, ForgeLevel: 5 }
+    Roots: { EitrRegen: 0.05, Weight: 0.2, ForgeLevel: 2 }
+    Ribs: { Stamina: 0.97, Weight: 0.2, ForgeLevel: 4 }
+    Antlers: { Knockback: 1.15, Weight: 0.2, ForgeLevel: 7 }
+    Chains: { Block: 1.1, Weight: 0.2, ForgeLevel: 7 }
+    Dragon: { Damage: 1.02, Weight: 0.2, ForgeLevel: 6 }
+  Stock:
+    Straight: { Weight: 0.5 }
+    Gnarled: { EitrRegen: 0.03, Weight: 0.5, ForgeLevel: 2 }
+    Twisted: { Stamina: 0.98, Weight: 0.5, ForgeLevel: 7 }
+    Crook: { MoveSpeed: 0.01, Weight: 0.5, ForgeLevel: 4 }
+    Serpent: { Damage: 1.02, Weight: 0.6, ForgeLevel: 3 }
+    Runed: { Stamina: 0.96, Durability: 0.9, Weight: 0.6, ForgeLevel: 5 }
+    Spine: { Block: 1.1, Weight: 0.6, ForgeLevel: 6 }
+    Banded: { Durability: 1.25, Weight: 0.6, ForgeLevel: 2 }
+SummonStaff:
+  Idol:
+    Helmed: { Health: 0.8, Damage: 1.25, HealthCost: 0.3, GemShare: 0.25, MoveSpeed: -0.05, Weight: 0.4, Items: { BoneFragments: { Amount: 10, PerLevel: 5 }, TrophySkeleton: { Amount: 1 } } }
+    Barrow: { Health: 1.3, Damage: 0.8, HealthCost: 0.3, GemShare: 0.25, MoveSpeed: -0.05, Weight: 0.4, Items: { BoneFragments: { Amount: 10, PerLevel: 5 }, TrophySkeleton: { Amount: 1 } } }
+    Shroud: { Health: 0.85, Damage: 1.05, HealthCost: 0.3, GemShare: 0.333, MoveSpeed: -0.05, Weight: 0.4, ForgeLevel: 2, Items: { Chain: { Amount: 2, PerLevel: 1 }, Ectoplasm: { Amount: 4, PerLevel: 2 } } }
+    Reaching: { Health: 0.45, Damage: 1.8, HealthCost: 0.3, GemShare: 0.333, MoveSpeed: -0.05, Weight: 0.4, ForgeLevel: 2, Items: { Chain: { Amount: 2, PerLevel: 1 }, Ectoplasm: { Amount: 4, PerLevel: 2 } } }
+    Howling: { Health: 0.9, Damage: 2.6, HealthCost: 0.35, GemShare: 0.5, MoveSpeed: -0.05, Weight: 0.4, ForgeLevel: 3, Items: { WolfFang: { Amount: 4, PerLevel: 2 }, FreezeGland: { Amount: 2, PerLevel: 1 } } }
+    Trophy: { Health: 1.6, Damage: 1.5, HealthCost: 0.35, GemShare: 0.5, MoveSpeed: -0.05, Weight: 0.4, ForgeLevel: 3, Items: { WolfFang: { Amount: 4, PerLevel: 2 }, FreezeGland: { Amount: 2, PerLevel: 1 } } }
+    Roaring: { Health: 3.2, Damage: 1.9, HealthCost: 0.45, GemShare: 0.5, MoveSpeed: -0.05, Weight: 0.4, ForgeLevel: 4, Items: { UndeadBjornRibcage: { Amount: 4, PerLevel: 2 }, Tar: { Amount: 2, PerLevel: 1 } } }
+    Paw: { Health: 1.9, Damage: 3.2, HealthCost: 0.45, GemShare: 0.5, MoveSpeed: -0.05, Weight: 0.4, ForgeLevel: 4, Items: { UndeadBjornRibcage: { Amount: 4, PerLevel: 2 }, Tar: { Amount: 2, PerLevel: 1 } } }
+    Mandibles: { Health: 4.8, Damage: 0.65, HealthCost: 0.45, GemShare: 0.333, MoveSpeed: -0.05, Weight: 0.4, ForgeLevel: 5, Items: { Carapace: { Amount: 8, PerLevel: 4 }, Mandible: { Amount: 2, PerLevel: 1 } } }
+    Husk: { Health: 2.4, Damage: 1.3, HealthCost: 0.45, GemShare: 0.333, MoveSpeed: -0.05, Weight: 0.4, ForgeLevel: 5, Items: { Carapace: { Amount: 8, PerLevel: 4 }, Mandible: { Amount: 2, PerLevel: 1 } } }
+    Three: { Health: 0.55, Damage: 0.3, HealthCost: 0.4, GemShare: 0.067, MoveSpeed: -0.05, Weight: 0.4, ForgeLevel: 6, Items: { CharredBone: { Amount: 8, PerLevel: 4 }, ProustitePowder: { Amount: 2, PerLevel: 1 } } }
+    Pyre: { Health: 0.32, Damage: 0.5, HealthCost: 0.4, GemShare: 0.067, MoveSpeed: -0.05, Weight: 0.4, ForgeLevel: 6, Items: { CharredBone: { Amount: 8, PerLevel: 4 }, ProustitePowder: { Amount: 2, PerLevel: 1 } } }
+    Crowned: { Health: 4.1, Damage: 1.3, HealthCost: 0.45, GemShare: 0.4, MoveSpeed: -0.05, Weight: 0.4, ForgeLevel: 7, Items: { BarkaBranch: { Amount: 4, PerLevel: 2 }, Ice: { Amount: 5, PerLevel: 2 } } }
+    Strider: { Health: 2.3, Damage: 2.35, HealthCost: 0.45, GemShare: 0.4, MoveSpeed: -0.05, Weight: 0.4, ForgeLevel: 7, Items: { BarkaBranch: { Amount: 4, PerLevel: 2 }, Ice: { Amount: 5, PerLevel: 2 } } }
+  Binding:
+    Claws: { Weight: 0.2 }
+    Cage: { Durability: 1.15, Weight: 0.2, ForgeLevel: 5 }
+    Roots: { EitrRegen: 0.05, Weight: 0.2, ForgeLevel: 2 }
+    Ribs: { Stamina: 0.97, Weight: 0.2, ForgeLevel: 4 }
+    Antlers: { Knockback: 1.15, Weight: 0.2, ForgeLevel: 7 }
+    Chains: { Block: 1.1, Weight: 0.2, ForgeLevel: 7 }
+    Dragon: { Damage: 1.02, Weight: 0.2, ForgeLevel: 6 }
+  Stock:
+    Straight: { Weight: 0.5 }
+    Gnarled: { EitrRegen: 0.03, Weight: 0.5, ForgeLevel: 2 }
+    Twisted: { Stamina: 0.98, Weight: 0.5, ForgeLevel: 7 }
+    Crook: { MoveSpeed: 0.01, Weight: 0.5, ForgeLevel: 4 }
+    Serpent: { Damage: 1.02, Weight: 0.6, ForgeLevel: 3 }
+    Runed: { Stamina: 0.96, Durability: 0.9, Weight: 0.6, ForgeLevel: 5 }
+    Spine: { Block: 1.1, Weight: 0.6, ForgeLevel: 6 }
+    Banded: { Durability: 1.25, Weight: 0.6, ForgeLevel: 2 }
+Relic:
+  Head:
+    Briar: { HealthCost: 0.04, HealthDrain: 0.06, Weight: 2, Items: { GreydwarfEye: { Amount: 8, PerLevel: 4 }, SurtlingCore: { Amount: 2, PerLevel: 1 } } }
+    Bloodwall: { HealthCost: 0.04, HealthDrain: 0.08, MoveSpeed: -0.15, Weight: 3, Items: { GreydwarfEye: { Amount: 8, PerLevel: 4 }, SurtlingCore: { Amount: 2, PerLevel: 1 } } }
+    Brood: { HealthCost: 0.1, Rest: 2, Weight: 1, ForgeLevel: 2, Items: { Bloodbag: { Amount: 6, PerLevel: 3 }, WitheredBone: { Amount: 2, PerLevel: 1 } } }
+    Flask: { HealthCost: 0.1, Rest: 2, Weight: 1, ForgeLevel: 2, Items: { Bloodbag: { Amount: 6, PerLevel: 3 }, WitheredBone: { Amount: 2, PerLevel: 1 } } }
+    Howl: { HealthCost: 0.15, Rest: 10, Range: 8, Weight: 1, ForgeLevel: 3, Items: { FreezeGland: { Amount: 3, PerLevel: 1 }, TrophyWolf: { Amount: 1 } } }
+    Grasp: { HealthCost: 0.15, Rest: 10, Weight: 1, ForgeLevel: 3, Items: { FreezeGland: { Amount: 3, PerLevel: 1 }, TrophyWolf: { Amount: 1 } } }
+    Seed: { HealthCost: 0.15, Rest: 2, Range: 12, Weight: 1, ForgeLevel: 4, Items: { Barley: { Amount: 10, PerLevel: 5 }, LoxPelt: { Amount: 2, PerLevel: 1 } } }
+    Basin: { HealthCost: 0.25, Rest: 10, Range: 10, Weight: 1, ForgeLevel: 4, Items: { Barley: { Amount: 10, PerLevel: 5 }, LoxPelt: { Amount: 2, PerLevel: 1 } } }
+    Mantis: { HealthCost: 0.12, Rest: 15, Weight: 1, ForgeLevel: 5, Items: { GiantBloodSack: { Amount: 3, PerLevel: 1 }, Carapace: { Amount: 4, PerLevel: 2 } } }
+    Moth: { HealthCost: 0.12, Rest: 6, Weight: 1, ForgeLevel: 5, Items: { GiantBloodSack: { Amount: 3, PerLevel: 1 }, Carapace: { Amount: 4, PerLevel: 2 } } }
+    Pyre: { HealthCost: 0.05, Rest: 10, Range: 12, Weight: 1, ForgeLevel: 6, Items: { CharredBone: { Amount: 6, PerLevel: 3 }, MorgenHeart: { Amount: 1 } } }
+    Viper: { HealthCost: 0.05, Rest: 10, Range: 12, Weight: 1, ForgeLevel: 6, Items: { CharredBone: { Amount: 6, PerLevel: 3 }, MorgenHeart: { Amount: 1 } } }
+    Fetter: { HealthCost: 0.2, Rest: 5, Range: 25, Weight: 1, ForgeLevel: 7, Items: { NornThread: { Amount: 3, PerLevel: 1 }, Ice: { Amount: 5, PerLevel: 2 } } }
+    Twins: { HealthCost: 0.2, Rest: 5, Range: 25, Weight: 1, ForgeLevel: 7, Items: { NornThread: { Amount: 3, PerLevel: 1 }, Ice: { Amount: 5, PerLevel: 2 } } }
+  Setting:
+    Claws: { Weight: 0.3 }
+    Thorns: { Durability: 1.15, Weight: 0.3, ForgeLevel: 2 }
+    Ribs: { HealthUse: 0.97, Weight: 0.3, ForgeLevel: 4 }
+    Curls: { Cooldown: 0.96, Weight: 0.3, ForgeLevel: 5 }
+    Fangs: { BloodMagic: 1.1, Weight: 0.3, ForgeLevel: 3 }
+  Grip:
+    Wrapped: { Weight: 0.3 }
+    Twisted: { Durability: 1.25, Weight: 0.3, ForgeLevel: 7 }
+    Spine: { HealthUse: 0.96, Durability: 0.9, Weight: 0.3, ForgeLevel: 6 }
+    Horn: { Cooldown: 0.97, Weight: 0.3, ForgeLevel: 5 }
+    Raven: { MoveSpeed: 0.01, Weight: 0.3, ForgeLevel: 7 }
+Wand:
+  Core:
+    Fang: { Damage: 0.3, Stamina: 0.286, GemShare: 0.3, Knockback: 0.4, Weight: 0.3 }
+    Whip: { Damage: 0.56, Stamina: 0.4, GemShare: 0.4, Knockback: 0.4, Weight: 0.3, ForgeLevel: 6 }
+    Maw: { Damage: 0.2, Stamina: 0.114, GemShare: 0.11, Knockback: 0.06, Weight: 0.3, ForgeLevel: 3 }
+    Toad: { Damage: 0.4, Stamina: 0.514, GemShare: 0.5, Knockback: 0.4, Weight: 0.3, ForgeLevel: 2 }
+    Swarm: { Damage: 0.18, Stamina: 0.429, GemShare: 0.14, Knockback: 0.2, Weight: 0.3, ForgeLevel: 5 }
+    Fork: { Damage: 0.5, Stamina: 0.429, GemShare: 0.43, Knockback: 0.4, Weight: 0.3, ForgeLevel: 4 }
+    Thread: { Damage: 0.2, Stamina: 0.629, GemShare: 0.2, Knockback: 0.1, Weight: 0.3, ForgeLevel: 7 }
+  Collar:
+    Dragon: { Damage: 1.02, Weight: 0.1, ForgeLevel: 6 }
+    Ram: { Knockback: 1.15, Weight: 0.1, ForgeLevel: 6 }
+    Thorns: { Durability: 1.15, Weight: 0.1, ForgeLevel: 2 }
+    Hand: { EitrRegen: 0.03, Weight: 0.1, ForgeLevel: 5 }
+    Torque: { Stamina: 0.97, Weight: 0.1 }
+  Handle:
+    Gnarled: { EitrRegen: 0.03, Weight: 0.4 }
+    Serpent: { Damage: 1.02, Weight: 0.4, ForgeLevel: 3 }
+    Tusk: { Stamina: 0.98, Weight: 0.4, ForgeLevel: 4 }
+    Ram: { Block: 1.2, Weight: 0.4, ForgeLevel: 6 }
+    Bone: { Stamina: 0.96, Durability: 0.9, Weight: 0.4, ForgeLevel: 6 }
+    Twisted: { Durability: 1.25, Weight: 0.4, ForgeLevel: 7 }
+Focus:
+  Head:
+    Brazier: { EitrCost: 35, Rest: 16, Weight: 1, Items: { SurtlingCore: { Amount: 4, PerLevel: 2 }, Resin: { Amount: 10, PerLevel: 5 } } }
+    Drake: { EitrCost: 35, Rest: 14, Weight: 1, ForgeLevel: 6, Items: { SurtlingCore: { Amount: 4, PerLevel: 2 }, ProustitePowder: { Amount: 2, PerLevel: 1 } } }
+    Fist: { EitrCost: 35, Rest: 14, Weight: 1, Items: { HardAntler: { Amount: 4, PerLevel: 2 }, GreydwarfEye: { Amount: 4, PerLevel: 2 } } }
+    Cage: { EitrCost: 30, Rest: 20, Weight: 1, ForgeLevel: 4, Items: { HardAntler: { Amount: 4, PerLevel: 2 }, Needle: { Amount: 4, PerLevel: 2 } } }
+    Hands: { EitrCost: 25, Rest: 15, Weight: 1, Items: { Ectoplasm: { Amount: 4, PerLevel: 2 }, Thistle: { Amount: 4, PerLevel: 2 } } }
+    Lantern: { EitrCost: 35, Rest: 18, Weight: 1, ForgeLevel: 4, Items: { Ectoplasm: { Amount: 4, PerLevel: 2 }, GoblinTotem: { Amount: 1 } } }
+    Toadstools: { EitrCost: 35, Rest: 15, Weight: 1, ForgeLevel: 2, Items: { Guck: { Amount: 4, PerLevel: 2 }, WitheredBone: { Amount: 2, PerLevel: 1 } } }
+    Crow: { EitrCost: 30, Rest: 20, Weight: 1, ForgeLevel: 5, Items: { Guck: { Amount: 4, PerLevel: 2 }, Mandible: { Amount: 1 }, Feathers: { Amount: 10, PerLevel: 5 } } }
+    Star: { EitrCost: 40, Rest: 18, Weight: 1, ForgeLevel: 3, Items: { FreezeGland: { Amount: 4, PerLevel: 2 }, Crystal: { Amount: 4, PerLevel: 2 } } }
+    Entombed: { EitrCost: 35, Rest: 20, Weight: 1, ForgeLevel: 7, Items: { FreezeGland: { Amount: 4, PerLevel: 2 }, Ice: { Amount: 5, PerLevel: 2 } } }
+  Setting:
+    Wings: { MoveSpeed: 0.01, Weight: 0.3, ForgeLevel: 3 }
+    Snakes: { Infusion: 0.005, Weight: 0.3, ForgeLevel: 5 }
+    Roots: { Stamina: 0.97, Weight: 0.3, ForgeLevel: 2 }
+    Antlers: { Damage: 1.03, Weight: 0.3, ForgeLevel: 7 }
+    Crown: { Cooldown: 0.96, Weight: 0.3 }
+  Grip:
+    Wrapped: { Weight: 0.3 }
+    Twisted: { Durability: 1.25, Weight: 0.3, ForgeLevel: 7 }
+    Spine: { Stamina: 0.96, Durability: 0.9, Weight: 0.3, ForgeLevel: 6 }
+    Horn: { Cooldown: 0.97, Weight: 0.3, ForgeLevel: 5 }
+    Raven: { MoveSpeed: 0.01, Weight: 0.3, ForgeLevel: 7 }
