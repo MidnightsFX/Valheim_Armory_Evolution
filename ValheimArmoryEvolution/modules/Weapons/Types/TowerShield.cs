@@ -28,7 +28,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                     { PartMaterial.Bronze, "ShieldBoneTower" }, { PartMaterial.Iron, "ShieldIronTower" }, { PartMaterial.Silver, "ShieldIronTower" },
                     { PartMaterial.BlackMetal, "ShieldBlackmetalTower" }, { PartMaterial.Mistlands, "ShieldBlackmetalTower" },
                     { PartMaterial.Flametal, "ShieldFlametalTower" }, { PartMaterial.Embersteel, "ShieldFlametalTower" }, { PartMaterial.Gold, "ShieldGoldTower" },
-                    { PartMaterial.Wood, "ShieldWoodTower" }, { PartMaterial.Corewood, "ShieldWoodTower" }, { PartMaterial.Finewood, "ShieldWoodTower" }, { PartMaterial.AncientBark, "ShieldWoodTower" },
+                    { PartMaterial.Wood, "ShieldWoodTower" }, { PartMaterial.Corewood, "ShieldWoodTower" }, { PartMaterial.Finewood, "ShieldWoodTower" }, { PartMaterial.AncientBark, "ShieldWoodTower" }, { PartMaterial.WrithanRoots, "ShieldWoodTower" },
                     { PartMaterial.TarredWood, "ShieldWoodTower" }, { PartMaterial.YggdrasilWood, "ShieldWoodTower" }, { PartMaterial.Ashwood, "ShieldWoodTower" }, { PartMaterial.Timberwood, "ShieldWoodTower" },
                     { PartMaterial.SerpentScale, "ShieldSerpentscale" },
                 },

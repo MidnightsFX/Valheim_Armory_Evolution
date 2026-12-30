@@ -2,13 +2,13 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 
-// Builds the "vae" asset bundle from everything under Assets/VAE/Bundle and copies it into the
+// Builds the "vae" asset bundle from everything under Assets/VAE and copies it into the
 // mod project (ValheimArmoryEvolution/Assets/vae), where the build embeds it.
 //
 // From the editor: menu VAE/Build Asset Bundle. With the editor closed: ArtSource/build_bundle.ps1.
 public static class VaeBundleBuilder {
     private const string BundleName = "vae";
-    private const string BundleFolder = "Assets/VAE/Bundle";
+    private const string BundleFolder = "Assets/VAE";
 
     [MenuItem("VAE/Build Asset Bundle")]
     public static void Build() {

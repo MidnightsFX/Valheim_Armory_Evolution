@@ -27,7 +27,7 @@ namespace ValheimArmoryEvolution {
     /// </summary>
     public static class API {
         /// <summary>The API version of this file.</summary>
-        public const int ApiVersion = 1;
+        public const int ApiVersion = 2;
 
         /// <summary>The mod's GUID, for the soft dependency.</summary>
         public const string PluginGUID = "MidnightsFX.ValheimArmoryEvolution";
@@ -40,6 +40,7 @@ namespace ValheimArmoryEvolution {
         private static readonly MethodInfo AddShapeMethod;
         private static readonly MethodInfo AddModelMethod;
         private static readonly MethodInfo AddLookMethod;
+        private static readonly MethodInfo AddConversionMethod;
 
         private static readonly MethodInfo GetMaterialsMethod;
         private static readonly MethodInfo GetShapesMethod;
@@ -59,6 +60,7 @@ namespace ValheimArmoryEvolution {
             AddShapeMethod = receiver.GetMethod("AddShape");
             AddModelMethod = receiver.GetMethod("AddModel");
             AddLookMethod = receiver.GetMethod("AddLook");
+            AddConversionMethod = receiver.GetMethod("AddConversion");
 
             GetMaterialsMethod = receiver.GetMethod("GetMaterials");
             GetShapesMethod = receiver.GetMethod("GetShapes");
@@ -114,6 +116,13 @@ namespace ValheimArmoryEvolution {
         public static bool AddLook(string sourceId, Look look, string material = null, WeaponType? weapon = null, string part = null, string shape = null) =>
             (bool)Call(AddLookMethod, false, sourceId, Pack(look), material, Pack(weapon), part, shape);
 
+        /// <summary>
+        /// Lets a station turn a weapon, yours or the game's, into a forged one. It costs what the forged one does less what the
+        /// weapon's own recipe took. Since API version 2.
+        /// </summary>
+        public static bool AddConversion(string sourceId, NewConversion conversion) =>
+            (bool)Call(AddConversionMethod, false, sourceId, Pack(conversion));
+
         /// <summary>The materials a part has numbers for.</summary>
         public static List<string> GetMaterials(WeaponType weapon, string part) =>
             (List<string>)Call(GetMaterialsMethod, null, Pack(weapon), part);
@@ -147,7 +156,7 @@ namespace ValheimArmoryEvolution {
         [Flags]
         public enum MaterialKind {
             Metal = 1, Wood = 2, Bone = 4, Scale = 8, Leather = 16, Shell = 32,
-            /// <summary>The bones of bows, of bucklers' rims, atgeirs' charms and staffs' antlers.</summary>
+            /// <summary>Bones that are found less often than plain ones, which go wherever those do.</summary>
             RareBone = 64,
             /// <summary>What gives the core of a staff or a wand its element: that of the mod's own material it is Like.</summary>
             Essence = 128,
@@ -352,7 +361,7 @@ namespace ValheimArmoryEvolution {
 
         /// <summary>One of the materials a shape is made of. The first slot is the one that gives the part its numbers.</summary>
         public class Slot {
-            /// <summary>One of the mod's slot names (Material, Antler, Backing, Binding, Bone, Chain, Charms, Cord, Essence, Fittings, Gears, Handle, Horn, Lames, Mechanism, Scale, Shell, Wood, Wrap) or one of your own.</summary>
+            /// <summary>One of the mod's slot names (Material, Antler, Backing, Binding, Bone, Chain, Charms, Cord, Essence, Fittings, Gears, Handle, Horn, Lames, Mechanism, Roots, Scale, Shell, Wood, Wrap) or one of your own.</summary>
             public string Name = "Material";
             /// <summary>What it is called: "Tines" or "$mymod_tines". Left out, as the mod calls its own of that name, else its Name.</summary>
             public string Text;
@@ -384,6 +393,25 @@ namespace ValheimArmoryEvolution {
                 foreach (Material material in model.GetComponentInChildren<Renderer>(true).sharedMaterials) { looks.Add(new Look { Material = material, KeepShader = keepShader }); }
                 return looks.ToArray();
             }
+        }
+
+        /// <summary>What a weapon is turned into. Set either Build or Like.</summary>
+        public class NewConversion {
+            /// <summary>The prefab of the weapon.</summary>
+            public string Weapon;
+            /// <summary>
+            /// The forged weapon as the mod saves it: "Sword.None.None/Arming:Iron/Boat:Iron/Leather:DeerHide+Iron/Boat:Iron".
+            /// Conversions.yaml has many to start from.
+            /// </summary>
+            public string Build;
+            /// <summary>The prefab of a weapon whose build this one has as well, such as the plain one of a weapon with a gem.</summary>
+            public string Like;
+            /// <summary>The gem it gets, by its name in Gems.yaml.</summary>
+            public string Gem;
+            /// <summary>For a shield with patterns: the paint of each but the first, which is bare, by the names in Conversions.yaml.</summary>
+            public List<string> Paints;
+            /// <summary>What the weapon's recipe took, by prefab, that counts as another item in the price.</summary>
+            public Dictionary<string, string> Counts;
         }
 
         /// <summary>How a weapon is swung. Movesets.yaml says more about each field.</summary>

@@ -63,18 +63,19 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         private const int Bits = 12;
         private readonly ulong lead, guard, grip, end;
         private readonly byte type, gem, paint;
+        private readonly bool dual;
 
-        private WeaponBuild(ulong lead, ulong guard, ulong grip, ulong end, byte type, byte gem, byte paint) {
+        private WeaponBuild(ulong lead, ulong guard, ulong grip, ulong end, byte type, byte gem, byte paint, bool dual) {
             (this.lead, this.guard, this.grip, this.end) = (lead, guard, grip, end);
-            (this.type, this.gem, this.paint) = (type, gem, paint);
+            (this.type, this.gem, this.paint, this.dual) = (type, gem, paint, dual);
         }
 
-        private WeaponBuild(ulong[] parts, WeaponType type, Gem gem, byte paint)
-            : this(parts[0], parts.ElementAtOrDefault(1), parts.ElementAtOrDefault(2), parts.ElementAtOrDefault(3), (byte)type, (byte)gem, paint) { }
+        private WeaponBuild(ulong[] parts, WeaponType type, Gem gem, byte paint, bool dual)
+            : this(parts[0], parts.ElementAtOrDefault(1), parts.ElementAtOrDefault(2), parts.ElementAtOrDefault(3), (byte)type, (byte)gem, paint, dual) { }
 
         // The parts in the order of the weapon's components.
         internal WeaponBuild(WeaponType type, PartChoice[] parts, Gem gem)
-            : this(parts.Select((part, i) => Pack(Whole(WeaponCatalog.Of(type).Components[i], part, parts[0].Material))).ToArray(), type, gem, 0) { }
+            : this(parts.Select((part, i) => Pack(Whole(WeaponCatalog.Of(type).Components[i], part, parts[0].Material))).ToArray(), type, gem, 0, false) { }
 
         // A part whose first material was changed for one that leaves a slot out loses what was in that.
         private static PartChoice Whole(WeaponComponent component, PartChoice choice, PartMaterial lead) {
@@ -102,6 +103,10 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         internal Gem Gem => (Gem)gem;
         // 0 for bare, else the number of one of ShieldPaints.
         internal int Paint => paint;
+        // Two of this weapon made as one item, which fills both hands.
+        internal bool Dual => dual;
+        internal int Count => dual ? 2 : 1;
+        internal WeaponKind Kind => new WeaponKind(Type, dual);
 
         // The numbers of its parts.
         internal int[] Parts => counted[Definition.Components.Count];
@@ -116,11 +121,12 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
         internal WeaponBuild With(int part, PartChoice choice) {
             ulong packed = Pack(Whole(Component(part), choice, part == 0 ? choice.Material : Lead.Material));
-            return new WeaponBuild(part == 0 ? packed : lead, part == 1 ? packed : guard, part == 2 ? packed : grip, part == 3 ? packed : end, type, gem, paint);
+            return new WeaponBuild(part == 0 ? packed : lead, part == 1 ? packed : guard, part == 2 ? packed : grip, part == 3 ? packed : end, type, gem, paint, dual);
         }
 
-        internal WeaponBuild With(Gem gem) => new WeaponBuild(lead, guard, grip, end, type, (byte)gem, paint);
-        internal WeaponBuild Painted(int paint) => new WeaponBuild(lead, guard, grip, end, type, gem, (byte)paint);
+        internal WeaponBuild With(Gem gem) => new WeaponBuild(lead, guard, grip, end, type, (byte)gem, paint, dual);
+        internal WeaponBuild Painted(int paint) => new WeaponBuild(lead, guard, grip, end, type, gem, (byte)paint, dual);
+        internal WeaponBuild Paired(bool dual) => new WeaponBuild(lead, guard, grip, end, type, gem, paint, dual);
 
         private static ulong Pack(PartChoice choice) {
             ulong bits = (ulong)(choice.Style + 1);
@@ -151,17 +157,17 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
         private static bool Parse(string text, out WeaponBuild build) {
             build = default;
-            if (BuildText.TryRead(text, out WeaponType type, out Gem gem, out byte paint, out PartChoice[] parts) == false) { return false; }
+            if (BuildText.TryRead(text, out WeaponType type, out Gem gem, out byte paint, out bool dual, out PartChoice[] parts) == false) { return false; }
             IReadOnlyList<WeaponComponent> components = WeaponCatalog.Of(type).Components;
-            build = new WeaponBuild(parts.Select((part, i) => Pack(Filled(components[i], part, parts[0].Material))).ToArray(), type, gem, paint);
+            build = new WeaponBuild(parts.Select((part, i) => Pack(Filled(components[i], part, parts[0].Material))).ToArray(), type, gem, paint, dual);
             return build.IsSound;
         }
 
         // False for one naming a weapon type, part, material or gem this version does not have, a part with a material its
-        // shape has no slot for or does not come in, or a painted weapon.
+        // shape has no slot for or does not come in, a painted weapon, or a pair of what is not made as one.
         internal bool IsSound {
             get {
-                if (WeaponCatalog.Has(Type) == false || WeaponCatalog.Has(Gem) == false || (Paint != 0 && Definition.TakesPaint == false)) { return false; }
+                if (WeaponCatalog.Has(Type) == false || WeaponCatalog.Has(Gem) == false || (Paint != 0 && Definition.TakesPaint == false) || (Dual && Definition.ComesDual == false)) { return false; }
                 foreach (int part in Parts) {
                     PartChoice choice = this[part];
                     WeaponComponent component = Component(part);
@@ -176,10 +182,10 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         }
 
         public bool Equals(WeaponBuild other) {
-            return lead == other.lead && guard == other.guard && grip == other.grip && end == other.end && type == other.type && gem == other.gem && paint == other.paint;
+            return lead == other.lead && guard == other.guard && grip == other.grip && end == other.end && type == other.type && gem == other.gem && paint == other.paint && dual == other.dual;
         }
         public override bool Equals(object other) => other is WeaponBuild build && Equals(build);
-        public override int GetHashCode() => ((((lead.GetHashCode() * 397) ^ guard.GetHashCode()) * 397 ^ grip.GetHashCode()) * 397 ^ end.GetHashCode()) * 397 ^ (type | gem << 8 | paint << 16);
+        public override int GetHashCode() => ((((lead.GetHashCode() * 397) ^ guard.GetHashCode()) * 397 ^ grip.GetHashCode()) * 397 ^ end.GetHashCode()) * 397 ^ (type | gem << 8 | paint << 16 | Count << 24);
         public static bool operator ==(WeaponBuild a, WeaponBuild b) => a.Equals(b);
         public static bool operator !=(WeaponBuild a, WeaponBuild b) => a.Equals(b) == false;
     }

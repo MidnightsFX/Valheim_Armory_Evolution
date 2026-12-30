@@ -48,7 +48,7 @@ namespace ValheimArmoryEvolution.modules.Combat {
         internal static Moveset Of(Humanoid character) {
             if (DualWield.HoldsFists(character) && WeaponItems.TryGetBuild(character.m_rightItem, out WeaponBuild fist)) { return settings.FistPairs[fist.Component(0).Shapes[fist.Lead.Style]]; }
             if (DualWield.Holds(character)) {
-                PairWeight right = Weight(character.m_rightItem), left = Weight(character.m_leftItem);
+                PairWeight right = Weight(character.m_rightItem), left = Weight(DualWield.OffHandOf(character));
                 return settings.Pairs[(right > left ? right : left).ToString()];
             }
             // Two weapons that only another mod puts in the hands are swung its way.

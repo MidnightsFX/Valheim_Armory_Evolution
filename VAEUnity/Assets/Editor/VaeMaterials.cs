@@ -8,8 +8,8 @@ using UnityEngine;
 // like it. Existing ones are left alone, so edits made in the editor stay.
 // The mod gives every one of them the game's own Custom/Creature shader when it loads them.
 public static class VaeMaterials {
-    private const string Folder = "Assets/VAE/Bundle/Materials";
-    private const string Textures = "Assets/VAE/Bundle/Textures";
+    private const string Folder = "Assets/VAE/Materials";
+    private const string Textures = "Assets/VAE/Textures";
     // How strongly a set with a glow of its own shines, by the metal or essence its name ends in, and a gem by its whole name.
     private static readonly Dictionary<string, float> Glows = new Dictionary<string, float> {
         { "Mistlands", 1.2f }, { "Embersteel", 1.6f }, { "Fire", 1.6f }, { "Spirit", 1.4f }, { "Lightning", 1.6f }, { "Poison", 1.4f }, { "Frost", 1.2f },
@@ -20,6 +20,8 @@ public static class VaeMaterials {
         { "Gem_Iolite", 2.5f }, { "Gem_Jade", 2.5f }, { "Gem_AncientBlack", 2.0f }, { "Gem_AncientGreen", 3.0f }, { "Gem_AncientOrange", 3.0f },
         { "Gem_AncientPurple", 3.0f }, { "Gem_Thunderstone", 1.0f }, { "Gem_Frostfire", 2.5f }, { "Gem_Thunderblood", 2.5f }, { "Gem_Earthspirit", 2.5f },
     };
+
+    private static readonly string[] Metals = { "Bronze", "Iron", "Silver", "BlackMetal", "Mistlands", "Flametal", "Embersteel", "Gold" };
 
     [MenuItem("VAE/Create Missing Materials")]
     public static void CreateMissing() {
@@ -36,8 +38,8 @@ public static class VaeMaterials {
     private static void Create(string name, float glow) {
         string path = $"{Folder}/{name}.mat";
         if (AssetDatabase.LoadAssetAtPath<Material>(path) != null) { return; }
-        // As metallic as the game's flametal bar. Bone is drawn on a layout of metal and is none.
-        float metallic = name.EndsWith("_Bone") ? 0f : name.Contains("Metal_") || name.Contains("__") ? 1f : name.StartsWith("Ingot_") ? 0.6f : 0f;
+        // As metallic as the game's flametal bar. Bone and wood are drawn on layouts of metal too and are none.
+        float metallic = name.Contains("Metal_") && Metals.Contains(name.Split('_').Last()) || name.Contains("__") ? 1f : name.StartsWith("Ingot_") ? 0.6f : 0f;
         bool gem = name.StartsWith("Gem_");
         Material material = new Material(Shader.Find("JVLmock_Custom/Creature"));
         material.SetTexture("_MainTex", Texture(name));

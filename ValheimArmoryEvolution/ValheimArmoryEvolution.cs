@@ -24,7 +24,7 @@ namespace ValheimArmoryEvolution {
     internal class ValheimArmoryEvolution : BaseUnityPlugin {
         public const string PluginGUID = API.PluginGUID;
         public const string PluginName = "ValheimArmoryEvolution";
-        public const string PluginVersion = "1.1.0";
+        public const string PluginVersion = "1.1.1";
 
         internal static ManualLogSource Log;
         internal ValConfig cfg;
@@ -47,6 +47,7 @@ namespace ValheimArmoryEvolution {
 
             PartModels.Open(EmbeddedResourceBundle);
             WeaponSettings.Load();
+            Conversions.Load();
             MovesetSettings.Load();
             // The first to hear that the game's items are there: the rest make weapons of what has been added by then.
             PartRegistry.Register();

@@ -3,6 +3,8 @@ using HarmonyLib;
 using System.Linq;
 using System.Reflection;
 using UnityEngine;
+using ValheimArmoryEvolution.modules.Visuals;
+using ValheimArmoryEvolution.modules.Weapons;
 
 namespace ValheimArmoryEvolution.modules.Combat {
 
@@ -48,10 +50,18 @@ namespace ValheimArmoryEvolution.modules.Combat {
 
         internal static bool IsMelee(Attack attack) => attack.m_attackType is Attack.AttackType.Horizontal or Attack.AttackType.Vertical;
 
-        internal static bool Holds(Humanoid character) => Fits(character.m_leftItem) && Fits(character.m_rightItem) && Enabled;
+        // Two weapons, not two made as one item, which stay usable whatever the setting and beside any other mod.
+        private static bool HoldsTwo(Humanoid character) => Fits(character.m_leftItem) && Fits(character.m_rightItem) && Enabled;
+
+        private static bool HoldsPair(Humanoid character) => WeaponItems.TryGetBuild(character.m_rightItem, out WeaponBuild build) && build.Dual;
+
+        internal static bool Holds(Humanoid character) => HoldsPair(character) || HoldsTwo(character);
+
+        // What the left hand swings: the second weapon, or the one item that is in both hands.
+        internal static ItemDrop.ItemData OffHandOf(Humanoid character) => HoldsPair(character) ? character.m_rightItem : Fits(character.m_leftItem) ? character.m_leftItem : null;
 
         // One on each hand. The game's own are a pair in one item.
-        internal static bool HoldsFists(Humanoid character) => Holds(character) && IsFist(character.m_leftItem) && IsFist(character.m_rightItem);
+        internal static bool HoldsFists(Humanoid character) => Holds(character) && IsFist(OffHandOf(character)) && IsFist(character.m_rightItem);
 
         private static bool IsFist(ItemDrop.ItemData item) => item?.m_shared.m_skillType == Skills.SkillType.Unarmed;
 
@@ -75,7 +85,7 @@ namespace ValheimArmoryEvolution.modules.Combat {
             private static bool Prefix(Player __instance, ItemDrop.ItemData item, ref bool __result) {
                 if (Fits(item) == false || Enabled == false || __instance.InAttack()) { return true; }
                 if (__instance.IsItemEquiped(item)) {
-                    if (item == __instance.m_leftItem || KeyHeld == false || Holds(__instance) == false) { return true; }
+                    if (item == __instance.m_leftItem || KeyHeld == false || HoldsTwo(__instance) == false) { return true; }
                     SwapHands(__instance);
                     __result = true;
                     return false;
@@ -97,6 +107,14 @@ namespace ValheimArmoryEvolution.modules.Combat {
             if (Enabled == false || Fits(player.m_rightItem) == false || Fits(weapon) == false || weapon == player.m_leftItem) { return KeyUse.None; }
             if (weapon == player.m_rightItem) { return Fits(player.m_leftItem) ? KeyUse.Swap : KeyUse.None; }
             return FillsFreeHand(player, weapon) ? KeyUse.MainHand : KeyUse.OffHand;
+        }
+
+        // How to hold two single weapons of a type, for whoever is about to make two as one item. Empty where nobody can.
+        internal static string HowTo(WeaponType type) {
+            if (Enabled == false) { return ""; }
+            if (type == WeaponType.Fist || ValConfig.FillOffHand.Value) { return Localization.instance.Localize("$vae_dual_note_free"); }
+            string button = ZInput.IsGamepadActive() ? ValConfig.PadButtonName(ValConfig.OffHandButton.Value) : null;
+            return Localization.instance.Localize("$vae_dual_note", button == null ? ZInput.KeyCodeToDisplayName(ValConfig.OffHandKey.Value) : ZInput.instance.GetBoundKeyString(button));
         }
 
         private static void SwapHands(Player player) {
@@ -180,7 +198,7 @@ namespace ValheimArmoryEvolution.modules.Combat {
                     if (weighed == __instance.m_rightItem) { __result = weighed; }
                     return;
                 }
-                if (Holds(__instance) == false) { return; }
+                if (HoldsTwo(__instance) == false) { return; }
                 try {
                     if (BlockPower(__instance, __instance.m_rightItem) > BlockPower(__instance, __instance.m_leftItem)) { __result = __instance.m_rightItem; }
                 } finally {
@@ -200,7 +218,7 @@ namespace ValheimArmoryEvolution.modules.Combat {
         private static class Grips_Refresh {
             private static bool Prepare() => Chainloader.PluginInfos.ContainsKey(PathOfValheiman) && TargetMethod() != null;
             private static MethodBase TargetMethod() => AccessTools.Method("PassiveTree.Grips:Refresh");
-            private static bool Prefix() => Player.m_localPlayer == null || Holds(Player.m_localPlayer) == false;
+            private static bool Prefix() => Player.m_localPlayer == null || HoldsTwo(Player.m_localPlayer) == false;
         }
 
         // Last, as Path of Valheiman holds fist weapons like axes, and knives as the game does.
@@ -218,7 +236,7 @@ namespace ValheimArmoryEvolution.modules.Combat {
         }
 
         // As Holds, for any player nearby, of whom only the looks are known.
-        internal static bool Shows(VisEquipment equipment) => Alone && Fits(equipment.m_currentLeftItemHash);
+        internal static bool Shows(VisEquipment equipment) => Fits(equipment.m_currentLeftItemHash) && (Alone || EquippedBuilds.HasPair(equipment, onBack: false));
 
         // Runs for every player nearby, from the animation's own events. The game only does the right hand's trail.
         [HarmonyPatch(typeof(VisEquipment), nameof(VisEquipment.SetWeaponTrails))]
@@ -234,7 +252,7 @@ namespace ValheimArmoryEvolution.modules.Combat {
         [HarmonyPatch(typeof(VisEquipment), nameof(VisEquipment.AttachBackItem))]
         private static class VisEquipment_AttachBackItem {
             private static void Postfix(VisEquipment __instance, GameObject __result, int hash, bool rightHand) {
-                if (rightHand || __result == null || Alone == false || Fits(hash) == false) { return; }
+                if (rightHand || __result == null || Fits(hash) == false || (Alone == false && EquippedBuilds.HasPair(__instance, onBack: true) == false)) { return; }
                 Transform taken = __result.transform.parent;
                 if (taken == __instance.m_backMelee) {
                     __result.transform.SetParent(Beside(taken, "VAE_backMeleeLeft", new Vector3(-0.00207f, 0.00451f, -0.00187f), Quaternion.Euler(123.57f, -82.526f, 86.67f)), false);

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 using ValheimArmoryEvolution.modules.Visuals;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
@@ -35,6 +36,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             },
             Joints = new Joints { Lead = "head", From = "edge_low", To = "edge_high", GemPart = 0, Headed = true, Across = true, GemSize = 1.2f, Neck = -0.2f },
             Icon = _ => IconView.AxeHead,
+            // The game hangs it where battleaxes go, which puts the haft over the head. This is down the back until it ends at the shoulder, and a little out from it and to the left.
+            BackOffset = new Vector3(0.00155f, 0.0008f, 0.0045f),
             Works = new[] { ("$vae_stat_mines_silver", 2), ("$vae_stat_mines_flametal", 3), ("$vae_stat_mines_gold", 5) },
             // The game has no mould for one.
             Cast = new GoldCast { Item = "VAE_GoldPickaxeHead", Looks = "BattleaxeGoldUncooked", Name = "Pickaxe Head", Weapon = "a pickaxe", Mould = "MoldAxe2H" },

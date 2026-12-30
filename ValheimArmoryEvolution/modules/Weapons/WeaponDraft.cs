@@ -44,13 +44,14 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                 Plain = WeaponItems.SharedOf(game.WithoutGem);
             }
 
-            Shared.m_name = $"{Build.Lead.Material.NameToken} {Build.Component(0).ShapeToken(Build.Lead.Style)}";
-            Shared.m_description = Build.Definition.DescriptionToken;
-            Shared.m_weight = Style.Weight;
-            Shared.m_movementModifier = Style.MoveSpeed;
-            Shared.m_blockStaminaModifier = Style.BlockStamina;
-            Shared.m_dodgeStaminaModifier = Style.DodgeStamina;
-            Shared.m_runStaminaModifier = Style.RunStamina;
+            Shared.m_name = $"{(Build.Dual ? "$vae_dual " : "")}{Build.Lead.Material.NameToken} {Build.Component(0).ShapeToken(Build.Lead.Style)}";
+            Shared.m_description = Build.Definition.DescriptionToken(Build.Dual);
+            // Two made as one weigh and slow as much as one in each hand, which the game adds up.
+            Shared.m_weight = Style.Weight * Build.Count;
+            Shared.m_movementModifier = Style.MoveSpeed * Build.Count;
+            Shared.m_blockStaminaModifier = Style.BlockStamina * Build.Count;
+            Shared.m_dodgeStaminaModifier = Style.DodgeStamina * Build.Count;
+            Shared.m_runStaminaModifier = Style.RunStamina * Build.Count;
         }
 
         internal void SetDamage(Damages damage, Damages perLevel, EndStats end) {
@@ -76,8 +77,9 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         }
 
         internal void SetDurability(float durability, float perLevel) {
-            Shared.m_maxDurability = Mathf.Round(durability * Style.Durability);
-            Shared.m_durabilityPerLevel = perLevel;
+            // Both hands wear out the one item.
+            Shared.m_maxDurability = Mathf.Round(durability * Style.Durability) * Build.Count;
+            Shared.m_durabilityPerLevel = perLevel * Build.Count;
         }
 
         // What a gem does with every hit of this attack.
@@ -175,6 +177,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                 total.Rest += part.Rest;
                 total.EitrCost += part.EitrCost;
                 total.Infusion += part.Infusion;
+                total.KeepsLoaded |= part.KeepsLoaded;
             }
             return total;
         }

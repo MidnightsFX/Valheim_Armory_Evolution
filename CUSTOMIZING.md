@@ -6,6 +6,7 @@ There are two ways to change what the forge offers. You can edit the settings fi
 |---|---|
 | Change damage, costs, weights or which add-on opens a part | Edit the settings files |
 | Change how a weapon swings | Edit `Movesets.yaml` |
+| Change what the game's weapons turn into | Edit `Conversions.yaml` |
 | Rename things or translate the mod | Edit the translation files |
 | Add a material, a part shape, a model, a look or a combo | Write a small mod that uses the API |
 | Add a whole new weapon type, gem or spell | Not possible from outside the mod, so suggest it on [Discord](https://discord.gg/Dmr9PQTy9m) |
@@ -30,6 +31,7 @@ Start the game once with the mod installed. The files are then in `BepInEx/confi
 | `Parts.yaml` | What each shape changes, and the add-on that opens it |
 | `Gems.yaml` | What each gem does |
 | `Movesets.yaml` | The attacks of every weapon, alone and in pairs |
+| `Conversions.yaml` | What each of the game's weapons is converted into |
 | `Localizations` | The texts, one file a language |
 
 Each `.yaml` file starts with an explanation of everything you can set in it. For example, this line in `Parts.yaml` is a long blade that hits a fifth harder, reaches half a meter further and takes more stamina:

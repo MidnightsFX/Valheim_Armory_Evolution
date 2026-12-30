@@ -22,6 +22,7 @@ namespace ValheimArmoryEvolution.modules.Combat {
             internal Swing Swing;
             // Place in the combo, or -1 for the secondary.
             internal int At;
+            // The same item twice for two made as one. No left one where that hand holds nothing to swing.
             internal ItemDrop.ItemData Right, Left;
             // The one of the two that the game attacks with: its damage, stamina, skill and wear.
             internal ItemDrop.ItemData Weapon;
@@ -48,9 +49,9 @@ namespace ValheimArmoryEvolution.modules.Combat {
                 int at = secondaryAttack ? -1 : NextInCombo(__instance, moveset);
                 Strike strike = new Strike {
                     Moveset = moveset, At = at, Swing = secondaryAttack ? moveset.Secondary : moveset.Combo[at],
-                    Right = __instance.m_rightItem, Left = __instance.m_leftItem,
+                    Right = __instance.m_rightItem, Left = DualWield.OffHandOf(__instance),
                 };
-                strike.Weapon = strike.Swing.Hands == Hands.Off && DualWield.Fits(strike.Left) ? strike.Left : strike.Right;
+                strike.Weapon = strike.Swing.Hands == Hands.Off && strike.Left != null ? strike.Left : strike.Right;
                 // One that throws, shoots or slams stays what it is, unless it is what the weapon was forged with: Path of
                 // Valheiman gives weapons secondaries of its own.
                 if (DualWield.IsMelee(strike.Own) == false && WeaponCompiler.IsForged(strike.Weapon, strike.Own) == false) { return; }
@@ -106,7 +107,7 @@ namespace ValheimArmoryEvolution.modules.Combat {
 
         private static int NextInCombo(Humanoid character, Moveset moveset) {
             bool follows = current != null && current.At >= 0 && current.Attack == (character.m_currentAttack ?? character.m_previousAttack)
-                && current.Moveset == moveset && current.Right == character.m_rightItem && current.Left == character.m_leftItem
+                && current.Moveset == moveset && current.Right == character.m_rightItem && current.Left == DualWield.OffHandOf(character)
                 && character.m_timeSinceLastAttack <= LongestPause;
             return follows ? current.Attack.m_nextAttackChainLevel % moveset.Combo.Count : 0;
         }
@@ -138,7 +139,7 @@ namespace ValheimArmoryEvolution.modules.Combat {
             private static void Postfix(Attack __instance, bool __result) {
                 if (__result == false || starting == null || starting.Attack != __instance) { return; }
                 SetLevels(__instance, starting);
-                if (starting.Swing.Hands is not (Hands.Main or Hands.Off) && DualWield.Fits(starting.Left)) { starting.OffHand = OffHandAttack(__instance, starting); }
+                if (starting.Swing.Hands is not (Hands.Main or Hands.Off) && starting.Left != null) { starting.OffHand = OffHandAttack(__instance, starting); }
                 current = starting;
             }
         }

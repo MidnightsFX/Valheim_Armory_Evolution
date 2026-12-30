@@ -6,8 +6,8 @@ using UnityEngine;
 // shape they bend to when drawn, which the mod blends in on the CPU, so it has to read them.
 public class VaePartImport : AssetPostprocessor {
     private void OnPreprocessModel() {
-        bool station = assetPath.StartsWith("Assets/VAE/Bundle/Stations/");
-        if (station == false && assetPath.StartsWith("Assets/VAE/Bundle/Parts/") == false && assetPath.StartsWith("Assets/VAE/Bundle/Foods/") == false) { return; }
+        bool station = assetPath.StartsWith("Assets/VAE/Stations/");
+        if (station == false && assetPath.StartsWith("Assets/VAE/Parts/") == false && assetPath.StartsWith("Assets/VAE/Foods/") == false) { return; }
         ModelImporter importer = (ModelImporter)assetImporter;
         importer.globalScale = 1f;
         importer.useFileUnits = true;

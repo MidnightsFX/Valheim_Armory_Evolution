@@ -98,6 +98,18 @@ Weapons:
       - { Animation: knife_stab1, Speed: 0.85 }
       - { Animation: sword_secondary, Speed: 1.5, Damage: 2, Angle: 40 }
       Secondary: { Animation: knife_secondary, Angle: 45 }
+    Falchion:
+      Combo:
+      - { Animation: swing_longsword0 }
+      - { Animation: swing_longsword1 }
+      - { Animation: swing_longsword2, Damage: 2 }
+      Secondary: { Animation: sword_secondary }
+    Riven:
+      Combo:
+      - { Animation: swing_longsword0 }
+      - { Animation: swing_longsword1 }
+      - { Animation: swing_longsword2, Damage: 2 }
+      Secondary: { Animation: sword_secondary }
   Axe:
     Hand:
       Weight: Balanced
@@ -143,6 +155,18 @@ Weapons:
       - { Animation: swing_longsword1, Angle: 120 }
       - { Animation: axe_saw, Damage: 2, Angle: 120 }
       Secondary: { Animation: axe_secondary, Angle: 90 }
+    Beaked:
+      Combo:
+      - { Animation: swing_axe0 }
+      - { Animation: axe_hook, Stagger: 2, Knockback: -1 }
+      - { Animation: swing_axe2, Damage: 2 }
+      Secondary: { Animation: axe_secondary }
+    Pronged:
+      Combo:
+      - { Animation: swing_axe0 }
+      - { Animation: axe_hook, Stagger: 2, Knockback: -1 }
+      - { Animation: swing_axe2, Damage: 2 }
+      Secondary: { Animation: axe_secondary }
   Mace:
     Knobbed:
       Weight: Balanced
@@ -239,6 +263,12 @@ Weapons:
       - { Animation: knife_stab0 }
       - { Animation: swing_longsword0, Speed: 1.6 }
       - { Animation: knife_twist, Damage: 2 }
+      Secondary: { Animation: knife_secondary }
+    Barbed:
+      Combo:
+      - { Animation: knife_stab0 }
+      - { Animation: knife_stab1 }
+      - { Animation: knife_stab2, Damage: 2 }
       Secondary: { Animation: knife_secondary }
   Fist:
     Talons:
@@ -492,6 +522,18 @@ Weapons:
       - { Animation: battleaxe_attack1, Angle: 180 }
       - { Animation: battleaxe_reap, Damage: 2, Angle: 180 }
       Secondary: { Animation: battleaxe_secondary, Knockback: -1 }
+    Caged:
+      Combo:
+      - { Animation: battleaxe_attack0 }
+      - { Animation: battleaxe_attack1 }
+      - { Animation: battleaxe_attack2, Damage: 2 }
+      Secondary: { Animation: battleaxe_secondary }
+    Splitter:
+      Combo:
+      - { Animation: battleaxe_attack0 }
+      - { Animation: battleaxe_attack1 }
+      - { Animation: battleaxe_attack2, Damage: 2 }
+      Secondary: { Animation: battleaxe_secondary }
   Sledge:
     Rune:
       Combo:
@@ -653,11 +695,11 @@ FistPairs:
 Pairs:
   Quick:
     Combo:
-    - { Animation: dual_knives0, Hands: Main, Speed: 1.15 }
-    - { Animation: dual_knives1, Hands: Off, Speed: 1.15 }
-    - { Animation: dualaxes0, Hands: Main, Speed: 1.35 }
-    - { Animation: dual_knives2, Hands: Both, Speed: 1.15, Damage: 1.1, Stamina: 1.2 }
-    Secondary: { Animation: dual_knives_secondary, Hands: Both, Speed: 1.1, Damage: 0.7, Stamina: 1.4, Angle: 60, Overhead: false }
+    - { Animation: dual_knives0, Hands: Main, Speed: 1.15, Stamina: 0.85 }
+    - { Animation: dual_knives1, Hands: Off, Speed: 1.15, Stamina: 0.85 }
+    - { Animation: dualaxes0, Hands: Main, Speed: 1.35, Stamina: 0.85 }
+    - { Animation: dual_knives2, Hands: Both, Speed: 1.15, Damage: 1.1, Stamina: 1.0 }
+    Secondary: { Animation: dual_knives_secondary, Hands: Both, Speed: 1.1, Damage: 0.7, Stamina: 1.2, Angle: 60, Overhead: false }
   Light:
     Combo:
     - { Animation: dual_knives0, Hands: Main, Damage: 0.9 }
@@ -674,11 +716,11 @@ Pairs:
     Secondary: { Animation: dual_knives_secondary, Hands: Both, Speed: 0.9, Damage: 0.65, Stamina: 1.5, Angle: 60, Overhead: false }
   Heavy:
     Combo:
-    - { Animation: dualaxes0, Hands: Main, Speed: 0.95, Damage: 1.1, Stamina: 1.1, Stagger: 1.2 }
-    - { Animation: dualaxes1, Hands: Off, Speed: 0.95, Damage: 1.1, Stamina: 1.1, Stagger: 1.2 }
-    - { Animation: dualaxes2, Hands: OffThenMain, Speed: 0.95, Damage: 0.7, Stamina: 1.2, Stagger: 1.2 }
-    - { Animation: dualaxes3, Hands: MainThenOff, Speed: 0.95, Damage: 1.2, Stamina: 1.5, Stagger: 1.4, Knockback: 1.5 }
-    Secondary: { Animation: dualaxes_secondary, Hands: Both, Damage: 0.85, Stamina: 1.4, Stagger: 1.5, Angle: 120, Overhead: false }
+    - { Animation: dualaxes0, Hands: Main, Speed: 0.95, Damage: 1.1, Stamina: 0.88, Stagger: 1.2 }
+    - { Animation: dualaxes1, Hands: Off, Speed: 0.95, Damage: 1.1, Stamina: 0.88, Stagger: 1.2 }
+    - { Animation: dualaxes2, Hands: OffThenMain, Speed: 0.95, Damage: 0.7, Stamina: 0.96, Stagger: 1.2 }
+    - { Animation: dualaxes3, Hands: MainThenOff, Speed: 0.95, Damage: 1.2, Stamina: 1.2, Stagger: 1.4, Knockback: 1.5 }
+    Secondary: { Animation: dualaxes_secondary, Hands: Both, Damage: 0.85, Stamina: 1.15, Stagger: 1.5, Angle: 120, Overhead: false }
 Weights:
   Knives: Quick
   Swords: Balanced

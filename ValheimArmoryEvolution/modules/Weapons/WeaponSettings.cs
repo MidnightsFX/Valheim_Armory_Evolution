@@ -33,7 +33,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             return stats.SlotCost != null && stats.SlotCost.TryGetValue(slot.Name, out Dictionary<string, PartCost> cost) ? cost ?? free : stats.Cost ?? free;
         }
 
-        // What a part costs: each of its materials, as often as its shape takes them.
+        // What a part costs: each of its materials, as often as its shape takes them, and all of it twice for a pair.
         internal static IEnumerable<(string Item, int Amount, int PerLevel)> Costs(WeaponBuild build, int part) {
             WeaponComponent component = build.Component(part);
             PartChoice choice = build[part];
@@ -42,10 +42,10 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             IReadOnlyList<MaterialSlot> slots = component.SlotsOf(choice);
             for (int slot = 0; slot < slots.Count; slot++) {
                 foreach (KeyValuePair<string, PartCost> cost in Cost(component, slots[slot], choice[slot])) {
-                    yield return (cost.Key, Mathf.RoundToInt(cost.Value.Amount * times), Mathf.RoundToInt(cost.Value.PerLevel * times));
+                    yield return (cost.Key, Mathf.RoundToInt(cost.Value.Amount * times) * build.Count, Mathf.RoundToInt(cost.Value.PerLevel * times) * build.Count);
                 }
             }
-            foreach (KeyValuePair<string, PartCost> cost in style.Items ?? free) { yield return (cost.Key, cost.Value.Amount, cost.Value.PerLevel); }
+            foreach (KeyValuePair<string, PartCost> cost in style.Items ?? free) { yield return (cost.Key, cost.Value.Amount * build.Count, cost.Value.PerLevel * build.Count); }
         }
 
         internal static PartStyle Style(WeaponComponent component, int shape) => styles[(int)component.Weapon][component.Part][shape];
@@ -71,6 +71,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         internal static void Add(WeaponComponent component, string shape, PartStyle style, string fits, int forgeLevel) {
             PartStyle like = BuiltInStyle(component, fits == null ? component.Plain : component.Find(fits));
             (style.Items, style.ForgeLevel) = (like?.Items, forgeLevel > 0 || like?.Items == null ? forgeLevel : like.ForgeLevel);
+            style.KeepsLoaded = like?.KeepsLoaded == true;
             builtInStyles[component.Weapon.ToString()][component.Name].Add(shape, style);
         }
 
@@ -151,6 +152,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                 },
                 NeedsPrefabs = true,
             });
+            Conversions.Register();
             Jotunn.Managers.PrefabManager.OnPrefabsRegistered += YamlConfigManager.RevalidatePrefabDependent;
         }
 

@@ -67,14 +67,16 @@ namespace ValheimArmoryEvolution.modules.Visuals {
                 holder.SetActive(false);
                 DontDestroyOnLoad(holder);
                 models[build.Type] = model = Instantiate(WeaponItems.Prefab(build.Type, PartMaterial.Iron).transform.Find("attach").gameObject, holder.transform);
-                // Only its parts, and the frame some sit on.
-                Transform frame = model.GetComponent<WeaponAssembler>().Part(0).transform.parent;
-                foreach (Transform child in model.transform) {
-                    if (child.GetComponent<MeshRenderer>() == null && child != frame) { child.gameObject.SetActive(false); }
-                }
             }
             model.GetComponent<WeaponAssembler>().Show(build, bare: true);
-            return Draw(model, build.Definition.Icon(build.Lead.Style));
+            foreach (WeaponAssembler weapon in model.GetComponentsInChildren<WeaponAssembler>(true)) {
+                // Only its parts, the frame some sit on, and the second of a pair.
+                Transform frame = weapon.Part(0).transform.parent;
+                foreach (Transform child in weapon.transform) {
+                    if (child.GetComponent<MeshRenderer>() == null && child.GetComponent<WeaponAssembler>() == null && child != frame) { child.gameObject.SetActive(false); }
+                }
+            }
+            return Draw(model, build.Dual ? build.Definition.DualIcon : build.Definition.Icon(build.Lead.Style));
         }
 
         private static Camera Lens() {

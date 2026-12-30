@@ -8,6 +8,7 @@ Your mod can add to what weapons are forged from: new materials, new shapes of a
 | Add a shape of a part, with a combo of its own if you like | `API.AddShape` |
 | Give a shape there is another model, throughout or in one material | `API.AddModel` |
 | Give parts another texture, color or Unity material | `API.AddLook` |
+| Let a station turn a weapon of yours into a forged one | `API.AddConversion` |
 | Read what there is | `API.GetMaterials`, `GetShapes`, `GetStats`, `GetStyle`, `GetMoves` |
 
 The forge, recipes, icons, names, glows and saving need nothing more. Valheim Armory adds its antler set this way, in [EvolutionParts.cs](https://github.com/MidnightsFX/Valheim_Armory/blob/master/ValheimArmory/common/EvolutionParts.cs).
@@ -144,6 +145,21 @@ Where several looks fit, the closest one is used: for a shape, then the one its 
 
 The mod's own textures are laid out for its own models. A model of yours needs a look, or a layout that suits them.
 
+## Turning your own weapons into forged ones
+
+```csharp
+API.AddConversion(PluginGUID, new NewConversion {
+    Weapon = "MyMod_SwordAntler", Build = "Sword.None.None/Arming:Bronze/Bar:Bronze/Leather:DeerHide+Bronze/Disc:MyMod_Antler",
+});
+// The same with a gem.
+API.AddConversion(PluginGUID, new NewConversion { Weapon = "MyMod_SwordAntlerFrost", Like = "MyMod_SwordAntler", Gem = "DragonTear" });
+```
+
+- **Weapon** is the prefab of your weapon. Players then find it at the station while they carry it, as they do the game's own weapons.
+- **Build** is the forged weapon as this mod saves it: the type, gem and paint, then each part's shape and its materials. `Conversions.yaml` has one for every weapon of the game to start from. Add your own materials and shapes first.
+- It costs what forging and upgrading that weapon does, less what your recipe took. **Counts** makes one item of your recipe count as another: `{ "Iron", "BlackMetal" }`.
+- This needs `API.InstalledApiVersion` 2 or later.
+
 ## Reading what there is
 
 ```csharp
@@ -166,7 +182,7 @@ stats.Values["Damage.Slash"] *= 1.5f;
 
 ## Models
 
-A model is a prefab with one mesh and an empty child for each mark, the points where a weapon is put together. The mod's own are in `VAEUnity/Assets/VAE/Bundle/Parts`: lay yours over one of the same part to get its size, direction and marks right.
+A model is a prefab with one mesh and an empty child for each mark, the points where a weapon is put together. The mod's own are in `VAEUnity/Assets/VAE/Parts`, by weapon type and component: lay yours over one of the same part to get its size, direction and marks right.
 
 - Every mark in the table has to be there. Others you find on the mod's own models can be left out.
 - The mesh has one material for each slot, in their order. Any more wear the weapon's plain grip.
@@ -232,4 +248,4 @@ The first part listed leads the weapon.
 - The server and everyone on it need your mod. Jotunn's `NetworkCompatibility` can see to that.
 - What you add is saved in items by name, so never rename it.
 - Without your mod, a weapon with your parts shows and fights as a plain one until the mod is back. A weapon *led* by your material is an item of your mod's, and the game removes it as it does any missing mod's items.
-- `Materials.yaml`, `Parts.yaml` and `Movesets.yaml` can change what you add as they change the rest. New files list it, and it is added to files that are already there, where an admin's own changes stay.
+- `Materials.yaml`, `Parts.yaml`, `Movesets.yaml` and `Conversions.yaml` can change what you add as they change the rest. New files list it, and it is added to files that are already there, where an admin's own changes stay.

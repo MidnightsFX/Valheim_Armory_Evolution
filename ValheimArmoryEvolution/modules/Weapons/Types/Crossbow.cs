@@ -2,7 +2,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
     internal enum CrossbowProd { Composite, Wooden, Recurved, Steel, Rooted, Jagged, Bladed }
     internal enum CrossbowStock { Straight, Tiller, Carved, Plated, Bone, Wolf }
-    internal enum CrossbowSpanner { GoatsFoot, BeltClaw, Lever, Pulley, Windlass, Cranequin }
+    internal enum CrossbowSpanner { GoatsFoot, BeltClaw, Lever, Pulley, Windlass, Cranequin, Mandibles }
 
     internal static class Crossbow {
         internal static readonly CrossbowWeapon Definition = new CrossbowWeapon(WeaponType.Crossbow,
@@ -21,7 +21,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                 .Of(CrossbowSpanner.Lever, MaterialSlot.Metal, MaterialSlot.Cord)
                 .Of(CrossbowSpanner.Pulley, MaterialSlot.Metal, MaterialSlot.Handle, MaterialSlot.Cord)
                 .Of(CrossbowSpanner.Windlass, MaterialSlot.Metal, MaterialSlot.Handle, MaterialSlot.Cord)
-                .Of(CrossbowSpanner.Cranequin, MaterialSlot.Metal, MaterialSlot.Handle)) {
+                .Of(CrossbowSpanner.Cranequin, MaterialSlot.Metal, MaterialSlot.Handle)
+                .Of(CrossbowSpanner.Mandibles, MaterialSlot.Metal, MaterialSlot.Handle, MaterialSlot.Cord).On("CrossbowBiomeMetal", CrossbowSpanner.Mandibles)) {
             GemSize = 1.4f,
             StringWidth = 0.005f,
             Cast = new GoldCast { Item = "VAE_GoldCrossbowProd", Looks = "CrossbowGoldUncooked", Name = "Crossbow Prod", Weapon = "a crossbow", Mould = "MoldCrossbow", Gold = 16 },

@@ -2,7 +2,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
     internal enum LightCrossbowProd { Horn, Wooden, Recurve, Steel, Fanged, Antler, Forked }
     internal enum LightCrossbowStock { Straight, Thick, Carved, Forged, Bone, Raven }
-    internal enum LightCrossbowSpanner { ThumbLever, BeltHook, GoatsFoot, PushLever, CordPulley, SlidingRack }
+    internal enum LightCrossbowSpanner { ThumbLever, BeltHook, GoatsFoot, PushLever, CordPulley, SlidingRack, Mandibles }
 
     internal static class LightCrossbow {
         internal static readonly CrossbowWeapon Definition = new CrossbowWeapon(WeaponType.LightCrossbow,
@@ -20,7 +20,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                 .Of(LightCrossbowSpanner.BeltHook, MaterialSlot.Metal, MaterialSlot.Cord)
                 .Of(LightCrossbowSpanner.GoatsFoot, MaterialSlot.Metal, MaterialSlot.Cord)
                 .Of(LightCrossbowSpanner.CordPulley, MaterialSlot.Metal, MaterialSlot.Handle, MaterialSlot.Cord)
-                .Of(LightCrossbowSpanner.SlidingRack, MaterialSlot.Metal, MaterialSlot.Handle)) {
+                .Of(LightCrossbowSpanner.SlidingRack, MaterialSlot.Metal, MaterialSlot.Handle)
+                .Of(LightCrossbowSpanner.Mandibles, MaterialSlot.Metal, MaterialSlot.Handle, MaterialSlot.Cord).On("CrossbowBiomeMetal", LightCrossbowSpanner.Mandibles)) {
             GemSize = 0.8f,
             StringWidth = 0.004f,
             Cast = new GoldCast { Item = "VAE_GoldLightCrossbowProd", Looks = "CrossbowGoldUncooked", Name = "Light Crossbow Prod", Weapon = "a light crossbow", Mould = "MoldCrossbow", Gold = 11 },

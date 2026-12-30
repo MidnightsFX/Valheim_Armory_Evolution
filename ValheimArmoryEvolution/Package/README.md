@@ -4,15 +4,15 @@
 
 ## Don't find your weapon. Forge it.
 
-**28 weapon types. 733 part shapes. 53,314 weapon shapes, 30 trillion ways to craft them together.** Make something fun.
+**28 weapon types. 747 part shapes. 57,164 weapon shapes, 87 trillion ways to craft them together.** Make something fun.
 
 - **Everything from knives to sledges** Swords, axes, throwing axes, maces, knives, fist weapons, lunging spears, throwing spears, atgeirs, greatswords, battleaxes, sledges and pickaxes, four kinds of shield, three sizes of bow and crossbow, staffs, summoning staffs and wands, and blood relics and elemental foci for your off hand.
 - **Piece by piece** A longer blade reaches further, a heavy head hits harder, a light grip saves your stamina. The shape decides how you swing, with more than 50 new moves.
 - **Two kinds of spear** The forge's big ones leap or spin at the enemy. The bench's light ones are thrown.
 - **Pickaxes that mine their own way** Dig wide, strike twice with every swing, crack several rocks at once, or clear a vein without a hole in the ground.
 - **Custom Effects** Many ways to enhance your weapon, whatever your playstyle.
-- **Dynamic dualwielding** Any two one-handed weapons, vanilla, forged or from other mods, combos change depending on the weapons.
-- **Bowstrings draw** Sprint with a shortbow, plant your feet and loose a greatbow or wind up a crossbow.
+- **Dynamic dualwielding** Any two one-handed weapons, vanilla, forged or from other mods, combos change depending on the weapons. Or forge two swords, axes, maces, knives or fist weapons as one dual weapon.
+- **Bowstrings draw** Sprint with a shortbow, plant your feet and loose a greatbow or wind up a crossbow. A spanner from the Mistlands keeps a crossbow loaded on your back.
 
 ## The Weapon Forge
 
@@ -20,9 +20,18 @@ Build it, choose a weapon, and click a part to change it. Discover materials as 
 
 ![The Weapon Forge][forge]
 
-Found a better metal? Bring your weapon back and change it up. Repairs are done here too.
+Found a better metal? Bring your weapon back and change it up. Using a station repairs every forged weapon you carry that it has the add-ons to make. Any other weapon made there can still be repaired with its **Repair** button.
 
 A weapon's tooltip lists its parts. Hold **Shift** (controller: **left trigger**) to see what each one does and which stats they change. A tooltip taller than the screen scrolls with the **mouse wheel** (controller: **right stick**).
+
+### Converting the game's weapons
+
+Already attached to your Frostner? Carry one of the game's weapons to the station that makes its kind, and it is listed below your forged ones. Pick it to see what it becomes, what changes and what that costs, then press **Convert**. You need the add-on of the weapon's own biome.
+
+- Its quality, wear, maker and Epic Loot enchantments stay, and so do the patterns of most shields. From then on it is a forged weapon like any other, and you can swap its parts.
+- You pay what the forged weapon costs, less what the game's recipe took.
+- It can't be turned back.
+- Spears become throwing spears, at the Bowyer's Bench. Flint, stone, wood and antler weapons, tools, magic staffs and Dyrnwyn can't be converted.
 
 Bows, crossbows, throwing axes and throwing spears are made the same way at the **Bowyer's Bench**. 
 Each station starts with what the Black Forest offers. It has an add-on for every later biome, which opens that biome's materials and part shapes.
@@ -34,6 +43,13 @@ With [Dvergr Automation](https://github.com/MidnightsFX/Valheim_DvergerAutomatio
 A wand's second attack is its spell charged. A focus adds its element to every hit of the weapon beside it. The power of a focus or a relic is used with **B** (controller: **block** and the button that puts weapons away).
 
 ## Dual wielding
+
+There are two ways to fight with a weapon in each hand:
+
+- **Hold two single weapons.** Any two one-handed weapons, which don't have to match.
+- **Forge a dual weapon.** Swords, axes, maces, knives and fists have a **Dual** tab at the Weapon Forge. It makes two of the same weapon as one item, which costs, weighs and fights the same as two single ones.
+
+For two single weapons:
 
 | Do this | With this |
 |---|---|
@@ -48,12 +64,12 @@ The key and the button can be changed in the settings.
 
 - Needs [Valheim Armory](https://github.com/MidnightsFX/Valheim_Armory)
 - Install it on the server and on every client. The server's settings apply to everyone.
-- Every material, part, gem and moveset can be tuned in `Materials.yaml`, `Parts.yaml`, `Gems.yaml` and `Movesets.yaml`. An update brings these files and the mod's other settings up to date by itself and keeps your changes.
+- Every material, part, gem and moveset can be tuned in `Materials.yaml`, `Parts.yaml`, `Gems.yaml` and `Movesets.yaml`, and what the game's weapons turn into in `Conversions.yaml`. Converting can be turned off in the settings. An update brings these files and the mod's other settings up to date by itself and keeps your changes.
 - This is an early release. Balance will shift, so tell us what feels too strong or too weak on [Discord](https://discord.gg/Dmr9PQTy9m).
 
 ## For mod authors
 
-Another mod can add its own materials, part shapes, models, textures and attack combos to the forge. See [the API guide](https://github.com/MidnightsFX/Valheim_Armory_Evolution/blob/master/ValheimArmoryEvolution/API/README.md).
+Another mod can add its own materials, part shapes, models, textures and attack combos to the forge, and let players convert its weapons. See [the API guide](https://github.com/MidnightsFX/Valheim_Armory_Evolution/blob/master/ValheimArmoryEvolution/API/README.md).
 
 ## Coming up
 

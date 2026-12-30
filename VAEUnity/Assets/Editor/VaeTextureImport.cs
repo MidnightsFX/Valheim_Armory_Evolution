@@ -6,7 +6,7 @@ using UnityEngine;
 // stations', their add-ons' and the foods' from ArtSource/paint_stations.py. Like the game's own textures they show hard pixels.
 public class VaeTextureImport : AssetPostprocessor {
     private void OnPreprocessTexture() {
-        if (new[] { "Textures", "Stations", "Foods" }.Any(folder => assetPath.StartsWith($"Assets/VAE/Bundle/{folder}/")) == false) { return; }
+        if (new[] { "Textures", "Stations", "Foods" }.Any(folder => assetPath.StartsWith($"Assets/VAE/{folder}/")) == false) { return; }
         TextureImporter importer = (TextureImporter)assetImporter;
         bool normal = assetPath.EndsWith("_n.png");
         importer.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;

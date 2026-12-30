@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    internal enum SwordBlade { Short, Arming, Broad, Long, Seeker, Charred, Rime }
+    internal enum SwordBlade { Short, Arming, Broad, Long, Seeker, Charred, Rime, Falchion, Riven }
     internal enum SwordGuard { Bar, Boat, Lobed, DownCurved, UpCurved, Disc, Wolf, Dragon }
     internal enum SwordGrip { Leather, Wire, Wood, LongGrip }
     internal enum SwordPommel { ThreeLobe, FiveLobe, TeaCosy, BrazilNut, Disc, Ring, Boat, Faceted, Wolf, Raven }
@@ -10,7 +10,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
     internal static class Sword {
         internal static readonly MeleeWeapon Definition = new MeleeWeapon(WeaponType.Sword,
             lead: new WeaponComponent<SwordBlade, LeadStats>("Blade", plain: SwordBlade.Arming)
-                .On("SwordBiomeMetal", SwordBlade.Seeker, SwordBlade.Charred, SwordBlade.Rime),
+                .On("SwordBiomeMetal", SwordBlade.Seeker, SwordBlade.Charred, SwordBlade.Rime)
+                .On("SwordVanillaMetal", SwordBlade.Falchion, SwordBlade.Riven),
             guard: new WeaponComponent<SwordGuard, GuardStats>("Guard"),
             grip: new WeaponComponent<SwordGrip, GripStats>("Grip")
                 .Of(SwordGrip.Leather, MaterialSlot.Wrap, MaterialSlot.Fittings).Of(SwordGrip.Wire, MaterialSlot.Metal)
@@ -28,6 +29,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                 },
                 WithoutGem = "SwordNiedhogg",
             },
+            ComesDual = true,
             Joints = new Joints { Lead = "blade", To = "tip", GemPart = 1 },
             Cast = new GoldCast { Item = "VAE_GoldBlade", Looks = "SwordGoldUncooked", Name = "Blade", Weapon = "a sword", Mould = "MoldSword" },
         };

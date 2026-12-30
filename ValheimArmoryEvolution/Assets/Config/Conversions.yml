@@ -1,0 +1,232 @@
+#################################################
+# Valheim Armory Evolution - the game's weapons as forged ones
+#
+# A weapon named here by its prefab, the game's or another mod's, can be turned into a forged one, at the station that makes its type.
+#   Build   What it becomes, as this mod saves its weapons.
+#   Paints  The paint of each of a shield's own patterns, in their order. The first pattern is the bare shield.
+#   Like    The weapon whose build it has, with the gem in Gem.
+#   Counts  What the game's recipe took that counts as something else in the price.
+#
+# A new version of the mod brings this file up to date by itself: what you changed stays as you have it, and the rest follows the
+# mod.
+#################################################
+SwordBronze:
+  Build: Sword.None.None/Arming:Bronze/Bar:Bronze/Leather:DeerHide+Bronze/ThreeLobe:Bronze
+SwordIron:
+  Build: Sword.None.None/Arming:Iron/Boat:Iron/Leather:DeerHide+Iron/Boat:Iron
+SwordSilver:
+  Build: Sword.None.None/Arming:Silver/Boat:Silver/Leather:DeerHide+Silver/TeaCosy:Silver
+SwordBlackmetal:
+  Build: Sword.None.None/Falchion:BlackMetal/Disc:BlackMetal/Leather:RedJute+BlackMetal/Disc:BlackMetal
+SwordMistwalker:
+  Build: Sword.None.None/Riven:Mistlands/Disc:Mistlands/Leather:RedJute+Mistlands/Faceted:Mistlands
+SwordNiedhogg:
+  Build: Sword.None.None/Arming:Flametal/Dragon:Flametal/Leather:MorgenSinew+Flametal/BrazilNut:Flametal
+SwordGold:
+  Build: Sword.None.None/Broad:Gold/UpCurved:Gold/Leather:MooseSinew+Gold/FiveLobe:Gold
+AxeBronze:
+  Build: Axe.None.None/Bearded:Bronze/Band:Bronze/Straight:Corewood+Bronze/Flat:Bronze
+AxeIron:
+  Build: Axe.None.None/Bearded:Iron/Langets:Iron/Straight:AncientBark+Iron/Knob:Iron
+AxeBlackMetal:
+  Build: Axe.None.None/Beaked:BlackMetal/Band:BlackMetal/Straight:TarredWood+BlackMetal/Ring:BlackMetal
+AxeJotunBane:
+  Build: Axe.None.None/Pronged:Mistlands/Knotwork:Mistlands/Curved:YggdrasilWood+Mistlands/Knob:Mistlands
+AxeBerzerkr:
+  Build: Axe.None.None.Dual/Cleaver:Flametal/Band:Flametal/Curved:Ashwood+Flametal/Spike:Flametal
+AxeGold:
+  Build: Axe.None.None/Broad:Gold/Knotwork:Gold/Straight:Timberwood+Gold/Ring:Gold
+MaceBronze:
+  Build: Mace.None.None/Flanged:Bronze/Band:Bronze/Straight:Corewood+Bronze/Flat:Bronze
+MaceIron:
+  Build: Mace.None.None/Flanged:Iron/Langets:Iron/Straight:AncientBark+Iron/Knob:Iron
+MaceSilver:
+  Build: Mace.None.None/WarHammer:Silver/Band:Silver/Wrapped:RedJute+Finewood+Silver/Peaked:Silver
+MaceNeedle:
+  Build: Mace.None.None/Spiked:BlackMetal/Socket:BlackMetal/Wrapped:RedJute+TarredWood+BlackMetal/Ring:BlackMetal
+  Counts: { Iron: BlackMetal }
+MaceEldner:
+  Build: Mace.None.None/Spiked:Flametal/Band:Flametal/Iron:Flametal+MorgenSinew/Spike:Flametal
+MaceGold:
+  Build: Mace.None.None/WarHammer:Gold/Knotwork:Gold/Straight:Timberwood+Gold/Ring:Gold
+KnifeCopper:
+  Build: Knife.None.None/Dagger:Bronze/Band:Bronze/Leather:DeerHide+Bronze/Flat:Bronze
+KnifeChitin:
+  Build: Knife.None.None/Barbed:Chitin/Band:Iron/Leather:DeerHide+Iron/Flat:Iron
+KnifeSilver:
+  Build: Knife.None.None/Dagger:Silver/Oval:Silver/Leather:DeerHide+Silver/Knob:Silver
+KnifeBlackMetal:
+  Build: Knife.None.None/Seax:BlackMetal/Oval:BlackMetal/Leather:RedJute+BlackMetal/Flat:BlackMetal
+KnifeSkollAndHati:
+  Build: Knife.None.None.Dual/Hooked:Mistlands/Band:Mistlands/Wood:Finewood+Mistlands/Flat:Mistlands
+  Counts: { Iron: BlackMetal }
+KnifeGold:
+  Build: Knife.None.None/Dagger:Gold/Cross:Gold/Leather:MooseSinew+Gold/Ring:Gold
+SpearBronze:
+  Build: ThrowingSpear.None.None/Leaf:Bronze/Band:Bronze/Straight:Corewood+Bronze/Cap:Bronze
+SpearElderbark:
+  Build: ThrowingSpear.None.None/Leaf:Iron/Langets:Iron/Straight:AncientBark+Iron/Knob:Iron
+SpearWolfFang:
+  Build: ThrowingSpear.None.None/Fang:Silver/Band:Silver/Straight:AncientBark+Silver/Cap:Silver
+SpearCarapace:
+  Build: ThrowingSpear.None.None/Stinger:Mistlands/Feathers:Mistlands/Carved:YggdrasilWood+Mistlands/Ring:Mistlands
+SpearSplitner:
+  Build: ThrowingSpear.None.None/Cinder:Flametal/Band:Flametal/Straight:Ashwood+Flametal/Spike:Flametal
+SpearGold:
+  Build: ThrowingSpear.None.None/Gungnir:Gold/Dragon:Gold/Straight:Timberwood+Gold/Raven:Gold
+AtgeirBronze:
+  Build: Atgeir.None.None/Atgeir:Bronze/Band:Bronze/Straight:Corewood+Bronze/Cap:Bronze
+AtgeirIron:
+  Build: Atgeir.None.None/Atgeir:Iron/Band:Iron/Straight:AncientBark+Iron/Knob:Iron
+AtgeirBlackmetal:
+  Build: Atgeir.None.None/Abyssal:BlackMetal/Band:BlackMetal/Wrapped:RedJute+TarredWood+BlackMetal/Ring:BlackMetal
+AtgeirHimminAfl:
+  Build: Atgeir.None.None/Trident:Mistlands/Rondel:Mistlands/Straight:YggdrasilWood+Mistlands/Curl:Mistlands
+AtgeirGold:
+  Build: Atgeir.None.None/Glaive:Gold/Dragon:Gold/Carved:Timberwood+Gold/Raven:Gold
+THSwordKrom:
+  Build: Greatsword.None.None/Greatsword:Mistlands/Swept:Mistlands/Leather:DeerHide+Mistlands/Faceted:Mistlands
+THSwordSlayer:
+  Build: Greatsword.None.None/Zweihander:Flametal/Dragon:Flametal/Leather:MorgenSinew+Flametal/ScentStopper:Flametal
+THSwordGold:
+  Build: Greatsword.None.None/Greatsword:Gold/Swept:Gold/Cord:MooseSinew+Gold/Raven:Gold
+Battleaxe:
+  Build: Battleaxe.None.None/Bearded:Iron/Band:Iron/Straight:AncientBark+Iron/Knob:Iron
+BattleaxeCrystal:
+  Build: Battleaxe.None.None/Caged:Silver/Band:Silver/Straight:AncientBark+Silver/Cap:Silver
+BattleaxeBlackmetal:
+  Build: Battleaxe.None.None/Moon:BlackMetal/Rivets:BlackMetal/Wrapped:RedJute+TarredWood+BlackMetal/Ring:BlackMetal
+BattleaxeSkullSplittur:
+  Build: Battleaxe.None.None/Splitter:Mistlands/Knotwork:Mistlands/Carved:YggdrasilWood+Mistlands/Knob:Mistlands
+BattleaxeGold:
+  Build: Battleaxe.None.None/Double:Gold/Knotwork:Gold/Straight:Timberwood+Gold/Ring:Gold
+SledgeIron:
+  Build: Sledge.None.None/Maul:Iron/Langets:Iron/Banded:AncientBark+TrollHide+Iron/Stone:Iron
+SledgeDemolisher:
+  Build: Sledge.None.None/Maul:Mistlands/Studs:Mistlands/Wrapped:RedJute+YggdrasilWood+Mistlands/Diamond:Mistlands
+SledgeGold:
+  Build: Sledge.None.None/Maul:Gold/Diamond:Gold/Carved:Timberwood+Gold/Ring:Gold
+PickaxeBronze:
+  Build: Pickaxe.None.None/Miner:Bronze/Band:Bronze/Straight:Corewood+Bronze/Cap:Bronze
+PickaxeIron:
+  Build: Pickaxe.None.None/Miner:Iron/Langets:Iron/Straight:Corewood+Iron/Knob:Iron
+PickaxeBlackMetal:
+  Build: Pickaxe.None.None/Miner:BlackMetal/Band:BlackMetal/Wrapped:RedJute+TarredWood+BlackMetal/Ring:BlackMetal
+BowFineWood:
+  Build: Longbow.None.None/Selfbow:Bronze+Finewood+DeerHide/Wrapped:DeerHide/Pinecone:Bronze+Bone/Sinew:DeerHide
+BowHuntsman:
+  Build: Longbow.None.None/Selfbow:Iron+Finewood+DeerHide/Wrapped:DeerHide/Crescent:Iron/Sinew:DeerHide
+BowDraugrFang:
+  Build: Longbow.None.None/Carapace:Silver+Chitin+Bone/Roped:DeerHide/Spur:Silver/Sinew:DeerHide
+BowSpineSnap:
+  Build: Longbow.None.None/Ridgeback:Mistlands+Bone/Wrapped:DeerHide/Curl:Mistlands+Bone/Sinew:DeerHide
+BowAshlands:
+  Build: Longbow.None.None/Tendril:Flametal+Ashwood/Guarded:MorgenSinew/Curl:Flametal+Bone/Coil:Flametal
+BowGold:
+  Build: Longbow.None.None/Twisted:Gold+Timberwood/Furred:MooseSinew/Curl:Gold+Bone/Fur:MooseSinew
+CrossbowArbalest:
+  Build: Crossbow.None.None/Steel:Mistlands/Straight:YggdrasilWood+Mistlands/Loop:Mistlands/GoatsFoot:Mistlands
+CrossbowRipper:
+  Build: Crossbow.None.None/Jagged:Flametal/Plated:Ashwood+Flametal/Jawed:Flametal/GoatsFoot:Flametal
+CrossbowGold:
+  Build: Crossbow.None.None/Recurved:Gold+Timberwood+Bone/Straight:Timberwood+Gold/Ringed:Gold/Lever:Gold
+FistBjornClaw:
+  Build: Fist.None.None.Dual/Talons:Bronze+Bronze/Keeled:Bronze+Bronze/Capped:BearHide+Bronze/Barrel:Bronze+BearHide+Bronze
+FistFenrirClaw:
+  Build: Fist.None.None.Dual/Talons:Silver+Silver/Hackles:Silver/Capped:DeerHide+Silver/Furred:RedJute+Silver
+FistBjornUndeadClaw:
+  Build: Fist.None.None.Dual/Talons:BlackMetal+BlackMetal/Winch:BlackMetal+BlackMetal/Capped:Linen+BlackMetal/Gothic:BlackMetal+Linen+BlackMetal
+FistGold:
+  Build: Fist.None.None.Dual/Colossus:Gold+Gold/Dial:Gold+Gold/Capped:MooseSinew+Gold/Furred:MooseSinew+Gold
+ShieldWood:
+  Build: RoundShield.None.None/Banded:Wood+Bronze/Dome:Bronze/Band:Bronze/Rivets:Bronze
+  Paints: [RedPinwheel, BluePinwheel, RedBlackQuarters]
+ShieldBanded:
+  Build: RoundShield.None.None/Banded:Iron+Iron+Finewood/Dome:Iron/Band:Iron/Rivets:Iron
+  Paints: [RedPinwheel, BluePinwheel, RedBlackQuarters]
+ShieldRoots:
+  Build: RoundShield.None.None/Rooted:Iron+WrithanRoots+Finewood/Dome:Iron/Band:Iron/Rivets:Iron
+ShieldSilver:
+  Build: RoundShield.None.None/Banded:Silver+Silver+Finewood/Cone:Silver/Double:Silver/Rivets:Silver
+  Paints: [RedSwirl, BlueWhiteQuarters, RedBlackHalves, YellowBlueBends, Hourglass, GreenGoldStripes]
+ShieldBlackmetal:
+  Build: RoundShield.None.None/Banded:BlackMetal+BlackMetal+Finewood/Flanged:BlackMetal/Studded:BlackMetal/Ring:BlackMetal
+  Paints: [RedSwirl, BlueWhiteQuarters, RedBlackHalves, YellowBlueHalves, WhitePoint, GreenGoldStripes]
+ShieldCarapace:
+  Build: RoundShield.None.None/Shelled:Mistlands+Mistlands+YggdrasilWood/Cone:Mistlands/Bolted:Mistlands/Rivets:Mistlands
+ShieldFlametal:
+  Build: RoundShield.None.None/Spoked:Flametal+Flametal+Ashwood/Spiked:Flametal/Band:Flametal/Rivets:Flametal
+  Paints: [SkyWhiteHalves, RedBar, BlackWhiteQuarters, GreenWhiteBands]
+ShieldGold:
+  Build: RoundShield.None.None/Branching:Gold+Gold+Timberwood/Dome:Gold/Vined:Gold/Rivets:Gold
+ShieldBronzeBuckler:
+  Build: Buckler.None.None/Plain:Bronze/Flat:Bronze/Rolled:Bronze/Rivets:Bronze
+ShieldIronBuckler:
+  Build: Buckler.None.None/Plain:Iron/Dome:Iron/Rolled:Iron/Rivets:Iron
+ShieldCarapaceBuckler:
+  Build: Buckler.None.None/Seeker:Mistlands+Mistlands+YggdrasilWood/Raised:Mistlands/Bones:Bone+DeerHide/Rivets:Mistlands
+ShieldGoldBuckler:
+  Build: Buckler.None.None/Plain:Gold/Raised:Gold/Vined:Gold/Rivets:Gold
+ShieldWoodTower:
+  Build: TowerShield.None.None/Bound:Wood+Bronze/Dome:Bronze/Capped:Bronze/Rivets:Bronze
+  Paints: [RedSwirl, BlueWhiteQuarters, RedBlackHalves, YellowBlueBends, Hourglass, GreenGoldStripes]
+ShieldBoneTower:
+  Build: TowerShield.None.None/Bound:Bronze+Bronze+Wood/Cone:Bronze/Bones:Bone+DeerHide/Rivets:Bronze
+ShieldIronTower:
+  Build: TowerShield.None.None/Bound:Iron+Iron+Finewood/Dome:Iron/Capped:Iron/Rivets:Iron
+  Paints: [RedSwirl, BlueWhiteQuarters, RedBlackHalves, YellowBlueBends, Hourglass, GreenGoldStripes]
+ShieldBlackmetalTower:
+  Build: TowerShield.None.None/Bound:BlackMetal+BlackMetal+Finewood/Flanged:BlackMetal/Framed:BlackMetal/Ring:BlackMetal
+  Paints: [RedSwirl, BlueWhiteQuarters, RedBlackHalves, YellowBlueBends, Hourglass, GreenGoldStripes]
+ShieldFlametalTower:
+  Build: TowerShield.None.None/Bound:Flametal+Flametal+Ashwood/Dome:Flametal/Framed:Flametal/Rivets:Flametal
+  Paints: [SkyWhiteHalves, RedBar, BlackWhiteQuarters, GreenWhiteBands]
+ShieldGoldTower:
+  Build: TowerShield.None.None/Bound:Gold+Gold+Timberwood/Dome:Gold/Vined:Gold/Rivets:Gold
+ShieldSerpentscale:
+  Build: KiteShield.None.None/Plain:SerpentScale/Dome:Iron/Band:Iron/Rivets:Iron
+SwordNiedhoggBlood: { Like: SwordNiedhogg, Gem: Bloodstone }
+SwordNiedhoggLightning: { Like: SwordNiedhogg, Gem: Iolite }
+SwordNiedhoggNature: { Like: SwordNiedhogg, Gem: Jade }
+AxeBerzerkrBlood: { Like: AxeBerzerkr, Gem: Bloodstone }
+AxeBerzerkrLightning: { Like: AxeBerzerkr, Gem: Iolite }
+AxeBerzerkrNature: { Like: AxeBerzerkr, Gem: Jade }
+MaceEldnerBlood: { Like: MaceEldner, Gem: Bloodstone }
+MaceEldnerLightning: { Like: MaceEldner, Gem: Iolite }
+MaceEldnerNature: { Like: MaceEldner, Gem: Jade }
+THSwordSlayerBlood: { Like: THSwordSlayer, Gem: Bloodstone }
+THSwordSlayerLightning: { Like: THSwordSlayer, Gem: Iolite }
+THSwordSlayerNature: { Like: THSwordSlayer, Gem: Jade }
+CrossbowRipperBlood: { Like: CrossbowRipper, Gem: Bloodstone }
+CrossbowRipperLightning: { Like: CrossbowRipper, Gem: Iolite }
+CrossbowRipperNature: { Like: CrossbowRipper, Gem: Jade }
+SpearSplitner_Blood: { Like: SpearSplitner, Gem: Bloodstone }
+SpearSplitner_Lightning: { Like: SpearSplitner, Gem: Iolite }
+SpearSplitner_Nature: { Like: SpearSplitner, Gem: Jade }
+BowAshlandsBlood: { Like: BowAshlands, Gem: Bloodstone }
+BowAshlandsStorm: { Like: BowAshlands, Gem: Iolite }
+BowAshlandsRoot: { Like: BowAshlands, Gem: Jade }
+SwordGold_BloodLightning: { Like: SwordGold, Gem: Thunderblood }
+SwordGold_FrostFire: { Like: SwordGold, Gem: Frostfire }
+AxeGold_BloodLightning: { Like: AxeGold, Gem: Thunderblood }
+AxeGold_FrostFire: { Like: AxeGold, Gem: Frostfire }
+MaceGold_BloodLightning: { Like: MaceGold, Gem: Thunderblood }
+MaceGold_FrostFire: { Like: MaceGold, Gem: Frostfire }
+KnifeGold_BloodLightning: { Like: KnifeGold, Gem: Thunderblood }
+KnifeGold_FrostFire: { Like: KnifeGold, Gem: Frostfire }
+FistGold_BloodLightning: { Like: FistGold, Gem: Thunderblood }
+FistGold_FrostFire: { Like: FistGold, Gem: Frostfire }
+SpearGold_BloodLightning: { Like: SpearGold, Gem: Thunderblood }
+SpearGold_FrostFire: { Like: SpearGold, Gem: Frostfire }
+AtgeirGold_BloodLightning: { Like: AtgeirGold, Gem: Thunderblood }
+AtgeirGold_FrostFire: { Like: AtgeirGold, Gem: Frostfire }
+THSwordGold_BloodLightning: { Like: THSwordGold, Gem: Thunderblood }
+THSwordGold_FrostFire: { Like: THSwordGold, Gem: Frostfire }
+BattleaxeGold_BloodLightning: { Like: BattleaxeGold, Gem: Thunderblood }
+BattleaxeGold_FrostFire: { Like: BattleaxeGold, Gem: Frostfire }
+SledgeGold_BloodLightning: { Like: SledgeGold, Gem: Thunderblood }
+SledgeGold_FrostFire: { Like: SledgeGold, Gem: Frostfire }
+BowGold_BloodLightning: { Like: BowGold, Gem: Thunderblood }
+BowGold_FrostFire: { Like: BowGold, Gem: Frostfire }
+CrossbowGold_BloodLightning: { Like: CrossbowGold, Gem: Thunderblood }
+CrossbowGold_FrostFire: { Like: CrossbowGold, Gem: Frostfire }

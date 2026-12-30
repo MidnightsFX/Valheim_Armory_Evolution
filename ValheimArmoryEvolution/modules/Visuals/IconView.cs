@@ -23,6 +23,9 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         internal static readonly IconView StaffHead = new IconView(Whole.Pose, (weapon, lens) => HeadOf(weapon, lens, 1.05f, parts: 2));
         // The back of the hand, knuckles up, and turned a little to show how far it stands off.
         internal static readonly IconView Fist = new IconView(Quaternion.Euler(0f, 0f, 45f) * Quaternion.LookRotation(Vector3.right, Vector3.forward) * Quaternion.Euler(35f, 0f, 0f));
+        // Two crossed, their edges outwards.
+        internal static readonly IconView Crossed = new IconView(flat * edgeRight * MeleeAssembler.Upright);
+        internal static readonly IconView Fists = new IconView(Quaternion.LookRotation(Vector3.right, Vector3.forward) * Quaternion.Euler(35f, 0f, 0f));
         // Corner to corner like the game's bows, the upper tip to the top right and the string above, turned a little to show the
         // limbs' faces as well as their curve.
         internal static readonly IconView Bow = new IconView(Quaternion.AngleAxis(35f, new Vector3(-1f, 1f, 0f)) * Quaternion.LookRotation(new Vector3(-1f, 1f, 0f), new Vector3(-1f, -1f, 0f)) * Quaternion.Inverse(BowWeapon.Frame));

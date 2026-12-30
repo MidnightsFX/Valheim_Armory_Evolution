@@ -17,7 +17,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         Bare,
         // A winding or cord on a part of something else.
         Leather,
-        // Metal other than the part's own.
+        // Metal other than the part's own, or the roots over a shield's face.
         Second,
         Bone,
         Horn,
@@ -25,6 +25,8 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         End,
         // What shines in a staff's core, and in the runes of some of its stocks.
         Essence,
+        // What runs in the channels of an axe's head: the game's own moving material, in every metal.
+        Flow,
     }
 
     // A part's mesh, and the points on it where the next part joins.
@@ -58,7 +60,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             }
             Hangs = hangs.Values.Select(hung => hung.Mesh).ToArray();
             HangSurfaces = hangs.Values.Select(hung => hung.Of).ToArray();
-            List<Surface> surfaces = new[] { Surface.Bare, Surface.Leather, Surface.Second, Surface.Bone, Surface.Horn, Surface.End, Surface.Essence }.Where(surface => HasMark(surface.ToString().ToLowerInvariant())).ToList();
+            List<Surface> surfaces = new[] { Surface.Bare, Surface.Leather, Surface.Second, Surface.Bone, Surface.Horn, Surface.End, Surface.Essence, Surface.Flow }.Where(surface => HasMark(surface.ToString().ToLowerInvariant())).ToList();
             if (Mesh != null && Mesh.subMeshCount > surfaces.Count + (HasMetal ? 1 : 0)) { surfaces.Insert(0, Surface.Grip); }
             if (HasMetal) { surfaces.Insert(0, Surface.Metal); }
             Surfaces = surfaces.ToArray();
@@ -112,6 +114,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         private static AssetBundle bundle;
         // The bundle's materials carry a stand-in for the shader of the game's own weapons.
         internal static Shader ItemShader { get; private set; }
+        private static Material flow;
         // What other mods made, by what it is for: a shape in a material, a shape, a component, a type or anything in it.
         private static readonly Dictionary<string, API.Look> looks = new Dictionary<string, API.Look>();
         private static readonly Dictionary<(API.Look, Material), Material> worn = new Dictionary<(API.Look, Material), Material>();
@@ -121,7 +124,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         internal static void Add(string name, API.Look look) => looks[name] = look;
 
         // Those a model can do without: what it has besides, the belly a bow's string lies on, and how a heavy crossbow is strung.
-        private static readonly Regex spareMark = new Regex("^(no_metal|bare|leather|second|bone|horn|end|essence|belly_.*|nock_[23].*|yoke_.*|string_bar|reach)$");
+        private static readonly Regex spareMark = new Regex("^(no_metal|bare|leather|second|bone|horn|end|essence|flow|belly_.*|nock_[23].*|yoke_.*|string_bar|reach)$");
         // What moves as a bow or a crossbow is drawn has a mark for either end of it.
         private static readonly Regex movedMark = new Regex("^(belly|nock|yoke)_.*(?<!_drawn)$");
 
@@ -147,6 +150,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
                 return false;
             }
             ItemShader = PrefabManager.Instance.GetPrefab("SwordIron").transform.Find("attach").GetComponentInChildren<MeshRenderer>(true).sharedMaterial.shader;
+            flow = PrefabManager.Instance.GetPrefab("AxeJotunBane").transform.Find("attach/default").GetComponent<MeshRenderer>().sharedMaterials[1];
             ShieldPaints.Load(bundle);
             List<string> missing = Missing().ToList();
             foreach (string name in missing) { Logger.LogError($"The asset bundle has no {name}."); }
@@ -180,8 +184,8 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             for (int shape = 0; shape < OwnShapes(component).Count(); shape++) {
                 foreach (MaterialSlot slot in component.SlotsOf(shape)) {
                     foreach (PartMaterial material in WeaponCatalog.Materials.Where(slot.IsFor)) {
-                        string metal = $"{component.SheetIn(material.Kind, shape) ?? weapon.MetalSheet}_{material}", grip = $"{weapon.GripSheet}_{material}";
-                        bool drawnAsMetal = material.Kind == MaterialKind.Metal || component.KindSheets.ContainsKey(material.Kind);
+                        bool drawnApart = slot.Name == MaterialSlot.Roots.Name, drawnAsMetal = drawnApart || material.Kind == MaterialKind.Metal || component.KindSheets.ContainsKey(material.Kind);
+                        string metal = $"{(drawnApart ? component.ApartSheet(shape) : component.SheetIn(material.Kind, shape)) ?? weapon.MetalSheet}_{material}", grip = $"{weapon.GripSheet}_{material}";
                         if (material.Kind == MaterialKind.Essence) {
                             if (Has($"{EssenceSheet}_{material}.mat") == false) { yield return $"{EssenceSheet}_{material}"; }
                             continue;
@@ -272,8 +276,9 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             return bands;
         }
 
-        // A metal of another mod's looks like the one it is like where that mod gave it no look.
-        private static Material OnSheet(string sheet, PartMaterial metal) => Material($"{sheet}_{metal}") ?? Material($"{sheet}_{metal.Like.Beside(MaterialKind.Metal)}");
+        // A material of another mod's looks like the one it is like where that mod gave it no look, and what is not drawn on the
+        // sheet at all like the metal beside it.
+        private static Material OnSheet(string sheet, PartMaterial material) => Material($"{sheet}_{material}") ?? Material($"{sheet}_{material.Like}") ?? Material($"{sheet}_{material.Like.Beside(MaterialKind.Metal)}");
 
         internal static Material[] Materials(WeaponBuild build, int part) {
             PartModel model = Get(build, part);
@@ -301,11 +306,12 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         // Which of a part's slots a surface is of, or -1 for none, as a limb of crystal.
         private static int SlotOf(IReadOnlyList<MaterialSlot> slots, PartChoice choice, Surface surface) {
             const MaterialKind bones = MaterialKind.Bone | MaterialKind.RareBone;
+            bool IsRoots(int slot) => slots[slot].Name == MaterialSlot.Roots.Name;
             int[] Of(MaterialKind kinds) => Enumerable.Range(0, slots.Count).Where(slot => (slots[slot].Kinds & kinds) != 0).ToArray();
             switch (surface) {
                 // A shield's face, or its rim, may be all of something else drawn on the metal's layout.
                 case Surface.Metal: return Of(MaterialKind.Metal).FirstOrDefault();
-                case Surface.Second: return Of(MaterialKind.Metal).DefaultIfEmpty(-1).Last();
+                case Surface.Second: return Enumerable.Range(0, slots.Count).Where(IsRoots).Concat(Of(MaterialKind.Metal).Reverse()).DefaultIfEmpty(-1).First();
                 case Surface.Leather: return Of(MaterialKind.Leather).DefaultIfEmpty(-1).First();
                 case Surface.Bone: return Of(bones).DefaultIfEmpty(-1).First();
                 case Surface.Horn: return Of(bones).DefaultIfEmpty(-1).Last();
@@ -313,7 +319,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             }
             // As Part.sort in ArtSource/modelling.py picks what the grip is.
             foreach (MaterialKind kinds in new[] { MaterialKind.Shell | MaterialKind.Scale, MaterialKind.Wood, bones, MaterialKind.Leather }) {
-                int slot = Of(kinds).Where(one => (slots[one].Kinds & MaterialKind.Metal) == 0).DefaultIfEmpty(-1).First();
+                int slot = Of(kinds).Where(one => (slots[one].Kinds & MaterialKind.Metal) == 0 && IsRoots(one) == false).DefaultIfEmpty(-1).First();
                 if (slot >= 0) { return slot; }
             }
             // The handle of a shield whose face is of wood.
@@ -321,6 +327,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         }
 
         private static Material Covering(WeaponBuild build, int part, Surface surface) {
+            if (surface == Surface.Flow) { return flow; }
             WeaponDefinition weapon = build.Definition;
             bool end = surface == Surface.End;
             if (end) { (part, surface) = (((MeleeWeapon)weapon).Grip.Part, Surface.Grip); }
@@ -350,7 +357,8 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             PartMaterial material = choice[slot];
             MaterialKind kind = component.SlotsOf(choice.Style)[slot].KindOf(material);
             string name = NameOf(build, part), sheet = surface == Surface.Essence ? EssenceSheet
-                : surface is Surface.Metal or Surface.Second ? component.SheetIn(kind, choice.Style) ?? build.Definition.MetalSheet : build.Definition.GripSheet;
+                : surface is Surface.Metal or Surface.Second ? (surface == Surface.Second ? component.ApartSheet(choice.Style) : null) ?? component.SheetIn(kind, choice.Style) ?? build.Definition.MetalSheet
+                : build.Definition.GripSheet;
             Material plain = ShieldPaints.On((surface == Surface.Metal ? Material($"{name}__{material}") : null) ?? Material($"{sheet}_{material}")
                 ?? Material($"{sheet}_{material.Like.Beside(kind)}") ?? OnSheet(build.Definition.MetalSheet, material), sheet, surface == Surface.Bare ? 0 : build.Paint);
             if (looks.Count == 0 && own == null) { return plain; }

@@ -1,4 +1,5 @@
 using HarmonyLib;
+using System.Linq;
 using UnityEngine;
 using ValheimArmoryEvolution.modules.Combat;
 using ValheimArmoryEvolution.modules.Weapons;
@@ -39,6 +40,14 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         // What a player of any game holds in the left hand.
         internal static WeaponBuild? LeftOf(ZDO player) => WeaponBuild.TryParse(player.GetString(keys[(int)Slot.Left]), out WeaponBuild build) ? build : (WeaponBuild?)null;
 
+        // Whether both hands, or both places on the back, show two weapons made as one item. The main hand's place says so.
+        internal static bool HasPair(VisEquipment equipment, bool onBack) {
+            if (equipment.TryGetComponent(out EquippedBuilds builds) == false) { return false; }
+            int slot = (int)(onBack ? Slot.RightBack : Slot.Right);
+            ZDO zdo = equipment.m_isArmorStand ? null : equipment.m_nview.GetZDO();
+            return (zdo != null ? builds.Synced(zdo, slot) : builds.builds[slot])?.Dual == true;
+        }
+
         private void Set(VisEquipment equipment, Slot slot, ItemDrop.ItemData item) {
             WeaponBuild? build = BuildOf(item);
             builds[(int)slot] = build;
@@ -65,7 +74,10 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             }
             if (weapons[i] == null) { return; }
             WeaponBuild? build = zdo != null ? Synced(zdo, i) : builds[i];
-            if (build is not WeaponBuild shown || shown == weapons[i].Shown) { return; }
+            if (build is not WeaponBuild worn) { return; }
+            // Each of a pair has a slot of its own.
+            WeaponBuild shown = worn.Paired(false);
+            if (shown == weapons[i].Shown) { return; }
             weapons[i].Show(shown, carried: zdo != null, leftHand: slot == Slot.Left);
             // Path of Valheiman mirrors what is in the left hand, and a fist weapon already is.
             if (slot == Slot.Left && weapons[i].Definition is MeleeWeapon { Joints: { Worn: true } }) { instance.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity); }
@@ -83,7 +95,9 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         // The game puts what is held straight into the hand. Everyone sees the animation, so each game can turn the weapons of
         // others by itself.
         private void Turn(VisEquipment equipment) {
-            if (HoldOf(Slot.RightBack) is Hold back) { weapons[(int)Slot.RightBack].transform.localRotation = back.OnBack; }
+            WeaponAssembler onBack = weapons[(int)Slot.RightBack];
+            if (onBack != null && onBack.Definition != null) { onBack.transform.localPosition = onBack.Definition.BackOffset; }
+            if (HoldOf(Slot.RightBack) is Hold back) { onBack.transform.localRotation = back.OnBack; }
             Hold hold = HoldOf(Slot.Right);
             if (hold != turning) {
                 (turning, swung) = (hold, 0f);
@@ -112,9 +126,14 @@ namespace ValheimArmoryEvolution.modules.Visuals {
                 if (isRagdoll || __instance.IsPlayer() == false) { return; }
                 EquippedBuilds builds = Of(visEq);
                 builds.Set(visEq, Slot.Right, __instance.m_rightItem);
-                builds.Set(visEq, Slot.Left, __instance.m_leftItem);
                 builds.Set(visEq, Slot.RightBack, __instance.m_hiddenRightItem);
-                builds.Set(visEq, Slot.LeftBack, __instance.m_hiddenLeftItem);
+                bool inHands = BuildOf(__instance.m_rightItem)?.Dual == true, onBack = BuildOf(__instance.m_hiddenRightItem)?.Dual == true;
+                builds.Set(visEq, Slot.Left, inHands ? __instance.m_rightItem : __instance.m_leftItem);
+                builds.Set(visEq, Slot.LeftBack, onBack ? __instance.m_hiddenRightItem : __instance.m_hiddenLeftItem);
+                // The game shows such an item in the right hand only.
+                if (inHands) { visEq.SetLeftItem(visEq.m_rightItem, 0, __instance.m_rightItem.m_quality); }
+                if (onBack) { visEq.SetLeftBackItem(visEq.m_rightBackItem, 0, __instance.m_hiddenRightItem.m_quality); }
+                KeptLoad.Sync(visEq, __instance.m_hiddenLeftItem);
             }
         }
 
@@ -137,9 +156,26 @@ namespace ValheimArmoryEvolution.modules.Visuals {
                     _ => null,
                 };
                 if (slot == null) { return; }
+                // Several of a stand's slots can be for one place, and those left empty have no say in it.
+                if (itemHash == 0 && __instance.m_slots.Any(other => other.m_slot == __instance.m_slots[index].m_slot && other.m_visualHash != 0)) { return; }
                 EquippedBuilds builds = Of(__instance.m_visEquipment);
-                builds.builds[(int)slot] = SavedBuild(__instance.m_nview.GetZDO(), index, itemHash);
+                bool hadPair = builds.builds[(int)slot]?.Dual == true;
+                WeaponBuild? build = builds.builds[(int)slot] = SavedBuild(__instance.m_nview.GetZDO(), index, itemHash);
+                if (hadPair || build?.Dual == true) { ShowSecond(__instance, builds, slot.Value, itemHash, build); }
                 builds.Refresh(__instance.m_visEquipment);
+            }
+
+            // Puts the second of a pair in the other hand's place, while nothing else is there.
+            private static void ShowSecond(ArmorStand stand, EquippedBuilds builds, Slot slot, int itemHash, WeaponBuild? build) {
+                (Slot place, VisSlot game) = slot switch {
+                    Slot.Right => (Slot.Left, VisSlot.HandLeft),
+                    Slot.RightBack => (Slot.LeftBack, VisSlot.BackLeft),
+                    _ => (slot, VisSlot.HandRight),
+                };
+                if (place == slot || stand.m_slots.Any(other => other.m_slot == game && other.m_visualHash != 0)) { return; }
+                bool pair = build?.Dual == true;
+                builds.builds[(int)place] = pair ? build : null;
+                stand.m_visEquipment.SetItem(game, pair ? itemHash : 0);
             }
         }
 

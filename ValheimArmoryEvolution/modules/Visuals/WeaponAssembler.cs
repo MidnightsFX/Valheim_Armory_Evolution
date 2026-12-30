@@ -10,6 +10,9 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         // In the order of the weapon's components.
         [SerializeField] protected MeshFilter[] parts;
 
+        // The other one of two made as one item, where both are shown in one place.
+        private WeaponAssembler second;
+
         internal WeaponBuild? Shown { get; private set; }
         // Null until it shows something.
         internal WeaponDefinition Definition { get; private set; }
@@ -49,7 +52,25 @@ namespace ValheimArmoryEvolution.modules.Visuals {
                 parts[part].GetComponent<MeshRenderer>().sharedMaterials = PartModels.Materials(build, part);
             }
             Join(build, models, carried, bare, leftHand);
+            if (build.Dual) { ShowSecond(build, models, bare); } else if (second != null) { second.gameObject.SetActive(false); }
         }
+
+        // In hands and on backs each of two made as one item has a place of its own, and is shown as a single one there.
+        private void ShowSecond(WeaponBuild build, PartModel[] models, bool bare) {
+            if (second == null) {
+                // From the prefab: a copy of this one would come with the glow of its gem.
+                second = Instantiate(WeaponItems.Prefab(build).transform.Find("attach"), transform).GetComponent<WeaponAssembler>();
+                // Or it would show the build of the item it lies on the ground with, and so a second of its own.
+                second.enabled = false;
+                foreach (Transform piece in second.GetComponentsInChildren<Transform>(true)) { piece.gameObject.layer = parts[0].gameObject.layer; }
+            }
+            second.gameObject.SetActive(true);
+            second.transform.localScale = Vector3.one;
+            PlaceSecond(second.transform, build, models);
+            second.Show(build.Paired(false), bare: bare, leftHand: true);
+        }
+
+        protected virtual void PlaceSecond(Transform other, WeaponBuild build, PartModel[] models) { }
 
         protected void AddParts(WeaponDefinition weapon, Transform frame) {
             parts = weapon.Components.Select(component => Socket(frame, component.Key.ToLowerInvariant())).ToArray();

@@ -6,13 +6,13 @@ using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
-// Lays out the window of the stations, Bundle/UI/VAE_ForgeWindow, the first time. After that the prefab is edited by hand
+// Lays out the window of the stations, Assets/VAE/UI/VAE_ForgeWindow, the first time. After that the prefab is edited by hand
 // and never touched here, unless "VAE/Rebuild Forge Window" throws the edits away.
 //
 // The window's components are in the mod's dll (Assets/Assemblies, copied there by the mod's build) and find their
 // widgets through serialized fields. This project's scripts do not reference that dll, so they are added by name.
 public static class VaeForgeUi {
-    private const string Folder = "Assets/VAE/Bundle/UI", Path = Folder + "/VAE_ForgeWindow.prefab";
+    private const string Folder = "Assets/VAE/UI", Path = Folder + "/VAE_ForgeWindow.prefab";
     // Larger than a 1280x720 screen at the game's largest GUI scale, where the window shrinks to fit.
     private const float Width = 1360f, Height = 770f;
     private const float Right = 458f, RightWidth = 878f, Rows = 52f, RowStep = 78f;
@@ -35,7 +35,7 @@ public static class VaeForgeUi {
 
     public static void CreateMissing() {
         if (AssetDatabase.LoadAssetAtPath<GameObject>(Path) != null) { return; }
-        if (AssetDatabase.IsValidFolder(Folder) == false) { AssetDatabase.CreateFolder("Assets/VAE/Bundle", "UI"); }
+        if (AssetDatabase.IsValidFolder(Folder) == false) { AssetDatabase.CreateFolder("Assets/VAE", "UI"); }
 
         GameObject root = Box(null, "VAE_ForgeWindow", 0f, 0f, 0f, 0f);
         Fill(root);
@@ -364,7 +364,7 @@ public static class VaeForgeUi {
         rect.offsetMax = new Vector2(-inset, -inset);
     }
 
-    private static Sprite Sprite(string name) => AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/VAE/Bundle/Sprites/{name}.png");
+    private static Sprite Sprite(string name) => AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/VAE/Sprites/{name}.png");
 
     private static Component Add(GameObject owner, string component) {
         Type type = Type.GetType($"ValheimArmoryEvolution.modules.Forging.{component}, ValheimArmoryEvolution");

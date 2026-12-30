@@ -34,6 +34,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                 },
                 WithoutGem = "MaceEldner",
             },
+            ComesDual = true,
             Joints = new Joints { Lead = "head", From = "edge_low", To = "edge_high", GemPart = 3, Headed = true, Round = true, GemBand = true, GemSize = 1.2f },
             Icon = head => head == (int)MaceHead.Spiked ? IconView.SpikedHead : IconView.BluntHead,
             Cast = new GoldCast { Item = "VAE_GoldMaceHead", Looks = "MaceGoldUncooked", Name = "Mace Head", Weapon = "a mace", Mould = "MoldMace" },

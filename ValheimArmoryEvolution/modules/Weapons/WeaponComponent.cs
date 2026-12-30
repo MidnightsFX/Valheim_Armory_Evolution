@@ -39,6 +39,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             // A shield's face, and the board behind it with its handle, which a face of wood has of its own wood.
             Face = new MaterialSlot(Whole, MaterialKind.Metal | MaterialKind.Wood | MaterialKind.Scale, "$vae_slot_face"),
             Backing = new MaterialSlot("Backing", MaterialKind.Wood, without: MaterialKind.Wood),
+            // The roots over a face, which are drawn on the sheet of the shape's metal.
+            Roots = new MaterialSlot("Roots", MaterialKind.Wood),
             // What a crossbow's spanner is held and pulled by.
             Handle = new MaterialSlot("Handle", MaterialKind.Wood), Cord = new MaterialSlot("Cord", MaterialKind.Leather),
             // The works of a fist weapon: what drives them, and where more of it goes in.
@@ -61,7 +63,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         internal MaterialKind KindOf(PartMaterial material) {
             MaterialKind kinds = Kinds;
             if (kinds == 0) { return material.Kind != 0 ? material.Kind : material.Like.Kind; }
-            return (kinds & material.Kind) != 0 ? material.Kind : WeaponCatalog.Kinds.First(kind => (kinds & kind) != 0);
+            return (kinds & material.Kind) != 0 ? kinds & material.Kind : WeaponCatalog.Kinds.First(kind => (kinds & kind) != 0);
         }
     }
 

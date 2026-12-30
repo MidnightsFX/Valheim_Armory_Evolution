@@ -138,6 +138,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             item.m_customData[WeaponBuild.DataKey] = build.ToText();
             item.m_dropPrefab = Prefab(build);
             Dress(item, build);
+            KeptLoad.Check(item);
         }
 
         internal static ItemDrop.ItemData Make(WeaponBuild build, int quality, long crafterID, string crafterName) {

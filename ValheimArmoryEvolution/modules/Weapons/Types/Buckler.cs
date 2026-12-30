@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    internal enum BucklerFace { Plain, Ribbed, Stepped, Fluted, Waisted, Swirling, Starred }
+    internal enum BucklerFace { Plain, Ribbed, Stepped, Fluted, Waisted, Swirling, Starred, Seeker }
     internal enum BucklerBoss { Flat, Raised, Dome, Cone, Flanged, Wolf, Dragon }
     internal enum BucklerRim { Rolled, Spiked, Notched, Chained, Bones, Vined }
     internal enum BucklerEmblem { Rivets, Ring, Knot, Raven }
@@ -15,7 +15,9 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                 .Of(BucklerFace.Ribbed, MaterialSlot.Face, MaterialSlot.Fittings, MaterialSlot.Backing)
                 .Of(BucklerFace.Swirling, MaterialSlot.Face, MaterialSlot.Fittings, MaterialSlot.Backing)
                 .Of(BucklerFace.Starred, MaterialSlot.Face, MaterialSlot.Fittings, MaterialSlot.Backing)
-                .On("BucklerBiomeMetal", BucklerFace.Swirling, BucklerFace.Starred),
+                .Of(BucklerFace.Seeker, MaterialSlot.Face, MaterialSlot.Fittings, MaterialSlot.Backing)
+                .On("BucklerBiomeMetal", BucklerFace.Swirling, BucklerFace.Starred)
+                .On("BucklerVanillaMetal", BucklerFace.Seeker),
             rim: new WeaponComponent<BucklerRim, RimStats>("Rim", kinds: MaterialKind.Metal | MaterialKind.Bone | MaterialKind.RareBone)
                 .Only(BucklerRim.Chained, MaterialKind.Metal).Of(BucklerRim.Bones, MaterialSlot.Bone, MaterialSlot.Binding).Only(BucklerRim.Vined, MaterialKind.Metal),
             boss: new WeaponComponent<BucklerBoss, FittingStats>("Boss"),
@@ -29,7 +31,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                     { PartMaterial.BlackMetal, "ShieldBlackmetal" }, { PartMaterial.Mistlands, "ShieldCarapaceBuckler" },
                     { PartMaterial.Flametal, "ShieldFlametal" }, { PartMaterial.Embersteel, "ShieldFlametal" }, { PartMaterial.Gold, "ShieldGoldBuckler" },
                     { PartMaterial.Wood, "ShieldWood" }, { PartMaterial.Corewood, "ShieldWood" }, { PartMaterial.Finewood, "ShieldBanded" },
-                    { PartMaterial.AncientBark, "ShieldBanded" }, { PartMaterial.TarredWood, "ShieldBanded" }, { PartMaterial.YggdrasilWood, "ShieldBanded" },
+                    { PartMaterial.AncientBark, "ShieldBanded" }, { PartMaterial.WrithanRoots, "ShieldBanded" }, { PartMaterial.TarredWood, "ShieldBanded" }, { PartMaterial.YggdrasilWood, "ShieldBanded" },
                     { PartMaterial.Ashwood, "ShieldBanded" }, { PartMaterial.Timberwood, "ShieldBanded" },
                     { PartMaterial.SerpentScale, "ShieldSerpentscale" },
                 },

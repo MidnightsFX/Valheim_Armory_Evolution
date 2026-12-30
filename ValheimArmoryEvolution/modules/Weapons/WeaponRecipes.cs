@@ -27,7 +27,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             foreach (int part in build.Parts) {
                 foreach ((string item, int amount, int perLevel) in WeaponSettings.Costs(build, part)) { Add(total, item, amount, perLevel); }
             }
-            if (WeaponSettings.Stats(build.Gem) is GemStats gem) { Add(total, gem.Item, 1, 0); }
+            if (WeaponSettings.Stats(build.Gem) is GemStats gem) { Add(total, gem.Item, build.Count, 0); }
             recipe.m_resources = total
                 .Select(cost => new Piece.Requirement {
                     m_resItem = PrefabManager.Instance.GetPrefab(cost.Key)?.GetComponent<ItemDrop>(),

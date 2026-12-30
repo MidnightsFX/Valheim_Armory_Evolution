@@ -34,6 +34,8 @@
 #              Multipliers on a bow's draw time and the speed of its arrows.
 #   ReloadTime, BoltSpeed
 #              Multipliers on a crossbow's reload time and the speed of its bolts.
+#   KeepsLoaded
+#              true keeps a crossbow loaded when it is put away.
 #   Cost       Multiplier on what the part's material costs.
 #   GemShare   Multiplier on a gem's chances and on what missing health adds, for each hit of a staff's or wand's spell or of a summoned creature.
 #   Health     Multiplier on the health of what a staff summons.
@@ -76,6 +78,8 @@ Sword:
     Seeker: { Stamina: 1.05, Slash: 0.7, Pierce: 0.3, Backstab: 1.35, Knockback: 0.8, MoveSpeed: -0.05, Weight: 0.6, ForgeLevel: 5 }
     Charred: { Damage: 1.05, Stamina: 1.1, HurtStamina: 0.04, Range: -0.2, Durability: 0.85, MoveSpeed: -0.05, Weight: 0.7, ForgeLevel: 6 }
     Rime: { Stamina: 1.1, Pierce: 1, Backstab: 1.15, Range: 0.2, MoveSpeed: -0.05, Weight: 0.7, ForgeLevel: 7 }
+    Falchion: { Stamina: 0.97, Sweep: 1.1, Backstab: 0.85, MoveSpeed: -0.05, Weight: 0.7, ForgeLevel: 4 }
+    Riven: { Stamina: 0.94, Block: 0.9, Knockback: 0.85, Durability: 1.25, MoveSpeed: -0.05, Weight: 0.7, ForgeLevel: 5 }
   Guard:
     Bar: { Weight: 0.1 }
     Boat: { Durability: 1.1, Weight: 0.1, ForgeLevel: 2 }
@@ -110,6 +114,8 @@ Axe:
     Poll: { Stamina: 1.05, Chop: 0.9, Blunt: 0.4, Stagger: 1.2, Knockback: 1.2, MoveSpeed: -0.05, Weight: 1.5, ForgeLevel: 5 }
     Cleaver: { Damage: 1.12, Chop: 1.35, Stamina: 1.3, Backstab: 0.85, MoveSpeed: -0.07, Weight: 1.9, ForgeLevel: 6 }
     Toothed: { Damage: 1.05, Chop: 0.8, Stamina: 1.1, Pierce: 0.4, MoveSpeed: -0.05, Weight: 1.3, ForgeLevel: 7 }
+    Beaked: { Stamina: 1.03, Backstab: 1.1, Knockback: 1.1, MoveSpeed: -0.05, Weight: 1.3, ForgeLevel: 4 }
+    Pronged: { Stamina: 1.04, Sweep: 1.1, MoveSpeed: -0.05, Weight: 1.5, ForgeLevel: 5 }
   Collar:
     Band: { Weight: 0.2 }
     Langets: { Durability: 1.15, Weight: 0.2, ForgeLevel: 2 }
@@ -176,6 +182,7 @@ Knife:
     Jagged: { Damage: 0.95, Stamina: 0.88, Slash: 0.9, Pierce: 0.1, Backstab: 0.85, Weight: 0.2, ForgeLevel: 4 }
     Stiletto: { Damage: 1.05, Stamina: 1.05, Pierce: 1, Backstab: 1.5, Range: 0.1, Knockback: 0.8, Weight: 0.15, ForgeLevel: 5 }
     Forked: { Slash: 0.3, Pierce: 0.7, Parry: 1.25, Block: 1.5, Weight: 0.25, ForgeLevel: 7 }
+    Barbed: { Damage: 0.92, Stamina: 0.94, Backstab: 1.2, Weight: 0.15, ForgeLevel: 2 }
   Guard:
     Band: { Weight: 0.05 }
     Oval: { Block: 2, Parry: 0.95, Weight: 0.05, ForgeLevel: 2 }
@@ -350,6 +357,8 @@ Battleaxe:
     Openwork: { Damage: 0.88, Chop: 0.9, Stamina: 0.85, MoveSpeed: -0.12, Weight: 1, ForgeLevel: 5 }
     Slab: { Damage: 1.15, Chop: 1.35, Stamina: 1.3, Stagger: 1.2, MoveSpeed: -0.17, Weight: 1.8, ForgeLevel: 6 }
     Slanted: { Damage: 1.1, Stamina: 1.15, Range: 0.1, MoveSpeed: -0.16, Weight: 1.5, ForgeLevel: 7 }
+    Caged: { Stamina: 0.96, Backstab: 1.15, Durability: 0.85, MoveSpeed: -0.15, Weight: 1.4, ForgeLevel: 3 }
+    Splitter: { Damage: 1.04, Stamina: 1.08, Knockback: 1.15, MoveSpeed: -0.15, Weight: 1.5, ForgeLevel: 5 }
   Collar:
     Band: { Weight: 0.2 }
     Langets: { Durability: 1.15, Weight: 0.3, ForgeLevel: 2 }
@@ -447,6 +456,7 @@ Buckler:
     Waisted: { Block: 0.92, Deflection: 1.1, MoveSpeed: -0.04, Weight: -0.3, ForgeLevel: 3 }
     Swirling: { Deflection: 1.3, Parry: 0.95, MoveSpeed: -0.06, Weight: 0.3, ForgeLevel: 6 }
     Starred: { Block: 0.95, Parry: 1.25, Durability: 0.9, MoveSpeed: -0.05, ForgeLevel: 7 }
+    Seeker: { Block: 0.95, DodgeStamina: -0.1, Durability: 1.4, MoveSpeed: -0.05, ForgeLevel: 5 }
   Boss:
     Flat: {}
     Raised: { Block: 1.05, Parry: 0.96, Weight: 0.15, ForgeLevel: 5 }
@@ -476,6 +486,8 @@ RoundShield:
     Branching: { BlockStamina: -0.15, MoveSpeed: -0.06, Weight: 0.5, ForgeLevel: 5 }
     Coiled: { Deflection: 1.3, Parry: 0.95, MoveSpeed: -0.06, Weight: 0.75, ForgeLevel: 6 }
     Star: { Block: 0.95, Parry: 1.25, Durability: 0.9, MoveSpeed: -0.05, ForgeLevel: 7 }
+    Rooted: { Block: 1.1, Parry: 0.92, Durability: 0.85, MoveSpeed: -0.03, Weight: -0.5, Cost: 0.5, ForgeLevel: 2 }
+    Shelled: { Block: 0.96, Deflection: 1.15, Durability: 1.15, MoveSpeed: -0.05, ForgeLevel: 5 }
   Boss:
     Dome: {}
     Spiked: { Parry: 1.06, Deflection: 0.95, Weight: 0.1, ForgeLevel: 6 }
@@ -605,6 +617,7 @@ Longbow:
     Braided: { Stamina: 0.9, Durability: 1.1, MoveSpeed: -0.05, Weight: 1.1, ForgeLevel: 4 }
     Tendril: { Spread: -0.4, ArrowSpeed: 1.05, Damage: 0.97, MoveSpeed: -0.05, Weight: 1.1, ForgeLevel: 5 }
     Spine: { Backstab: 1.15, Knockback: 1.1, Stamina: 1.05, MoveSpeed: -0.05, Weight: 1.1, ForgeLevel: 6 }
+    Ridgeback: { ArrowSpeed: 1.06, Stamina: 1.05, Knockback: 1.1, Durability: 1.5, MoveSpeed: -0.05, Weight: 1.1, ForgeLevel: 5 }
   Grip:
     Wrapped: { Weight: 0.2 }
     Roped: { Stamina: 0.94, Weight: 0.2, ForgeLevel: 2 }
@@ -706,6 +719,7 @@ LightCrossbow:
     PushLever: { Stamina: 0.92, ReloadTime: 1.04, Weight: 0.1, ForgeLevel: 4 }
     CordPulley: { Stamina: 0.88, ReloadTime: 1.08, Weight: 0.1, ForgeLevel: 5 }
     SlidingRack: { ReloadTime: 0.96, Durability: 0.95, Weight: 0.1, ForgeLevel: 6 }
+    Mandibles: { ReloadTime: 1.1, Weight: 0.15, ForgeLevel: 5, KeepsLoaded: true, Items: { Mandible: { Amount: 1, PerLevel: 1 } } }
 Crossbow:
   Prod:
     Composite: { Damage: 0.9, ReloadTime: 0.9, MoveSpeed: -0.05, Weight: 0.85, ForgeLevel: 5 }
@@ -740,6 +754,7 @@ Crossbow:
     Pulley: { Stamina: 0.9, ReloadTime: 1.06, Weight: 0.1, ForgeLevel: 5 }
     Windlass: { Stamina: 0.85, ReloadTime: 1.1, MoveSpeed: -0.005, Weight: 0.15, ForgeLevel: 4 }
     Cranequin: { ReloadTime: 0.96, Durability: 0.95, Weight: 0.15, ForgeLevel: 6 }
+    Mandibles: { ReloadTime: 1.1, Weight: 0.2, ForgeLevel: 5, KeepsLoaded: true, Items: { Mandible: { Amount: 2, PerLevel: 1 } } }
 HeavyCrossbow:
   Prod:
     Laminated: { Damage: 0.9, ReloadTime: 0.9, MoveSpeed: -0.1, Weight: 1.65, ForgeLevel: 2 }
@@ -774,6 +789,7 @@ HeavyCrossbow:
     Ratchet: { Stamina: 0.9, ReloadTime: 1.06, Weight: 0.2, ForgeLevel: 2 }
     Screw: { Stamina: 0.85, ReloadTime: 1.1, Weight: 0.2, ForgeLevel: 4 }
     GearedWinch: { ReloadTime: 0.96, Durability: 0.95, MoveSpeed: -0.005, Weight: 0.25, ForgeLevel: 5 }
+    Mandibles: { ReloadTime: 1.1, Weight: 0.25, ForgeLevel: 5, KeepsLoaded: true, Items: { Mandible: { Amount: 3, PerLevel: 1 } } }
 ThrowingAxe:
   Head:
     Francisca: { Range: -0.1, MoveSpeed: -0.05, Weight: 1 }

@@ -60,8 +60,14 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         internal bool LeadsGroup;
         // How it turns in the hand that holds it; null where the game's own way will do.
         internal Hold Hold;
+        // How far it hangs from the game's own place on the back, in the units of the bone it hangs from.
+        internal Vector3 BackOffset;
+        // Whether two can be made as one item.
+        internal bool ComesDual;
         // By the shape of the leading part.
         internal Func<int, IconView> Icon = _ => IconView.Whole;
+        // Of two made as one item.
+        internal IconView DualIcon = IconView.Crossed;
         // How it stands in the station's preview, and how far it reaches to every side there where its meshes would say too much.
         internal Quaternion Upright = Quaternion.Euler(-90f, 0f, 0f);
         internal float? Girth;
@@ -75,7 +81,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
         // Such as "Axes".
         internal string NameToken => $"$vae_type_{Type}".ToLowerInvariant();
-        internal string DescriptionToken => $"$vae_{Type}_description".ToLowerInvariant();
+        internal string DescriptionToken(bool dual) => $"$vae_{Type}{(dual ? "_dual" : "")}_description".ToLowerInvariant();
         // Where it is made, changed, upgraded and repaired.
         internal virtual Station Station => Station.WeaponForge;
         // Types with the same one share a place in their station's column, with a tab for each.

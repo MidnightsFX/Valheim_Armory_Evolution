@@ -113,8 +113,9 @@ namespace ValheimArmoryEvolution.modules.Forging {
 
         internal static IEnumerable<StatLine> Crossbow(CompiledWeapon weapon, int quality) {
             Attack attack = weapon.Shared.m_attack;
-            return Shooter(weapon, quality, new StatLine("$vae_stat_reload", attack.m_reloadTime, "0.## s", lowerIsBetter: true), new StatLine("$vae_stat_reloadstamina", attack.m_reloadStaminaDrain, lowerIsBetter: true),
+            IEnumerable<StatLine> lines = Shooter(weapon, quality, new StatLine("$vae_stat_reload", attack.m_reloadTime, "0.## s", lowerIsBetter: true), new StatLine("$vae_stat_reloadstamina", attack.m_reloadStaminaDrain, lowerIsBetter: true),
                 "$vae_stat_boltspeed", ("$vae_stat_reloadwalk", weapon.ReloadWalk), ("$vae_stat_reloadrun", weapon.ReloadRun));
+            return weapon.Style.KeepsLoaded ? lines.Append(new StatLine("$vae_stat_keepsloaded", 1f, YesOrNo)) : lines;
         }
 
         private static IEnumerable<StatLine> Shooter(CompiledWeapon weapon, int quality, StatLine time, StatLine stamina, string speed, (string Name, float Share) walk, (string Name, float Share) run) {
@@ -230,6 +231,9 @@ namespace ValheimArmoryEvolution.modules.Forging {
             return types.Select(type => (type.Item1, type.Item2 + type.Item3 * (quality - 1))).Where(type => type.Item2 > 0f);
         }
 
+        // One of the game's weapons as a forged one, to compare with what it becomes.
+        internal static CompiledWeapon Vanilla(ItemDrop.ItemData item, WeaponBuild becomes) => new CompiledWeapon { Build = becomes.With(Gem.None), Style = new PartStyle(), Shared = item.m_shared };
+
         // Three columns: names; values, with the value of the weapon it is now where that differs; and how far the shapes and
         // the gem take each value from what the same weapon would have without them.
         internal static (string names, string values, string changes) Compare(CompiledWeapon next, int nextQuality, CompiledWeapon now, int nowQuality, CompiledWeapon plain) {
@@ -315,6 +319,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
             Factor(style.ArrowSpeed, "$vae_effect_arrowspeed");
             Factor(style.ReloadTime, "$vae_effect_reload", lowerIsBetter: true);
             Factor(style.BoltSpeed, "$vae_effect_boltspeed");
+            if (style.KeepsLoaded) { effects.Add($"<color={Better}>$vae_effect_keepsloaded</color>"); }
             if (style.Spread != 0f) { Add(style.Spread < 0f, Text(style.Spread, "+0.#°;-0.#°"), "$vae_effect_spread"); }
             Factor(style.Throw, "$vae_effect_throw");
             Factor(style.ThrowSpeed, "$vae_effect_throwspeed");

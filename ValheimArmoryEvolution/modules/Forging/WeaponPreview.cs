@@ -93,7 +93,6 @@ namespace ValheimArmoryEvolution.modules.Forging {
             GameObject model = Instantiate(WeaponItems.Prefab(build).transform.Find("attach").gameObject, table);
             foreach (Transform part in model.GetComponentsInChildren<Transform>(true)) { part.gameObject.layer = Layer; }
             model.transform.localPosition = Vector3.zero;
-            model.transform.localRotation = build.Definition.Upright;
             weapon = model.GetComponent<WeaponAssembler>();
             jump = true;
             drawn = null;
@@ -103,10 +102,10 @@ namespace ValheimArmoryEvolution.modules.Forging {
             Place(build);
             weapon.Show(build);
             shown = build;
-            // Shields have no upgrade glow.
-            weapon.GetComponentInChildren<ParticleIntensityScaler>()?.SetQuality(quality);
+            weapon.transform.localRotation = build.Definition.Upright * (build.Dual && build.Definition.DualIcon == IconView.Crossed ? MeleeAssembler.Upright : Quaternion.identity);
+            foreach (ParticleIntensityScaler glow in weapon.GetComponentsInChildren<ParticleIntensityScaler>()) { glow.SetQuality(quality); }
             (Bounds box, float girth) = Measure(weapon.GetComponentsInChildren<MeshRenderer>());
-            float reach = Reach(box, build.Definition.Girth ?? girth) * Margin;
+            float reach = Reach(box, build.Dual ? girth : build.Definition.Girth ?? girth) * Margin;
             // The parts of a fist weapon are nearly as big as all of it, and are never seen from farther away.
             if (part is int one) {
                 (box, girth) = Measure(weapon.Meshes(one));

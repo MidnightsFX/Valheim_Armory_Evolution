@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    internal enum RoundShieldFace { Plain, Banded, Whorled, Spoked, Branching, Coiled, Star }
+    internal enum RoundShieldFace { Plain, Banded, Whorled, Spoked, Branching, Coiled, Star, Rooted, Shelled }
     internal enum RoundShieldRim { Band, Rawhide, Studded, Double, Chained, Vined, Winged, Bolted, Clamped }
     internal enum RoundShieldEmblem { Rivets, Ring, Knot, Raven }
 
@@ -17,7 +17,10 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                 .Of(RoundShieldFace.Branching, MaterialSlot.Face, MaterialSlot.Fittings, MaterialSlot.Backing)
                 .Of(RoundShieldFace.Coiled, MaterialSlot.Face, MaterialSlot.Fittings, MaterialSlot.Backing)
                 .Of(RoundShieldFace.Star, MaterialSlot.Face, MaterialSlot.Fittings, MaterialSlot.Backing)
-                .On("RoundShieldBiomeMetal", RoundShieldFace.Branching, RoundShieldFace.Coiled, RoundShieldFace.Star),
+                .Of(RoundShieldFace.Rooted, MaterialSlot.Face, MaterialSlot.Roots, MaterialSlot.Backing)
+                .Of(RoundShieldFace.Shelled, MaterialSlot.Face, MaterialSlot.Fittings, MaterialSlot.Backing)
+                .On("RoundShieldBiomeMetal", RoundShieldFace.Branching, RoundShieldFace.Coiled, RoundShieldFace.Star)
+                .On("RoundShieldVanillaMetal", RoundShieldFace.Rooted, RoundShieldFace.Shelled),
             rim: new WeaponComponent<RoundShieldRim, RimStats>("Rim").Only(RoundShieldRim.Rawhide, MaterialKind.Leather)
                 // It asked for a metal once.
                 .Was("Rawhide", RoundShieldRim.Rawhide),
@@ -29,7 +32,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                     { PartMaterial.Bronze, "ShieldBronzeBuckler" }, { PartMaterial.Iron, "ShieldBanded" }, { PartMaterial.Silver, "ShieldSilver" },
                     { PartMaterial.BlackMetal, "ShieldBlackmetal" }, { PartMaterial.Mistlands, "ShieldCarapace" },
                     { PartMaterial.Flametal, "ShieldFlametal" }, { PartMaterial.Embersteel, "ShieldFlametal" }, { PartMaterial.Gold, "ShieldGold" },
-                    { PartMaterial.Wood, "ShieldWood" }, { PartMaterial.Corewood, "ShieldWood" }, { PartMaterial.Finewood, "ShieldBanded" }, { PartMaterial.AncientBark, "ShieldBanded" },
+                    { PartMaterial.Wood, "ShieldWood" }, { PartMaterial.Corewood, "ShieldWood" }, { PartMaterial.Finewood, "ShieldBanded" }, { PartMaterial.AncientBark, "ShieldBanded" }, { PartMaterial.WrithanRoots, "ShieldBanded" },
                     { PartMaterial.TarredWood, "ShieldBanded" }, { PartMaterial.YggdrasilWood, "ShieldBanded" }, { PartMaterial.Ashwood, "ShieldBanded" }, { PartMaterial.Timberwood, "ShieldBanded" },
                     { PartMaterial.SerpentScale, "ShieldSerpentscale" },
                 },

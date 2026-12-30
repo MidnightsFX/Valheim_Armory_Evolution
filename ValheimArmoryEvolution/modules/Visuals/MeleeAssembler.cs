@@ -12,6 +12,12 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         // Where a haft comes out of the hand that holds it.
         private const float HandTop = 0.08f;
 
+        // Two made as one item cross like an X with their edges outwards: how far each leans, where along the weapon they
+        // cross, and how far apart they are there. Fist weapons are side by side.
+        private const float Lean = 28f, CrossAt = 0.42f, Apart = 0.045f, Beside = 0.02f;
+        // Stands the middle of such a cross upright.
+        internal static readonly Quaternion Upright = Quaternion.AngleAxis(Lean, Vector3.up);
+
         [SerializeField] private MeshFilter band;
         [SerializeField] private Transform trailBase;
         [SerializeField] private Transform trailTip;
@@ -86,6 +92,18 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             SetBox(joints, models, leading, bottom: end.localPosition.z);
             Bounds glowing = joints.Headed ? leading : new Bounds(box.transform.localPosition, new Vector3(0.1f, 0f, box.size.z));
             ShapeUpgradeGlow(transform.TransformPoint(Vector3.Scale(glowing.center, hand)), transform.rotation, new Vector3(glowing.size.x, Mathf.Max(0.02f, glowing.size.y), glowing.size.z));
+        }
+
+        protected override void PlaceSecond(Transform other, WeaponBuild build, PartModel[] models) {
+            if (((MeleeWeapon)build.Definition).Joints.Worn) {
+                // The left hand's is the mirror image of the right hand's and lies back up when turned over.
+                other.SetLocalPositionAndRotation(Vector3.forward * (models.Max(model => model.Mesh.bounds.extents.z) * 2f + Beside), Quaternion.AngleAxis(180f, Vector3.right));
+                return;
+            }
+            float bottom = parts[3].transform.localPosition.z, top = parts[0].transform.localPosition.z + models[0].Mesh.bounds.max.z;
+            Vector3 crossing = Vector3.forward * Mathf.Lerp(bottom, top, CrossAt);
+            Quaternion over = Quaternion.AngleAxis(180f, Quaternion.Inverse(Upright) * Vector3.forward);
+            other.SetLocalPositionAndRotation(crossing - over * crossing + Vector3.up * Apart, over);
         }
 
         private void SetBox(Joints joints, PartModel[] models, Bounds leading, float bottom) {

@@ -6,13 +6,14 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using ValheimArmoryEvolution.modules.Combat;
 using ValheimArmoryEvolution.modules.Gems;
 using ValheimArmoryEvolution.modules.Visuals;
 using ValheimArmoryEvolution.modules.Weapons;
 
 namespace ValheimArmoryEvolution.modules.Forging {
 
-    // Laid out in VAEUnity (VAE_ForgeWindow), but for the button that stops the weapon turning.
+    // Laid out in VAEUnity (VAE_ForgeWindow), but for the button that stops the weapon turning and the note on dual wielding.
     internal class ForgeWindow : MonoBehaviour {
         [SerializeField] private RectTransform panel;
         [SerializeField] private Button backdrop;
@@ -54,7 +55,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
         // The fifth row, the gem's or the paint's.
         private const int Extra = WeaponBuild.MostParts;
 
-        private static readonly Color missing = new Color(1f, 0.42f, 0.3f), returned = new Color(0.5f, 0.83f, 0.37f), faint = new Color(0.6f, 0.6f, 0.6f);
+        private static readonly Color missing = new Color(1f, 0.42f, 0.3f), returned = new Color(0.5f, 0.83f, 0.37f), faint = new Color(0.6f, 0.6f, 0.6f), convertible = new Color(1f, 0.75f, 0.4f);
         // One entry of the list a part's picture opens. A shape has a picture of the part in place of an icon, and changes
         // what the part's shape does as well as what its material gives.
         private readonly struct Option {
@@ -91,14 +92,14 @@ namespace ValheimArmoryEvolution.modules.Forging {
         private (int Part, WeaponBuild Build)? shapesDrawn;
         private ItemDrop.ItemData picked;
         private WeaponBuild chosen = WeaponBuild.Default(WeaponType.Sword, PartMaterial.Bronze);
-        // What was being worked on when the player turned to another type.
-        private readonly Dictionary<WeaponType, (ItemDrop.ItemData Picked, WeaponBuild Chosen)> left = new Dictionary<WeaponType, (ItemDrop.ItemData, WeaponBuild)>();
-        // The station's weapon types, by the place in the column they share.
-        private WeaponDefinition[][] groups;
-        // The type last open in each of those places, and at each station.
-        private readonly Dictionary<WeaponDefinition[], WeaponType> opened = new Dictionary<WeaponDefinition[], WeaponType>();
-        private readonly Dictionary<Station, WeaponType> openedAt = new Dictionary<Station, WeaponType>();
-        private ILookup<WeaponType, ItemDrop.ItemData> carried;
+        // What was being worked on when the player turned to another kind.
+        private readonly Dictionary<WeaponKind, (ItemDrop.ItemData Picked, WeaponBuild Chosen)> left = new Dictionary<WeaponKind, (ItemDrop.ItemData, WeaponBuild)>();
+        // The station's kinds of weapon, by the place in the column they share.
+        private WeaponKind[][] groups;
+        // The kind last open in each of those places, and at each station.
+        private readonly Dictionary<WeaponKind[], WeaponKind> opened = new Dictionary<WeaponKind[], WeaponKind>();
+        private readonly Dictionary<Station, WeaponKind> openedAt = new Dictionary<Station, WeaponKind>();
+        private ILookup<WeaponKind, ItemDrop.ItemData> carried;
         private ForgeWork current;
         private bool stale;
         // Whether the tooltips of the weapons were last written with their details.
@@ -126,6 +127,11 @@ namespace ValheimArmoryEvolution.modules.Forging {
         private readonly Vector2[] homes = new Vector2[Extra + 1];
         private readonly string[] restingEffects = new string[Extra + 1], restingStats = new string[Extra + 1];
         private TMP_Text pauseText;
+        // Takes its room from the list of weapons below it.
+        private const float NoteHeight = 36f;
+        private TMP_Text dualNote;
+        private RectTransform weaponList;
+        private Vector2 listHome, listSize;
         private bool paused;
 
         internal static void Open(CraftingStation forge) {
@@ -156,12 +162,12 @@ namespace ValheimArmoryEvolution.modules.Forging {
             Fill(typeSlots, typeTemplate, WeaponCatalog.Groups.Max(at => at.Count()));
             for (int i = 0; i < typeSlots.Count; i++) {
                 int place = i;
-                typeSlots[i].Button.onClick.AddListener(() => Turn(opened.TryGetValue(groups[place], out WeaponType type) ? type : Face(groups[place]).Type));
+                typeSlots[i].Button.onClick.AddListener(() => Turn(opened.TryGetValue(groups[place], out WeaponKind kind) ? kind : Face(groups[place])));
             }
             Fill(shapeSlots, shapeTemplate, WeaponCatalog.Groups.SelectMany(at => at).Max(group => group.Length));
             for (int i = 0; i < shapeSlots.Count; i++) {
                 int tab = i;
-                shapeSlots[i].Button.onClick.AddListener(() => Turn(groups[PlaceOf(chosen.Type)][tab].Type));
+                shapeSlots[i].Button.onClick.AddListener(() => Turn(groups[PlaceOf(chosen.Kind)][tab]));
             }
             for (int i = 0; i < WeaponBuild.MostParts; i++) {
                 int part = i;
@@ -192,6 +198,15 @@ namespace ValheimArmoryEvolution.modules.Forging {
             pauseText.fontSize = 14f;
             pause.onClick.AddListener(() => Pause(paused == false));
             Pause(false);
+
+            dualNote = Instantiate(weaponInfo, weaponInfo.transform.parent);
+            dualNote.name = "DualNote";
+            dualNote.rectTransform.anchoredPosition -= new Vector2(0f, weaponInfo.rectTransform.sizeDelta.y);
+            dualNote.rectTransform.sizeDelta = new Vector2(weaponInfo.rectTransform.sizeDelta.x, NoteHeight);
+            dualNote.textWrappingMode = TextWrappingModes.Normal;
+            (dualNote.enableAutoSizing, dualNote.fontSizeMin, dualNote.fontSizeMax) = (true, 10f, 14f);
+            weaponList = (RectTransform)weaponTemplate.GetComponentInParent<ScrollRect>(includeInactive: true).transform;
+            (listHome, listSize) = (weaponList.anchoredPosition, weaponList.sizeDelta);
         }
 
         private static Vector2 Home(PartRow row) => ((RectTransform)row.transform).anchoredPosition;
@@ -302,28 +317,33 @@ namespace ValheimArmoryEvolution.modules.Forging {
             panel.localScale = new Vector3(scale, scale, 1f);
         }
 
-        // The type whose picture stands for all that share a place.
-        private static WeaponDefinition Face(WeaponDefinition[] group) => group.FirstOrDefault(weapon => weapon.LeadsGroup) ?? group[0];
+        // The kind whose picture stands for all that share a place.
+        private static WeaponKind Face(WeaponKind[] group) => group.Where(kind => WeaponCatalog.Of(kind.Type).LeadsGroup).DefaultIfEmpty(group[0]).First();
 
-        private int PlaceOf(WeaponType type) => Array.FindIndex(groups, group => group.Contains(WeaponCatalog.Of(type)));
+        private int PlaceOf(WeaponKind kind) => Array.FindIndex(groups, group => group.Contains(kind));
+
+        // Where dual wielding is turned off, pairs made before that can still be worked on.
+        private bool IsOffered(WeaponKind kind) => kind.Dual == false || ValConfig.DualWielding.Value || kind == chosen.Kind || carried[kind].Any();
 
         // Each station opens where it was left.
         private void TurnTo(Station at) {
             station = at;
             groups = WeaponCatalog.Groups[at].ToArray();
             title.text = Localization.instance.Localize(at.NameToken);
-            if (chosen.Definition.Station != at) { TakeUp(openedAt.TryGetValue(at, out WeaponType type) ? type : Face(groups[0]).Type); }
+            if (chosen.Definition.Station != at) { TakeUp(openedAt.TryGetValue(at, out WeaponKind kind) ? kind : Face(groups[0])); }
         }
 
-        private void TakeUp(WeaponType type) {
-            left[chosen.Type] = (picked, chosen);
-            (picked, chosen) = left.TryGetValue(type, out (ItemDrop.ItemData, WeaponBuild) kept) ? kept : (null, WeaponBuild.Default(type, PartMaterial.Bronze));
+        // The first pair of a type starts as two of the single weapon that was open.
+        private void TakeUp(WeaponKind kind) {
+            left[chosen.Kind] = (picked, chosen);
+            WeaponBuild start = kind.Type == chosen.Type ? chosen : WeaponBuild.Default(kind.Type, PartMaterial.Bronze);
+            (picked, chosen) = left.TryGetValue(kind, out (ItemDrop.ItemData, WeaponBuild) kept) ? kept : (null, start.Paired(kind.Dual));
         }
 
-        private void Turn(WeaponType type) {
-            opened[groups[PlaceOf(type)]] = openedAt[station] = type;
-            if (type == chosen.Type) { return; }
-            TakeUp(type);
+        private void Turn(WeaponKind kind) {
+            opened[groups[PlaceOf(kind)]] = openedAt[station] = kind;
+            if (kind == chosen.Kind) { return; }
+            TakeUp(kind);
             focus = null;
             choosing = null;
             Refresh();
@@ -331,7 +351,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
 
         private void Pick(ItemDrop.ItemData weapon) {
             picked = weapon;
-            if (weapon != null) { WeaponItems.TryGetBuild(weapon, out chosen); }
+            if (weapon != null && Conversions.TryGet(weapon, out chosen) == false) { WeaponItems.TryGetBuild(weapon, out chosen); }
             focus = null;
             choosing = null;
             Refresh();
@@ -401,57 +421,67 @@ namespace ValheimArmoryEvolution.modules.Forging {
             chests = LinkedChests.Stamp(forge);
             forgeLevels = Station.LevelsOf(forge);
             carried = player.GetInventory().GetAllItems()
-                .Select(item => (Item: item, Ours: WeaponItems.TryGetBuild(item, out WeaponBuild build), build.Type))
-                .Where(entry => entry.Ours).ToLookup(entry => entry.Type, entry => entry.Item);
+                .Select(item => (Item: item, Ours: WeaponItems.TryGetBuild(item, out WeaponBuild build) || Conversions.TryGet(item, out build), build.Kind))
+                .Where(entry => entry.Ours).OrderBy(entry => Conversions.TryGet(entry.Item, out _)).ToLookup(entry => entry.Kind, entry => entry.Item);
             ShowColumn();
             ShowWeapons();
+            bool converts = Conversions.TryGet(picked, out WeaponBuild design);
+            // It is converted as it is designed; its parts can be swapped after.
+            if (converts) { (chosen, choosing) = (design, null); }
             ShowParts();
             ShowPicker();
+            for (int row = 0; row <= Extra; row++) { Row(row).Open.interactable = converts == false; }
 
             WeaponBuild now = default;
             bool changed = picked != null && WeaponItems.TryGetBuild(picked, out now) && now != chosen;
-            bool upgrade = picked != null && changed == false;
+            bool upgrade = picked != null && converts == false && changed == false;
             bool finished = upgrade && picked.m_quality >= picked.m_shared.m_maxQuality;
-            current = picked == null ? ForgeWork.New(chosen) : changed || finished ? ForgeWork.Change(picked, now, chosen) : ForgeWork.Upgrade(picked, chosen);
-            ShowStats(now);
+            current = picked == null ? ForgeWork.New(chosen) : converts ? ForgeWork.Convert(picked, chosen) : changed || finished ? ForgeWork.Change(picked, now, chosen) : ForgeWork.Upgrade(picked, chosen);
+            ShowStats(picked == null ? null : converts ? WeaponStats.Vanilla(picked, chosen) : WeaponCompiler.Get(now));
             stage.Show(chosen, current.Quality, focus);
             ShowPrice();
 
-            string kind = picked == null ? station.NameToken + "_make" : upgrade ? "$vae_forge_upgrade" : "$vae_forge_change";
+            string kind = picked == null ? station.NameToken + "_make" : converts ? "$vae_forge_convert" : upgrade ? "$vae_forge_upgrade" : "$vae_forge_change";
             workText.text = Localization.instance.Localize(kind);
-            string reason = WeaponItems.IsUnreadable(picked) ? "$vae_forge_unreadable" : finished ? "$vae_forge_finished" : upgrade || KnowsChanges(now) ? current.Problem(player, forge) : "$vae_forge_unknown";
+            string reason = WeaponItems.IsUnreadable(picked) ? "$vae_forge_unreadable" : finished ? "$vae_forge_finished" : upgrade || converts || KnowsChanges(now) ? current.Problem(player, forge) : "$vae_forge_unknown";
             problem.text = Localization.instance.Localize(reason ?? "");
             work.interactable = reason == null;
-            repair.gameObject.SetActive(ForgeWork.CanRepair(picked));
+            repair.gameObject.SetActive(converts == false && ForgeWork.CanRepair(picked));
         }
 
         private void ShowColumn() {
-            int open = PlaceOf(chosen.Type);
+            int open = PlaceOf(chosen.Kind);
             for (int i = 0; i < typeSlots.Count; i++) {
                 typeSlots[i].gameObject.SetActive(i < groups.Length);
                 if (i >= groups.Length) { continue; }
                 CompiledWeapon face = WeaponCompiler.Get(WeaponBuild.Default(Face(groups[i]).Type, PartMaterial.Iron));
                 WeaponIcons.Request(face);
-                int count = groups[i].Sum(weapon => carried[weapon.Type].Count());
-                typeSlots[i].Set(face.Shared.m_icons[0], count == 0 ? "" : count.ToString(), Color.white, groups[i][0].GroupToken, i == open);
+                int count = groups[i].Sum(kind => carried[kind].Count());
+                typeSlots[i].Set(face.Shared.m_icons[0], count == 0 ? "" : count.ToString(), Color.white, WeaponCatalog.Of(groups[i][0].Type).GroupToken, i == open);
             }
-            WeaponDefinition[] tabs = groups[open];
+            WeaponKind[] tabs = groups[open];
             for (int i = 0; i < shapeSlots.Count; i++) {
-                bool shown = tabs.Length > 1 && i < tabs.Length;
+                bool shown = tabs.Count(IsOffered) > 1 && i < tabs.Length && IsOffered(tabs[i]);
                 shapeSlots[i].gameObject.SetActive(shown);
-                if (shown) { shapeSlots[i].Set(null, $"$vae_shape_{tabs[i].Type}".ToLowerInvariant(), Color.white, tabs[i].NameToken, tabs[i].Type == chosen.Type); }
+                if (shown == false) { continue; }
+                WeaponDefinition weapon = WeaponCatalog.Of(tabs[i].Type);
+                string shape = weapon.ComesDual == false ? weapon.Type.ToString() : tabs[i].Dual ? "dual" : "single";
+                shapeSlots[i].Set(null, $"$vae_shape_{shape}".ToLowerInvariant(), Color.white, weapon.NameToken + Suffix(tabs[i]), tabs[i] == chosen.Kind);
             }
-            typeTitle.text = Localization.instance.Localize(tabs[0].GroupToken);
+            typeTitle.text = Localization.instance.Localize(chosen.Definition.GroupToken);
         }
 
+        // Of the texts that a pair has its own of.
+        private static string Suffix(WeaponKind kind) => kind.Dual ? "_dual" : "";
+
         private void ShowWeapons() {
-            List<ItemDrop.ItemData> weapons = carried[chosen.Type].ToList();
+            List<ItemDrop.ItemData> weapons = carried[chosen.Kind].ToList();
             if (picked != null && weapons.Contains(picked) == false) { picked = null; }
-            newWeapon.Set(null, $"$vae_forge_new_{chosen.Type}".ToLowerInvariant(), Color.white, "", chosen: picked == null);
+            newWeapon.Set(null, $"$vae_forge_new_{chosen.Type}{Suffix(chosen.Kind)}".ToLowerInvariant(), Color.white, "", chosen: picked == null);
             Fill(weaponSlots, weaponTemplate, weapons.Count);
             for (int i = 0; i < weapons.Count; i++) {
                 ItemDrop.ItemData weapon = weapons[i];
-                weaponSlots[i].Set(weapon.GetIcon(), $"{weapon.m_shared.m_name} {weapon.m_quality}", Color.white, weapon.GetTooltip(), weapon == picked);
+                weaponSlots[i].Set(weapon.GetIcon(), $"{weapon.m_shared.m_name} {weapon.m_quality}", weapon != picked && Conversions.TryGet(weapon, out _) ? convertible : Color.white, weapon.GetTooltip(), weapon == picked);
                 weaponSlots[i].Button.onClick.RemoveAllListeners();
                 weaponSlots[i].Button.onClick.AddListener(() => Pick(weapon));
             }
@@ -459,7 +489,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
 
         private void ShowTooltips() {
             detailed = WeaponTooltip.Detailed;
-            List<ItemDrop.ItemData> weapons = carried[chosen.Type].ToList();
+            List<ItemDrop.ItemData> weapons = carried[chosen.Kind].ToList();
             for (int i = 0; i < weapons.Count; i++) { UiStyle.Tooltip(weaponSlots[i].gameObject, weapons[i].GetTooltip()); }
         }
 
@@ -628,11 +658,15 @@ namespace ValheimArmoryEvolution.modules.Forging {
             box.sizeDelta = new Vector2(width, height);
         }
 
-        private void ShowStats(WeaponBuild now) {
+        // before: what the weapon worked on is now, or null for a new one.
+        private void ShowStats(CompiledWeapon before) {
             CompiledWeapon compiled = WeaponCompiler.Get(chosen);
             weaponName.text = Localization.instance.Localize(compiled.Shared.m_name);
             weaponInfo.text = Localization.instance.Localize("$item_quality") + $": {current.Quality}";
-            (string names, string values, string changes) = WeaponStats.Compare(compiled, current.Quality, picked == null ? null : WeaponCompiler.Get(now), picked?.m_quality ?? 1, WeaponCompiler.Plain(chosen));
+            dualNote.text = chosen.Definition.ComesDual ? DualWield.HowTo(chosen.Type) : "";
+            Vector2 room = new Vector2(0f, dualNote.text == "" ? 0f : NoteHeight);
+            (weaponList.anchoredPosition, weaponList.sizeDelta) = (listHome - room, listSize - room);
+            (string names, string values, string changes) = WeaponStats.Compare(compiled, current.Quality, before, picked?.m_quality ?? 1, WeaponCompiler.Plain(chosen));
             statNames.text = Localization.instance.Localize(names);
             statValues.text = Localization.instance.Localize(values);
             statChanges.text = Localization.instance.Localize(changes);

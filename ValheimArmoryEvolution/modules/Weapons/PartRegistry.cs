@@ -129,6 +129,17 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                 return null;
             });
 
+        internal static bool AddConversion(string sourceId, API.NewConversion conversion) => Add(sourceId, Listed("conversion of", conversion?.Weapon), () => {
+            if (string.IsNullOrEmpty(conversion?.Weapon)) { return "it names no weapon"; }
+            if (Conversions.Has(conversion.Weapon)) { return "it has a design already, which Conversions.yaml can change"; }
+            if (conversion.Build == null == (conversion.Like == null)) { return "it needs either a Build or the weapon it is Like"; }
+            if (conversion.Build != null && WeaponBuild.TryParse(conversion.Build, out _) == false) { return $"no weapon can be made like '{conversion.Build}'"; }
+            if (conversion.Like != null && Conversions.Of(conversion.Like)?.Build == null) { return $"{conversion.Like} has no build for it to be like"; }
+            if (conversion.Gem != null && Enum.GetNames(typeof(Gem)).Contains(conversion.Gem) == false) { return ApiData.Lacks("gem", conversion.Gem, Enum.GetNames(typeof(Gem))); }
+            Conversions.Add(conversion.Weapon, new Conversion { Build = conversion.Build, Like = conversion.Like, Gem = conversion.Gem, Paints = conversion.Paints, Counts = conversion.Counts });
+            return null;
+        });
+
         internal static List<string> GetMaterials(WeaponType weapon, string part) {
             TryPart(weapon, part, out WeaponComponent component, out string problem);
             return Read(problem, () => WeaponCatalog.Materials.Where(material => WeaponSettings.HasStats(material, component)).Select(material => material.Name).ToList());

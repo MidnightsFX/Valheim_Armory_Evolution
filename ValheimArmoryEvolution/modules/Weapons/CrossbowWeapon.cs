@@ -8,7 +8,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
     internal enum CrossbowStirrup { Loop, Hooked, Spurred, Ringed, Broad, Capped, Clawed, Horned, Anchor, Jawed }
 
     // Its prod sets its tier and how it shoots, its stock holds the gem and sets how long it lasts, its stirrup how hard the
-    // bolt strikes, and its spanner only how it loads.
+    // bolt strikes, and its spanner how it loads.
     internal sealed class CrossbowWeapon : ShooterWeapon {
         // The game's crossbows start in the Mistlands; Valheim Armory's fill the tiers before.
         private static readonly GameWeapons crossbows = new GameWeapons {

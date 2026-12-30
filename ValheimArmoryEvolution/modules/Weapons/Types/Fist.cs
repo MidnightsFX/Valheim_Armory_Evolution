@@ -40,6 +40,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                 },
                 WithoutGem = "SwordNiedhogg",
             },
+            ComesDual = true,
+            DualIcon = IconView.Fists,
             Joints = new Joints { Lead = "head", From = "base", To = "tip", GemPart = 1, Headed = true, Round = true, GemSize = 0.85f, Worn = true, Neck = -0.15f },
             ItemType = ItemDrop.ItemData.ItemType.OneHandedWeapon,
             Icon = _ => IconView.Fist,

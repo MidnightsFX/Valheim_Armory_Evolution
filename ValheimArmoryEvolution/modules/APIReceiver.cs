@@ -35,6 +35,9 @@ namespace ValheimArmoryEvolution.modules {
             return PartRegistry.AddLook(sourceId, ApiData.Read<API.Look>(sourceId, look), material, of, part, shape);
         }
 
+        public static bool AddConversion(string sourceId, Dictionary<string, object> conversion) =>
+            PartRegistry.AddConversion(sourceId, ApiData.Read<API.NewConversion>(sourceId, conversion));
+
         public static List<string> GetMaterials(string weapon, string part) =>
             ApiData.TryWeapon(null, weapon, out WeaponType type) ? PartRegistry.GetMaterials(type, part) : null;
 

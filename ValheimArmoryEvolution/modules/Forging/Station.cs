@@ -94,6 +94,7 @@ namespace ValheimArmoryEvolution.modules.Forging {
             private static bool Prefix(CraftingStation __instance, Humanoid user, bool repeat) {
                 if (Of(__instance) == null) { return true; }
                 if (repeat == false && user == Player.m_localPlayer && __instance.InUseDistance(user) && __instance.CheckUsable(Player.m_localPlayer, showMessage: true)) {
+                    ForgeWork.RepairAll(Player.m_localPlayer, __instance);
                     ForgeWindow.Open(__instance);
                 }
                 return false;

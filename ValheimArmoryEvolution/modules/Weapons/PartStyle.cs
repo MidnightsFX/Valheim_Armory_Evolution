@@ -5,7 +5,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
     // What a part's shape does, on top of what its material gives. Everything multiplies except Slash, Pierce and Blunt, which
     // part of those three damages together is of that kind, and those from Range to Infusion, which are added up.
-    // API.StyleStat has the name of each number but ForgeLevel.
+    // API.StyleStat has the name of each number but ForgeLevel; another mod's shape takes KeepsLoaded from the one it is outlined like.
     internal class PartStyle {
         [DefaultValue(1f)] public float Damage = 1f;
         [DefaultValue(1f)] public float Chop = 1f;
@@ -64,6 +64,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         // The eitr a use of a focus takes, and what it adds to the part of each hit that is added in its element.
         public float EitrCost;
         public float Infusion;
+        // Whether a crossbow stays loaded when it is put away.
+        public bool KeepsLoaded;
         // How many times what its material costs.
         [DefaultValue(1f)] public float Cost = 1f;
         // What the shape itself takes besides, and the level its station needs for it.

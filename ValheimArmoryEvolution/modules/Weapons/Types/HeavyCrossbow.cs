@@ -2,7 +2,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
     internal enum HeavyCrossbowProd { Laminated, Steel, Wheeled, Winged, Skeletal, Chained, Scythed }
     internal enum HeavyCrossbowStock { Tiller, Braced, Plated, Bone, Beast, Boar }
-    internal enum HeavyCrossbowSpanner { Windlass, DoubleWindlass, Cranequin, Ratchet, Screw, GearedWinch }
+    internal enum HeavyCrossbowSpanner { Windlass, DoubleWindlass, Cranequin, Ratchet, Screw, GearedWinch, Mandibles }
 
     internal static class HeavyCrossbow {
         internal static readonly CrossbowWeapon Definition = new CrossbowWeapon(WeaponType.HeavyCrossbow,
@@ -19,7 +19,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
                 .Of(HeavyCrossbowSpanner.Ratchet, MaterialSlot.Metal, MaterialSlot.Handle, MaterialSlot.Cord)
                 .Of(HeavyCrossbowSpanner.GearedWinch, MaterialSlot.Metal, MaterialSlot.Handle, MaterialSlot.Cord)
                 .Of(HeavyCrossbowSpanner.Cranequin, MaterialSlot.Metal, MaterialSlot.Handle)
-                .Of(HeavyCrossbowSpanner.Screw, MaterialSlot.Metal, MaterialSlot.Handle)) {
+                .Of(HeavyCrossbowSpanner.Screw, MaterialSlot.Metal, MaterialSlot.Handle)
+                .Of(HeavyCrossbowSpanner.Mandibles, MaterialSlot.Metal, MaterialSlot.Handle, MaterialSlot.Cord).On("CrossbowBiomeMetal", HeavyCrossbowSpanner.Mandibles)) {
             GemSize = 1.9f,
             StringWidth = 0.006f,
             Cast = new GoldCast { Item = "VAE_GoldHeavyCrossbowProd", Looks = "CrossbowGoldUncooked", Name = "Heavy Crossbow Prod", Weapon = "a heavy crossbow", Mould = "MoldCrossbow", Gold = 24 },

@@ -8,6 +8,9 @@ namespace ValheimArmoryEvolution {
 #pragma warning restore IDE0130
 
     internal static partial class TerminalManager {
+        // Makes two as one item.
+        private const string Dual = "dual";
+
         internal static void Init() {
             _ = new ModCommand($"{CommandPrefix}-help", "Lists this mod's console commands.", Help);
             foreach (WeaponDefinition weapon in WeaponCatalog.All) { AddWeaponCommand(weapon); }
@@ -17,7 +20,7 @@ namespace ValheimArmoryEvolution {
             string command = $"{CommandPrefix}-{weapon.Type}".ToLowerInvariant();
             string components = string.Join(", ", weapon.Components.Select(component => component.Name.ToLowerInvariant()));
             string example = string.Join(" ", weapon.Components.Select(component => component.Shapes.Last() + (component.Part == 1 ? ":Silver" : "")));
-            _ = new ModCommand(command, $"Format: <material> [shape:material for {components}]{(weapon.TakesGem ? " [gem]" : "")} [quality] Makes one of this type, eg {command} Iron {example}{(weapon.TakesGem ? " Ruby" : "")} 3. Parts left out are the plain ones.",
+            _ = new ModCommand(command, $"Format: <material> [shape:material for {components}]{(weapon.TakesGem ? " [gem]" : "")}{(weapon.ComesDual ? " [dual]" : "")} [quality] Makes one of this type, eg {command} Iron {example}{(weapon.TakesGem ? " Ruby" : "")} 3. Parts left out are the plain ones.",
                 (args, output) => Make(weapon, args, output), input => WeaponOptions(weapon, input), isCheat: true);
         }
 
@@ -27,6 +30,7 @@ namespace ValheimArmoryEvolution {
             List<string> options = new List<string>();
             if (argument <= weapon.Components.Count) { options.AddRange(weapon.Components[argument - 1].Shapes); }
             if (weapon.TakesGem) { options.AddRange(WeaponCatalog.Gems.Select(gem => gem.ToString())); }
+            if (weapon.ComesDual) { options.Add(Dual); }
             return options;
         }
 
@@ -59,10 +63,12 @@ namespace ValheimArmoryEvolution {
                     build = build.With(next++, new PartChoice(shape, partMaterial));
                     continue;
                 }
+                if (weapon.ComesDual && word.Equals(Dual, StringComparison.OrdinalIgnoreCase)) { build = build.Paired(true); continue; }
                 if (weapon.TakesGem && Enum.TryParse(word, true, out Gem gem)) { build = build.With(gem); continue; }
                 List<string> expected = new List<string>();
                 if (component != null) { expected.Add($"a {component.Name.ToLowerInvariant()} ({string.Join(", ", component.Shapes)})"); }
                 if (weapon.TakesGem) { expected.Add($"a gem ({string.Join(", ", WeaponCatalog.Gems)})"); }
+                if (weapon.ComesDual) { expected.Add($"'{Dual}'"); }
                 output.Error($"'{word}' is not {string.Join(", ", expected.Append("a quality"))}.");
                 return;
             }

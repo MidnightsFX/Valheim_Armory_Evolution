@@ -60,7 +60,7 @@
 #
 #   Cost          What the part takes to forge: item prefab name, Amount, and PerLevel for each quality above 1.
 #   SlotCost      What the material costs instead as one of the materials of a part, by what the forge calls it: the Fittings of a
-#                 grip wound with hide, the Backing and handle of a shield's face, the Horn of a bow, or the Mechanism of a fist
+#                 grip wound with hide, the Backing and handle of a shield's face, the Roots over one, the Horn of a bow, or the Mechanism of a fist
 #                 weapon. The first material of a part gives the stats, and the others are only paid for.
 #   ForgeLevel    The add-on a station needs near it for this material: 1 for none, 2 for the Swamp's, and so on to 7 for the
 #                 Deep North's.
@@ -68,7 +68,8 @@
 # Damage types: Slash, Pierce, Blunt, Chop (on trees), Pickaxe (on rock), Fire, Frost, Lightning, Poison, Spirit.
 # The metals come first. After them are the woods, which a shield's face, a carved grip, a haft, limbs, a prod and a stock come
 # in: a face of wood blocks less than the metal found beside it and weighs less. Then the bones, which a shield's rim, a knife's
-# antler handle and all other bone and horn come in, the shells of a Carapace longbow, Serpent scale, and last the leathers,
+# antler handle, its Barbed blade and all other bone and horn come in, with chitin among them, the shells of a Carapace longbow,
+# Serpent scale, and last the leathers,
 # which are what is wound, tied or sewn: wraps, cords, gloves, fur and a rawhide rim. At the end are the essences, which give the
 # core of a staff or a wand its element.
 # A material, weapon or part missing from this file keeps its built-in values, and an unknown one is ignored. A part that is here
@@ -6315,6 +6316,256 @@ AncientBark:
       Parry: 2
       Cost:
         ElderBark: { Amount: 5 }
+WrithanRoots:
+  ForgeLevel: 2
+  Sword:
+    Grip:
+      StaminaFactor: 0.97
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        WrithanRoots: { Amount: 1, PerLevel: 1 }
+  Axe:
+    Haft:
+      StaminaFactor: 0.97
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        WrithanRoots: { Amount: 2, PerLevel: 1 }
+  Mace:
+    Head:
+      Cost:
+        WrithanRoots: { Amount: 1 }
+    Collar:
+      Cost:
+        WrithanRoots: { Amount: 1 }
+    Haft:
+      StaminaFactor: 0.97
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        WrithanRoots: { Amount: 2, PerLevel: 1 }
+  Knife:
+    Handle:
+      StaminaFactor: 0.97
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        WrithanRoots: { Amount: 1, PerLevel: 1 }
+  Greatsword:
+    Grip:
+      StaminaFactor: 0.97
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        WrithanRoots: { Amount: 3, PerLevel: 1 }
+  Battleaxe:
+    Haft:
+      StaminaFactor: 0.97
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        WrithanRoots: { Amount: 5, PerLevel: 1 }
+  Sledge:
+    Head:
+      Cost:
+        WrithanRoots: { Amount: 1 }
+    Collar:
+      Cost:
+        WrithanRoots: { Amount: 1 }
+    Haft:
+      StaminaFactor: 0.97
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        WrithanRoots: { Amount: 3, PerLevel: 1 }
+    Cap:
+      Cost:
+        WrithanRoots: { Amount: 1 }
+  Pickaxe:
+    Haft:
+      StaminaFactor: 0.97
+      Durability: 150
+      DurabilityPerLevel: 50
+      Cost:
+        WrithanRoots: { Amount: 1, PerLevel: 1 }
+  Buckler:
+    Face:
+      Block: 22
+      BlockPerLevel: 6
+      Deflection: 30
+      Parry: 2.5
+      Weight: 2
+      Cost:
+        WrithanRoots: { Amount: 2, PerLevel: 1 }
+      SlotCost: { Backing: { WrithanRoots: { Amount: 1, PerLevel: 1 } } }
+  RoundShield:
+    Face:
+      Block: 33
+      BlockPerLevel: 6
+      Deflection: 40
+      DeflectionPerLevel: 5
+      Parry: 1.5
+      Weight: 3
+      Cost:
+        WrithanRoots: { Amount: 3, PerLevel: 1 }
+      SlotCost: { Backing: { WrithanRoots: { Amount: 3, PerLevel: 3 } }, Roots: { WrithanRoots: { Amount: 2, PerLevel: 4 } } }
+  KiteShield:
+    Face:
+      Block: 37
+      BlockPerLevel: 6
+      Deflection: 100
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 3
+      Cost:
+        WrithanRoots: { Amount: 5, PerLevel: 2 }
+      SlotCost: { Backing: { WrithanRoots: { Amount: 4, PerLevel: 3 } } }
+  TowerShield:
+    Face:
+      Block: 41
+      BlockPerLevel: 6
+      Deflection: 100
+      DeflectionPerLevel: 5
+      Parry: 0
+      Weight: 3
+      Cost:
+        WrithanRoots: { Amount: 5, PerLevel: 2 }
+      SlotCost: { Backing: { WrithanRoots: { Amount: 4, PerLevel: 3 } } }
+  LightCrossbow:
+    Prod:
+      Cost:
+        WrithanRoots: { Amount: 2, PerLevel: 1 }
+    Stock:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        WrithanRoots: { Amount: 2, PerLevel: 1 }
+    Spanner:
+      Cost:
+        WrithanRoots: { Amount: 1 }
+  Crossbow:
+    Prod:
+      Cost:
+        WrithanRoots: { Amount: 3, PerLevel: 1 }
+    Stock:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        WrithanRoots: { Amount: 3, PerLevel: 1 }
+    Spanner:
+      Cost:
+        WrithanRoots: { Amount: 1 }
+  HeavyCrossbow:
+    Stock:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        WrithanRoots: { Amount: 4, PerLevel: 2 }
+    Prod:
+      Cost:
+        WrithanRoots: { Amount: 4, PerLevel: 2 }
+    Spanner:
+      Cost:
+        WrithanRoots: { Amount: 1 }
+  Spear:
+    Shaft:
+      StaminaFactor: 0.97
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        WrithanRoots: { Amount: 3, PerLevel: 1 }
+  ThrowingSpear:
+    Shaft:
+      StaminaFactor: 0.97
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        WrithanRoots: { Amount: 3, PerLevel: 1 }
+  Atgeir:
+    Shaft:
+      StaminaFactor: 0.97
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        WrithanRoots: { Amount: 3 }
+  Shortbow:
+    Grip:
+      Spread: 1
+      Cost:
+        WrithanRoots: { Amount: 1, PerLevel: 1 }
+    Limb:
+      Cost:
+        WrithanRoots: { Amount: 2, PerLevel: 1 }
+  Longbow:
+    Grip:
+      Cost:
+        WrithanRoots: { Amount: 1, PerLevel: 1 }
+    Limb:
+      Cost:
+        WrithanRoots: { Amount: 3, PerLevel: 1 }
+  Greatbow:
+    Grip:
+      Cost:
+        WrithanRoots: { Amount: 1, PerLevel: 1 }
+    Limb:
+      Cost:
+        WrithanRoots: { Amount: 4, PerLevel: 2 }
+  ThrowingAxe:
+    Haft:
+      StaminaFactor: 0.97
+      Durability: 175
+      DurabilityPerLevel: 50
+      Cost:
+        WrithanRoots: { Amount: 1, PerLevel: 1 }
+  Staff:
+    Binding:
+      SlotCost: { Wood: { WrithanRoots: { Amount: 1 } } }
+    Stock:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Block: 24
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        WrithanRoots: { Amount: 3 }
+  SummonStaff:
+    Binding:
+      SlotCost: { Wood: { WrithanRoots: { Amount: 1 } } }
+    Stock:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Block: 24
+      Deflection: 20
+      DeflectionPerLevel: 5
+      Parry: 2
+      Cost:
+        WrithanRoots: { Amount: 3 }
+  Relic:
+    Grip:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        WrithanRoots: { Amount: 1 }
+  Focus:
+    Setting:
+      SlotCost: { Wood: { WrithanRoots: { Amount: 1 } } }
+    Grip:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        WrithanRoots: { Amount: 1 }
+  Wand:
+    Handle:
+      Durability: 200
+      DurabilityPerLevel: 50
+      Block: 12
+      Deflection: 10
+      DeflectionPerLevel: 2
+      Parry: 2
+      Cost:
+        WrithanRoots: { Amount: 1 }
 TarredWood:
   ForgeLevel: 4
   Sword:
@@ -7369,6 +7620,14 @@ Bone:
       Cost:
         BoneFragments: { Amount: 2 }
   Knife:
+    Blade:
+      Damage: { Slash: 12, Pierce: 12 }
+      DamagePerLevel: { Slash: 1, Pierce: 1 }
+      Stamina: 6
+      SecondaryStamina: 18
+      ToolTier: 1
+      Cost:
+        BoneFragments: { Amount: 12, PerLevel: 6 }
     Handle:
       StaminaFactor: 1
       Durability: 200
@@ -7636,6 +7895,14 @@ WitheredBone:
       Cost:
         WitheredBone: { Amount: 7, PerLevel: 4 }
   Knife:
+    Blade:
+      Damage: { Slash: 22, Pierce: 22 }
+      DamagePerLevel: { Slash: 1, Pierce: 1 }
+      Stamina: 8.25
+      SecondaryStamina: 24.7
+      ToolTier: 2
+      Cost:
+        WitheredBone: { Amount: 5, PerLevel: 2 }
     Handle:
       StaminaFactor: 0.97
       Durability: 200
@@ -7795,6 +8062,14 @@ UndeadBjornRibcage:
       Cost:
         UndeadBjornRibcage: { Amount: 3, PerLevel: 1 }
   Knife:
+    Blade:
+      Damage: { Slash: 34, Pierce: 34 }
+      DamagePerLevel: { Slash: 1, Pierce: 1 }
+      Stamina: 13.2
+      SecondaryStamina: 39.6
+      ToolTier: 4
+      Cost:
+        UndeadBjornRibcage: { Amount: 2, PerLevel: 1 }
     Handle:
       StaminaFactor: 0.91
       Durability: 200
@@ -7954,6 +8229,14 @@ CharredBone:
       Cost:
         CharredBone: { Amount: 15, PerLevel: 8 }
   Knife:
+    Blade:
+      Damage: { Slash: 45, Pierce: 45 }
+      DamagePerLevel: { Slash: 1, Pierce: 1 }
+      Stamina: 16.5
+      SecondaryStamina: 49.4
+      ToolTier: 4
+      Cost:
+        CharredBone: { Amount: 12, PerLevel: 6 }
     Handle:
       StaminaFactor: 0.85
       Durability: 200
@@ -7998,10 +8281,175 @@ CharredBone:
         CharredBone: { Amount: 2 }
 Chitin:
   ForgeLevel: 2
+  Mace:
+    Collar:
+      Cost:
+        Chitin: { Amount: 3 }
+    Haft:
+      Cost:
+        Chitin: { Amount: 6, PerLevel: 2 }
+    Cap:
+      Cost:
+        Chitin: { Amount: 2 }
+  Knife:
+    Blade:
+      Damage: { Slash: 22, Pierce: 22 }
+      DamagePerLevel: { Slash: 1, Pierce: 1 }
+      Stamina: 8.25
+      SecondaryStamina: 24.7
+      ToolTier: 2
+      Cost:
+        Chitin: { Amount: 20, PerLevel: 10 }
+    Handle:
+      StaminaFactor: 0.97
+      Durability: 200
+      DurabilityPerLevel: 50
+      Cost:
+        Chitin: { Amount: 4, PerLevel: 2 }
+  Sledge:
+    Collar:
+      Cost:
+        Chitin: { Amount: 4 }
+    Haft:
+      Cost:
+        Chitin: { Amount: 10, PerLevel: 5 }
+    Cap:
+      Cost:
+        Chitin: { Amount: 2 }
+  Pickaxe:
+    Head:
+      Cost:
+        Chitin: { Amount: 6 }
+    Haft:
+      Cost:
+        Chitin: { Amount: 6, PerLevel: 3 }
+    Cap:
+      Cost:
+        Chitin: { Amount: 2 }
+  Buckler:
+    Rim:
+      Durability: 150
+      DurabilityPerLevel: 50
+      Cost:
+        Chitin: { Amount: 6, PerLevel: 3 }
+  KiteShield:
+    Rim:
+      Durability: 150
+      DurabilityPerLevel: 50
+      Cost:
+        Chitin: { Amount: 8, PerLevel: 4 }
+  TowerShield:
+    Rim:
+      Durability: 150
+      DurabilityPerLevel: 50
+      Cost:
+        Chitin: { Amount: 8, PerLevel: 4 }
+  LightCrossbow:
+    Prod:
+      Cost:
+        Chitin: { Amount: 7, PerLevel: 3 }
+      SlotCost: { Horn: { Chitin: { Amount: 4, PerLevel: 2 } } }
+    Stock:
+      SlotCost:
+        Bone:
+          Chitin: { Amount: 3, PerLevel: 1 }
+  Crossbow:
+    Stock:
+      SlotCost:
+        Bone:
+          Chitin: { Amount: 4, PerLevel: 2 }
+    Prod:
+      Cost:
+        Chitin: { Amount: 4, PerLevel: 2 }
+  HeavyCrossbow:
+    Prod:
+      Cost:
+        Chitin: { Amount: 15, PerLevel: 8 }
+      SlotCost: { Horn: { Chitin: { Amount: 6, PerLevel: 3 } } }
+    Stock:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        Chitin: { Amount: 15, PerLevel: 8 }
+  Atgeir:
+    Collar:
+      SlotCost: { Bone: { Chitin: { Amount: 3 } }, Charms: { Chitin: { Amount: 2 } } }
+    Shaft:
+      SlotCost: { Bone: { Chitin: { Amount: 6 } } }
+  Shortbow:
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        Chitin: { Amount: 2, PerLevel: 1 }
+    Limb:
+      Cost:
+        Chitin: { Amount: 4, PerLevel: 2 }
+    Tip:
+      Cost:
+        Chitin: { Amount: 2, PerLevel: 1 }
   Longbow:
     Limb:
       Cost:
         Chitin: { Amount: 6, PerLevel: 3 }
+      SlotCost: { Horn: { Chitin: { Amount: 4, PerLevel: 2 } } }
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        Chitin: { Amount: 2, PerLevel: 1 }
+    Tip:
+      Cost:
+        Chitin: { Amount: 2, PerLevel: 1 }
+  Greatbow:
+    Limb:
+      Cost:
+        Chitin: { Amount: 8, PerLevel: 4 }
+      SlotCost: { Horn: { Chitin: { Amount: 4, PerLevel: 2 } } }
+    Wrap:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        Chitin: { Amount: 2, PerLevel: 1 }
+    Tip:
+      Cost:
+        Chitin: { Amount: 2, PerLevel: 1 }
+  Staff:
+    Binding:
+      SlotCost: { Bone: { Chitin: { Amount: 6 } }, Antler: { Chitin: { Amount: 2 } } }
+    Stock:
+      SlotCost: { Bone: { Chitin: { Amount: 6 } } }
+  SummonStaff:
+    Binding:
+      SlotCost: { Bone: { Chitin: { Amount: 6 } }, Antler: { Chitin: { Amount: 2 } } }
+    Stock:
+      SlotCost: { Bone: { Chitin: { Amount: 6 } } }
+  Relic:
+    Setting:
+      SlotCost: { Bone: { Chitin: { Amount: 4 } } }
+    Grip:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        Chitin: { Amount: 4 }
+  Focus:
+    Setting:
+      SlotCost: { Bone: { Chitin: { Amount: 4 } } }
+    Grip:
+      Durability: 100
+      DurabilityPerLevel: 50
+      Cost:
+        Chitin: { Amount: 4 }
+  Wand:
+    Handle:
+      Durability: 200
+      DurabilityPerLevel: 50
+      Block: 12
+      Deflection: 10
+      DeflectionPerLevel: 2
+      Parry: 2
+      Cost:
+        Chitin: { Amount: 4 }
 Carapace:
   ForgeLevel: 5
   Longbow:

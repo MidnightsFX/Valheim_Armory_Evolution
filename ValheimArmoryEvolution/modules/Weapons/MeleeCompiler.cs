@@ -12,7 +12,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             ItemDrop.ItemData.SharedData shared = draft.Shared, vanilla = draft.Vanilla;
             ItemDrop.ItemData.SharedData combo = weapon.Game.Combo == null ? vanilla : WeaponItems.SharedOf(weapon.Game.Combo);
 
-            shared.m_itemType = weapon.ItemType ?? vanilla.m_itemType;
+            shared.m_itemType = build.Dual ? ItemDrop.ItemData.ItemType.TwoHandedWeapon : weapon.ItemType ?? vanilla.m_itemType;
             shared.m_animationState = combo.m_animationState;
             shared.m_toolTier = lead.ToolTier;
             draft.SetDamage(lead.Damage, lead.DamagePerLevel, weapon.End.StatsOf(build));

@@ -19,6 +19,7 @@ namespace ValheimArmoryEvolution {
 
         public static ConfigEntry<string> EmbersteelCost;
         public static ConfigEntry<float> PartRefund;
+        public static ConfigEntry<bool> ConvertWeapons;
 
         public static ConfigEntry<bool> EitrFoods;
 
@@ -103,10 +104,12 @@ namespace ValheimArmoryEvolution {
             foreach (GoldCast cast in WeaponCatalog.Casts) { cast.Bind(); }
             PartRefund = BindServerConfig("Weapon Forge", "Part Refund", 0.5f, "Share of an old part's materials that comes back when it is replaced, rounded down. Gems always come back.", new AcceptableValueRange<float>(0f, 1f));
 
+            ConvertWeapons = BindServerConfig("Weapon Forge", "Convert Game Weapons", true, "Lets the stations turn the game's own weapons into forged ones. Conversions.yaml says what each becomes.");
+
             EitrFoods = BindServerConfig("Magic", "Eitr Foods", false, "Adds recipes for foods that give eitr from the Black Forest on, and makes every staff and wand cast with eitr. Off, one of a metal from before the Mistlands takes stamina instead. The powers of foci always take eitr.");
             EitrFoods.SettingChanged += (_, _) => WeaponSettings.Reapply();
 
-            DualWielding = BindServerConfig("Dual Wielding", "Enable Dual Wielding", true, "Lets players hold a one-handed sword, axe, mace, knife or fist weapon in each hand. Off while another dual wielding mod is installed.");
+            DualWielding = BindServerConfig("Dual Wielding", "Enable Dual Wielding", true, "Lets players hold a one-handed sword, axe, mace, knife or fist weapon in each hand, and forge two swords, axes, maces, knives or fist weapons as one dual weapon. Holding two is left to another dual wielding mod while one is installed; dual weapons already forged always work.");
             OffHandKey = Config.Bind("Client config", "Off Hand Key", KeyCode.LeftAlt, "Held while using a one-handed weapon, puts it in the off hand beside the one already held. On the weapon in the main hand, swaps the two.");
             OffHandButton = Config.Bind("Client config", "Off Hand Button", PadButton.LeftStick, "The Off Hand Key on a controller: held while using a weapon from the inventory or the hotbar. The left stick button is free in both. A button the game holds for its own shortcuts, such as the left trigger, may not work in both. None turns it off.");
             FillOffHand = Config.Bind("Client config", "Fill Off Hand", false, "Using a second one-handed weapon puts it in the off hand when that is free, as a second fist weapon always does. The Off Hand Key then replaces the main weapon instead.");

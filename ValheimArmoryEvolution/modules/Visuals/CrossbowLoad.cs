@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Jotunn.Managers;
 using UnityEngine;
+using ValheimArmoryEvolution.modules.Combat;
 using ValheimArmoryEvolution.modules.Weapons;
 
 namespace ValheimArmoryEvolution.modules.Visuals {
@@ -56,6 +57,7 @@ namespace ValheimArmoryEvolution.modules.Visuals {
             load = 0f;
             Pull(0f, 0f);
             laid = (0f, 0f);
+            enabled = true;
         }
 
         private void FitBolt(Vector3 tip) {
@@ -91,7 +93,15 @@ namespace ValheimArmoryEvolution.modules.Visuals {
         }
 
         private void LateUpdate() {
-            if (IsHeld == false) { enabled = false; return; }
+            if (IsHeld == false) {
+                if (KeptLoad.IsOnBack(Holder)) {
+                    load = 1f;
+                    bolt.gameObject.SetActive(true);
+                    Pull(load, 0f);
+                }
+                enabled = false;
+                return;
+            }
             if (shooter == null) { shooter = Holder.GetComponent<Humanoid>(); }
             if (shooter == null) { return; }
             bool loaded = shooter.IsWeaponLoaded();

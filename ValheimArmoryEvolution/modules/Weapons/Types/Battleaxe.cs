@@ -3,7 +3,7 @@ using ValheimArmoryEvolution.modules.Visuals;
 
 namespace ValheimArmoryEvolution.modules.Weapons {
 
-    internal enum BattleaxeHead { Bearded, Dane, Double, Moon, Openwork, Slab, Slanted }
+    internal enum BattleaxeHead { Bearded, Dane, Double, Moon, Openwork, Slab, Slanted, Caged, Splitter }
     internal enum BattleaxeCollar { Band, Langets, Rivets, Knotwork, Wolf, Dragon }
     internal enum BattleaxeHaft { Straight, Wrapped, Carved, Banded }
     internal enum BattleaxeCap { Cap, Spike, Knob, Ring, Wolf, Raven }
@@ -11,7 +11,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
     internal static class Battleaxe {
         internal static readonly MeleeWeapon Definition = new MeleeWeapon(WeaponType.Battleaxe,
             lead: new WeaponComponent<BattleaxeHead, LeadStats>("Head", plain: BattleaxeHead.Dane)
-                .On("BattleaxeBiomeMetal", BattleaxeHead.Openwork, BattleaxeHead.Slab, BattleaxeHead.Slanted),
+                .On("BattleaxeBiomeMetal", BattleaxeHead.Openwork, BattleaxeHead.Slab, BattleaxeHead.Slanted)
+                .On("BattleaxeVanillaMetal", BattleaxeHead.Caged, BattleaxeHead.Splitter),
             guard: new WeaponComponent<BattleaxeCollar, GuardStats>("Collar"),
             grip: new WeaponComponent<BattleaxeHaft, GripStats>("Haft")
                 .Of(BattleaxeHaft.Straight, MaterialSlot.Timber, MaterialSlot.Fittings).Of(BattleaxeHaft.Wrapped, MaterialSlot.Wrap, MaterialSlot.Timber, MaterialSlot.Fittings)

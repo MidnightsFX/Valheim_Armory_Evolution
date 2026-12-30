@@ -5,6 +5,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using UnityEngine;
 using ValheimArmoryEvolution.Common;
 
 #pragma warning disable IDE0130
@@ -15,6 +16,9 @@ namespace ValheimArmoryEvolution {
     // Jotunn does the last only for the settings in BepInEx's own file.
     internal static class YamlConfigManager {
         private static readonly List<YamlConfigFile> files = new List<YamlConfigFile>();
+        private static bool isQuitting;
+
+        static YamlConfigManager() => Application.quitting += () => isQuitting = true;
 
         internal static YamlConfigFile Find(string fileName) => files.First(file => file.FileName == fileName);
 
@@ -84,6 +88,8 @@ namespace ValheimArmoryEvolution {
         [HarmonyPatch(typeof(ZNet), nameof(ZNet.OnDestroy))]
         private static class ZNet_OnDestroy {
             private static void Postfix() {
+                // The weapons that would take on the settings are destroyed by then.
+                if (isQuitting) { return; }
                 foreach (YamlConfigFile file in files.Where(file => file.FromServer)) {
                     file.FromServer = false;
                     Read(file);
