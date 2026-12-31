@@ -56,7 +56,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         internal GoldCast Cast;
         // The texture layouts of its parts: their metal, one texture for each, and what it is held by.
         internal string MetalSheet, GripSheet;
-        // Of the types that share a place in the station's column, the one that place shows and opens with.
+        // Of the types that share a place in the station's window, the one that place shows and opens with.
         internal bool LeadsGroup;
         // How it turns in the hand that holds it; null where the game's own way will do.
         internal Hold Hold;
@@ -68,9 +68,8 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         internal Func<int, IconView> Icon = _ => IconView.Whole;
         // Of two made as one item.
         internal IconView DualIcon = IconView.Crossed;
-        // How it stands in the station's preview, and how far it reaches to every side there where its meshes would say too much.
+        // Stands it up with its front to the viewer.
         internal Quaternion Upright = Quaternion.Euler(-90f, 0f, 0f);
-        internal float? Girth;
 
         protected WeaponDefinition(WeaponType type, params WeaponComponent[] components) {
             Type = type;
@@ -84,7 +83,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         internal string DescriptionToken(bool dual) => $"$vae_{Type}{(dual ? "_dual" : "")}_description".ToLowerInvariant();
         // Where it is made, changed, upgraded and repaired.
         internal virtual Station Station => Station.WeaponForge;
-        // Types with the same one share a place in their station's column, with a tab for each.
+        // Types with the same one share a place in their station's window, with a tab for each.
         internal virtual string GroupToken => NameToken;
 
         internal virtual bool TakesGem => true;
@@ -105,7 +104,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
 
         // The game's weapon its stats start as a copy of.
         internal virtual string VanillaOf(WeaponBuild build) => Game.Tier(build.Lead.Material);
-        // What the shapes still do in the weapon that the forge window measures them against.
+        // What the shapes still do in the weapon that a tooltip measures them against.
         internal virtual PartStyle PlainStyle(WeaponBuild build) => new PartStyle();
         // What the forge window says a part's shape does.
         internal virtual string EffectOf(WeaponBuild build, int part) => WeaponStats.Describe(WeaponSettings.Style(build, part));

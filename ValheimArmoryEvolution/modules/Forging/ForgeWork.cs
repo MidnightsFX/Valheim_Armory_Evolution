@@ -164,7 +164,6 @@ namespace ValheimArmoryEvolution.modules.Forging {
         internal string Problem(Player player, CraftingStation station) {
             if (station.CheckUsable(player, showMessage: false) == false) { return "$vae_forge_unusable"; }
             if (Item != null && player.GetInventory().ContainsItem(Item) == false) { return "$vae_forge_gone"; }
-            if (WeaponItems.IsUnreadable(Item)) { return "$vae_forge_unreadable"; }
             if ((Item == null || converts) && Build.Dual && ValConfig.DualWielding.Value == false) { return "$vae_forge_nodual"; }
             if (IsFree(player) == false) {
                 // Which add-on opens a part is for the player to find out.

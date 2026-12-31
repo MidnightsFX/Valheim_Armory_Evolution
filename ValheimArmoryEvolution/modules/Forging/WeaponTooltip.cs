@@ -15,6 +15,8 @@ namespace ValheimArmoryEvolution.modules.Forging {
         // Four small diamonds, which the game's fonts have. Epic Loot marks its own lines with single diamonds and stars.
         internal const string Marker = "\u2756";
 
+        internal const string LacksParts = "<color=#ffbf66>$vae_forge_lacksparts</color>";
+
         private const string Header = "$vae_tooltip_parts:";
 
         // The game's lines that this mod's stats go below: the last of them that a tooltip has.

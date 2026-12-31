@@ -109,15 +109,16 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         internal static bool TryGetBuild(ItemDrop.ItemData item, out WeaponBuild build) {
             build = default;
             if (item == null) { return false; }
-            if (item.m_customData != null && item.m_customData.TryGetValue(WeaponBuild.DataKey, out string text) && WeaponBuild.TryParse(text, out build)) {
-                return true;
-            }
-            return item.m_dropPrefab != null && plain.TryGetValue(item.m_dropPrefab, out build);
+            string text = null;
+            if (item.m_customData?.TryGetValue(WeaponBuild.DataKey, out text) == true && WeaponBuild.TryParse(text, out build)) { return true; }
+            if (item.m_dropPrefab == null || plain.TryGetValue(item.m_dropPrefab, out build) == false) { return false; }
+            if (string.IsNullOrEmpty(text) == false) { build = WeaponBuild.Mend(text, build); }
+            return true;
         }
 
-        // Whether it was saved with a build that cannot be read, so that it only shows as a plain one. Such an item is not worked
-        // on: that would save the plain build over its own, which may be read again another day.
-        internal static bool IsUnreadable(ItemDrop.ItemData item) =>
+        // Whether it was saved with parts this game does not have, which others stand in for. It keeps its own text until it is
+        // worked on, as that may be read again another day.
+        internal static bool LacksParts(ItemDrop.ItemData item) =>
             item?.m_customData != null && item.m_customData.TryGetValue(WeaponBuild.DataKey, out string text) && WeaponBuild.TryParse(text, out _) == false;
 
         // Gives an item the stats, name and icon of its build. Loading an item makes it from its prefab, so this runs

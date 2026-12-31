@@ -24,7 +24,7 @@ namespace ValheimArmoryEvolution {
     internal class ValheimArmoryEvolution : BaseUnityPlugin {
         public const string PluginGUID = API.PluginGUID;
         public const string PluginName = "ValheimArmoryEvolution";
-        public const string PluginVersion = "1.2.0";
+        public const string PluginVersion = "1.3.0";
 
         internal static ManualLogSource Log;
         internal ValConfig cfg;

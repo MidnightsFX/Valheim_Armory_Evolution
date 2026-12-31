@@ -41,7 +41,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             Materials.Insert(last < 0 ? Materials.Count : last + 1, material);
         }
 
-        // The kinds that share each place in a station's column.
+        // The kinds that share each place in a station's window.
         internal static readonly ILookup<Station, WeaponKind[]> Groups = All.GroupBy(weapon => (weapon.Station, weapon.GroupToken))
             .ToLookup(group => group.Key.Station, group => group.SelectMany(KindsOf).ToArray());
 

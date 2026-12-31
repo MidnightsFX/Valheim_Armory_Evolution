@@ -22,12 +22,12 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         internal readonly ItemDrop.ItemData.SharedData WithGem, Plain;
         private readonly GameWeapons game;
 
-        // A plain draft keeps the weight of the shapes, and what the type says.
-        internal WeaponDraft(CompiledWeapon weapon, bool plain = false) {
+        // A plain draft keeps the weight of the shapes, and what the type says. without: a part whose shape does nothing.
+        internal WeaponDraft(CompiledWeapon weapon, bool plain = false, int? without = null) {
             Weapon = weapon;
             Build = weapon.Build;
             game = Build.Definition.Game;
-            Style = Combined(Build);
+            Style = Combined(Build, without);
             if (plain) {
                 float weight = Style.Weight;
                 Style = Build.Definition.PlainStyle(Build);
@@ -127,9 +127,9 @@ namespace ValheimArmoryEvolution.modules.Weapons {
         internal static float Tenths(float value) => Mathf.Round(value * 10f) / 10f;
         internal static float Hundredths(float value) => Mathf.Round(value * 100f) / 100f;
 
-        private static PartStyle Combined(WeaponBuild build) {
+        private static PartStyle Combined(WeaponBuild build, int? without) {
             PartStyle total = new PartStyle();
-            foreach (PartStyle part in build.Parts.Select(part => WeaponSettings.Style(build, part))) {
+            foreach (PartStyle part in build.Parts.Where(part => part != without).Select(part => WeaponSettings.Style(build, part))) {
                 total.Damage *= part.Damage;
                 total.Chop *= part.Chop;
                 total.Stamina *= part.Stamina;

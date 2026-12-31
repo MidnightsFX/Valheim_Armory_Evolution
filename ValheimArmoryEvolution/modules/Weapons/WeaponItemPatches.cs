@@ -22,7 +22,7 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             private static void Postfix(ItemDrop.ItemData item, int qualityLevel, ref string __result) {
                 if (WeaponItems.Ready == false || WeaponItems.TryGetBuild(item, out WeaponBuild build) == false) { return; }
                 __result = WeaponTooltip.Add(__result, build, qualityLevel);
-                if (WeaponItems.IsUnreadable(item)) { __result += "\n<color=red>$vae_forge_unreadable</color>"; }
+                if (WeaponItems.LacksParts(item)) { __result += $"\n{WeaponTooltip.LacksParts}"; }
             }
         }
     }

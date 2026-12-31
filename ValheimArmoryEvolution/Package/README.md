@@ -16,17 +16,17 @@
 
 ## The Weapon Forge
 
-Build it, choose a weapon, and click a part to change it. Discover materials as you adventure.
+Build it and your weapon lies on its table. Choose a kind of weapon along the front, click a part to change its shape and materials, and point at any of them to see what it would do to the stats. Drag the weapon to look at it from every side. Discover materials as you adventure.
 
 ![The Weapon Forge][forge]
 
-Found a better metal? Bring your weapon back and change it up. Using a station repairs every forged weapon you carry that it has the add-ons to make. Any other weapon made there can still be repaired with its **Repair** button.
+Found a better metal? Pick your weapon under **Upgrade** and change it up. Using a station repairs every forged weapon you carry that it has the add-ons to make. Any other weapon made there can still be repaired with the hammer beside the panel.
 
 A weapon's tooltip lists its parts. Hold **Shift** (controller: **left trigger**) to see what each one does and which stats they change. A tooltip taller than the screen scrolls with the **mouse wheel** (controller: **right stick**).
 
 ### Converting the game's weapons
 
-Already attached to your Frostner? Carry one of the game's weapons to the station that makes its kind, and it is listed below your forged ones. Pick it to see what it becomes, what changes and what that costs, then press **Convert**. You need the add-on of the weapon's own biome.
+Already attached to your Frostner? Carry one of the game's weapons to the station that makes its kind, and it is listed after your forged ones under **Upgrade**. Pick it to see what it becomes, what changes and what that costs, then press **Convert**. You need the add-on of the weapon's own biome.
 
 - Its quality, wear, maker and Epic Loot enchantments stay, and so do the patterns of most shields. From then on it is a forged weapon like any other, and you can swap its parts.
 - You pay what the forged weapon costs, less what the game's recipe took.
@@ -38,7 +38,7 @@ Each station starts with what the Black Forest offers. It has an add-on for ever
 
 Staffs, wands, foci and blood relics are made at the **Seidr Altar**.
 
-With [Dvergr Automation](https://github.com/MidnightsFX/Valheim_DvergerAutomation) 0.13.3 or later installed, every Autosorter whose range covers a station supplies it from the chests it links.
+With [Dvergr Automation](https://github.com/MidnightsFX/Valheim_DvergerAutomation) 0.13.3 or later installed, every Autosorter whose range covers a station supplies it from the chests it links. The switch below the hammer turns that off and on.
 
 A wand's second attack is its spell charged. A focus adds its element to every hit of the weapon beside it. The power of a focus or a relic is used with **B** (controller: **block** and the button that puts weapons away).
 

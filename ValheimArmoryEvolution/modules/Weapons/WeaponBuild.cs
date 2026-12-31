@@ -149,10 +149,18 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             if (string.IsNullOrEmpty(text)) { return false; }
             if (parsed.TryGetValue(text, out WeaponBuild? known) == false) {
                 parsed[text] = known = Parse(text, out WeaponBuild read) ? read : null;
-                if (known == null) { Logger.LogWarning($"The weapon {text} is of parts this game does not have, from another version of this mod or from a mod that is missing. It shows as a plain one."); }
+                if (known == null) { Logger.LogWarning($"The weapon {text} is of parts this game does not have, from another version of this mod or from a mod that is missing. Others stand in for them."); }
             }
             build = known ?? default;
             return known != null;
+        }
+
+        private static readonly Dictionary<(string, WeaponBuild), WeaponBuild> mended = new Dictionary<(string, WeaponBuild), WeaponBuild>();
+
+        // For a text that is none, of an item whose plain weapon this is.
+        internal static WeaponBuild Mend(string text, WeaponBuild plain) {
+            if (mended.TryGetValue((text, plain), out WeaponBuild build)) { return build; }
+            return mended[(text, plain)] = BuildText.Mend(text, plain);
         }
 
         private static bool Parse(string text, out WeaponBuild build) {

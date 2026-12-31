@@ -7,8 +7,6 @@ namespace ValheimArmoryEvolution.modules.Forging {
 
     // The chests of every Dvergr Automation Autosorter whose range covers a station. Without that mod there are none.
     internal static class LinkedChests {
-        private const float SwitchSize = 28f;
-
         // Kept for the frame, as the window asks for every tile it draws.
         private static (CraftingStation Station, int Frame, Dictionary<string, int> Items) stock;
 
@@ -53,15 +51,15 @@ namespace ValheimArmoryEvolution.modules.Forging {
         private static Piece.Requirement[] Less(Piece.Requirement[] price, Dictionary<string, int> share) => price.Select(cost =>
             share.TryGetValue(cost.m_resItem.m_itemData.m_shared.m_name, out int amount) ? new Piece.Requirement { m_resItem = cost.m_resItem, m_amount = cost.m_amount - amount } : cost).ToArray();
 
-        // Dvergr Automation's button that turns crafting from chests on and off, at the end of a line of text.
-        internal static void AddSwitch(RectTransform line) {
-            GameObject added = Automation.AddSwitch(line.parent);
-            if (added == null) { return; }
+        // Fills a place with Dvergr Automation's button that turns crafting from chests on and off, if there is one.
+        internal static bool AddSwitch(RectTransform place) {
+            GameObject added = Automation.AddSwitch(place);
+            if (added == null) { return false; }
             RectTransform button = (RectTransform)added.transform;
-            button.anchorMin = button.anchorMax = line.anchorMin;
-            button.pivot = Vector2.one;
-            button.anchoredPosition = line.anchoredPosition + new Vector2((1f - line.pivot.x) * line.rect.width, (1f - line.pivot.y) * line.rect.height);
-            button.localScale = Vector3.one * (SwitchSize / button.rect.height);
+            button.anchorMin = button.anchorMax = button.pivot = Vector2.one / 2f;
+            button.anchoredPosition = Vector2.zero;
+            button.localScale = Vector3.one * (place.sizeDelta.y / button.rect.height);
+            return true;
         }
     }
 }

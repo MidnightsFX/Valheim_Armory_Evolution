@@ -34,12 +34,12 @@ namespace ValheimArmoryEvolution.modules.Forging {
     }
 
     internal static class WeaponStats {
-        private const string Better = "#7fd35f", Worse = "#ff6a4d", Plain = "#b8b8b8", SignedShare = "+0.#\\%;-0.#\\%;0\\%";
+        private const string Better = "#7fd35f", Worse = "#ff6a4d", SignedShare = "+0.#\\%;-0.#\\%;0\\%";
 
         // What Describe says of a shape that changes nothing.
         internal const string NoEffect = "$vae_effect_none";
 
-        private const string YesOrNo = "'$menu_yes';;'$menu_no'";
+        internal const string YesOrNo = "'$menu_yes';;'$menu_no'";
 
         private static IEnumerable<StatLine> Works(WeaponDefinition weapon, int toolTier) =>
             weapon is MeleeWeapon melee ? melee.Works.Select(work => new StatLine(work.Token, toolTier >= work.Tier ? 1f : 0f, YesOrNo)) : Enumerable.Empty<StatLine>();
@@ -234,37 +234,10 @@ namespace ValheimArmoryEvolution.modules.Forging {
         // One of the game's weapons as a forged one, to compare with what it becomes.
         internal static CompiledWeapon Vanilla(ItemDrop.ItemData item, WeaponBuild becomes) => new CompiledWeapon { Build = becomes.With(Gem.None), Style = new PartStyle(), Shared = item.m_shared };
 
-        // Three columns: names; values, with the value of the weapon it is now where that differs; and how far the shapes and
-        // the gem take each value from what the same weapon would have without them.
-        internal static (string names, string values, string changes) Compare(CompiledWeapon next, int nextQuality, CompiledWeapon now, int nowQuality, CompiledWeapon plain) {
-            List<StatLine> after = next.Build.Definition.Stats(next, nextQuality).ToList();
-            List<StatLine> before = now == null ? after : now.Build.Definition.Stats(now, nowQuality).ToList();
-            List<StatLine> bare = plain.Build.Definition.Stats(plain, nextQuality).ToList();
-            List<string> names = new List<string>(), values = new List<string>(), changes = new List<string>();
-            foreach (string name in after.Concat(before).Select(line => line.Name).Distinct()) {
-                StatLine made = after.FirstOrDefault(line => line.Name == name), old = before.FirstOrDefault(line => line.Name == name);
-                StatLine shown = made.Name != null ? made : old;
-                string value = Text(made.Value, shown.Format);
-                float change = made.Value - old.Value;
-                if (Math.Abs(change) > 0.001f) {
-                    value = $"<color={Plain}>{Text(old.Value, shown.Format)}</color>  <color={(change > 0f != shown.LowerIsBetter ? Better : Worse)}>{value}</color>";
-                }
-                names.Add(name);
-                values.Add(value);
-                changes.Add(made.Name == null ? "" : Change(made, bare.FirstOrDefault(line => line.Name == name).Value));
-            }
-            return (string.Join("\n", names), string.Join("\n", values), string.Join("\n", changes));
-        }
-
-        // A share of what it was, or the difference where the number is itself a share, an angle or a length, or was nothing.
-        private static string Change(StatLine line, float from) {
-            string text = ChangeText(line, from);
-            return text == "" ? "" : $"<color={ColorOf(line, from)}>{text}</color>";
-        }
-
         private static string ColorOf(StatLine line, float from) => line.Value > from != line.LowerIsBetter ? Better : Worse;
 
-        private static string ChangeText(StatLine line, float from) {
+        // A share of what it was, or the difference where the number is itself a share, an angle or a length, or was nothing.
+        internal static string ChangeText(StatLine line, float from) {
             float change = line.Value - from;
             if (Math.Abs(change) < 0.001f || line.Format == YesOrNo) { return ""; }
             if (from == 0f || line.Format.Contains("%") || line.Format.Contains("°") || line.Format.Contains(" m")) {
@@ -288,12 +261,12 @@ namespace ValheimArmoryEvolution.modules.Forging {
             }
         }
 
-        private static string Signed(string format) {
+        internal static string Signed(string format) {
             string plain = format.Split(';')[0].TrimStart('+', 'x');
             return $"+{plain};-{plain}";
         }
 
-        private static string Text(float value, string format) => value.ToString(format, CultureInfo.InvariantCulture);
+        internal static string Text(float value, string format) => value.ToString(format, CultureInfo.InvariantCulture);
 
         // What a part's shape does, such as "+20% damage, +30% stamina use".
         internal static string Describe(PartStyle style) {
@@ -433,19 +406,6 @@ namespace ValheimArmoryEvolution.modules.Forging {
 
         private static IEnumerable<StatLine> Damage(Damages damage, Damages perLevel, int quality) => Values((damage ?? new Damages()).ToGame(), (perLevel ?? new Damages()).ToGame(), quality).Select(type => new StatLine(type.Item1, type.Item2));
 
-        // Numbers on one line, each with how far it is from another set's where one is given.
-        internal static string Line(IEnumerable<StatLine> lines, IEnumerable<StatLine> from = null) {
-            List<StatLine> these = lines.ToList(), those = from?.ToList();
-            IEnumerable<string> names = these.Select(line => line.Name);
-            if (those != null) { names = names.Concat(those.Select(line => line.Name)).Distinct(); }
-            return string.Join(",  ", names.Select(name => {
-                StatLine line = these.FirstOrDefault(one => one.Name == name), other = those?.FirstOrDefault(one => one.Name == name) ?? default;
-                StatLine shown = line.Name != null ? line : other;
-                string text = $"{name} {Text(line.Value, shown.Format)}";
-                float change = line.Value - other.Value;
-                if (those == null || Math.Abs(change) < 0.001f || shown.Format == YesOrNo) { return text; }
-                return $"{text} <color={(change > 0f != shown.LowerIsBetter ? Better : Worse)}>({Text(change, Signed(shown.Format))})</color>";
-            }));
-        }
+        internal static string Line(IEnumerable<StatLine> lines) => string.Join(",  ", lines.Select(line => $"{line.Name} {Text(line.Value, line.Format)}"));
     }
 }

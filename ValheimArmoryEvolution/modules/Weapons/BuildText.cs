@@ -40,6 +40,22 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             return true;
         }
 
+        // The plain weapon with everything that this game still has of what the text says.
+        internal static WeaponBuild Mend(string text, WeaponBuild plain) {
+            string[] sections = text.Split('/'), whole = sections[0].Split('.');
+            if (whole[0] != plain.Type.ToString()) { return plain; }
+            WeaponBuild build = plain;
+            if (whole.Length > 1 && TryName(whole[1], out Gem gem)) { build = build.With(gem); }
+            if (whole.Length > 2 && plain.Definition.TakesPaint) { build = build.Painted(ShieldPaints.Numbered(whole[2])); }
+            build = build.Paired(whole.Length > 3 && whole[3] == Dual && plain.Definition.ComesDual);
+            foreach (int part in plain.Parts.Where(part => part + 1 < sections.Length)) {
+                string[] halves = sections[part + 1].Split(':');
+                PartMaterial[] materials = halves.Last().Split('+').Select(PartMaterial.Find).ToArray();
+                build = build.With(part, plain.Component(part).Mended(halves[0], materials, plain.Lead.Material));
+            }
+            return build;
+        }
+
         // Enum.TryParse takes any number as well.
         private static bool TryName<T>(string text, out T value) where T : struct, Enum => Enum.TryParse(text, out value) && Enum.IsDefined(typeof(T), value);
     }

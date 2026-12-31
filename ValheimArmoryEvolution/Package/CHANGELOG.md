@@ -1,3 +1,7 @@
+**1.3.0**
+- UI Rework for the forging stations, blending them a bit more into the vanilla style and making them more interactive.
+- Forged items with parts that are no longer in the game can be worked on again, and changing one replaces those parts.
+
 **1.2.0**
 - Swords, axes, maces, knives and fist weapons can be forged as a dual weapon, one item that fills both hands.
 - Using a Weapon Forge, Bowyer's Bench or Seidr Altar repairs all your forged items that it is advanced enough to make.

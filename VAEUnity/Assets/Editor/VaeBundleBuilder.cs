@@ -34,7 +34,6 @@ public static class VaeBundleBuilder {
         string stage = Path.Combine(projectRoot, "AssetBundles");
         Directory.CreateDirectory(stage);
         VaeMaterials.CreateMissing();
-        VaeForgeUi.CreateMissing();
 
         // The folder carries the bundle name, so every asset under it is included without tagging each one.
         AssetImporter folder = AssetImporter.GetAtPath(BundleFolder);

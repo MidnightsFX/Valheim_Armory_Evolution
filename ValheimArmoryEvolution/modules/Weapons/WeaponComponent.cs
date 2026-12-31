@@ -162,6 +162,18 @@ namespace ValheimArmoryEvolution.modules.Weapons {
             return new PartChoice(now, SlotsOf(now).Select(slot => materials.FirstOrDefault(slot.Takes) ?? slot.Beside(materials[0])).ToArray());
         }
 
+        // What is left of a part whose shape, or some of whose materials, this game does not have, which are null here. In place of
+        // the shape is the first the forge lists, and in place of a material one the part is also of, or what is found beside the
+        // leading part's. That one keeps its material, which the item's prefab is of.
+        internal PartChoice Mended(string shape, PartMaterial[] materials, PartMaterial lead) {
+            if (Part == 0) { materials = materials.Skip(1).Prepend(lead).ToArray(); }
+            int now = Find(shape);
+            if (now < 0 && Replaced.TryGetValue(shape, out int replaced)) { now = replaced; }
+            if (now < 0 || (Part == 0 && Takes(now, lead) == false)) { now = PlainIn(materials.FirstOrDefault(material => material != null) ?? lead); }
+            return new PartChoice(now, SlotsOf(now).Select((slot, i) =>
+                materials.Skip(i).Take(1).Concat(materials).FirstOrDefault(material => material != null && slot.Takes(material)) ?? slot.Beside(lead)).ToArray());
+        }
+
         // The shape a plain weapon of a material has. What leads it has to come in the material, and another mod's may come in no
         // shapes but that mod's.
         internal int PlainIn(PartMaterial material) {
