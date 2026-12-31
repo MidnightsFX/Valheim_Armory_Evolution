@@ -1,0 +1,729 @@
+#################################################
+# Valheim Armory Evolution - movesets
+#
+# How players fight: the swings of a combo in order, and the secondary attack.
+#   Weapons    One forged weapon in hand, by its type and the shape of its blade or head. A throwing axe's
+#              secondary is the throw.
+#              Sledges fight as Valheim Armory's do: the combo swings as a battleaxe or greatsword does and the
+#              secondary is the sledge's slam. A pickaxe's combo digs where it strikes the ground, and its secondary never does.
+#     Weight   How heavy a one-handed weapon counts in a pair: Quick, Light, Balanced or Heavy. Left out, that of its skill
+#              in Weights.
+#   FistPairs  A fist weapon on each hand, by the shape of the main hand's.
+#   Pairs      A one-handed weapon in each hand, by the heavier of the two.
+#   Weights    The Weight of every other weapon, by prefab (SwordMistwalker) or else by skill (Swords, Axes, Clubs, Knives,
+#              Unarmed).
+#
+# Each swing:
+#   Animation  The game's animation trigger for the swing, such as swing_longsword0, knife_stab0, greatsword0,
+#              swing_axe0, swing_pickaxe, battleaxe_attack0, atgeir_attack0, dual_knives0 or dualaxes0. Each blends into the next. After
+#              knife_stab1, swing_axe1 or unarmed_attack1, which leave the body turned, swing_longsword1 still jerks.
+#              The mod's own: punch_jab, punch_straight, punch_cross, punch_hook, punch_uppercut, punch_hammer and punch_rake,
+#              each also with _left behind it for the off hand, punch_both for two fists at once;
+#              sword_rising, sword_rip, sword_spin, sword_splitter, sword_plunge; axe_hook, axe_poll, axe_double, axe_saw;
+#              mace_rising, mace_censer, mace_crush, mace_grind; knife_cross0, knife_cross1, knife_rib, knife_twist;
+#              spear_overhand, spear_lunge, spear_butt, spear_sweep, spear_step, spear_drive, spear_leap, spear_spin and spear_whirl,
+#              which cuts twice; atgeir_catch, atgeir_reap, atgeir_wheel, atgeir_pull, atgeir_leap, atgeir_scythe, atgeir_smash;
+#              greatsword_hook, greatsword_half, greatsword_cleave, greatsword_turn; battleaxe_eight0, battleaxe_eight1,
+#              battleaxe_heave, battleaxe_reap, battleaxe_turnabout; sledge_underswing, sledge_pick, sledge_ram, sledge_spin;
+#              pickaxe_peck, pickaxe_heave, pickaxe_rake; staff_toss, staff_hurl, staff_sweep, wand_flick, wand_winding,
+#              wand_grasp; and to throw with, throw_sidearm, throw_overhead and throw_flick. An axe thrown sidearm spins level.
+#   Hands      Pairs and FistPairs only. Which weapon lands it: Main, Off or Both. MainThenOff and OffThenMain are for
+#              animations that hit twice, such as dualaxes2 and dualaxes3.
+#   Speed      How fast it plays; 1 is the game's own speed.
+#   Damage     Multiplies the damage of every hit. For the secondary, 1 is what the weapon's own secondary does.
+#   Stamina    Multiplies the stamina the swing costs, which is that of the weapon that lands it first.
+#   Stagger    Multiplies how much it staggers.
+#   Knockback  Multiplies how far it throws the target; below 0 it pulls the target in.
+#   Range      Added to the weapon's reach, in meters.
+#   Angle      Width of the arc that is hit, in degrees; 0 keeps the weapon's own.
+#   Radius     Above 0, the swing is a smash, as a sledge's is: it hits everything within this many meters of the spot on the
+#              ground that is the weapon's reach ahead.
+#   Overhead   true to strike from above, false from the side; without it, the weapon's own.
+#   NextAfter  Seconds from the hit until the next swing may start; 0 leaves it to the animation.
+#   Then       The animation of a second swing that follows at once within the same attack, with the same hit. Its stamina is
+#              already paid.
+#   Shatter    For a pickaxe. Above 0, a hit on rock damages every piece of it within this many meters, and they share the damage.
+#   Strikes    How many times each hit strikes, one shortly after the other, each with the damage above. When the first breaks a
+#              piece of rock, the next goes on to what is behind it. Only the first digs.
+# Anything left out of a swing is 1, or 0 for Range, Angle, Radius, NextAfter and Shatter. A moveset missing from this file keeps its
+# built-in values.
+#
+# A new version of the mod brings this file up to date by itself: what you changed stays as you have it, and the rest follows the
+# mod.
+#################################################
+Weapons:
+  Sword:
+    Short:
+      Weight: Light
+      Combo:
+      - { Animation: knife_stab0, Speed: 0.85, Damage: 0.95, Stamina: 0.85 }
+      - { Animation: knife_stab1, Speed: 0.85, Damage: 0.95, Stamina: 0.85 }
+      - { Animation: swing_longsword0, Speed: 1.25, Stamina: 0.85 }
+      - { Animation: swing_longsword1, Speed: 1.15, Damage: 1.5, Stamina: 0.85 }
+      Secondary: { Animation: knife_secondary, Range: -0.2, Angle: 45, Knockback: 2 }
+    Arming:
+      Combo:
+      - { Animation: swing_longsword0 }
+      - { Animation: swing_longsword1 }
+      - { Animation: swing_longsword2, Damage: 2 }
+      Secondary: { Animation: sword_secondary }
+    Broad:
+      Combo:
+      - { Animation: dualaxes0, Speed: 0.8, Damage: 1.2, Stamina: 1.2, NextAfter: 0.45 }
+      - { Animation: swing_longsword1, Speed: 0.9, Damage: 1.2, Stamina: 1.2 }
+      - { Animation: sword_splitter, Damage: 2.4, Stamina: 1.4, Stagger: 1.5, Knockback: 1.5 }
+      Secondary: { Animation: sword_secondary, Stagger: 1.5 }
+    Long:
+      Weight: Heavy
+      Combo:
+      - { Animation: swing_axe0, Speed: 0.85, Damage: 1.1, Stagger: 1.3 }
+      - { Animation: swing_axe1, Speed: 0.85, Damage: 1.1, Stagger: 1.3 }
+      - { Animation: swing_axe2, Speed: 0.85, Damage: 2, Stagger: 1.5, Knockback: 1.5 }
+      Secondary: { Animation: axe_secondary, Overhead: true, Angle: 50, Stagger: 1.3 }
+    Seeker:
+      Combo:
+      - { Animation: swing_longsword0 }
+      - { Animation: sword_rising }
+      - { Animation: sword_rip, Damage: 2.5, Stamina: 1.3, Knockback: -1.5 }
+      Secondary: { Animation: sword_secondary, Knockback: -1 }
+    Charred:
+      Combo:
+      - { Animation: swing_axe0, Speed: 1.05 }
+      - { Animation: swing_longsword1, Speed: 1.05 }
+      - { Animation: sword_spin, Speed: 1.05, Damage: 2 }
+      Secondary: { Animation: sword_plunge, Angle: 40 }
+    Rime:
+      Combo:
+      - { Animation: sword_secondary, Speed: 1.5, Damage: 1.1, Angle: 40, NextAfter: 0.2 }
+      - { Animation: knife_stab1, Speed: 0.85 }
+      - { Animation: sword_secondary, Speed: 1.5, Damage: 2, Angle: 40 }
+      Secondary: { Animation: knife_secondary, Angle: 45 }
+    Falchion:
+      Combo:
+      - { Animation: swing_longsword0 }
+      - { Animation: swing_longsword1 }
+      - { Animation: swing_longsword2, Damage: 2 }
+      Secondary: { Animation: sword_secondary }
+    Riven:
+      Combo:
+      - { Animation: swing_longsword0 }
+      - { Animation: swing_longsword1 }
+      - { Animation: swing_longsword2, Damage: 2 }
+      Secondary: { Animation: sword_secondary }
+  Axe:
+    Hand:
+      Weight: Balanced
+      Combo:
+      - { Animation: swing_axe0, Speed: 1.35, Damage: 0.8, Stamina: 0.75 }
+      - { Animation: swing_longsword1, Speed: 1.4, Damage: 0.8, Stamina: 0.75 }
+      - { Animation: swing_axe1, Speed: 1.35, Damage: 0.8, Stamina: 0.75 }
+      - { Animation: swing_axe2, Speed: 1.3, Damage: 1.6, Stamina: 0.75 }
+      Secondary: { Animation: axe_secondary, Speed: 1.3, Damage: 0.9 }
+    Bearded:
+      Combo:
+      - { Animation: swing_axe0 }
+      - { Animation: axe_hook, Stagger: 2, Knockback: -1 }
+      - { Animation: swing_axe2, Damage: 2 }
+      Secondary: { Animation: axe_secondary }
+    Broad:
+      Combo:
+      - { Animation: battleaxe_attack0, Damage: 1.3, Stamina: 1.2, Angle: 120, Stagger: 1.3 }
+      - { Animation: battleaxe_attack1, Damage: 1.3, Stamina: 1.2, Angle: 120, Stagger: 1.3 }
+      - { Animation: battleaxe_attack2, Damage: 2.6, Stamina: 1.2, Angle: 120, Stagger: 1.5 }
+      Secondary: { Animation: axe_secondary, Angle: 60, Stagger: 1.5 }
+    Double:
+      Combo:
+      - { Animation: swing_axe0, Speed: 0.85, Damage: 1.2, Stamina: 1.1, Stagger: 1.4, Knockback: 1.5 }
+      - { Animation: swing_longsword1, Speed: 0.8, Damage: 1.2, Stamina: 1.1, Stagger: 1.4, Knockback: 1.5 }
+      - { Animation: axe_double, Speed: 0.85, Damage: 2.5, Stamina: 1.1, Stagger: 1.5, Knockback: 2 }
+      Secondary: { Animation: axe_secondary, Speed: 0.9, Damage: 1.1, Stagger: 1.5, Knockback: 2 }
+    Poll:
+      Combo:
+      - { Animation: swing_axe0, Stagger: 1.2 }
+      - { Animation: axe_poll, Stagger: 1.2 }
+      - { Animation: swing_axe2, Damage: 2, Stagger: 2, Knockback: 1.5 }
+      Secondary: { Animation: axe_secondary, Stagger: 2 }
+    Cleaver:
+      Combo:
+      - { Animation: swing_axe0, Speed: 0.85, Damage: 1.2, Stamina: 1.1 }
+      - { Animation: swing_axe1, Speed: 0.85, Damage: 1.2, Stamina: 1.1 }
+      - { Animation: swing_axe2, Speed: 0.8, Damage: 2.6, Stamina: 1.2, Overhead: true, Stagger: 1.5 }
+      Secondary: { Animation: axe_secondary, Speed: 0.9, Damage: 1.15 }
+    Toothed:
+      Combo:
+      - { Animation: swing_axe0, Angle: 120 }
+      - { Animation: swing_longsword1, Angle: 120 }
+      - { Animation: axe_saw, Damage: 2, Angle: 120 }
+      Secondary: { Animation: axe_secondary, Angle: 90 }
+    Beaked:
+      Combo:
+      - { Animation: swing_axe0 }
+      - { Animation: axe_hook, Stagger: 2, Knockback: -1 }
+      - { Animation: swing_axe2, Damage: 2 }
+      Secondary: { Animation: axe_secondary }
+    Pronged:
+      Combo:
+      - { Animation: swing_axe0 }
+      - { Animation: axe_hook, Stagger: 2, Knockback: -1 }
+      - { Animation: swing_axe2, Damage: 2 }
+      Secondary: { Animation: axe_secondary }
+  Mace:
+    Knobbed:
+      Weight: Balanced
+      Combo:
+      - { Animation: swing_axe1, Speed: 1.15, Damage: 0.8, Stamina: 0.75 }
+      - { Animation: swing_longsword0, Speed: 1.15, Damage: 0.8, Stamina: 0.75 }
+      - { Animation: swing_longsword1, Speed: 1.2, Damage: 0.8, Stamina: 0.75 }
+      - { Animation: swing_axe2, Speed: 1.3, Damage: 1.6, Stamina: 0.75 }
+      Secondary: { Animation: mace_secondary, Speed: 1.3, Damage: 0.9 }
+    Flanged:
+      Combo:
+      - { Animation: swing_longsword0 }
+      - { Animation: swing_longsword1 }
+      - { Animation: swing_longsword2, Damage: 2 }
+      Secondary: { Animation: mace_secondary }
+    Spiked:
+      Combo:
+      - { Animation: swing_axe0 }
+      - { Animation: swing_axe1, Stagger: 1.5 }
+      - { Animation: swing_axe2, Damage: 2 }
+      Secondary: { Animation: mace_secondary, Damage: 1.1, Stagger: 0.8 }
+    WarHammer:
+      Combo:
+      - { Animation: battleaxe_attack0, Damage: 1.2, Stamina: 1.1, Angle: 100, Stagger: 1.5, Knockback: 1.5 }
+      - { Animation: battleaxe_attack1, Damage: 1.2, Stamina: 1.1, Angle: 100, Stagger: 1.5, Knockback: 1.5 }
+      - { Animation: battleaxe_attack2, Damage: 2.5, Stamina: 1.1, Stagger: 2, Knockback: 2 }
+      Secondary: { Animation: mace_secondary, Speed: 0.85, Damage: 1.1, Stagger: 1.5, Knockback: 1.5 }
+    Rooted:
+      Combo:
+      - { Animation: swing_axe0, Speed: 0.9, Stagger: 1.5 }
+      - { Animation: swing_axe1, Speed: 0.9, Stagger: 1.5 }
+      - { Animation: mace_rising, Speed: 0.9, Range: -0.8, Radius: 2, Damage: 1.8, Stagger: 2 }
+      Secondary: { Animation: mace_secondary, Speed: 0.9, Stagger: 1.5, Knockback: 2 }
+    Grinder:
+      Combo:
+      - { Animation: swing_longsword0, Angle: 110 }
+      - { Animation: mace_grind, Angle: 110 }
+      - { Animation: swing_axe2, Damage: 2, Stagger: 1.3 }
+      Secondary: { Animation: mace_secondary, Speed: 1.1 }
+    Censer:
+      Combo:
+      - { Animation: swing_longsword0, Angle: 130 }
+      - { Animation: swing_longsword1, Angle: 130 }
+      - { Animation: mace_censer, Speed: 0.95, Range: -0.8, Radius: 2.2, Damage: 1.9, Stagger: 1.5 }
+      Secondary: { Animation: mace_secondary }
+    Crystal:
+      Combo:
+      - { Animation: battleaxe_attack0, Speed: 0.85, Damage: 1.2, Stamina: 1.1, Angle: 100, Stagger: 1.5 }
+      - { Animation: battleaxe_attack1, Speed: 0.85, Damage: 1.2, Stamina: 1.1, Angle: 100, Stagger: 1.5 }
+      - { Animation: mace_crush, Speed: 0.8, Damage: 2.6, Stamina: 1.1, Overhead: true, Stagger: 2.5 }
+      Secondary: { Animation: mace_secondary, Speed: 0.75, Damage: 1.2, Stagger: 2 }
+  Knife:
+    Hooked:
+      Combo:
+      - { Animation: knife_stab0, Speed: 1.25, Damage: 0.8, Stamina: 0.75 }
+      - { Animation: knife_stab1, Speed: 1.25, Damage: 0.8, Stamina: 0.75 }
+      - { Animation: swing_longsword0, Speed: 1.9, Damage: 0.8, Stamina: 0.75 }
+      - { Animation: knife_stab2, Speed: 1.25, Damage: 2, Stamina: 0.75 }
+      Secondary: { Animation: knife_secondary, Speed: 1.1 }
+    Dagger:
+      Combo:
+      - { Animation: knife_stab0 }
+      - { Animation: knife_stab1 }
+      - { Animation: knife_stab2, Damage: 2 }
+      Secondary: { Animation: knife_secondary }
+    Seax:
+      Weight: Light
+      Combo:
+      - { Animation: swing_longsword0, Speed: 1.1, Damage: 1.2, Angle: 90, Stagger: 1.3 }
+      - { Animation: swing_longsword1, Speed: 1.1, Damage: 1.2, Angle: 90, Stagger: 1.3 }
+      - { Animation: swing_axe2, Speed: 1.2, Damage: 2, Stagger: 1.5 }
+      Secondary: { Animation: axe_secondary, Speed: 1.2, Overhead: true, Stagger: 1.3 }
+    Kris:
+      Combo:
+      - { Animation: sword_secondary, Speed: 1.7, Damage: 1.1, Angle: 40, NextAfter: 0.18 }
+      - { Animation: knife_stab1, Speed: 1.1 }
+      - { Animation: sword_secondary, Speed: 1.7, Damage: 2, Angle: 40 }
+      Secondary: { Animation: knife_secondary }
+    Jagged:
+      Combo:
+      - { Animation: knife_cross0, Speed: 1.8, Damage: 0.8, Stamina: 0.75 }
+      - { Animation: knife_cross1, Speed: 1.7, Damage: 0.8, Stamina: 0.75 }
+      - { Animation: knife_stab0, Speed: 1.25, Damage: 0.8, Stamina: 0.75 }
+      - { Animation: knife_stab2, Speed: 1.25, Damage: 1.8, Stamina: 0.75 }
+      Secondary: { Animation: knife_secondary, Speed: 1.1 }
+    Stiletto:
+      Combo:
+      - { Animation: knife_stab0, Speed: 1.05 }
+      - { Animation: knife_stab1, Speed: 1.05 }
+      - { Animation: knife_rib, Speed: 1.7, Damage: 2, Angle: 40 }
+      Secondary: { Animation: knife_secondary }
+    Forked:
+      Combo:
+      - { Animation: knife_stab0 }
+      - { Animation: swing_longsword0, Speed: 1.6 }
+      - { Animation: knife_twist, Damage: 2 }
+      Secondary: { Animation: knife_secondary }
+    Barbed:
+      Combo:
+      - { Animation: knife_stab0 }
+      - { Animation: knife_stab1 }
+      - { Animation: knife_stab2, Damage: 2 }
+      Secondary: { Animation: knife_secondary }
+  Fist:
+    Talons:
+      Combo:
+      - { Animation: punch_rake, Damage: 0.8 }
+      - { Animation: punch_rake, Damage: 1.6 }
+      Secondary: { Animation: unarmed_kick }
+    Spikes:
+      Combo:
+      - { Animation: punch_jab, Speed: 1.25, Damage: 0.75 }
+      - { Animation: punch_jab, Speed: 1.25, Damage: 0.75 }
+      - { Animation: punch_cross, Speed: 1.1, Damage: 1.5 }
+      Secondary: { Animation: unarmed_kick }
+    Rams:
+      Combo:
+      - { Animation: punch_hook, Damage: 0.8 }
+      - { Animation: punch_uppercut, Damage: 1.6, Stagger: 1.5, Knockback: 1.5 }
+      Secondary: { Animation: unarmed_attack0, Speed: 0.7, Damage: 2.5, Stagger: 0.5, Knockback: 1.5 }
+    Colossus:
+      Weight: Heavy
+      Combo:
+      - { Animation: punch_cross, Speed: 0.85, Damage: 0.8, Stagger: 1.5 }
+      - { Animation: punch_hammer, Speed: 0.85, Damage: 1.6, Stagger: 2 }
+      Secondary: { Animation: mace_secondary, Damage: 2.5, Stagger: 0.4, Knockback: 0.75, Radius: 2.5 }
+    Stake:
+      Combo:
+      - { Animation: punch_jab, Speed: 0.9, Damage: 0.8 }
+      - { Animation: punch_cross, Speed: 0.9, Damage: 1.6 }
+      Secondary: { Animation: sword_secondary, Damage: 2.5, Stagger: 0.2, Knockback: 0.25 }
+    Jaws:
+      Combo:
+      - { Animation: punch_jab, Damage: 0.8 }
+      - { Animation: punch_hook, Damage: 1.6 }
+      Secondary: { Animation: knife_secondary, Damage: 2.5, Stagger: 0.25, Knockback: 0.5 }
+    Hooks:
+      Combo:
+      - { Animation: swing_longsword1, Speed: 1.1, Damage: 0.7, Angle: 110 }
+      - { Animation: unarmed_attack0, Damage: 1.5 }
+      Secondary: { Animation: swing_longsword1, Speed: 0.8, Damage: 2, Angle: 120, Stagger: 0.3, Knockback: -0.75 }
+  Spear:
+    OxTongue:
+      Combo:
+      - { Animation: spear_poke, NextAfter: 0.3 }
+      - { Animation: spear_overhand, NextAfter: 0.3 }
+      - { Animation: spear_drive, Damage: 2 }
+      Secondary: { Animation: spear_leap, Damage: 2, Stagger: 1.5 }
+    Rooted:
+      Combo:
+      - { Animation: swing_longsword0, Speed: 0.9, Angle: 90, Stagger: 1.3 }
+      - { Animation: spear_butt, Angle: 90, Stagger: 1.5 }
+      - { Animation: spear_lunge, Speed: 0.9, Damage: 2, Stagger: 1.5 }
+      Secondary: { Animation: spear_spin, Speed: 0.9, Damage: 2, Angle: 120, Range: 0.5, Stagger: 1.5 }
+    Winged:
+      Combo:
+      - { Animation: spear_step, Speed: 1.2, Stagger: 1.5, NextAfter: 0.2 }
+      - { Animation: spear_butt, Angle: 90, Stagger: 1.5 }
+      - { Animation: spear_drive, Damage: 2, Stagger: 2 }
+      Secondary: { Animation: spear_leap, Damage: 2, Stagger: 1.5 }
+    Hewing:
+      Combo:
+      - { Animation: swing_longsword0, Speed: 0.9, Angle: 90, Stagger: 1.3 }
+      - { Animation: spear_sweep, Speed: 0.9, Angle: 90, Stagger: 1.3 }
+      - { Animation: swing_axe2, Speed: 0.9, Damage: 2, Overhead: true, Stagger: 1.5 }
+      Secondary: { Animation: spear_spin, Speed: 0.9, Damage: 2, Angle: 120, Range: 0.5, Stagger: 1.5 }
+    Ranseur:
+      Combo:
+      - { Animation: spear_poke, NextAfter: 0.3 }
+      - { Animation: spear_step, Speed: 1.2, Stagger: 1.5, NextAfter: 0.2 }
+      - { Animation: swing_longsword1, Speed: 0.9, Angle: 120, Damage: 1.7, Stagger: 2.5, Knockback: 1.5 }
+      Secondary: { Animation: spear_leap, Speed: 0.9, Damage: 2, Stagger: 1.5 }
+    Dragon:
+      Combo:
+      - { Animation: swing_longsword0, Angle: 90 }
+      - { Animation: swing_longsword1, Angle: 90 }
+      - { Animation: knife_secondary, Damage: 2, Stagger: 1.5 }
+      Secondary: { Animation: spear_whirl, Angle: 120, Range: 0.5, Stagger: 0.75 }
+    Jotun:
+      Combo:
+      - { Animation: spear_step, Speed: 1.2, NextAfter: 0.2 }
+      - { Animation: spear_poke, NextAfter: 0.3 }
+      - { Animation: spear_lunge, Damage: 2, Stagger: 1.5 }
+      Secondary: { Animation: spear_leap, Speed: 0.9, Damage: 2, Stagger: 1.5 }
+  ThrowingSpear:
+    Leaf:
+      Combo:
+      - { Animation: spear_poke, NextAfter: 0.3 }
+      - { Animation: spear_overhand, NextAfter: 0.3 }
+      - { Animation: spear_drive, Damage: 2 }
+      Secondary: { Animation: spear_throw }
+    Javelin:
+      Combo:
+      - { Animation: spear_poke, Speed: 1.3, Damage: 0.8, NextAfter: 0.25 }
+      - { Animation: spear_poke, Speed: 1.3, Damage: 0.8, NextAfter: 0.25 }
+      - { Animation: spear_poke, Speed: 1.3, Damage: 1.6 }
+      Secondary: { Animation: spear_throw, Speed: 1.2 }
+    Fang:
+      Combo:
+      - { Animation: spear_poke, Speed: 1.3, Damage: 0.8, NextAfter: 0.25 }
+      - { Animation: spear_poke, Speed: 1.3, Damage: 0.8, NextAfter: 0.25 }
+      - { Animation: spear_poke, Speed: 1.3, Damage: 1.6 }
+      Secondary: { Animation: spear_throw, Speed: 1.1 }
+    Angon:
+      Combo:
+      - { Animation: spear_poke, NextAfter: 0.3 }
+      - { Animation: spear_overhand, NextAfter: 0.3 }
+      - { Animation: spear_drive, Damage: 2 }
+      Secondary: { Animation: spear_throw }
+    Stinger:
+      Combo:
+      - { Animation: spear_poke, Speed: 1.3, Damage: 0.8, NextAfter: 0.25 }
+      - { Animation: spear_poke, Speed: 1.3, Damage: 0.8, NextAfter: 0.25 }
+      - { Animation: spear_poke, Speed: 1.3, Damage: 1.6 }
+      Secondary: { Animation: spear_throw, Speed: 1.25 }
+    Cinder:
+      Combo:
+      - { Animation: spear_poke, NextAfter: 0.3 }
+      - { Animation: spear_overhand, NextAfter: 0.3 }
+      - { Animation: spear_drive, Damage: 2 }
+      Secondary: { Animation: spear_throw }
+    Gungnir:
+      Combo:
+      - { Animation: spear_step, Speed: 1.2, NextAfter: 0.2 }
+      - { Animation: spear_poke, NextAfter: 0.3 }
+      - { Animation: spear_lunge, Damage: 2, Stagger: 1.5 }
+      Secondary: { Animation: spear_throw }
+  Atgeir:
+    Trident:
+      Combo:
+      - { Animation: atgeir_attack0, Speed: 1.2, Damage: 0.9, Angle: 30, Range: 0.3 }
+      - { Animation: atgeir_attack1, Speed: 1.2, Damage: 0.9, Angle: 30, Range: 0.3 }
+      - { Animation: atgeir_catch, Angle: 30, Range: 0.3, Damage: 2, Stagger: 1.5 }
+      Secondary: { Animation: greatsword_secondary, Range: 0.5 }
+    Atgeir:
+      Combo:
+      - { Animation: atgeir_attack0 }
+      - { Animation: atgeir_attack1 }
+      - { Animation: atgeir_attack2, Damage: 2 }
+      Secondary: { Animation: atgeir_secondary }
+    Glaive:
+      Combo:
+      - { Animation: greatsword0, Angle: 120 }
+      - { Animation: greatsword1, Angle: 120 }
+      - { Animation: greatsword2, Angle: 120, Damage: 2 }
+      Secondary: { Animation: atgeir_scythe, Damage: 1.2, Angle: 160, Range: 0.5 }
+    Abyssal:
+      Combo:
+      - { Animation: greatsword0, Speed: 1.1, Angle: 120 }
+      - { Animation: greatsword1, Speed: 1.1, Angle: 120 }
+      - { Animation: atgeir_secondary, Damage: 2 }
+      Secondary: { Animation: atgeir_smash, Range: -0.7, Radius: 2.5, Stagger: 2 }
+    Bardiche:
+      Combo:
+      - { Animation: battleaxe_attack0, Angle: 90, Stagger: 1.5 }
+      - { Animation: battleaxe_attack1, Angle: 90, Stagger: 1.5 }
+      - { Animation: atgeir_wheel, Angle: 60, Damage: 2, Overhead: true, Stagger: 2.5 }
+      Secondary: { Animation: atgeir_leap, Damage: 1.5, Angle: 60, Overhead: true, Stagger: 2, Knockback: 1.5 }
+    Curled:
+      Combo:
+      - { Animation: atgeir_attack0, Knockback: -1 }
+      - { Animation: atgeir_pull, Knockback: -1 }
+      - { Animation: battleaxe_attack2, Angle: 60, Damage: 2, Overhead: true, Stagger: 2 }
+      Secondary: { Animation: atgeir_secondary, Knockback: -1.5 }
+    Crescent:
+      Combo:
+      - { Animation: greatsword0, Angle: 160, Knockback: 1.5 }
+      - { Animation: atgeir_reap, Angle: 160, Knockback: 1.5 }
+      - { Animation: atgeir_attack2, Damage: 2, Stagger: 1.5, Knockback: 3 }
+      Secondary: { Animation: atgeir_secondary, Knockback: 2 }
+  Greatsword:
+    Zweihander:
+      Combo:
+      - { Animation: atgeir_attack0, Angle: 30 }
+      - { Animation: atgeir_attack1, Angle: 30 }
+      - { Animation: greatsword_half, Damage: 2 }
+      Secondary: { Animation: greatsword_secondary }
+    Greatsword:
+      Combo:
+      - { Animation: greatsword0 }
+      - { Animation: greatsword1 }
+      - { Animation: greatsword2, Damage: 2 }
+      Secondary: { Animation: greatsword_secondary }
+    Messer:
+      Combo:
+      - { Animation: greatsword0, Speed: 1.2 }
+      - { Animation: greatsword1, Speed: 1.2 }
+      - { Animation: greatsword_turn, Speed: 1.2, Damage: 2 }
+      Secondary: { Animation: battleaxe_secondary, Damage: 0.17, Stamina: 0.25, Knockback: 2, Stagger: 4 }
+    Flamberge:
+      Combo:
+      - { Animation: battleaxe_attack0, Speed: 0.88, Stagger: 1.5 }
+      - { Animation: battleaxe_attack1, Speed: 0.88, Stagger: 1.5 }
+      - { Animation: battleaxe_attack2, Speed: 0.88, Damage: 2, Overhead: true, Stagger: 2.5 }
+      Secondary: { Animation: greatsword_secondary, Stagger: 1.5 }
+    Executioner:
+      Combo:
+      - { Animation: greatsword0, Speed: 0.8 }
+      - { Animation: greatsword1, Speed: 0.8 }
+      - { Animation: battleaxe_attack2, Speed: 0.6, Damage: 2, Stamina: 1.1, Overhead: true, Stagger: 2 }
+      Secondary: { Animation: battleaxe_attack2, Speed: 0.85, Overhead: true, Stagger: 2 }
+    Falx:
+      Combo:
+      - { Animation: greatsword0 }
+      - { Animation: greatsword1, Knockback: -1 }
+      - { Animation: greatsword_hook, Damage: 2 }
+      Secondary: { Animation: greatsword_secondary, Knockback: -2 }
+    Jotun:
+      Combo:
+      - { Animation: battleaxe_attack0, Speed: 0.82, Stagger: 1.3 }
+      - { Animation: battleaxe_attack1, Speed: 0.82, Stagger: 1.3 }
+      - { Animation: greatsword_cleave, Speed: 0.8, Damage: 2, Overhead: true, Stagger: 2 }
+      Secondary: { Animation: greatsword_secondary, Speed: 0.9, Stagger: 1.5 }
+  Battleaxe:
+    Bearded:
+      Combo:
+      - { Animation: greatsword0, Angle: 120 }
+      - { Animation: greatsword1, Angle: 120 }
+      - { Animation: greatsword2, Angle: 120, Damage: 2 }
+      Secondary: { Animation: battleaxe_secondary, Knockback: -1 }
+    Dane:
+      Combo:
+      - { Animation: battleaxe_attack0 }
+      - { Animation: battleaxe_attack1 }
+      - { Animation: battleaxe_attack2, Damage: 2 }
+      Secondary: { Animation: battleaxe_secondary }
+    Double:
+      Combo:
+      - { Animation: battleaxe_turnabout, Speed: 0.88 }
+      - { Animation: battleaxe_attack1, Speed: 0.88 }
+      - { Animation: battleaxe_attack2, Speed: 0.88, Damage: 2, Overhead: true, Stagger: 1.5 }
+      Secondary: { Animation: atgeir_secondary, Angle: 360, Damage: 2, Stamina: 3, Knockback: 2.5, Stagger: 1.5 }
+    Moon:
+      Combo:
+      - { Animation: atgeir_attack2, Speed: 0.85, Overhead: true, Stagger: 1.5 }
+      - { Animation: battleaxe_attack2, Speed: 0.85, Damage: 2, Overhead: true, Stagger: 2 }
+      Secondary: { Animation: swing_sledge, Range: -0.5, Radius: 3, Damage: 2, Stamina: 2.5 }
+    Openwork:
+      Combo:
+      - { Animation: battleaxe_eight0, Speed: 1.12 }
+      - { Animation: battleaxe_eight1, Speed: 1.12 }
+      - { Animation: greatsword2, Speed: 1.12, Damage: 2 }
+      Secondary: { Animation: battleaxe_secondary }
+    Slab:
+      Combo:
+      - { Animation: battleaxe_attack0, Speed: 0.88, Stagger: 1.3 }
+      - { Animation: battleaxe_attack1, Speed: 0.88, Stagger: 1.3 }
+      - { Animation: battleaxe_heave, Speed: 0.85, Damage: 2.1, Overhead: true, Stagger: 2 }
+      Secondary: { Animation: battleaxe_secondary, Stagger: 1.5 }
+    Slanted:
+      Combo:
+      - { Animation: battleaxe_attack0, Angle: 180 }
+      - { Animation: battleaxe_attack1, Angle: 180 }
+      - { Animation: battleaxe_reap, Damage: 2, Angle: 180 }
+      Secondary: { Animation: battleaxe_secondary, Knockback: -1 }
+    Caged:
+      Combo:
+      - { Animation: battleaxe_attack0 }
+      - { Animation: battleaxe_attack1 }
+      - { Animation: battleaxe_attack2, Damage: 2 }
+      Secondary: { Animation: battleaxe_secondary }
+    Splitter:
+      Combo:
+      - { Animation: battleaxe_attack0 }
+      - { Animation: battleaxe_attack1 }
+      - { Animation: battleaxe_attack2, Damage: 2 }
+      Secondary: { Animation: battleaxe_secondary }
+  Sledge:
+    Rune:
+      Combo:
+      - { Animation: battleaxe_attack0, Speed: 1.15 }
+      - { Animation: battleaxe_attack1, Speed: 1.15 }
+      - { Animation: sledge_underswing, Speed: 1.15, Damage: 2 }
+      Secondary: { Animation: swing_sledge, Speed: 1.1, Damage: 1.5, Knockback: 2, Radius: 5 }
+    Maul:
+      Combo:
+      - { Animation: battleaxe_attack0 }
+      - { Animation: battleaxe_attack1 }
+      - { Animation: battleaxe_attack2, Damage: 2 }
+      Secondary: { Animation: swing_sledge, Damage: 1.5, Knockback: 2, Radius: 5 }
+    Beaked:
+      Combo:
+      - { Animation: battleaxe_attack0 }
+      - { Animation: battleaxe_attack1 }
+      - { Animation: sledge_pick, Damage: 2 }
+      Secondary: { Animation: swing_sledge, Damage: 1.5, Knockback: 2, Radius: 5 }
+    Spiked:
+      Combo:
+      - { Animation: sledge_ram, Stagger: 1.2 }
+      - { Animation: battleaxe_attack1, Stagger: 1.2 }
+      - { Animation: battleaxe_attack2, Damage: 2, Stagger: 1.2 }
+      Secondary: { Animation: swing_sledge, Speed: 0.9, Damage: 1.6, Knockback: 2, Radius: 6 }
+    Rooted:
+      Combo:
+      - { Animation: greatsword0, Speed: 1.1, Angle: 120 }
+      - { Animation: greatsword1, Speed: 1.1, Angle: 120 }
+      - { Animation: battleaxe_attack2, Speed: 1.1, Damage: 2 }
+      Secondary: { Animation: swing_sledge, Speed: 1.2, Damage: 1.4, Knockback: 2, Radius: 4 }
+    Pierced:
+      Combo:
+      - { Animation: battleaxe_attack0, Speed: 0.9, Stagger: 1.5 }
+      - { Animation: battleaxe_attack1, Speed: 0.9, Stagger: 1.5 }
+      - { Animation: sledge_spin, Speed: 0.9, Damage: 2, Stagger: 2 }
+      Secondary: { Animation: swing_sledge, Speed: 0.85, Damage: 1.5, Knockback: 2.5, Radius: 7 }
+    Bound:
+      Combo:
+      - { Animation: battleaxe_attack0 }
+      - { Animation: battleaxe_attack1 }
+      - { Animation: atgeir_secondary, Angle: 360, Damage: 1.6, Knockback: 1.5 }
+      Secondary: { Animation: swing_sledge, Damage: 1.5, Knockback: 2, Radius: 5 }
+  Pickaxe:
+    Miner:
+      Combo:
+      - { Animation: swing_pickaxe }
+      Secondary: { Animation: battleaxe_attack0, Overhead: false, Range: 0.7, Angle: 90 }
+    Mattock:
+      Combo:
+      - { Animation: swing_pickaxe }
+      Secondary: { Animation: greatsword1, Damage: 0.8, Overhead: false, Range: 0.7, Angle: 140 }
+    Breaker:
+      Combo:
+      - { Animation: pickaxe_heave, Speed: 0.85 }
+      Secondary: { Animation: swing_sledge, Radius: 2.5, Stagger: 2, Shatter: 1.5 }
+    Beak:
+      Combo:
+      - { Animation: pickaxe_peck, Speed: 1.3 }
+      Secondary: { Animation: battleaxe_secondary, Speed: 0.85, Damage: 0.9, Knockback: -1 }
+    Antler:
+      Combo:
+      - { Animation: pickaxe_rake, Speed: 1.25 }
+      Secondary: { Animation: battleaxe_attack0, Then: battleaxe_attack1, Speed: 1.4, Damage: 0.6, Overhead: false, Range: 0.7, Angle: 90 }
+    Dragon:
+      Combo:
+      - { Animation: swing_pickaxe, Shatter: 1.2 }
+      Secondary: { Animation: battleaxe_attack2, Speed: 0.9, Damage: 1.2, Overhead: false, Range: 0.7, Angle: 140 }
+    Tusked:
+      Combo:
+      - { Animation: swing_pickaxe, Damage: 0.55, Strikes: 2 }
+      Secondary: { Animation: battleaxe_attack2, Damage: 0.6, Strikes: 2, Overhead: false, Range: 0.7, Angle: 90 }
+  ThrowingAxe:
+    Francisca:
+      Combo:
+      - { Animation: swing_axe0, Speed: 1.1 }
+      - { Animation: swing_axe1, Speed: 1.1 }
+      - { Animation: swing_axe2, Speed: 1.1, Damage: 2 }
+      Secondary: { Animation: spear_throw }
+    Hatchet:
+      Combo:
+      - { Animation: swing_axe0, Speed: 1.45, Damage: 0.85, Stamina: 0.8 }
+      - { Animation: swing_longsword1, Speed: 1.45, Damage: 0.85, Stamina: 0.8 }
+      - { Animation: swing_axe2, Speed: 1.35, Damage: 1.7, Stamina: 0.8, Stagger: 2 }
+      Secondary: { Animation: throw_flick, Speed: 1.2 }
+    Hurlbat:
+      Combo:
+      - { Animation: swing_axe0 }
+      - { Animation: swing_axe1 }
+      - { Animation: sword_secondary, Speed: 1.4, Damage: 2, Stagger: 1.5 }
+      Secondary: { Animation: spear_throw }
+    Crescent:
+      Combo:
+      - { Animation: swing_longsword0, Speed: 0.9, Angle: 120, Stagger: 1.3 }
+      - { Animation: swing_longsword1, Speed: 0.9, Angle: 120, Stagger: 1.3 }
+      - { Animation: swing_axe2, Speed: 0.9, Damage: 2, Stagger: 1.5, Knockback: 1.5 }
+      Secondary: { Animation: throw_overhead, Speed: 0.85 }
+    Raven:
+      Combo:
+      - { Animation: swing_longsword0 }
+      - { Animation: swing_longsword1 }
+      - { Animation: swing_axe1, Damage: 2, Knockback: -1 }
+      Secondary: { Animation: spear_throw, Speed: 1.1 }
+    Ringed:
+      Combo:
+      - { Animation: swing_longsword0, Speed: 1.15 }
+      - { Animation: swing_longsword1, Speed: 1.15 }
+      - { Animation: swing_longsword2, Speed: 1.15, Damage: 2 }
+      Secondary: { Animation: throw_sidearm, Speed: 1.3 }
+    Cinder:
+      Combo:
+      - { Animation: swing_axe0 }
+      - { Animation: swing_longsword1 }
+      - { Animation: axe_double, Damage: 2 }
+      Secondary: { Animation: spear_throw }
+FistPairs:
+  Talons:
+    Combo:
+    - { Animation: punch_rake, Hands: Main }
+    - { Animation: punch_rake_left, Hands: Off, Damage: 2 }
+    Secondary: { Animation: unarmed_kick }
+  Spikes:
+    Combo:
+    - { Animation: punch_straight, Hands: Main, Damage: 1.05 }
+    - { Animation: punch_straight_left, Hands: Off, Damage: 1.05 }
+    - { Animation: punch_straight, Hands: Main, Damage: 1.05 }
+    - { Animation: punch_cross_left, Hands: Off, Damage: 2.1 }
+    Secondary: { Animation: unarmed_kick }
+  Rams:
+    Combo:
+    - { Animation: punch_hook, Hands: Main, Speed: 0.9, Damage: 1.1 }
+    - { Animation: punch_uppercut_left, Hands: Off, Speed: 0.9, Damage: 1.1 }
+    - { Animation: punch_both, Hands: Both, Speed: 1.1, Damage: 1.1, Stagger: 1.5, Knockback: 2 }
+    Secondary: { Animation: punch_both, Hands: Both, Speed: 0.75, Damage: 1.25, Stagger: 0.5 }
+  Colossus:
+    Combo:
+    - { Animation: punch_cross, Hands: Main, Stagger: 2 }
+    - { Animation: punch_cross_left, Hands: Off, Stagger: 2 }
+    - { Animation: punch_hammer, Then: punch_hammer_left, Hands: MainThenOff, Speed: 1.1, Stagger: 2 }
+    Secondary: { Animation: dualaxes_secondary, Hands: Both, Overhead: true, Damage: 1.25, Stagger: 0.4, Knockback: 0.75 }
+  Stake:
+    Combo:
+    - { Animation: punch_jab, Hands: Main, Speed: 1.2 }
+    - { Animation: punch_cross_left, Hands: Off, Speed: 1.2 }
+    - { Animation: punch_both, Hands: Both, Speed: 0.85 }
+    Secondary: { Animation: dual_knives_secondary, Hands: Both, Damage: 1.4, Stagger: 0.2, Knockback: 0.25 }
+  Jaws:
+    Combo:
+    - { Animation: punch_hook, Hands: Main, Speed: 1.15 }
+    - { Animation: punch_hook_left, Hands: Off, Speed: 1.15 }
+    - { Animation: punch_both, Hands: Both, Speed: 0.95, Damage: 1.1 }
+    Secondary: { Animation: dual_knives_secondary, Hands: Both, Damage: 1.3, Stagger: 0.25, Knockback: 0.5 }
+  Hooks:
+    Combo:
+    - { Animation: dualaxes0, Hands: Main, Speed: 1.1 }
+    - { Animation: dualaxes1, Hands: Off, Speed: 1.1 }
+    - { Animation: dualaxes2, Hands: OffThenMain, Speed: 1.1 }
+    Secondary: { Animation: dualaxes_secondary, Hands: Both, Overhead: false, Angle: 120, Damage: 1.2, Stagger: 0.3, Knockback: -0.75 }
+Pairs:
+  Quick:
+    Combo:
+    - { Animation: dual_knives0, Hands: Main, Speed: 1.15, Stamina: 0.85 }
+    - { Animation: dual_knives1, Hands: Off, Speed: 1.15, Stamina: 0.85 }
+    - { Animation: dualaxes0, Hands: Main, Speed: 1.35, Stamina: 0.85 }
+    - { Animation: dual_knives2, Hands: Both, Speed: 1.15, Damage: 1.1, Stamina: 1.0 }
+    Secondary: { Animation: dual_knives_secondary, Hands: Both, Speed: 1.1, Damage: 0.7, Stamina: 1.2, Angle: 60, Overhead: false }
+  Light:
+    Combo:
+    - { Animation: dual_knives0, Hands: Main, Damage: 0.9 }
+    - { Animation: dual_knives1, Hands: Off, Damage: 0.9 }
+    - { Animation: dualaxes0, Hands: Main, Speed: 1.2, Damage: 0.9 }
+    - { Animation: dual_knives2, Hands: Both, Damage: 0.9, Stamina: 1.3 }
+    Secondary: { Animation: dual_knives_secondary, Hands: Both, Damage: 0.65, Stamina: 1.4, Angle: 60, Overhead: false }
+  Balanced:
+    Combo:
+    - { Animation: dualaxes0, Hands: Main, Speed: 1.15, Stamina: 1.1 }
+    - { Animation: dualaxes1, Hands: Off, Speed: 1.15, Stamina: 1.1 }
+    - { Animation: dualaxes2, Hands: OffThenMain, Speed: 1.15, Damage: 0.75, Stamina: 1.2 }
+    - { Animation: dualaxes3, Hands: MainThenOff, Speed: 1.15, Damage: 1.1, Stamina: 1.5 }
+    Secondary: { Animation: dual_knives_secondary, Hands: Both, Speed: 0.9, Damage: 0.65, Stamina: 1.5, Angle: 60, Overhead: false }
+  Heavy:
+    Combo:
+    - { Animation: dualaxes0, Hands: Main, Speed: 0.95, Damage: 1.1, Stamina: 0.88, Stagger: 1.2 }
+    - { Animation: dualaxes1, Hands: Off, Speed: 0.95, Damage: 1.1, Stamina: 0.88, Stagger: 1.2 }
+    - { Animation: dualaxes2, Hands: OffThenMain, Speed: 0.95, Damage: 0.7, Stamina: 0.96, Stagger: 1.2 }
+    - { Animation: dualaxes3, Hands: MainThenOff, Speed: 0.95, Damage: 1.2, Stamina: 1.2, Stagger: 1.4, Knockback: 1.5 }
+    Secondary: { Animation: dualaxes_secondary, Hands: Both, Damage: 0.85, Stamina: 1.15, Stagger: 1.5, Angle: 120, Overhead: false }
+Weights:
+  Knives: Quick
+  Swords: Balanced
+  Axes: Heavy
+  Clubs: Heavy
+  Unarmed: Light
